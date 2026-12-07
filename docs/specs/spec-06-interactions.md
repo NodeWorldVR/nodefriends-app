@@ -1,0 +1,45 @@
+# SPEC-06 — Réactions, commentaires et partage
+
+**Statut :** Référence des maquettes validées. Les compléments de comportement sont détaillés et qualifiés dans les fiches liées ; les critères ne sont pas des tests exécutés.
+
+## Objectif
+
+Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
+
+## Acteurs et préconditions
+
+- Membre autorisé à consulter la publication.
+
+## Exigences fonctionnelles
+
+- **EF-06.1** — Le fil Classique présente un sélecteur de réactions sur le premier post dans la maquette dédiée. « J’adore » est survolé, pas encore appliqué.
+- **EF-06.2** — Le détail propose aimer, commenter, partager et enregistrer. Les commentaires affichent leur auteur et les actions visibles « J’aime » et « Répondre ».
+- **EF-06.3** — Le champ « Écrire un commentaire… » permet de préparer une réponse sans lui donner l’apparence d’un commentaire déjà envoyé.
+
+## Parcours principaux
+
+1. Le membre ouvre le sélecteur de réactions, prévisualise un choix et le confirme ou ferme le sélecteur.
+2. Le membre écrit un commentaire et lance son envoi depuis le détail.
+
+## États et cas limites
+
+- À concevoir : aucun commentaire, échec d’envoi, accès retiré. Le geste mobile d’ouverture du sélecteur n’est pas montré dans la maquette validée.
+- La présence d’une action Partager ou Enregistrer ne valide pas ses sous-écrans.
+
+## Critères d’acceptation
+
+- [ ] **CA-06.1** — Survoler « J’adore » ne modifie ni la réaction ni le compteur.
+- [ ] **CA-06.2** — Une réponse non envoyée n’apparaît pas dans la liste ; le partage ne modifie pas l’audience du post.
+
+## Points à valider
+
+- Palette finale, modification/suppression, profondeur des réponses, options de partage et espace Enregistrés.
+
+## Références
+
+- [Sommaire des spécifications](README.md)
+- [Réaction en cours PC](../maquettes/NodeFriends-reaction-pc-menu-pleine-hauteur.webp)
+- [Détail d’une publication PC](../maquettes/NodeFriends-detail-publication-pc.webp)
+- [Détail d’une publication mobile](../maquettes/NodeFriends-detail-publication-mobile.webp)
+- [Complément : SPEC-34 — Vies des commentaires et des réactions](spec-34-commentaires-et-reactions.md)
+- [Complément : SPEC-40 — Découverte sociale et mentions](spec-40-decouverte-sociale-et-mentions.md)

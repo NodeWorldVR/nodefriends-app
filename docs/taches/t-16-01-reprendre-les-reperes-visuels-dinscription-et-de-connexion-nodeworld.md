@@ -1,0 +1,29 @@
+# T-16.01 — Reprendre les repères visuels d’inscription et de connexion NodeWorld
+
+- **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
+- **Type :** Cadrage et réalisation
+- **Lot indicatif :** Socle bêta ; identité à arbitrer
+- **État :** À faire, dans le périmètre et le lot retenus
+- **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
+
+## Objectif
+
+Reprendre les repères visuels d’inscription et de connexion NodeWorld.
+
+## Périmètre et travail
+
+- **EF-16.1** — **Confirmé.** « Créer un compte » depuis l’accueil et la connexion suivent les écrans de référence NodeWorld VR. Cette reprise visuelle n’implique ni SSO ni compte commun.
+
+## Dépendances et décisions
+
+- Aucun.
+
+Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
+
+## Vérification
+
+- [ ] **CA-16.1** — Étant donné l’accueil validé, quand le visiteur choisit « Créer un compte » ou « Connexion », alors le parcours attendu reprend les écrans NodeWorld VR de référence sans annoncer un compte commun non validé.
+
+## Livrable attendu
+
+Le comportement ciblé est observable sur les surfaces concernées ; les variantes non approuvées restent hors du livrable.

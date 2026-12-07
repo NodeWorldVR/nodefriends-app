@@ -1,0 +1,18 @@
+# Guide utilisateur de NodeFriends
+
+> **Avant-première.** Ce guide décrit le fonctionnement prévu d’après les maquettes validées. Il ne décrit pas un service déjà en ligne. Les exemples, comme le voyage de Camille à Lisbonne, sont fictifs.
+
+## Sommaire
+
+| Je veux… | Guide |
+| --- | --- |
+| M’orienter et retrouver les menus sur ordinateur ou mobile | [Premiers repères](premiers-reperes.md) |
+| Lire le fil, parcourir les médias ou regarder des Shorts | [Explorer le fil d’actualité](fil-actualite.md) |
+| Écrire, préparer un brouillon ou partager un média | [Créer une publication](creer-publication.md) |
+| Ouvrir un post, réagir, commenter ou l’enregistrer | [Interagir avec une publication](interagir-publication.md) |
+| Gérer mes amis et retrouver mes groupes | [Amis et groupes](amis-groupes.md) |
+| Retrouver une conversation et écrire un message | [Messagerie](messagerie.md) |
+| Modifier mon profil, mon compte ou mes préférences | [Profil et paramètres](profil-parametres.md) |
+| Comprendre à quoi sert le téléchargement du modèle local | [Intelligence artificielle sur mon appareil](intelligence-artificielle.md) |
+
+[Revenir au sommaire de la documentation](../README.md)

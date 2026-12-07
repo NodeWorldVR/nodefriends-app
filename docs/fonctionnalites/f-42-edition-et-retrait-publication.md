@@ -1,0 +1,56 @@
+# F-42 — Édition, retrait et changements d’audience
+
+- **Lot indicatif :** MVP public proposé
+- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **Source de vérité :** [SPEC-42 · Édition, retrait et changements d’audience](../specs/spec-42-edition-et-retrait-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
+
+## Objectif utilisateur
+
+Définir les résultats observables quand l’auteur corrige ou retire un post déjà visible.
+
+## Acteurs et contexte
+
+Auteur connecté ; lecteur actuel ou ancien ; modérateur habilité si l’action est une mesure de modération.
+
+## Périmètre fonctionnel et niveau de validation
+
+- **EF-42.1** — **Confirmé.** Le détail présente le choix de visibilité, les réactions et les commentaires ; la maquette ne définit pas les actions du menu contextuel.
+- **EF-42.2** — **Proposition MVP.** Autoriser l’auteur à corriger la légende ou retirer sa publication ; signaler clairement une action de retrait avant confirmation.
+- **EF-42.3** — **Proposition MVP.** Lors d’un changement d’audience autorisé, appliquer la nouvelle visibilité à toutes les surfaces, sans rendre les commentaires publiquement visibles hors de l’audience du post.
+- **EF-42.4** — **Proposition MVP.** Distinguer correction échouée, retrait par l’auteur et retrait décidé en modération. L’auteur ne doit pas voir une édition confirmée si elle ne l’a pas été.
+- **EF-42.5** — **Proposition après MVP.** Restauration, historique d’édition exposé au public et remplacement de médias après publication à étudier séparément.
+
+Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
+
+## Tâches
+
+| ID | Travail | Type |
+| --- | --- | --- |
+| [T-42.01](../taches/t-42-01-definir-les-champs-editables-et-la-confirmation-de-retrait.md) | Définir les champs éditables et la confirmation de retrait | Cadrage fonctionnel |
+| [T-42.02](../taches/t-42-02-repercuter-correction-retrait-et-changement-daudience-sur-les-surfaces.md) | Répercuter correction, retrait et changement d’audience sur les surfaces | Réalisation / intégration |
+| [T-42.03](../taches/t-42-03-recetter-lancienne-vue-lannulation-du-retrait-et-les-favoris.md) | Recetter l’ancienne vue, l’annulation du retrait et les favoris | Recette |
+
+## Dépendances et arbitrages
+
+**Capacités à relier avant la recette :**
+
+- [F-20 · Droits et audiences des contenus](f-20-droits-et-audiences.md)
+- [F-22 · Brouillons et cycle de publication](f-22-brouillons-et-cycle-publication.md)
+- [F-39 · Liens directs, états d’accès et navigation](f-39-liens-et-perte-acces.md)
+
+**Décisions liées :** [A-01](../taches/t-00-01-faire-valider-a-01-peut-on-lire-une-publication-public-sans-etre-connecte.md), [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
+
+- Quelles modifications autoriser après publication ? Les médias sont-ils remplaçables ? L’audience est-elle modifiable et avec quel effet sur les interactions existantes ?
+- Quel délai, droit de restauration ou conservation, si applicable ? Les effets d’un retrait de modération sont traités à part.
+
+## Validation de la fonctionnalité
+
+- [ ] **CA-42.1** — Étant donné un lecteur non autorisé, quand il tente de modifier le post via une ancienne vue, alors la publication ne change pas (proposition).
+- [ ] **CA-42.2** — Étant donné une correction qui échoue, quand l’auteur revient au détail, alors la dernière version confirmée ne change pas (proposition).
+- [ ] **CA-42.3** — Quand le retrait est annulé à l’étape de confirmation, alors le post reste visible à son audience (proposition).
+- [ ] **CA-42.4** — Quand le retrait est confirmé, alors les lecteurs ordinaires n’ouvrent plus le post ni ses contenus associés (proposition).
+- [ ] **CA-42.5** — Étant donné un changement d’audience, quand un ancien lecteur hors audience ouvre son favori, alors il n’accède plus à l’original (proposition).
+
+## Maquettes et références
+
+- [Index des 22 maquettes](../maquettes/README.md)

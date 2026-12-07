@@ -1,0 +1,47 @@
+# SPEC-41 — IA locale : disponibilité, choix et indisponibilité
+
+**Statut :** Dossier fonctionnel ; seuls les éléments marqués « Confirmé » sont validés.
+
+## Objectif
+
+Spécifier les états utilisateur autour de l’IA locale sans définir d’usage IA à la place du produit.
+
+## Acteurs et préconditions
+
+Membre ; navigation compatible ou indisponible ; modèle absent, en cours de chargement ou prêt.
+
+## Exigences fonctionnelles
+
+- **EF-41.1** — **Confirmé.** L’IA éventuelle fonctionne exclusivement en local via l’API Prompt de Chrome, sans bascule cloud. Le reste du réseau doit rester utilisable.
+- **EF-41.2** — **Confirmé.** « Conditions de compatibilité » se trouve sous « Télécharger le modèle », fermé par défaut si compatible, ouvert sinon ; aucun badge de compatibilité.
+- **EF-41.3** — **Proposition MVP si la fonction est retenue au lot initial.** Distinguer modèle à télécharger, téléchargement ou préparation en cours, modèle prêt et échec. Ne pas lancer le téléchargement à la seule ouverture du réglage.
+- **EF-41.4** — **Bloqué par arbitrage.** Le premier usage de l’IA, ses entrées, la conservation éventuelle des résultats et son lot de livraison ne sont pas définis.
+
+## Parcours principaux
+
+1. Ouvrir les réglages sur un appareil éligible sans lancer d’action, puis déclencher volontairement le téléchargement.
+2. Ouvrir le réglage sur un appareil non éligible et vérifier que les autres rubriques restent utilisables.
+3. Faire échouer une préparation du modèle puis revenir au fil sans activer de solution distante.
+
+## États et cas limites
+
+- La présence d’un navigateur de la bonne famille ne garantit pas la disponibilité ; ne pas promettre la compatibilité sur la seule base du navigateur.
+- Après un échec, distinguer l’indisponibilité et la possibilité de retenter ; texte exact à valider.
+- Le modèle préinstallé ou précédemment disponible peut ne plus l’être. L’interface ne présente pas un ancien état comme une promesse.
+
+## Critères d’acceptation
+
+- [ ] **CA-41.1** — Étant donné un appareil non compatible, quand la page s’ouvre, alors le téléchargement est indisponible et l’accordéon ouvert par défaut.
+- [ ] **CA-41.2** — Étant donné un appareil compatible, quand la page s’ouvre, alors l’accordéon est fermé et la page n’affiche pas de badge.
+- [ ] **CA-41.3** — Quand un téléchargement n’a pas été déclenché par le membre, alors l’ouverture de la page ne lance rien (proposition).
+- [ ] **CA-41.4** — Quand le local échoue, alors aucun service IA distant n’est offert en remplacement et le membre peut utiliser le fil.
+- [ ] **CA-41.5** — Étant donné un modèle en préparation, quand le téléchargement atteint sa fin mais que le modèle n’est pas prêt, alors l’interface ne prétend pas qu’il est déjà utilisable (proposition).
+
+## Points à valider
+
+- Quel premier usage, par qui et dans quel écran ? Livrer en même temps que le MVP ou après ? Quelles données restent strictement locales selon le parcours validé ?
+
+## Références
+
+- [Sommaire des spécifications](README.md)
+- [SPEC-15 : parametres ia locale](spec-15-parametres-ia-locale.md)

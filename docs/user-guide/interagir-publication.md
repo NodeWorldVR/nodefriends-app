@@ -1,0 +1,18 @@
+# Interagir avec une publication
+
+> Guide de la future interface NodeFriends, d’après les maquettes validées.
+
+## Ouvrir et parcourir un post
+
+Dans la **Galerie**, sélectionne un média pour ouvrir le post. Le compteur, par exemple **1 / 3**, indique où tu en es dans un carrousel. Utilise les flèches sur ordinateur ou balaie horizontalement sur mobile.
+
+Sur **ordinateur**, la légende et les commentaires sont à droite du média. Sur **mobile**, ils se trouvent en dessous. **Retour à la galerie** ramène à la mosaïque.
+
+## Choisir une action
+
+- **Réagir** : utilise **J’aime** ou ouvre le sélecteur des réactions dans le fil **Classique** pour choisir, par exemple, **J’adore**. Survoler cette réaction dans la palette sur ordinateur permet de la repérer, mais ne la sélectionne pas.
+- **Commenter** : sélectionne **Commenter** ou va à **Commentaires**. Saisis le texte dans **Écrire un commentaire…**, puis utilise l’icône d’envoi. **Répondre**, sous un commentaire, sert à poursuivre cet échange.
+- **Partager** : utilise **Partager** pour transmettre la publication. Le partage ne change pas son audience : les destinataires doivent avoir le droit de voir le post.
+- **Enregistrer** : l’icône de marque-page sert à retrouver la publication plus tard. Sur ordinateur, **Enregistrés** apparaît dans le menu de gauche.
+
+Voir aussi : [Créer une publication](creer-publication.md) · [Sommaire du guide](README.md)

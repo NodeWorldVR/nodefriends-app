@@ -1,0 +1,34 @@
+# T-38.01 — Distinguer rôles des groupes et habilitations de plateforme
+
+- **Fonctionnalité :** [F-38 · Rôles, exploitation et suivi des actions sensibles](../fonctionnalites/f-38-roles-et-exploitation.md)
+- **Type :** Cadrage et réalisation
+- **Lot indicatif :** Socle de confiance avant ouverture
+- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **Références :** [SPEC-38 · Rôles, exploitation et suivi des actions sensibles](../specs/spec-38-roles-et-exploitation.md) · [Sommaire des tâches](README.md)
+
+## Objectif
+
+Distinguer rôles des groupes et habilitations de plateforme.
+
+## Périmètre et travail
+
+- **EF-38.1** — **Proposition MVP.** Séparer responsabilités de groupe et de plateforme. Un rôle de groupe ne suffit pas pour administrer les autres groupes ou les comptes.
+- **EF-38.4** — **Bloqué par arbitrage.** Attribution et révocation des rôles, opérations autorisées, conditions de recours, visibilité interne des données et garde-fous sur les actions sensibles.
+
+## Dépendances et décisions
+
+- [F-26 · Groupes, adhésion et rôles](../fonctionnalites/f-26-groupes-adhesion-et-roles.md)
+- [F-30 · Modération et recours](../fonctionnalites/f-30-moderation-et-recours.md)
+- [A-08 · Qui modère, avec quels pouvoirs et quel recours ?](./t-00-08-faire-valider-a-08-qui-modere-avec-quels-pouvoirs-et-quel-recours.md)
+- [A-12 · Quels rôles et publics pour la première ouverture ?](./t-00-12-faire-valider-a-12-quels-roles-et-publics-pour-la-premiere-ouverture.md)
+
+Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
+
+## Vérification
+
+- [ ] **CA-38.1** — Quand un responsable de groupe tente de décider sur un autre groupe, alors son rôle local ne l’y autorise pas (proposition).
+- [ ] **CA-38.2** — Quand un rôle est retiré, alors les actions réservées ne réussissent pas depuis un écran déjà ouvert (proposition).
+
+## Livrable attendu
+
+Le comportement ciblé est observable sur les surfaces concernées ; les variantes non approuvées restent hors du livrable.

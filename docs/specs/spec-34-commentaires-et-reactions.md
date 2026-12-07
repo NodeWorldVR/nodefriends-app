@@ -1,0 +1,52 @@
+# SPEC-34 — Vies des commentaires et des réactions
+
+**Statut :** Dossier fonctionnel ; seuls les éléments marqués « Confirmé » sont validés.
+
+## Objectif
+
+Éviter qu’un aperçu, un nouvel essai ou le retrait d’un commentaire produise un résultat ambigu.
+
+## Acteurs et préconditions
+
+Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; modérateur habilité (rôle proposé).
+
+## Exigences fonctionnelles
+
+- **EF-34.1** — **Confirmé.** Le sélecteur Classique montre une réaction en cours (« J’adore » survolée). Ni le survol ni le déplacement du focus ne confirment un choix.
+- **EF-34.2** — **Confirmé.** La page de détail montre un champ de commentaire et des actions « J’aime » et « Répondre » sous les commentaires.
+- **EF-34.3** — **Proposition MVP.** Le membre applique, remplace ou retire sa réaction. Un nouvel essai après échec ne doit pas compter comme une seconde action réussie.
+- **EF-34.4** — **Proposition MVP.** Un commentaire est distinct du brouillon saisi. Son auteur peut le retirer ; en cas de réponse déjà présente, décider entre conserver un repère neutre et masquer le fil avant de figer les règles.
+- **EF-34.5** — **Proposition après MVP.** Mentions avec accès conditionné, fils imbriqués au-delà du premier niveau et historique de modification visible. Ni la profondeur ni la palette finale ne sont validées.
+
+## Parcours principaux
+
+1. Dans Classique, ouvrir le sélecteur sans agir, fermer, puis ouvrir et choisir explicitement une réaction.
+2. Dans le détail, rédiger un commentaire, envoyer, et vérifier qu’il apparaît une seule fois après confirmation.
+3. Consulter les réponses, puis vérifier le résultat lorsque le commentaire d’origine ne peut plus être affiché.
+
+## États et cas limites
+
+- Sélecteur : fermé → aperçu → confirmé ou annulé. Commentaire : saisie → envoi → envoyé ou échec ; aucun délai ni affichage optimiste imposé.
+- Si le post devient inaccessible pendant la saisie ou après ouverture du sélecteur, arrêter l’action sans divulguer les éléments désormais masqués.
+- Lorsqu’un post n’a aucun commentaire, montrer une absence de contenu distincte d’un problème de chargement.
+
+## Critères d’acceptation
+
+- [ ] **CA-34.1** — Étant donné un post sans réaction du membre, quand celui-ci survole « J’adore » et ferme le sélecteur, alors son choix et le compteur restent inchangés.
+- [ ] **CA-34.2** — Étant donné une réaction appliquée, quand le membre la remplace, alors une seule réaction du membre est comptabilisée (proposition).
+- [ ] **CA-34.3** — Étant donné un envoi refusé, quand le membre revient au champ, alors le texte non confirmé est distinct des commentaires effectivement envoyés (proposition).
+- [ ] **CA-34.4** — Étant donné un post devenu inaccessible, quand le membre confirme une réaction depuis un écran ancien, alors l’action ne s’applique pas (proposition).
+- [ ] **CA-34.5** — Étant donné un commentaire retiré, quand un membre ouvre son ancien lien, alors le texte retiré n’est pas montré (proposition).
+
+## Points à valider
+
+- Palette et nombre de réactions par membre et par objet, personnes autorisées à commenter, profondeur, édition et sort des réponses après retrait.
+- Choix de fermeture et de sélection sur mobile et au clavier ; règles de mentions, prévention des répétitions et contraintes de contenu.
+
+## Références
+
+- [Sommaire des spécifications](README.md)
+- [SPEC-06 : interactions](spec-06-interactions.md)
+- [SPEC-05 : detail publication](spec-05-detail-publication.md)
+- [SPEC-20 : droits et audiences](spec-20-droits-et-audiences.md)
+- [SPEC-30 : moderation et recours](spec-30-moderation-et-recours.md)

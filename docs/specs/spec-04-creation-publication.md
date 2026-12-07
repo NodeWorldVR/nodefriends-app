@@ -1,0 +1,46 @@
+# SPEC-04 — Créer une publication
+
+**Statut :** Référence des maquettes validées. Les compléments de comportement sont détaillés et qualifiés dans les fiches liées ; les critères ne sont pas des tests exécutés.
+
+## Objectif
+
+Permettre de préparer, conserver en brouillon ou publier un post avec ou sans média.
+
+## Acteurs et préconditions
+
+- Membre connecté, auteur de la publication.
+
+## Exigences fonctionnelles
+
+- **EF-04.1** — Le formulaire affiche l’auteur, un champ de texte et un choix de visibilité ; « Amis » est un exemple, pas le défaut imposé à tous.
+- **EF-04.2** — Sous « Médias », proposer Photo, Musique, Vidéo et Short. La maquette validée montre un carrousel photo : ajouter, retirer et réorganiser les éléments.
+- **EF-04.3** — « Publier » et « Enregistrer le brouillon » sont deux actions séparées. Un brouillon n’est pas une publication visible par son audience.
+
+## Parcours principaux
+
+1. Le membre écrit, choisit la visibilité, ajoute et ordonne les médias, puis publie ou enregistre un brouillon.
+2. Sur mobile, l’action « Réorganiser les médias » est accessible sous les aperçus et les actions principales sont au-dessus de la barre de navigation.
+
+## États et cas limites
+
+- À concevoir : envoi en cours, erreur, média rejeté, confirmation et reprise de brouillon. Une erreur de publication ne doit pas faire croire que le post est visible.
+- Les options Musique, Vidéo et Short sont montrées ; leurs sous-formulaires ne sont pas maquettés.
+
+## Critères d’acceptation
+
+- [ ] **CA-04.1** — Une publication texte seule est possible.
+- [ ] **CA-04.2** — Le post reprend la visibilité choisie et l’ordre des photos présenté avant publication.
+- [ ] **CA-04.3** — Le brouillon n’apparaît pas dans le fil comme une publication.
+
+## Points à valider
+
+- Formats, limites, combinaisons de médias, règles d’éligibilité Shorts, durée de conservation et point d’accès aux brouillons.
+
+## Références
+
+- [Sommaire des spécifications](README.md)
+- [Créer une publication PC](../maquettes/NodeFriends-creer-une-publication-pc.webp)
+- [Créer une publication mobile](../maquettes/NodeFriends-creer-une-publication-mobile.webp)
+- [Complément : SPEC-22 — Brouillons et cycle de publication](spec-22-brouillons-et-cycle-publication.md)
+- [Complément : SPEC-23 — Médias et accessibilité](spec-23-medias-et-accessibilite.md)
+- [Complément : SPEC-42 — Édition, retrait et changements d’audience](spec-42-edition-et-retrait-publication.md)

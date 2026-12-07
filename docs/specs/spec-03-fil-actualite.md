@@ -1,0 +1,51 @@
+# SPEC-03 — Fil d’actualité
+
+**Statut :** Référence des maquettes validées. Les compléments de comportement sont détaillés et qualifiés dans les fiches liées ; les critères ne sont pas des tests exécutés.
+
+## Objectif
+
+Permettre de consulter les mêmes espaces sociaux sous trois modes principaux distincts.
+
+## Acteurs et préconditions
+
+- Membre connecté.
+
+## Exigences fonctionnelles
+
+- **EF-03.1** — Le Fil d’actualité comporte exactement trois onglets au premier niveau : Classique, Galerie et Shorts. Pas de sous-onglets « Fil » ni « Mosaïque ».
+- **EF-03.2** — Classique : flux vertical de publications, avec le texte, les médias et les interactions du post. Le compositeur utilise le libellé générique « Médias ».
+- **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une tuile peut représenter une photo, une vidéo ou une musique ; son ouverture mène au détail de la publication.
+- **EF-03.4** — Shorts : lecteur immersif plein écran avec une vidéo verticale à la fois et parcours vertical entre les vidéos.
+
+## Parcours principaux
+
+1. Le membre passe de Classique à Galerie et ouvre une tuile ; le détail propose de revenir à la Galerie.
+2. Le membre ouvre Shorts, passe à une autre vidéo verticalement, puis quitte cette vue.
+
+## États et cas limites
+
+- Écrans à couvrir avant sortie : chargement, fil vide, média indisponible, fin des résultats. Les textes exacts restent à concevoir.
+- Mobile : la barre du bas est présente dans les deux modes ordinaires, masquée dans Shorts plein écran.
+
+## Critères d’acceptation
+
+- [ ] **CA-03.1** — Les contenus Classique et Galerie correspondent aux onglets principaux dans les deux formats.
+- [ ] **CA-03.2** — Aucun sous-onglet recréant les modes ; dans Shorts, la vidéo et la navigation verticale restent l’expérience centrale.
+
+## Points à valider
+
+- Ordre des publications, sources du fil, stratégie de chargement, gestes et commandes détaillés du lecteur.
+
+## Références
+
+- [Sommaire des spécifications](README.md)
+- [Classique PC](../maquettes/NodeFriends-classique-pc-menu-pleine-hauteur.webp)
+- [Galerie PC](../maquettes/NodeFriends-galerie-pc-menu-pleine-hauteur.webp)
+- [Classique mobile](../maquettes/NodeFriends-fil-actualite-classique-mobile.webp)
+- [Galerie mobile](../maquettes/NodeFriends-fil-actualite-galerie-mobile.webp)
+- [Shorts PC et mobile](../maquettes/NodeFriends-fil-shorts.webp)
+- [Détail d’une publication PC](../maquettes/NodeFriends-detail-publication-pc.webp)
+- [Détail d’une publication mobile](../maquettes/NodeFriends-detail-publication-mobile.webp)
+- [Décision associée](../adrs/adr-003-modes-fil.md)
+- [Complément : SPEC-35 — Composition du fil et cohérence des vues](spec-35-composition-du-fil.md)
+- [Complément : SPEC-36 — Shorts : lecture, éligibilité et retour](spec-36-shorts-lecture-et-publication.md)

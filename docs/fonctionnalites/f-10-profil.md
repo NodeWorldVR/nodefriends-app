@@ -1,0 +1,48 @@
+# F-10 — Profil personnel
+
+- **Lot indicatif :** Socle bêta
+- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **Source de vérité :** [SPEC-10 · Profil personnel](../specs/spec-10-profil.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
+
+## Objectif utilisateur
+
+Présenter son identité, ses publications et ses médias.
+
+## Acteurs et contexte
+
+- Membre sur son propre profil.
+
+## Périmètre fonctionnel et niveau de validation
+
+- **EF-10.1** — Afficher couverture, avatar, nom, description et informations de profil visibles dans la maquette.
+- **EF-10.2** — Le profil distingue Publications, Médias et À propos ; l’entrée « Modifier le profil » est distincte des Paramètres.
+
+Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
+
+## Tâches
+
+| ID | Travail | Type |
+| --- | --- | --- |
+| [T-10.01](../taches/t-10-01-afficher-la-couverture-lavatar-et-les-informations-du-profil.md) | Afficher la couverture, l’avatar et les informations du profil | Cadrage et réalisation |
+| [T-10.02](../taches/t-10-02-mettre-en-place-publications-medias-et-a-propos.md) | Mettre en place Publications, Médias et À propos | Réalisation / intégration |
+| [T-10.03](../taches/t-10-03-relier-modifier-le-profil-et-parametres-sans-melanger-leurs-roles.md) | Relier Modifier le profil et Paramètres sans mélanger leurs rôles | Recette / consolidation |
+
+## Dépendances et arbitrages
+
+**Capacités à relier avant la recette :**
+
+- [F-02 · Navigation connectée](f-02-navigation.md)
+- [F-18 · Profils publics et profils d’autres membres](f-18-profils-publics.md)
+
+**Décisions liées :** Voir les points ouverts de la spécification ; aucune décision technique n’est déduite.
+
+- Écran d’édition, champs obligatoires, profil d’un tiers et affichage exact selon l’audience.
+
+## Validation de la fonctionnalité
+
+- [ ] **CA-10.1** — Le contenu affiché correspond à la rubrique choisie ; « Médias » n’est pas limité aux photos.
+- [ ] **CA-10.2** — Les contenus masqués par les réglages de visibilité ne sont pas exposés à un tiers.
+
+## Maquettes et références
+
+- [Profil PC](../maquettes/NodeFriends-profil.webp)

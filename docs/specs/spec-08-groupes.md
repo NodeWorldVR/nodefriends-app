@@ -1,0 +1,41 @@
+# SPEC-08 — Groupes
+
+**Statut :** Référence des maquettes validées. Les compléments de comportement sont détaillés et qualifiés dans les fiches liées ; les critères ne sont pas des tests exécutés.
+
+## Objectif
+
+Voir ses groupes, en découvrir et identifier les invitations en attente.
+
+## Acteurs et préconditions
+
+- Membre connecté.
+
+## Exigences fonctionnelles
+
+- **EF-08.1** — Afficher « Mes groupes » et « Découvrir », la recherche de groupe et une entrée pour les invitations.
+- **EF-08.2** — L’écran montre un raccourci de création ; les détails de création, de gestion et d’adhésion ne sont pas encore maquettés.
+
+## Parcours principaux
+
+1. Le membre change de vue, recherche un groupe et identifie les invitations en attente.
+2. Le membre repère le point d’entrée pour créer un groupe ou traiter ses invitations.
+
+## États et cas limites
+
+- À concevoir : aucun groupe, recherche sans résultat, aucune invitation et groupe inaccessible.
+
+## Critères d’acceptation
+
+- [ ] **CA-08.1** — Les deux vues Groupes sont distinctes et ne deviennent pas des onglets du Fil d’actualité.
+- [ ] **CA-08.2** — Les invitations sont distinguées de la liste des groupes.
+
+## Points à valider
+
+- Détail du groupe, champs de création, rôles, visibilité des groupes et parcours d’adhésion/invitation.
+
+## Références
+
+- [Sommaire des spécifications](README.md)
+- [Groupes PC](../maquettes/NodeFriends-groupes-pc-menu-pleine-hauteur.webp)
+- [Complément : SPEC-26 — Groupes, adhésion et rôles](spec-26-groupes-adhesion-et-roles.md)
+- [Complément : SPEC-38 — Rôles, exploitation et suivi des actions sensibles](spec-38-roles-et-exploitation.md)

@@ -1,0 +1,33 @@
+# T-21.01 — Cadrer les effets distincts du blocage et du masquage
+
+- **Fonctionnalité :** [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
+- **Type :** Cadrage fonctionnel
+- **Lot indicatif :** Socle bêta puis extensions
+- **État :** À cadrer ; ne vaut pas autorisation de trancher
+- **Références :** [SPEC-21 · Blocage et masquage](../specs/spec-21-blocage-et-masquage.md) · [Sommaire des tâches](README.md)
+
+## Objectif
+
+Cadrer les effets distincts du blocage et du masquage.
+
+## Périmètre et travail
+
+- **EF-21.1** — **Proposition MVP.** Si la personne choisit « Bloquer », l’interface distingue cette action du masquage et indique avant validation les interactions affectées. Annuler ne modifie aucun état.
+- **EF-21.5** — **Bloqué par arbitrage.** Décider de la portée exacte du blocage sur les profils, recherches, groupes partagés, archives de messages et demandes en cours. Distinguer une action personnelle d’un signalement relevant de la modération.
+
+## Dépendances et décisions
+
+- [F-19 · Relations et invitations entre membres](../fonctionnalites/f-19-relations-et-invitations.md)
+- [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
+- [A-03 · Que doit faire un blocage ?](./t-00-03-faire-valider-a-03-que-doit-faire-un-blocage.md)
+
+Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
+
+## Vérification
+
+- [ ] **CA-21.1** — Étant donné un membre qui ouvre « Bloquer », quand il annule la confirmation, alors son état relationnel ne change pas.
+- [ ] **CA-21.3** — Étant donné deux membres soumis à la règle de blocage, quand l’un essaie d’envoyer un nouveau message direct, alors aucun message n’apparaît comme transmis au destinataire.
+
+## Livrable attendu
+
+Obtenir une règle produit écrite avec son périmètre, ou documenter le blocage. Mettre à jour les exigences concernées sans convertir une proposition en décision.

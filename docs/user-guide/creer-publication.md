@@ -1,0 +1,29 @@
+# Créer une publication
+
+> Guide de la future interface NodeFriends, d’après les maquettes validées.
+
+## Préparer ton post
+
+1. Depuis le fil, ouvre **Créer une publication**.
+2. Saisis ton texte. Tu peux publier du texte seul, sans ajouter de média.
+3. Vérifie le sélecteur de visibilité près de ton nom. Par exemple, **Amis** indique que tu destines le post à tes amis. Tu peux choisir l’audience de chaque publication avant de l’envoyer.
+
+## Ajouter des médias
+
+Sous **Médias**, sélectionne le format qui convient à ce que tu partages :
+
+| Choix | Quand l’utiliser |
+| --- | --- |
+| **Photo** | Pour une image ou plusieurs photos à parcourir dans un carrousel. |
+| **Musique** | Pour un morceau ou un autre contenu audio. |
+| **Vidéo** | Pour partager une vidéo dans une publication. |
+| **Short** | Pour une vidéo au format vertical destinée au lecteur **Shorts**. |
+
+Ajoute tes médias et vérifie leur aperçu. Pour un carrousel, mets les images dans l’ordre où elles doivent apparaître : sur ordinateur, glisse les vignettes ; sur mobile, utilise **Réorganiser les médias**. La croix sur une vignette retire ce média du brouillon.
+
+## Publier ou reprendre plus tard
+
+- Sélectionne **Publier** une fois le texte, les médias et l’audience vérifiés.
+- Si ton post n’est pas prêt, choisis **Enregistrer le brouillon**. Enregistrer un brouillon ne publie pas son contenu.
+
+Voir aussi : [Interagir avec une publication](interagir-publication.md) · [Sommaire du guide](README.md)
