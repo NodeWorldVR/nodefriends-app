@@ -1,6 +1,6 @@
 # Scénarios de recette transversaux
 
-[Sommaire produit](README.md) · [MVP proposé](mvp.md)
+[Sommaire produit](README.md) · [MVP proposé](mvp.md) · [Dossier qualité](../qualite/README.md) · [Scénarios E2E](../qualite/e2e/README.md)
 
 **Statut :** scénarios à exécuter quand le produit existera. Les règles proposées ne deviennent testables comme exigences fermes qu’après arbitrage. Aucun test applicatif n’a été exécuté.
 

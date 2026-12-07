@@ -15,6 +15,7 @@ NodeFriends est le nom de travail d’un réseau social libre et open source pou
 - [Décisions d’architecture (ADR)](docs/adrs/README.md)
 - [Guide utilisateur](docs/user-guide/README.md)
 - [22 maquettes validées](docs/maquettes/README.md)
+- [Exigences et tests](docs/qualite/README.md)
 
 ## Lire le projet
 

@@ -8,6 +8,7 @@
 | [Fonctionnalités](fonctionnalites/README.md) | 42 fiches reliées aux specs, aux maquettes et aux tâches. |
 | [Tâches](taches/README.md) | 126 tâches et 13 fiches de décision : 13 validées. |
 | [Spécifications fonctionnelles](specs/README.md) | 42 fiches, distinguant maquettes confirmées, règles proposées et arbitrages. |
+| [Exigences et tests](qualite/README.md) | Traçabilité, stratégies, cas de test et scénarios E2E (non exécutés). |
 | [ADR](adrs/README.md) | Décisions confirmées, chacune accompagnée d’un diagramme Mermaid. |
 | [Guide utilisateur](user-guide/README.md) | Fiches en français, centrées sur les usages prévus et les repères d’écran. |
 | [Maquettes](maquettes/README.md) | Les 22 visuels validés, référencés depuis les spécifications. |
