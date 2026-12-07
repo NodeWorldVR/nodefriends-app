@@ -2,7 +2,7 @@
 
 - **Fonctionnalité :** [F-15 · Paramètres : Intelligence artificielle locale](../fonctionnalites/f-15-parametres-ia-locale.md)
 - **Type :** Cadrage et réalisation
-- **Lot indicatif :** Lot à arbitrer
+- **Lot indicatif :** Après le lancement, quand l’affinage local est prêt dans les trois modes
 - **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-15 · Paramètres : Intelligence artificielle locale](../specs/spec-15-parametres-ia-locale.md) · [Sommaire des tâches](README.md)
 
@@ -31,6 +31,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-15.1** — En compatible, l’accordéon démarre fermé ; en indisponible, il démarre ouvert et le bouton n’est pas actionnable.
 
 - [ ] **Recette de l’arbitrage** — Sans opt-in, vérifier qu’aucun affinage par IA n’est déclenché.
+
+- [ ] **Recette de l’arbitrage** — Au lancement, « Intelligence artificielle » n’apparaît pas dans Paramètres et aucun téléchargement de modèle n’est proposé. Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
 
 ## Livrable attendu
 

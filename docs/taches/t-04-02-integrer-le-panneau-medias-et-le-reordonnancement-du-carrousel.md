@@ -27,6 +27,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-04.2** — Le post reprend la visibilité choisie et l’ordre des photos présenté avant publication.
 
+- [ ] **Recette de l’arbitrage** — Vérifier l’ajout de 10 photos JPEG, PNG ou WebP, jusqu’à 10 Mo chacune, et le refus d’une 11e photo ou d’une photo au-delà de 10 Mo. Renvoyer aux [formats et limites média](../adrs/adr-020-medias-du-mvp.md).
+
 ## Livrable attendu
 
 Le comportement ciblé est observable sur les surfaces concernées ; les variantes non approuvées restent hors du livrable.

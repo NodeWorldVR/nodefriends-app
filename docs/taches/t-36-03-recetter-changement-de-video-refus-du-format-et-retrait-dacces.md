@@ -38,6 +38,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **Recette de l’arbitrage** — Quand un Short devient inaccessible, les actions et médias privés de la vidéo ne restent pas consultables.
 
+- [ ] **CA-36.6** — Accepter un MP4 vertical 9:16 aux limites de 90 s et 150 Mo ; tester séparément un dépassement de durée, de poids, un MP4 hors 9:16 et un fichier non MP4.
+
 ## Livrable attendu
 
 Consigner les scénarios exécutés, les résultats observés et tout écart ; ne pas fermer une exigence proposée sans validation du comportement.

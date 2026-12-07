@@ -1,6 +1,6 @@
 # F-36 — Shorts : lecture, éligibilité et retour
 
-- **Lot indicatif :** Shorts au MVP ; éligibilité à préciser
+- **Lot indicatif :** Shorts au MVP ; critères média validés
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-36 · Shorts : lecture, éligibilité et retour](../specs/spec-36-shorts-lecture-et-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -18,7 +18,7 @@ Membre connecté ; auteur d’un média ; lecteur autorisé.
 - **EF-36.2** — **Confirmé.** Le compositeur affiche l’option « Short » séparément de « Vidéo ».
 - **EF-36.3** — **Proposition MVP.** Prévoir une sortie visible et une commande alternative au geste vertical. Quand le lecteur change de vidéo ou quitte la vue, seul le contenu au premier plan peut jouer.
 - **EF-36.4** — **Proposition MVP.** Un fichier non accepté comme Short ne devient pas automatiquement un post vidéo. L’auteur peut ajuster son choix sans confondre échec et réussite.
-- **EF-36.5** — **Bloqué par arbitrage.** Critères de durée et de cadrage ; formats acceptés ; lecture automatique, son initial, sous-titres et reprise après interruption.
+- **EF-36.5** — **Confirmé.** Admettre un Short MP4 vertical 9:16, de 90 s et 150 Mo maximum.
 
 > **Arbitrages produit validés.** Shorts fait partie des quatre formats validés au MVP, avec lecteur vertical. Même univers de sources que Classique/Galerie et mêmes contrôles de droits, sous réserve d’éligibilité au format.
 
@@ -41,7 +41,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-05](../taches/t-00-05-faire-valider-a-05-quel-perimetre-media-pour-le-premier-lancement.md)
 
-- Limites d’éligibilité, vidéo hors format, audio et sous-titres, visibilité des interactions.
+- Codecs, transcodage, traitement des fichiers hors format, audio et sous-titres, visibilité des interactions.
 - Retour à l’onglet/position précédente et commandes accessibles.
 
 ## Validation de la fonctionnalité

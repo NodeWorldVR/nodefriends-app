@@ -14,9 +14,9 @@ Valider les règles d’éligibilité d’un Short.
 
 - **EF-36.2** — **Confirmé.** Le compositeur affiche l’option « Short » séparément de « Vidéo ».
 - **EF-36.4** — **Proposition MVP.** Un fichier non accepté comme Short ne devient pas automatiquement un post vidéo. L’auteur peut ajuster son choix sans confondre échec et réussite.
-- **EF-36.5** — **Bloqué par arbitrage.** Limites de durée, détails de cadrage et formats acceptés ; lecture automatique, son initial, sous-titres et reprise après interruption.
+- **EF-36.5** — **Confirmé.** Admettre un Short MP4 vertical 9:16, de 90 s et 150 Mo maximum.
 
-- Décision appliquée : Les Shorts verticaux sont confirmés au MVP avec leur lecteur distinct ; la durée, la taille et la matrice conteneurs/codecs restent à valider.
+- Décision appliquée : Les Shorts verticaux sont confirmés au MVP avec leur lecteur distinct ; MP4 vertical 9:16, 90 s et 150 Mo maximum. Les codecs et le traitement des fichiers incompatibles restent ouverts.
 
 ## Dépendances et décisions
 
@@ -32,7 +32,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
 
-- [ ] **Recette de l’arbitrage** — Vérifier le parcours Short vertical distinct de la vidéo classique ; ne tester les seuils chiffrés qu’après décision.
+- [ ] **Recette de l’arbitrage** — Accepter un MP4 vertical 9:16 aux limites de 90 s et 150 Mo ; tester séparément un dépassement de durée, de poids, un MP4 hors 9:16 et un fichier non MP4.
 
 ## Livrable attendu
 

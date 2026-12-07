@@ -1,6 +1,6 @@
 # F-23 — Médias et accessibilité
 
-- **Lot indicatif :** Quatre formats au MVP ; limites à arbitrer
+- **Lot indicatif :** Quatre familles au MVP, avec formats et limites validés
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-23 · Médias et accessibilité](../specs/spec-23-medias-et-accessibilite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -21,7 +21,7 @@ Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ;
 - **EF-23.5** — Proposition MVP.** Offrir une description textuelle pour les images significatives ; nommer les commandes du carrousel et du lecteur, et fournir un contrôle de pause/reprise lisible au clavier et au toucher.
 - **EF-23.6** — Après MVP.** Étudier la création et l’édition de sous-titres ou transcriptions automatiques séparément, sans promettre de service distant.
 
-> **Arbitrage produit validé.** Les quatre formats de partage sont au MVP : photo, musique, vidéo classique, Short. Tailles, durées, volumes, conteneurs et codecs restent à fixer ; ne pas présenter une proposition chiffrée comme une limite validée.
+> **Arbitrage produit validé.** Les quatre formats de partage sont au MVP : photo, musique, vidéo classique, Short. Jusqu’à 10 photos de 10 Mo chacune (JPEG/PNG/WebP), musique 10 min / 50 Mo (MP3/M4A), vidéo classique 5 min / 250 Mo (MP4), Short 90 s / 150 Mo (MP4 vertical 9:16).
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -42,7 +42,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-05](../taches/t-00-05-faire-valider-a-05-quel-perimetre-media-pour-le-premier-lancement.md)
 
-- Bloqué par arbitrage : conteneurs/codecs, tailles, durées, nombre de fichiers, combinaison de formats, éligibilité Shorts, sous-titres importés et description d’image.
+- Codecs, transcodage, combinaisons de médias, traitement des fichiers incompatibles, sous-titres importés et description d’image restent ouverts.
 
 ## Validation de la fonctionnalité
 
@@ -54,7 +54,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Recette des arbitrages validés (complément de cette vue) :**
 
-- [ ] Les parcours de partage Photo, Musique, Vidéo classique et Short sont présents au MVP ; les tests chiffrés attendent les limites validées.
+- [ ] Tester chaque format admis, puis un format non admis par famille ; accepter exactement les plafonds et refuser leur dépassement. Vérifier 10 photos par publication puis 11, le poids par photo, les plafonds de poids et de durée séparément, et le ratio 9:16 des Shorts.
 
 ## Maquettes et références
 

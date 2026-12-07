@@ -24,7 +24,7 @@ Une fiche par capacité documentée dans les 42 spécifications. Les règles mé
 | [F-12 · Paramètres : Confidentialité](f-12-parametres-confidentialite.md) | Socle bêta |
 | [F-13 · Paramètres : Notifications](f-13-parametres-notifications.md) | MVP public proposé puis extensions |
 | [F-14 · Paramètres : Apparence](f-14-parametres-apparence.md) | MVP public proposé |
-| [F-15 · Paramètres : Intelligence artificielle locale](f-15-parametres-ia-locale.md) | Affinage local facultatif ; calendrier du réglage à arbitrer |
+| [F-15 · Paramètres : Intelligence artificielle locale](f-15-parametres-ia-locale.md) | Après le lancement ; réglage disponible une fois l’affinage local prêt dans les trois modes |
 
 ## Identité, profils et contrôle des accès
 
@@ -42,7 +42,7 @@ Une fiche par capacité documentée dans les 42 spécifications. Les règles mé
 | Fonctionnalité | Lot indicatif |
 | --- | --- |
 | [F-22 · Brouillons et cycle de publication](f-22-brouillons-et-cycle-publication.md) | Socle bêta |
-| [F-23 · Médias et accessibilité](f-23-medias-et-accessibilite.md) | Quatre formats au MVP ; limites à arbitrer |
+| [F-23 · Médias et accessibilité](f-23-medias-et-accessibilite.md) | Quatre familles au MVP, avec formats et limites validés |
 | [F-24 · Recherche et découverte](f-24-recherche-et-decouverte.md) | MVP public proposé |
 | [F-25 · Enregistrés et partage](f-25-enregistres-et-partage.md) | MVP public proposé |
 | [F-26 · Groupes, adhésion et rôles](f-26-groupes-adhesion-et-roles.md) | Groupes ouverts et privés au MVP |
@@ -65,10 +65,10 @@ Une fiche par capacité documentée dans les 42 spécifications. Les règles mé
 | --- | --- |
 | [F-34 · Vies des commentaires et des réactions](f-34-commentaires-et-reactions.md) | Socle bêta puis extensions |
 | [F-35 · Composition du fil et cohérence des vues](f-35-composition-du-fil.md) | MVP chronologique ; recommandation ultérieure |
-| [F-36 · Shorts : lecture, éligibilité et retour](f-36-shorts-lecture-et-publication.md) | Shorts au MVP ; éligibilité à préciser |
+| [F-36 · Shorts : lecture, éligibilité et retour](f-36-shorts-lecture-et-publication.md) | Shorts au MVP ; critères média validés |
 | [F-37 · Première utilisation et démarrage à vide](f-37-parcours-de-demarrage.md) | Socle bêta sur invitation |
 | [F-38 · Rôles, exploitation et suivi des actions sensibles](f-38-roles-et-exploitation.md) | Socle de confiance avant ouverture |
 | [F-39 · Liens directs, états d’accès et navigation](f-39-liens-et-perte-acces.md) | Socle bêta ; lecture Public hors session validée |
 | [F-40 · Découverte sociale et mentions](f-40-decouverte-sociale-et-mentions.md) | MVP pour la découverte ; extensions non retenues par défaut |
-| [F-41 · IA locale : disponibilité, choix et indisponibilité](f-41-ia-locale-cycle-et-garde-fous.md) | Affinage local facultatif ; calendrier du réglage à arbitrer |
+| [F-41 · IA locale : disponibilité, choix et indisponibilité](f-41-ia-locale-cycle-et-garde-fous.md) | Après le lancement ; réglage disponible une fois l’affinage local prêt dans les trois modes |
 | [F-42 · Édition, retrait et changements d’audience](f-42-edition-et-retrait-publication.md) | MVP public proposé |

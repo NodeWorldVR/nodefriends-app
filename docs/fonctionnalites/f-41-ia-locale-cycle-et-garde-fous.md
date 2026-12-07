@@ -1,6 +1,6 @@
 # F-41 — IA locale : disponibilité, choix et indisponibilité
 
-- **Lot indicatif :** Affinage local facultatif ; calendrier du réglage à arbitrer
+- **Lot indicatif :** Après le lancement ; réglage disponible une fois l’affinage local prêt dans les trois modes
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-41 · IA locale : disponibilité, choix et indisponibilité](../specs/spec-41-ia-locale-cycle-et-garde-fous.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -17,9 +17,9 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 - **EF-41.1** — **Confirmé.** L’IA éventuelle fonctionne exclusivement en local via l’API Prompt de Chrome, sans bascule cloud. Le reste du réseau doit rester utilisable.
 - **EF-41.2** — **Confirmé.** « Conditions de compatibilité » se trouve sous « Télécharger le modèle », fermé par défaut si compatible, ouvert sinon ; aucun badge de compatibilité.
 - **EF-41.3** — **Proposition pour le lot IA.** Distinguer modèle à télécharger, téléchargement ou préparation en cours, modèle prêt et échec. Aucun téléchargement à la simple ouverture du réglage.
-- **EF-41.4** — **Confirmé sur l’usage.** Activer facultativement l’IA locale pour affiner la mise en avant dans les trois modes ; calendrier du réglage, entrées et conservation à arbitrer.
+- **EF-41.4** — **Confirmé.** Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts. L’activation est facultative ; entrées et conservation à arbitrer.
 
-> **Arbitrage produit validé.** Opt-in dans Paramètres ; navigateur compatible et IA locale disponible : affinage facultatif de la mise en avant dans **Classique, Galerie et Shorts**, sans mode séparé, masquage ni repli cloud. Le fil reste chronologique au lancement et utilisable sans modèle.
+> **Arbitrage produit validé.** Opt-in dans Paramètres ; navigateur compatible et IA locale disponible : affinage facultatif de la mise en avant dans **Classique, Galerie et Shorts**, sans mode séparé, masquage ni repli cloud. Le lancement chronologique ne montre ni réglage ni téléchargement IA ; le fil reste utilisable sans modèle par la suite.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 

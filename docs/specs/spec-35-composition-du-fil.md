@@ -19,6 +19,8 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 - **EF-35.5** — **Confirmé.** Après collecte de données suffisantes, prévoir une mise en avant selon les contenus déjà regardés et les centres d’intérêt. Aucun post précédemment éligible ne disparaît à cause de cette mise en avant.
 - **EF-35.6** — **Confirmé.** L’opt-in du réglage IA, lorsqu’il est disponible, affine localement cette même mise en avant dans Classique, Galerie et Shorts, sans mode distinct ni repli cloud. L’IA ne filtre pas les contenus, ne change pas les droits et n’est pas nécessaire au fil.
 
+Le réglage IA n’apparaît pas au lancement. Il apparaît quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
+
 ## Parcours principaux
 
 1. Ouvrir Classique, Galerie et Shorts : comparer les sources autorisées, les formats éligibles et l’ordre du plus récent au plus ancien au lancement.
@@ -47,7 +49,7 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 ## Points à valider
 
 - Seuil/durée nécessaires, signaux, présentation exacte de la mise en avant et éventuelles préférences ; aucun déploiement de recommandation au lancement.
-- Rafraîchissement et reprise, tuile représentative des carrousels, éventuelle représentation d’un Short dans Classique ou Galerie et calendrier du réglage IA.
+- Rafraîchissement et reprise, tuile représentative des carrousels, éventuelle représentation d’un Short dans Classique ou Galerie.
 
 
 ## Références

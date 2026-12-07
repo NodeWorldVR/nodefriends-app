@@ -4,7 +4,7 @@
 
 L’intelligence artificielle est **facultative**. Quand elle est utilisée, Chrome exécute son modèle intégré **Gemini Nano** sur ton appareil. Aucun service d’IA distant ne prend le relais. Tu peux utiliser NodeFriends sans télécharger le modèle.
 
-Au lancement, le fil reste chronologique. Lorsque la mise en avant sera disponible, l’IA locale pourra en affiner l’ordre dans **Classique**, **Galerie** et **Shorts**, si tu l’actives et que ton navigateur est compatible. Elle ne masque pas les autres contenus. La date d’apparition du réglage n’est pas fixée.
+Au lancement, le fil reste chronologique. Lorsque la mise en avant sera disponible, l’IA locale pourra en affiner l’ordre dans **Classique**, **Galerie** et **Shorts**, si tu l’actives et que ton navigateur est compatible. Elle ne masque pas les autres contenus. Tu ne verras pas ce réglage au lancement. Il apparaîtra quand l’affinage local sera prêt dans les trois modes.
 
 ## Télécharger le modèle
 

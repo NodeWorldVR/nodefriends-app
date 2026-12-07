@@ -14,6 +14,15 @@ Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ;
 - **EF-23.5 — Proposition MVP.** Offrir une description textuelle pour les images significatives ; nommer les commandes du carrousel et du lecteur, et fournir un contrôle de pause/reprise lisible au clavier et au toucher.
 - **EF-23.6 — Après MVP.** Étudier la création et l’édition de sous-titres ou transcriptions automatiques séparément, sans promettre de service distant.
 
+- **EF-23.7 — Confirmé.** Les formats et limites applicables à l’ajout au MVP sont les suivants. Les plafonds sont inclusifs et les contraintes se cumulent.
+
+| Média | Formats admis | Limites au MVP |
+| --- | --- | --- |
+| Photo | JPEG, PNG, WebP | Jusqu’à 10 photos par publication ; 10 Mo par photo |
+| Musique | MP3, M4A | 10 min et 50 Mo par fichier |
+| Vidéo classique | MP4 | 5 min et 250 Mo par fichier |
+| Short | MP4 | 90 s et 150 Mo par fichier ; format vertical 9:16 |
+
 ## Parcours principaux
 1. Sélectionner le format, ajouter les fichiers, vérifier les vignettes.
 2. Retirer un fichier ou déplacer une vignette ; vérifier le nouvel ordre avant publication.
@@ -34,11 +43,13 @@ Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ;
 - **CA-23.3 (EF-23.3)** Étant donné un média refusé et un média valide, quand l’auteur corrige, alors seul l’élément refusé est à remplacer ou retirer.
 - **CA-23.4 (EF-23.4)** Étant donné la navigation au clavier, quand l’auteur déplace la dernière vignette en tête, alors l’ordre visible et annoncé correspondent.
 - **CA-23.5 (EF-23.5)** Étant donné un lecteur d’écran, quand un lecteur ou un carrousel reçoit le focus, alors la fonction des commandes et, pour le carrousel, la position sont compréhensibles.
-- [ ] **CA-23.6** — Étant donné le compositeur du MVP, quand l’auteur ouvre « Médias », alors les quatre familles sont disponibles ; les fichiers de recette seront fixés une fois leurs formats et limites validés.
+- [ ] **CA-23.6** — Étant donné le compositeur du MVP, quand l’auteur ouvre « Médias », alors les quatre familles sont disponibles ; les règles d’admission correspondent aux formats et limites validés.
+
+- [ ] **CA-23.7 (EF-23.7)** — Tester chaque format admis, puis un format non admis par famille ; accepter exactement les plafonds et refuser leur dépassement. Vérifier 10 photos par publication puis 11, le poids par photo, les plafonds de poids et de durée séparément, et le ratio 9:16 des Shorts.
 
 ## Points à valider
 
-**Bloqué par arbitrage :** conteneurs, codecs, extensions, tailles, durées, nombre de fichiers, combinaison de formats, critères détaillés d’éligibilité Shorts, sous-titres déjà existants et libellé de la description d’image. Aucun plafond chiffré n’a été adopté.
+Codecs, transcodage, combinaisons de médias, traitement des fichiers incompatibles, sous-titres importés et libellé de la description d’image.
 
 
 ## Références

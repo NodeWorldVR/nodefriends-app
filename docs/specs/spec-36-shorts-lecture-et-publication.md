@@ -16,7 +16,7 @@ Membre connecté ; auteur d’un média ; lecteur autorisé.
 - **EF-36.2** — **Confirmé.** « Short » est une famille de publication du MVP, distincte de « Vidéo » dans le compositeur.
 - **EF-36.3** — **Proposition MVP.** Prévoir une sortie visible et une commande alternative au geste vertical. Quand le lecteur change de vidéo ou quitte la vue, seul le contenu au premier plan peut jouer.
 - **EF-36.4** — **Proposition MVP.** Un fichier non accepté comme Short ne devient pas automatiquement un post vidéo. L’auteur peut ajuster son choix sans confondre échec et réussite.
-- **EF-36.5** — **Bloqué par arbitrage.** Critères de durée et de cadrage ; formats acceptés ; lecture automatique, son initial, sous-titres et reprise après interruption.
+- **EF-36.5** — **Confirmé.** Admettre un Short MP4 vertical 9:16, de 90 s et 150 Mo maximum.
 
 ## Parcours principaux
 
@@ -38,9 +38,11 @@ Membre connecté ; auteur d’un média ; lecteur autorisé.
 - [ ] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
 - [ ] **CA-36.5** — Étant donné une vidéo devenue inaccessible, quand le membre revient dessus dans le lecteur, alors le média n’est plus lisible (proposition).
 
+- [ ] **CA-36.6 (EF-36.5)** — Accepter un MP4 vertical 9:16 aux limites de 90 s et 150 Mo ; tester séparément un dépassement de durée, de poids, un MP4 hors 9:16 et un fichier non MP4.
+
 ## Points à valider
 
-- Conteneurs/codecs, cadrage exact, limites de durée, de taille et autres conditions d’éligibilité ; audio, lecture automatique, sous-titres et place des interactions.
+- Codecs, transcodage, traitement des fichiers incompatibles, audio, lecture automatique, sous-titres, reprise après interruption et place des interactions.
 - Retour à l’onglet précédent ou à une position mémorisée ; geste clavier et alternatives accessibles.
 
 

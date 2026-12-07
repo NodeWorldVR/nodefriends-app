@@ -9,13 +9,17 @@ Nicolas a demandé un réglage « Intelligence artificielle » dédié uniquemen
 
 ## Décision
 
+Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
+
 Utiliser la Prompt API de Chrome pour l’IA locale, sans traitement de secours côté serveur. Placer l’accordéon « Conditions de compatibilité » sous « Télécharger le modèle ». Le garder fermé par défaut si la fonction est disponible sur l’appareil, et ouvert par défaut si elle ne l’est pas. Dans le cas non compatible, le bouton est désactivé et l’utilisateur peut lire les contraintes. Dans aucun cas ne montrer de badge de compatibilité.
 
 ## Diagramme
 
 ```mermaid
 flowchart TD
-  A["Intelligence artificielle"] --> B{"Fonction locale compatible"}
+  S{"Affinage local prêt dans les trois modes"} -->|Non| H["Pas de réglage IA"]
+  S -->|Oui| A["Intelligence artificielle"]
+  A --> B{"Fonction locale compatible"}
   B -->|Oui| C["Téléchargement proposé si nécessaire"]
   C --> D["Conditions fermées par défaut"]
   B -->|Non| E["Téléchargement indisponible"]
@@ -32,7 +36,7 @@ Sur un appareil compatible, vérifier que les conditions restent accessibles sou
 
 ## Points ouverts
 
-Le premier usage est désormais précisé dans l’[ADR-016](adr-016-fil-et-recommandations.md). Le moment d’apparition du réglage et les libellés pendant le téléchargement ou après une erreur restent ouverts.
+Le premier usage est désormais précisé dans l’[ADR-016](adr-016-fil-et-recommandations.md). Les libellés pendant le téléchargement ou après une erreur restent ouverts.
 
 ## Références
 

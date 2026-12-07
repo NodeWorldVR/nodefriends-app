@@ -13,7 +13,7 @@ Permettre de préparer, conserver en brouillon ou publier un post avec ou sans m
 ## Exigences fonctionnelles
 
 - **EF-04.1** — Le formulaire affiche l’auteur, un champ de texte et un choix de visibilité. Pour un nouveau post, **Amis** est présélectionné ; l’auteur peut choisir notamment **Public** avant publication.
-- **EF-04.2** — Les quatre familles Photo, Musique, Vidéo classique et Short sont au MVP sous « Médias ». La maquette montre un carrousel photo : ajouter, retirer et réorganiser les éléments.
+- **EF-04.2** — Les quatre familles Photo, Musique, Vidéo classique et Short sont au MVP sous « Médias », selon les [formats et limites validés](../adrs/adr-020-medias-du-mvp.md). La maquette montre un carrousel photo : ajouter, retirer et réorganiser les éléments.
 - **EF-04.3** — « Publier » et « Enregistrer le brouillon » sont deux actions séparées. Un brouillon n’est pas une publication visible par son audience.
 
 ## Parcours principaux
@@ -35,7 +35,7 @@ Permettre de préparer, conserver en brouillon ou publier un post avec ou sans m
 
 ## Points à valider
 
-- Formats, limites, combinaisons de médias, règles d’éligibilité Shorts, durée de conservation et point d’accès aux brouillons.
+- Combinaisons de médias, encodages, traitement des fichiers incompatibles, durée de conservation et point d’accès aux brouillons.
 
 ## Références
 

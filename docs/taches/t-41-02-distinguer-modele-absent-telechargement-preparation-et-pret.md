@@ -2,7 +2,7 @@
 
 - **Fonctionnalité :** [F-41 · IA locale : disponibilité, choix et indisponibilité](../fonctionnalites/f-41-ia-locale-cycle-et-garde-fous.md)
 - **Type :** Réalisation / intégration
-- **Lot indicatif :** Calendrier d’affichage à arbitrer ; usage local confirmé
+- **Lot indicatif :** Après le lancement, quand l’affinage local est prêt dans les trois modes
 - **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-41 · IA locale : disponibilité, choix et indisponibilité](../specs/spec-41-ia-locale-cycle-et-garde-fous.md) · [Sommaire des tâches](README.md)
 

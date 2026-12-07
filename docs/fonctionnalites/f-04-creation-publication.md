@@ -18,7 +18,7 @@ Permettre de préparer, conserver en brouillon ou publier un post avec ou sans m
 - **EF-04.2** — Sous « Médias », proposer Photo, Musique, Vidéo et Short. La maquette validée montre un carrousel photo : ajouter, retirer et réorganiser les éléments.
 - **EF-04.3** — « Publier » et « Enregistrer le brouillon » sont deux actions séparées. Un brouillon n’est pas une publication visible par son audience.
 
-> **Arbitrages produit validés.** Le compositeur présélectionne **Amis** sur un nouveau post ; l’auteur peut changer l’audience avant publication. Photo, Musique, Vidéo classique et Short sont au MVP, sans plafonds chiffrés validés.
+> **Arbitrages produit validés.** Le compositeur présélectionne **Amis** sur un nouveau post ; l’auteur peut changer l’audience avant publication. Photo, Musique, Vidéo classique et Short sont au MVP, avec les [formats et limites validés](../adrs/adr-020-medias-du-mvp.md).
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -40,7 +40,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-02](../taches/t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md), [A-05](../taches/t-00-05-faire-valider-a-05-quel-perimetre-media-pour-le-premier-lancement.md), [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
-- Plafonds, conteneurs/codecs, combinaisons de médias, éligibilité détaillée Shorts, durée de conservation et point d’accès aux brouillons.
+- Codecs, transcodage, combinaisons de médias, gestion des fichiers incompatibles, durée de conservation et point d’accès aux brouillons.
 
 ## Validation de la fonctionnalité
 

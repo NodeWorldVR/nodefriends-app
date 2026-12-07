@@ -1,6 +1,6 @@
 # ADR-020 · Photos, musique, vidéos et Shorts au MVP
 
-- **Statut :** Périmètre validé ; formats techniques et plafonds à préciser
+- **Statut :** Validé pour le MVP
 - **Date :** 2026-12-07
 
 ## Contexte
@@ -11,28 +11,37 @@ Médias est la rubrique commune des publications. Le produit distingue la vidéo
 
 Les **photos, la musique, les vidéos classiques et les Shorts** sont dans le périmètre du MVP. Les Shorts gardent le défilement vertical et un seul contenu au premier plan. Les fichiers restent dans le stockage compatible S3 prévu par l’ADR-014, avec les droits de la publication correspondante.
 
+Limites inclusives, toutes applicables au média concerné :
+
+| Média | Formats admis | Limites au MVP |
+| --- | --- | --- |
+| Photo | JPEG, PNG, WebP | Jusqu’à 10 photos par publication ; 10 Mo par photo |
+| Musique | MP3, M4A | 10 min et 50 Mo par fichier |
+| Vidéo classique | MP4 | 5 min et 250 Mo par fichier |
+| Short | MP4 | 90 s et 150 Mo par fichier ; format vertical 9:16 |
+
 ## Diagramme
 
 ```mermaid
 flowchart LR
   P["Composer une publication"] --> M["Médias au MVP"]
-  M --> PH["Photos et carrousels"]
-  M --> MU["Musique"]
-  M --> VI["Vidéo classique"]
-  M --> SH["Short vertical"]
+  M --> PH["JPEG, PNG, WebP · 10 photos max · 10 Mo chacune"]
+  M --> MU["MP3, M4A · 10 min · 50 Mo"]
+  M --> VI["MP4 · 5 min · 250 Mo"]
+  M --> SH["MP4 vertical 9:16 · 90 s · 150 Mo"]
 ```
 
 ## Alternatives étudiées
 
-Reporter la musique, les vidéos et les Shorts après le MVP a été écarté. Les chiffres et formats proposés pendant l’arbitrage ne sont pas validés.
+Reporter la musique, les vidéos et les Shorts après le MVP a été écarté. La variante plus souple retenue autorise notamment jusqu’à 10 photos et des vidéos classiques jusqu’à 5 min.
 
 ## Conséquences et validation
 
-Préparer au moins un scénario par famille média et vérifier le rendu, la navigation et la portée des droits. Ajouter des scénarios de rejet quand les limites auront été décidées ; aucun plafond n’est implémentable en tant que règle validée à partir de cet ADR.
+Préparer au moins un scénario par famille média et vérifier le rendu, la navigation et la portée des droits. Tester chaque format admis, puis un format non admis par famille ; accepter exactement les plafonds et refuser leur dépassement. Vérifier 10 photos par publication puis 11, le poids par photo, les plafonds de poids et de durée séparément, et le ratio 9:16 des Shorts.
 
 ## Points ouverts
 
-Poids, durées, nombre maximal de médias, formats/encodages admis, ratio exact et rendu des vidéos qui ne correspondent pas au format Short, traitement et sous-titres.
+Codecs, transcodage, combinaisons de médias, traitement des fichiers incompatibles et sous-titres.
 
 ## Références
 

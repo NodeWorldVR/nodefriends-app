@@ -1,6 +1,6 @@
 # F-15 — Paramètres : Intelligence artificielle locale
 
-- **Lot indicatif :** Affinage local facultatif ; calendrier du réglage à arbitrer
+- **Lot indicatif :** Après le lancement ; réglage disponible une fois l’affinage local prêt dans les trois modes
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-15 · Paramètres : Intelligence artificielle locale](../specs/spec-15-parametres-ia-locale.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -19,7 +19,7 @@ Informer sur la disponibilité de l’IA locale et permettre le téléchargement
 - **EF-15.3** — Sur navigateur/appareil indisponible, montrer une explication et désactiver le téléchargement. Aucun badge « Compatible » ou « Non compatible ».
 - **EF-15.4** — Les conditions distinguent appareil, navigateur, espace libre et connexion initiale selon la [documentation Chrome](https://developer.chrome.com/docs/ai/prompt-api#review_the_hardware_requirements). Les 22 Go documentés représentent de l’espace libre, pas la taille du téléchargement.
 
-> **Arbitrage produit validé.** Quand l’usage IA sera disponible, l’opt-in depuis Paramètres l’active uniquement en local sur navigateur compatible pour affiner la mise en avant dans Classique, Galerie et Shorts. Aucun recours cloud, onglet dédié ni masquage de contenu ; fil chronologique au lancement.
+> **Arbitrage produit validé.** Une fois l’affinage local prêt dans les trois modes, le réglage apparaît. Ensuite, l’opt-in depuis Paramètres l’active uniquement en local sur navigateur compatible pour affiner la mise en avant dans Classique, Galerie et Shorts. Aucun recours cloud, onglet dédié ni masquage de contenu ; fil chronologique au lancement.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -39,7 +39,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-10](../taches/t-00-10-faire-valider-a-10-quel-premier-usage-de-lia-locale.md)
 
-- Date d’apparition du réglage et libellés des états intermédiaires ; entrées exactes d’affinage et scénarios de reprise.
+- Libellés des états intermédiaires ; entrées exactes d’affinage et scénarios de reprise.
 
 ## Validation de la fonctionnalité
 

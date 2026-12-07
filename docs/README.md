@@ -6,7 +6,7 @@
 | --- | --- |
 | [Cadrage produit](produit/README.md) | MVP proposé, arbitrages et recette transversale. |
 | [Fonctionnalités](fonctionnalites/README.md) | 42 fiches reliées aux specs, aux maquettes et aux tâches. |
-| [Tâches](taches/README.md) | 126 tâches et 13 fiches de décision : 11 validées et 2 partielles. |
+| [Tâches](taches/README.md) | 126 tâches et 13 fiches de décision : 13 validées. |
 | [Spécifications fonctionnelles](specs/README.md) | 42 fiches, distinguant maquettes confirmées, règles proposées et arbitrages. |
 | [ADR](adrs/README.md) | Décisions confirmées, chacune accompagnée d’un diagramme Mermaid. |
 | [Guide utilisateur](user-guide/README.md) | Fiches en français, centrées sur les usages prévus et les repères d’écran. |
@@ -16,9 +16,9 @@
 
 - **Confirmé :** réseau libre et open source, identité visuelle inspirée de NodeWorld VR, écrans d’inscription et de connexion existants comme référence, navigation responsive, trois modes du Fil d’actualité, IA uniquement locale via l’API Prompt de Chrome.
 - **Socle technique validé :** React Router v8 en Framework Mode avec SSR, TypeScript et Node.js dans un serveur applicatif unique, PostgreSQL avec Prisma, déploiement Docker portable et stockage compatible S3. Compte commun géré par NodeWorld VR, SSO par OIDC/Cognito à vérifier en staging, déconnexion limitée à NodeFriends. Voir les [ADR](adrs/README.md).
-- **Autres sujets ouverts, non bloquants pour cette livraison :** licence précise, hébergeur, fournisseur S3, formats et traitement des médias, fonctions alimentées par l’IA, écrans encore non maquettés. Ouvrir un ADR seulement après validation d’une décision ; utiliser les sections « Points à valider » pour les incertitudes fonctionnelles.
+- **Autres sujets ouverts, non bloquants pour cette livraison :** licence précise, hébergeur, fournisseur S3, encodages et traitement des médias, paramètres d’affinage local, écrans encore non maquettés. Ouvrir un ADR seulement après validation d’une décision ; utiliser les sections « Points à valider » pour les incertitudes fonctionnelles.
 
-- **Périmètre produit validé :** voir le [registre](produit/arbitrages.md) pour les 11 arbitrages examinés. Les limites média et la date d’apparition du réglage IA restent ouvertes ; mise en avant et IA ne sont pas un prérequis du lancement chronologique.
+- **Périmètre produit validé :** voir le [registre](produit/arbitrages.md) pour les 11 arbitrages examinés. Les formats et limites des médias du MVP sont validés. Le réglage IA est absent au lancement chronologique et apparaît quand l’affinage local est prêt dans les trois modes.
 
 ## Portée de cette version
 

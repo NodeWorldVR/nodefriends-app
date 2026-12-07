@@ -2,7 +2,7 @@
 
 - **Fonctionnalité :** [F-15 · Paramètres : Intelligence artificielle locale](../fonctionnalites/f-15-parametres-ia-locale.md)
 - **Type :** Recette
-- **Lot indicatif :** Lot à arbitrer
+- **Lot indicatif :** Après le lancement, quand l’affinage local est prêt dans les trois modes
 - **État :** À faire, dans le périmètre et le lot retenus
 - **Références :** [SPEC-15 · Paramètres : Intelligence artificielle locale](../specs/spec-15-parametres-ia-locale.md) · [Sommaire des tâches](README.md)
 
@@ -15,7 +15,7 @@ Recetter l’usage du réseau lorsque l’IA est inaccessible.
 - **EF-15.1** — IA locale uniquement via l’API Prompt de Chrome, sans traitement de secours dans le cloud. Le reste de NodeFriends reste utilisable sans modèle.
 - **EF-15.3** — Sur navigateur/appareil indisponible, montrer une explication et désactiver le téléchargement. Aucun badge « Compatible » ou « Non compatible ».
 
-- Décision appliquée : Recetter le fil chronologique au lancement ; l’affinage local éventuel ne devient jamais une précondition de navigation.
+- Décision appliquée : Recetter le fil chronologique au lancement sans réglage ni téléchargement IA ; l’affinage local ne devient jamais une précondition de navigation.
 
 ## Dépendances et décisions
 

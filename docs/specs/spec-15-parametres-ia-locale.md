@@ -16,7 +16,7 @@ Informer sur la disponibilité de l’IA locale et permettre le téléchargement
 - **EF-15.2** — Afficher « Télécharger le modèle » et, immédiatement dessous, l’accordéon « Conditions de compatibilité ». Fermé par défaut si compatible, ouvert par défaut sinon.
 - **EF-15.3** — Sur navigateur/appareil indisponible, montrer une explication et désactiver le téléchargement. Aucun badge « Compatible » ou « Non compatible ».
 - **EF-15.4** — Les conditions distinguent appareil, navigateur, espace libre et connexion initiale selon la [documentation Chrome](https://developer.chrome.com/docs/ai/prompt-api#review_the_hardware_requirements). Les 22 Go documentés représentent de l’espace libre, pas la taille du téléchargement.
-- **EF-15.5** — **Confirmé.** Lorsque la fonction est livrée, un opt-in dans Paramètres active seulement l’affinage local de la mise en avant dans Classique, Galerie et Shorts. Cela ne crée aucun mode dédié et ne retire aucun contenu autrement éligible. Au lancement le fil reste chronologique.
+- **EF-15.5** — **Confirmé.** Lorsque la fonction est livrée, un opt-in dans Paramètres active seulement l’affinage local de la mise en avant dans Classique, Galerie et Shorts. Cela ne crée aucun mode dédié et ne retire aucun contenu autrement éligible. Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
 ## Parcours principaux
 
@@ -33,9 +33,11 @@ Informer sur la disponibilité de l’IA locale et permettre le téléchargement
 - [ ] **CA-15.1** — En compatible, l’accordéon démarre fermé ; en indisponible, il démarre ouvert et le bouton n’est pas actionnable.
 - [ ] **CA-15.2** — Aucun badge de compatibilité, aucun fallback IA distant, aucun téléchargement sans action du membre.
 
+- [ ] **CA-15.3 (EF-15.5)** — Au lancement, « Intelligence artificielle » n’apparaît pas dans Paramètres et aucun téléchargement de modèle n’est proposé. Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
+
 ## Points à valider
 
-- Moment exact d’apparition du réglage, données utilisées par l’affinage, libellés des états intermédiaires et scénarios de reprise.
+- Données utilisées par l’affinage, libellés des états intermédiaires et scénarios de reprise.
 
 
 ## Références

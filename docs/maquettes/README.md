@@ -22,6 +22,8 @@ Les 22 visuels approuvés ci-dessous servent de référence graphique. Certains 
 16. [Paramètres Apparence](NodeFriends-parametres-apparence.webp)
 17. [Intelligence artificielle : compatible](NodeFriends-parametres-compatible-accordeon.webp)
 18. [Intelligence artificielle : indisponible](NodeFriends-parametres-non-compatible-final.webp)
+
+Ces deux maquettes IA s’appliquent après le lancement, une fois l’affinage local prêt dans les trois modes du Fil d’actualité. Elles ne décrivent pas le menu du MVP chronologique.
 19. [Créer une publication PC](NodeFriends-creer-une-publication-pc.webp)
 20. [Détail d’une publication PC](NodeFriends-detail-publication-pc.webp)
 21. [Créer une publication mobile](NodeFriends-creer-une-publication-mobile.webp)

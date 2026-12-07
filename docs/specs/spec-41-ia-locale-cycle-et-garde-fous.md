@@ -16,7 +16,7 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 - **EF-41.1** — **Confirmé.** L’IA éventuelle fonctionne exclusivement en local via l’API Prompt de Chrome, sans bascule cloud. Le reste du réseau doit rester utilisable.
 - **EF-41.2** — **Confirmé.** « Conditions de compatibilité » se trouve sous « Télécharger le modèle », fermé par défaut si compatible, ouvert sinon ; aucun badge de compatibilité.
 - **EF-41.3** — **Proposition pour le lot qui expose le réglage.** Distinguer modèle à télécharger, préparation, modèle prêt et échec. La simple ouverture du réglage ne déclenche pas le téléchargement.
-- **EF-41.4** — **Confirmé.** Un opt-in dans Paramètres active un affinage local et optionnel de la mise en avant dans Classique, Galerie et Shorts sur un navigateur compatible. Pas de mode séparé, masquage, contournement des droits ni bascule cloud. Le fil reste chronologique au lancement. La date d’apparition du réglage reste à arbitrer.
+- **EF-41.4** — **Confirmé.** Un opt-in dans Paramètres active un affinage local et optionnel de la mise en avant dans Classique, Galerie et Shorts sur un navigateur compatible. Pas de mode séparé, masquage, contournement des droits ni bascule cloud. Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
 ## Parcours principaux
 
@@ -39,10 +39,12 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 - [ ] **CA-41.5** — Étant donné un modèle en préparation, quand le téléchargement atteint sa fin mais que le modèle n’est pas prêt, alors l’interface ne prétend pas qu’il est déjà utilisable (proposition).
 - [ ] **CA-41.6** — Étant donné un lot où l’opt-in et la recommandation sont disponibles, quand un membre active l’affinage local sur un navigateur compatible, alors chacun des trois modes conserve ses contenus éligibles ; en désactivant le réglage, le fil reste utilisable sans affinage local.
 
+- [ ] **CA-41.7 (EF-41.4)** — Au lancement, « Intelligence artificielle » n’apparaît pas dans Paramètres et aucun téléchargement de modèle n’est proposé. Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
+
 ## Points à valider
 
-- À quel moment montrer le réglage ? Quels signaux utiliser, sur quelle durée et avec quels seuils de données suffisantes ? Quels résultats éventuels conserver ?
-- Libellés de disponibilité et reprise après échec ; aucun calendrier n’a été validé.
+- Quels signaux utiliser, sur quelle durée et avec quels seuils de données suffisantes ? Quels résultats éventuels conserver ?
+- Libellés de disponibilité et reprise après échec.
 
 
 ## Références

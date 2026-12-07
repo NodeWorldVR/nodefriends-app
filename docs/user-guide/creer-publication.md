@@ -19,6 +19,15 @@ Sous **Médias**, sélectionne le format qui convient à ce que tu partages :
 | **Vidéo** | Pour partager une vidéo dans une publication. |
 | **Short** | Pour une vidéo au format vertical destinée au lecteur **Shorts**. |
 
+### Formats et limites à respecter
+
+| Média | Formats admis | Limites au MVP |
+| --- | --- | --- |
+| Photo | JPEG, PNG, WebP | Jusqu’à 10 photos par publication ; 10 Mo par photo |
+| Musique | MP3, M4A | 10 min et 50 Mo par fichier |
+| Vidéo classique | MP4 | 5 min et 250 Mo par fichier |
+| Short | MP4 | 90 s et 150 Mo par fichier ; format vertical 9:16 |
+
 Ajoute tes médias et vérifie leur aperçu. Pour un carrousel, mets les images dans l’ordre où elles doivent apparaître : sur ordinateur, glisse les vignettes ; sur mobile, utilise **Réorganiser les médias**. La croix sur une vignette retire ce média du brouillon.
 
 ## Publier ou reprendre plus tard

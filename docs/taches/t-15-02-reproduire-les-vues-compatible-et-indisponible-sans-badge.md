@@ -2,7 +2,7 @@
 
 - **Fonctionnalité :** [F-15 · Paramètres : Intelligence artificielle locale](../fonctionnalites/f-15-parametres-ia-locale.md)
 - **Type :** Réalisation / intégration
-- **Lot indicatif :** Lot à arbitrer
+- **Lot indicatif :** Après le lancement, quand l’affinage local est prêt dans les trois modes
 - **État :** À faire, dans le périmètre et le lot retenus
 - **Références :** [SPEC-15 · Paramètres : Intelligence artificielle locale](../specs/spec-15-parametres-ia-locale.md) · [Sommaire des tâches](README.md)
 

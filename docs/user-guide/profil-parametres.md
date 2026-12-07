@@ -38,6 +38,6 @@ Choisis un thème **Clair**, **Sombre** ou **Système**. Ajuste la taille du tex
 
 ### Intelligence artificielle
 
-L’IA est facultative et fonctionne uniquement sur l’appareil, sans service d’IA distant. Consulte le [guide sur l’intelligence artificielle locale](intelligence-artificielle.md) pour comprendre son usage et la compatibilité lorsqu’elle sera proposée.
+Cette rubrique n’apparaît pas au lancement. Elle sera proposée quand l’affinage local du fil sera prêt dans Classique, Galerie et Shorts. L’IA est facultative et fonctionne uniquement sur l’appareil, sans service d’IA distant. Consulte le [guide sur l’intelligence artificielle locale](intelligence-artificielle.md) pour comprendre son usage et la compatibilité lorsqu’elle sera proposée.
 
 [Sommaire du guide](README.md)
