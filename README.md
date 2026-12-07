@@ -2,7 +2,7 @@
 
 > [POC] Réseau social flat associé à nodeworld
 
-NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Ce dépôt est le **socle documentaire de l’implémentation** : il ne contient pas encore d’application exécutable. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
+NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est à réaliser et recetter séparément en staging. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
 
 ## Sommaire
 
@@ -17,18 +17,31 @@ NodeFriends est le nom de travail d’un réseau social libre et open source pou
 - [22 maquettes validées](docs/maquettes/README.md)
 - [Exigences et tests](docs/qualite/README.md)
 
+## Lancer le premier lot en local
+
+Avec Node.js 24 LTS et npm :
+
+```sh
+npm ci
+npm run dev
+```
+
+Vérifications : `npm run typecheck`, `npm run test:unit` et `npm run test:e2e`. Pour installer le navigateur de test la première fois : `npx playwright install chromium`. Les E2E démarrent le serveur SSR de test ; ils ne créent pas de compte réel.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
 
 ## Kanban des tickets
 
-Ce tableau [Mermaid Kanban](https://mermaid.js.org/syntax/kanban.html) reprend les **139 tickets**. Les **13 fiches de décision** sont validées. Une décision validée ne signifie pas que son implémentation a commencé. La réalisation et la recette restent **à faire**, rangées par domaine. Une colonne « À faire » ne signifie pas que les arbitrages liés sont réglés. L’ordre de démarrage du MVP reste dans le [sommaire des tâches](docs/taches/README.md).
+Ce tableau [Mermaid Kanban](https://mermaid.js.org/syntax/kanban.html) reprend les **139 tickets**. Les **13 fiches de décision** sont validées. Une décision validée ne signifie pas que son implémentation a commencé. Les tâches terminées sont séparées de la réalisation et de la recette **à faire**, rangées par domaine. Une colonne « À faire » ne signifie pas que les arbitrages liés sont réglés. L’ordre de démarrage du MVP reste dans le [sommaire des tâches](docs/taches/README.md).
 
 Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [sommaire cliquable des tâches](docs/taches/README.md). C’est aussi la version texte si ton lecteur ne rend pas les Kanban Mermaid.
 
 ```mermaid
 kanban
+  terminees[Terminé · Réalisation · 1]
+    t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
   validees[Validé · Décisions · 13]
     t00_01[T-00.01 · Faire valider A-01 : Peut-on lire une publication « Public » sans être connecté]
     t00_02[T-00.02 · Faire valider A-02 : Quels comptes servent à se connecter]
@@ -89,8 +102,7 @@ kanban
     t15_01[T-15.01 · Afficher le réglage IA locale et les conditions près du bouton]
     t15_02[T-15.02 · Reproduire les vues compatible et indisponible sans badge]
     t15_03[T-15.03 · Recetter l’usage du réseau lorsque l’IA est inaccessible]
-  acces[À faire · Identité et accès · 18]
-    t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
+  acces[À faire · Identité et accès · 17]
     t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
     t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
     t17_01[T-17.01 · Définir les transitions entre états du compte]

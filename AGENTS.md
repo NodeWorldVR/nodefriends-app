@@ -11,7 +11,7 @@ Consignes partagées pour travailler sur NodeFriends. Ce projet de réseau socia
 
 ## Socle validé
 
-- **Application :** React Router v8 en Framework Mode avec SSR, React et TypeScript. Un seul serveur Node.js exécute SSR et logique métier, en modules séparés. Pas de Next.js, de dépendance à Vercel ni d’API métier NodeFriends à déployer séparément au MVP.
+- **Application :** React Router v8 en Framework Mode avec SSR, React et TypeScript. Un seul serveur Node.js 24 LTS exécute SSR et logique métier, en modules séparés. Gestionnaire : npm avec `package-lock.json`. Pas de Next.js, de dépendance à Vercel ni d’API métier NodeFriends à déployer séparément au MVP.
 - **Données et déploiement :** PostgreSQL + Prisma ; Docker portable ; fichiers médias dans un stockage objet compatible S3 et métadonnées dans PostgreSQL. Vérifier les droits de lecture sur le média lui-même, y compris via lien direct. Ne pas choisir d’hébergeur, de fournisseur S3 ou de stratégie de diffusion par défaut.
 - **Identité :** compte commun géré par NodeWorld VR. SSO dès le MVP via OIDC/Cognito, à valider en staging séparément pour e-mail/mot de passe et Discord. Une déconnexion NodeFriends ne ferme que sa propre session ; un rafraîchissement ne doit pas reconnecter sans action volontaire.
 - **Messagerie :** réutiliser l’API et le WebSocket existants de Messenger, sans seconde base de conversations. Même historique et mêmes règles : échange direct entre amis, demande entre non-amis, fil accepté utilisable après la fin de l’amitié sauf blocage. Tester le comportement dans les deux clients.
