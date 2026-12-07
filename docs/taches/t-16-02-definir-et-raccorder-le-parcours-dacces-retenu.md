@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
-- **État :** À faire ; cible validée, vérifier le raccordement en staging
+- **État :** En cours ; lecture de la configuration prête, raccordement et recette staging à faire
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -35,6 +35,12 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-16.6** — En staging, étant donné un utilisateur déjà connecté à NodeWorld VR, quand il ouvre NodeFriends dans le même navigateur, alors il n’a pas à ressaisir ses identifiants. Exécuter séparément avec un compte e-mail/mot de passe et un compte Discord sans mot de passe NodeWorld.
 
 - [ ] **Recette de l’arbitrage** — En staging, un compte invité mais en attente du jeu peut accéder à NodeFriends ; son état d’admission au jeu ne change pas.
+
+## Avancement
+
+- Configuration serveur : lecture des variables Cognito alignées sur l’API NodeWorld ; émetteur dérivé du pool si aucune surcharge n’est renseignée. Les valeurs de staging ne sont pas versionnées et aucun fournisseur n’est activé si la configuration est vide.
+- À confirmer : client de staging effectivement autorisé (flux, adresse de retour, éventuelle authentification du client), implémentation du retour OIDC, et décisions produit encore marquées comme propositions.
+- Le lecteur de configuration ne connecte personne et n’effectue aucune requête vers Cognito. Les tests de configuration sont distincts de la recette SSO e-mail et Discord.
 
 ## Livrable attendu
 
