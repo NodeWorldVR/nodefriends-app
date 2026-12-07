@@ -29,6 +29,20 @@ Consignes partagées pour travailler sur NodeFriends. Ce projet de réseau socia
 - **Bêta et fermeture :** bêta sur invitation, y compris pour un compte en attente du jeu VR, sans lui ouvrir le jeu. Export NodeFriends avant fermeture ; possibilité d’annuler pendant 30 jours. La fermeture ne supprime ni le compte NodeWorld VR ni l’historique Messenger.
 - **Médias du MVP :** suivre l’[ADR-020](docs/adrs/adr-020-medias-du-mvp.md) : 10 photos JPEG/PNG/WebP maximum par post, 10 Mo par photo ; musique MP3/M4A, 10 min et 50 Mo ; vidéo classique MP4, 5 min et 250 Mo ; Short MP4, 90 s et 150 Mo, vertical 9:16. Les limites s’appliquent ensemble ; ne pas supposer de codecs ou de conversion automatique.
 
+## Workflow de réalisation : boucle de validation
+
+Appliquer ce workflow à chaque demande qui modifie le code applicatif.
+
+1. **Partir de la demande initiale.** Identifier le ticket, le comportement attendu et les critères à vérifier. Clarifier seulement les points qui empêchent d’avancer, sans inventer de décision.
+2. **Écrire ou modifier le code** pour répondre à la demande.
+3. **Écrire ou adapter les tests unitaires avec Vitest** pour couvrir le comportement et les régressions concernées.
+4. **Écrire ou adapter les tests E2E avec Playwright** pour couvrir le parcours utilisateur affecté.
+5. **Exécuter les deux suites concernées**, unitaires puis E2E, sur la même version du code.
+6. **Si tout passe**, arrêter la boucle et rendre compte des vérifications effectuées.
+7. **Si un test échoue**, diagnostiquer la cause, corriger le code et revenir à l’étape 2. Revoir la couverture, puis relancer les deux suites. Répéter jusqu’à ce qu’elles passent.
+
+Ne pas supprimer, ignorer ou affaiblir un test pour obtenir un résultat vert. Corriger le test seulement s’il ne traduit pas l’exigence validée. Un test non exécuté, ignoré ou bloqué par un environnement manquant ne compte pas comme un succès : traiter le blocage si possible, sinon le consigner sans déclarer la tâche terminée. Une modification documentaire seule ne déclenche pas cette boucle ; vérifier ses liens et sa cohérence.
+
 ## Vérification et mise à jour des documents
 
 1. Relier le changement au ticket `T-xx.yy`, à ses exigences `EF-xx.y` et critères `CA-xx.y`, puis aux cas CT/E2E concernés dans le [dossier qualité](docs/qualite/README.md). Préserver les identifiants, les formats Markdown existants et les sommaires. Ne clôturer que les tickets effectivement traités ; garder le Kanban cohérent si l’état d’un ticket change.
