@@ -28,6 +28,15 @@ npm run dev
 
 Vérifications : `npm run typecheck`, `npm run test:unit` et `npm run test:e2e`. Pour installer le navigateur de test la première fois : `npx playwright install chromium`. Les E2E démarrent le serveur SSR de test ; ils ne créent pas de compte réel.
 
+### Configuration Cognito de staging (T-16.02)
+
+Le [`.env.local`](.env.local) versionné est un modèle sans valeurs reprenant les noms de l’API NodeWorld VR. Renseigner les valeurs réelles dans le `.env` non versionné pour le travail local, ou dans l’environnement du serveur de staging. Ne pas inscrire d’identifiants sensibles ni de secrets dans `.env.local`.
+
+- Reprendre `COGNITO_REGION`, `COGNITO_USER_POOL_ID` et `COGNITO_DOMAIN` de la configuration de staging concernée.
+- Pour `COGNITO_WEB_CLIENT_ID`, utiliser le client Cognito retenu pour NodeFriends. Le nom est identique à celui de l’API ; cela ne change pas l’audience que l’API accepte.
+- `COGNITO_ISSUER` et `COGNITO_JWKS_URL` sont des surcharges facultatives pour un fournisseur local de test, pas des valeurs à inventer en staging.
+- L’URL de retour autorisée dépend du client enregistré dans Cognito. Ce modèle ne raccorde pas encore le SSO et ne valide pas les parcours e-mail ou Discord.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
