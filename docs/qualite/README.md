@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) · [Spécifications](../specs/README.md) · [ADR](../adrs/README.md) · [Backlog](../taches/README.md)
 
-Dossier de conception et de recette ; aucun test n’a été exécuté. Les spécifications et les ADR restent les sources des règles produit. Le dossier ne fige ni outil, ni framework, ni fournisseur, ni seuil technique non validé.
+Dossier de conception et de recette ; aucun test n’a été exécuté. Les spécifications et les ADR restent les sources des règles produit. L’[ADR-011](../adrs/adr-011-react-router-ssr-et-serveur.md) retient **Vitest** pour les tests unitaires et **Playwright** pour les E2E. Versions, configuration et exécution en CI restent ouvertes.
 
 | Répertoire | Contenu |
 | --- | --- |

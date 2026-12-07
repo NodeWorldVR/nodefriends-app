@@ -11,6 +11,8 @@ NodeWorld VR utilise React et le projet doit conserver cet écosystème. NodeFri
 
 React Router v8 en Framework Mode avec SSR, en TypeScript côté navigateur et serveur. Node.js exécute le SSR et la logique métier dans une seule application, organisée en modules ; pas d’API métier à déployer séparément au MVP. Pas de Next.js ni de dépendance à Vercel. Le choix du SSR ne définit pas l’accès anonyme aux publications.
 
+**Tests automatisés :** utiliser **Vitest** pour les tests unitaires et **Playwright** pour les tests de bout en bout (E2E). Le choix des outils ne vaut pas exécution ni validation des parcours.
+
 ## Diagramme
 
 ```mermaid
@@ -19,6 +21,8 @@ flowchart LR
   N --> R["Routes React Router v8 et SSR"]
   R --> M["Modules métier TypeScript"]
   R --> U
+  V["Vitest · tests unitaires"] -.-> M
+  E["Playwright · tests E2E"] -.-> U
 ```
 
 ## Alternatives étudiées
@@ -31,9 +35,10 @@ Vérifier que l’application renvoie depuis le serveur une page HTML sur une ro
 
 ## Points ouverts
 
-Versions exactes de Node.js et dépendances, organisation détaillée des modules, lot de première livraison et politique d’accès au contenu public.
+Versions exactes de Node.js, de Vitest, de Playwright et des autres dépendances, configuration et exécution des tests en CI, organisation détaillée des modules, lot de première livraison et politique d’accès au contenu public.
 
 ## Références
 
 - [Déploiement React Router](https://reactrouter.com/start/framework/deploying)
 - [Cadrage du MVP](../produit/mvp.md)
+- [Stratégies de test](../qualite/strategies/README.md)

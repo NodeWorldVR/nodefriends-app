@@ -11,7 +11,7 @@ Ce registre consigne uniquement des décisions explicites. Une validation d’in
 | ADR-008 | [IA locale et Prompt API](adr-008-ia-locale-prompt-api.md) | Fonctionnalité et API |
 | ADR-009 | [Objectif libre et open source](adr-009-distribution-open-source.md) | Distribution |
 | ADR-010 | [Compte NodeWorld VR et SSO](adr-010-identite-et-sso.md) | Identité ; validation en staging requise |
-| ADR-011 | [React Router SSR et serveur unique](adr-011-react-router-ssr-et-serveur.md) | Application |
+| ADR-011 | [React Router SSR et serveur unique](adr-011-react-router-ssr-et-serveur.md) | Application et outillage de test (Vitest, Playwright) |
 | ADR-012 | [PostgreSQL et Prisma](adr-012-postgresql-et-prisma.md) | Données |
 | ADR-013 | [Déploiement Docker portable](adr-013-deploiement-docker.md) | Déploiement |
 | ADR-014 | [Stockage média compatible S3](adr-014-stockage-des-medias.md) | Médias |
