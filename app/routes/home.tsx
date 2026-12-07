@@ -1,3 +1,5 @@
+import { ArrowUpRight } from "lucide-react";
+import { siGithub } from "simple-icons";
 import type { Route } from "./+types/home";
 import { nodeWorldAccountLinks } from "../nodeworld-account";
 import { configuredAuth } from "../sessions/runtime.server";
@@ -41,7 +43,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <nav className="desktop-nav" aria-label="Découvrir NodeFriends">
           <a href="#decouvrir">Découvrir</a>
           <a href="#open-source">Open source</a>
-          <a href={nodeWorldUrl}>NodeWorld VR ↗</a>
+          <a className="external-link" href={nodeWorldUrl}>NodeWorld VR <ArrowUpRight aria-hidden="true" focusable="false" size={14} /></a>
         </nav>
         <div className="account-actions">
           <a className="button button-outline" href={loaderData.signInHref}>Connexion</a>
@@ -66,11 +68,16 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       </main>
 
       <footer id="open-source">
-        <a className="mobile-nodeworld" href={nodeWorldUrl}>NodeWorld VR ↗</a>
+        <a className="external-link mobile-nodeworld" href={nodeWorldUrl}>NodeWorld VR <ArrowUpRight aria-hidden="true" focusable="false" size={14} /></a>
         <span className="desktop-footer">Code source ouvert</span>
         <span className="desktop-footer">Développement public</span>
         <span className="desktop-footer">Contributions bienvenues</span>
-        <a className="button button-outline" href={gitHubUrl}>GitHub ↗</a>
+        <a className="button button-outline external-link" href={gitHubUrl}>
+          <svg className="github-logo" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d={siGithub.path} />
+          </svg>
+          GitHub
+        </a>
       </footer>
     </div>
   );

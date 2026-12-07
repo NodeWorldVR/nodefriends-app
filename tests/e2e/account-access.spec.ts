@@ -32,3 +32,19 @@ for (const { name, selector, path } of [
     await expect(page).toHaveURL(account + path);
   });
 }
+
+test("l’accueil affiche la flèche NodeWorld VR et le logo GitHub en SVG", async ({ page }) => {
+  await page.goto("/");
+  const nodeWorld = page.getByRole("link", { name: "NodeWorld VR", exact: true });
+  await expect(nodeWorld).toBeVisible();
+  await expect(nodeWorld).toHaveAttribute("href", "https://nodeworldvr.com");
+  await expect(nodeWorld.locator("svg.lucide-arrow-up-right")).toBeVisible();
+  await expect(nodeWorld.locator("svg")).toHaveAttribute("aria-hidden", "true");
+
+  const gitHub = page.getByRole("link", { name: "GitHub", exact: true });
+  await expect(gitHub).toBeVisible();
+  await expect(gitHub).toHaveAttribute("href", "https://github.com/NodeWorldVR/nodefriends-app");
+  await expect(gitHub.locator("svg.github-logo")).toBeVisible();
+  await expect(gitHub.locator("svg.github-logo")).toHaveAttribute("aria-hidden", "true");
+  await expect(gitHub.locator("svg.lucide-arrow-up-right")).toHaveCount(0);
+});

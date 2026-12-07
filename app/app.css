@@ -30,11 +30,13 @@ h1 span { color: #e85fdc; background: var(--rainbow); background-clip: text; -we
 .preview { position: relative; overflow: hidden; width: min(100%, 1032px); aspect-ratio: 1032 / 510; margin: 0 auto; border-radius: 20px; }
 .preview img { display: block; position: absolute; width: 140.31%; max-width: none; left: -20.25%; top: -95.3%; }
 footer { justify-content: space-between; gap: 16px; width: min(100%, 1032px); margin: 24px auto 0; }
+.external-link { display: inline-flex; align-items: center; gap: 6px; }
+.external-link svg { flex: 0 0 auto; }
 .mobile-nodeworld { display: none; }
 @media (max-width: 900px) { .desktop-nav, .header-signup { display: none; } }
 @media (max-width: 700px) {
   .desktop-wording, .desktop-footer { display: none; }
-  .mobile-nodeworld { display: inline; }
+  .mobile-nodeworld { display: inline-flex; }
   .topbar { min-height: 53px; }
   .brand svg { width: 23px; height: 23px; }
   .account-actions .button { min-height: 36px; padding-inline: 12px; font-size: 13px; }
