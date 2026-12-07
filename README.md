@@ -2,7 +2,7 @@
 
 > [POC] Réseau social flat associé à nodeworld
 
-NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est à réaliser et recetter séparément en staging. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
+NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est présent sur la branche d’implémentation, avec recette sur un fournisseur synthétique ; la recette réelle en staging reste à faire. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
 
 ## Sommaire
 
@@ -36,7 +36,9 @@ Le [`.env.local`](.env.local) versionné est un modèle sans valeurs reprenant l
 - Pour `COGNITO_WEB_CLIENT_ID`, utiliser le client Cognito retenu pour NodeFriends. Le nom est identique à celui de l’API ; cela ne change pas l’audience que l’API accepte.
 - `COGNITO_ISSUER` et `COGNITO_JWKS_URL` sont des surcharges facultatives pour un fournisseur local de test, pas des valeurs à inventer en staging.
 - Renseigner `COGNITO_REDIRECT_URI` avec l’URL HTTPS autorisée et `COGNITO_CLIENT_AUTH_METHOD` avec le mode du client existant (`none`, `client_secret_basic` ou `client_secret_post`). Fournir `COGNITO_CLIENT_SECRET` uniquement côté serveur si ce mode en a besoin. Ne jamais le versionner.
-- Le module `openid-client` vérifie le retour et le jeton avec le flux code + PKCE. Il n’est pas encore branché aux routes ni aux sessions NodeFriends ; les tests avec fournisseur synthétique ne valident pas les parcours réels e-mail ou Discord.
+- Renseigner `COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS` selon la durée réelle du client de staging, `NODEFRIENDS_OIDC_TRANSACTION_SECONDS` pour la fenêtre de retour, et `NODEFRIENDS_SESSION_KEY` (32 octets aléatoires encodés en base64url, uniquement dans les secrets serveur). Aucune durée ni clé de repli.
+- Le bouton Connexion utilise le flux OIDC serveur lorsqu’il est configuré. Le retour enregistré doit pointer vers une URL HTTPS non déjà utilisée par l’accueil, le fil ou les routes de début et de déconnexion. Sans configuration complète, les liens publics vers le compte NodeWorld restent disponibles.
+- Après contrôle de l’invitation, le serveur ouvre le lien interne autorisé ou le fil. Le contenu du fil n’est pas livré avec T-16.02. Les tests synthétiques ne démontrent ni le vrai SSO e-mail ou Discord ni l’audience du jeton acceptée par l’API.
 
 ### Base NodeFriends
 
@@ -46,7 +48,7 @@ La liste bêta `nodefriends_beta_invites` ne contient que des UUID de comptes No
 
 Pour la recette PostgreSQL, migrer une base **jetable locale** nommée `nodefriends_test_*`, définir `NODEFRIENDS_TEST_DATABASE_URL` avec son URL, puis lancer `npm run test:e2e:postgres`. Ce test utilise la base réelle mais un scénario de session synthétique ; le déploiement et le SSO de staging ne sont pas couverts.
 
-La politique de renouvellement suit Cognito : pas de délai local supposé de 24 h. Le stockage des jetons de renouvellement et l’exécution du flux en staging restent à raccorder.
+La politique de renouvellement suit Cognito : pas de délai local supposé de 24 h. Les jetons serveur sont chiffrés en base ; aucun jeton Cognito n’est stocké dans un cookie. L’exécution du flux dans le staging réel reste à vérifier.
 
 ## Lire le projet
 

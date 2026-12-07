@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
-- **État :** En cours ; flux OIDC, sessions et contrôle de liste testés sur des données de test ; routes et recette staging à faire
+- **État :** Raccordé sur la branche d’implémentation ; recette SSO réelle en staging à faire
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -42,9 +42,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - Module serveur `openid-client` : découverte, demande de code + PKCE S256 et vérification du retour (état, nonce, signature du jeton). Tests Playwright sur fournisseur synthétique : succès, retour rejoué et refus d’un état ou d’un nonce incorrects.
 - Stockage de session et transactions OIDC à usage unique testés sur une base PostgreSQL 17.11 jetable. Cookie hôte uniquement, Secure et HttpOnly ; aucun compte ni champ de profil copié, aucune migration NodeWorld.
 - Admission validée : liste NodeFriends par UUID de compte NodeWorld. Le serveur lit l’UUID via `GET /profiles/me` avec le jeton d’identité vérifié ; aucun champ de profil copié et aucun changement de droit VR. Si l’API refuse le jeton, l’accès ne se poursuit pas, même si le retour OIDC a réussi.
-- À confirmer : acceptation du client par l’API en staging, validité maximale et rotation réelles des jetons, persistance sécurisée et destination après connexion. Le contrôle de liste n’est pas encore déclenché par le bouton Connexion.
-- Renouvellement Cognito côté serveur : seulement pour une session locale présente quand le jeton d’identité expire. Conserver le refresh si Cognito ne le remplace pas ; gérer sa rotation s’il le remplace. Un refresh invalide demande une nouvelle connexion. Aucun délai fixe de 8 ou 24 h. Le renouvellement est testé en simulation mais n’est pas encore branché à la session persistante.
-- Le module OIDC et le dépôt de sessions restent distincts : l’application n’accorde pas de session sans un raccordement qui contrôle le compte et l’admission. La recette Cognito réelle, distincte pour e-mail et Discord, n’a pas été exécutée.
+- Le bouton « Connexion » déclenche l’OIDC dès que le staging est configuré. Le retour vérifie l’identité, résout l’UUID via l’API et consulte la liste. Une session créée ouvre le lien interne autorisé, sinon le fil ; la seule route réservée existante à ce stade est la page d’accès au fil sans ses contenus.
+- À confirmer en staging : acceptation de l’audience par l’API NodeWorld, URL enregistrée, validité réelle du refresh et preuve e-mail puis Discord. Aucun accès de staging n’a été utilisé.
+- Renouvellement Cognito côté serveur : seulement pour une session locale présente quand le jeton d’identité expire. Conserver le refresh si Cognito ne le remplace pas ; gérer sa rotation s’il le remplace. Un refresh invalide demande une nouvelle connexion. Aucun délai fixe de 8 ou 24 h. Le renouvellement est raccordé à la base NodeFriends : chiffrement des jetons, verrou par session pendant la rotation, expiration fondée sur le client et non prolongée par une rotation.
+- Les tests de navigation et de renouvellement utilisent un fournisseur de test et un PostgreSQL jetable. Ils ne constituent pas une preuve de SSO staging. La recette Cognito réelle, distincte pour e-mail et Discord, n’a pas été exécutée.
 
 ## Livrable attendu
 

@@ -17,6 +17,9 @@ model NodeFriendsSession {
   userId    String   @map("user_id") @db.Uuid
   expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
 
+  credentialCiphertext String? @map("credential_ciphertext")
+  renewableUntil DateTime? @map("renewable_until") @db.Timestamptz(3)
+
   @@index([userId])
   @@index([expiresAt])
   @@map("nodefriends_sessions")
@@ -28,6 +31,8 @@ model NodeFriendsOidcTransaction {
   nonce        String
   codeVerifier String   @map("code_verifier")
   expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+
+  returnPath String? @map("return_path")
 
   @@index([expiresAt])
   @@map("nodefriends_oidc_transactions")

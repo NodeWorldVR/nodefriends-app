@@ -1,5 +1,6 @@
 import * as oidc from "openid-client";
 import { readCognitoConfig } from "./cognito-config.server";
+import type { CognitoSessionTokens } from "./sessions/cognito-renewal.server";
 import { resolveNodeWorldProfile } from "./sessions/beta-access.server";
 
 type ClientAuthentication =
@@ -132,7 +133,11 @@ async function exchangeCognitoAuthorization(
   });
   const identity = tokens.claims();
   if (!identity?.sub || !tokens.id_token) throw new Error("Identité OIDC absente.");
-  return { identity: { issuer: identity.iss, subject: identity.sub }, idToken: tokens.id_token };
+  if (typeof identity.exp !== "number" || !Number.isFinite(identity.exp)) throw new Error("Expiration OIDC absente.");
+  return {
+    issuer: identity.iss, subject: identity.sub, idToken: tokens.id_token,
+    idTokenExpiresAt: new Date(identity.exp * 1_000), refreshToken: tokens.refresh_token,
+  } satisfies CognitoSessionTokens;
 }
 
 export async function finishCognitoAuthorization(
@@ -142,7 +147,8 @@ export async function finishCognitoAuthorization(
   transaction: CognitoAuthorizationTransaction,
 ) {
   // La preuve d'identité ne crée pas une session et n'accorde aucun droit de bêta.
-  return (await exchangeCognitoAuthorization(config, redirectUri, currentUrl, transaction)).identity;
+  const { issuer, subject } = await exchangeCognitoAuthorization(config, redirectUri, currentUrl, transaction);
+  return { issuer, subject };
 }
 
 /** Le jeton vérifié ne quitte le serveur que pour l'API NodeWorld explicitement configurée. */
@@ -156,4 +162,17 @@ export async function finishCognitoAuthorizationForNodeWorld(
 ) {
   const { idToken } = await exchangeCognitoAuthorization(config, redirectUri, currentUrl, transaction);
   return resolveNodeWorldProfile(apiBase, idToken, fetcher);
+}
+
+
+export async function exchangeNodeWorldSession(
+  config: oidc.Configuration,
+  redirectUri: URL,
+  currentUrl: URL,
+  transaction: CognitoAuthorizationTransaction,
+  apiBase: URL,
+) {
+  const tokens = await exchangeCognitoAuthorization(config, redirectUri, currentUrl, transaction);
+  const profile = await resolveNodeWorldProfile(apiBase, tokens.idToken);
+  return { profile, tokens };
 }

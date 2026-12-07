@@ -1,5 +1,7 @@
 import type { Route } from "./+types/home";
 import { nodeWorldAccountLinks } from "../nodeworld-account";
+import { configuredAuth } from "../sessions/runtime.server";
+import { safeReturnPath } from "../sessions/return-path";
 import desktopPreview from "../../docs/maquettes/NodeFriends-bureau-public-medias.webp";
 import mobilePreview from "../../docs/maquettes/NodeFriends-mobile-public-medias.webp";
 
@@ -24,7 +26,14 @@ function Brand() {
   );
 }
 
-export default function Home() {
+export function loader({ request }: Route.LoaderArgs) {
+  const next = safeReturnPath(new URL(request.url).searchParams.get("next"));
+  return {
+    signInHref: configuredAuth() ? (next ? "/auth/start?next=" + encodeURIComponent(next) : "/auth/start") : nodeWorldAccountLinks.signIn,
+  };
+}
+
+export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <div className="public-page">
       <header className="topbar">
@@ -35,7 +44,7 @@ export default function Home() {
           <a href={nodeWorldUrl}>NodeWorld VR ↗</a>
         </nav>
         <div className="account-actions">
-          <a className="button button-outline" href={nodeWorldAccountLinks.signIn}>Connexion</a>
+          <a className="button button-outline" href={loaderData.signInHref}>Connexion</a>
           <a className="button button-primary header-signup" href={nodeWorldAccountLinks.signUp}>Créer un compte</a>
         </div>
       </header>

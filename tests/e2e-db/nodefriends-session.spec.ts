@@ -1,8 +1,11 @@
-import { randomUUID } from "node:crypto";
+import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test } from "@playwright/test";
 import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
+import { Configuration, None, allowInsecureRequests, customFetch, enableNonRepudiationChecks } from "openid-client";
+import { createAuthHandlers } from "../../app/sessions/http.server";
+import { createRenewableSessionStore } from "../../app/sessions/renewable-store.server";
 import { createBetaInviteStore, issueInvitedSession, resolveNodeWorldProfile } from "../../app/sessions/beta-access.server";
 import { createNodeFriendsSessionStore } from "../../app/sessions/store.server";
 import { clearOpaqueCookie, nodeFriendsSessionCookie, readOpaqueCookie } from "../../app/sessions/cookies.server";
@@ -149,6 +152,157 @@ test("T-16.02 · seul l’invité entre, sans modifier l’attente VR", async ({
     expect(fixture).toEqual(expectedFixture);
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
+    await db.$disconnect();
+  }
+});
+
+test("T-16.02 · retour autorisé, repli sur le fil et déconnexion sans reconnexion automatique", async ({ page }) => {
+  const db = createNodeFriendsDb(isolatedTestDatabaseUrl());
+  const userId = randomUUID();
+  await db.nodeFriendsBetaInvite.create({ data: { userId } });
+  const store = createNodeFriendsSessionStore(db);
+  const renewable = createRenewableSessionStore(db, Buffer.alloc(32, 1));
+  let origin = "";
+  let authorizationRequests = 0;
+  let handlers: ReturnType<typeof createAuthHandlers>;
+  const server = createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url ?? "/", origin);
+      const request = new Request(url, { method: req.method, headers: new Headers(req.headers as Record<string, string>) });
+      let answer: Response | void;
+      switch (url.pathname) {
+        case "/auth/start": answer = await handlers.start(request); break;
+        case "/auth/logout": answer = await handlers.logout(request); break;
+        case "/auth/callback": answer = await handlers.callback(request); break;
+        case "/fil":
+        case "/post/permis":
+          answer = await handlers.protectedFeed(request) ?? new Response("Destination " + url.pathname);
+          break;
+        case "/authorize": {
+          authorizationRequests++;
+          const callback = new URL(origin + "/auth/callback");
+          callback.searchParams.set("state", url.searchParams.get("state") ?? "");
+          callback.searchParams.set("code", "fixture");
+          answer = Response.redirect(callback);
+          break;
+        }
+        default: answer = new Response("Accueil");
+      }
+      res.statusCode = answer.status;
+      for (const [name, value] of answer.headers) {
+        if (name !== "set-cookie") res.setHeader(name, value);
+      }
+      const cookies = answer.headers.getSetCookie();
+      if (cookies.length) res.setHeader("Set-Cookie", cookies);
+      res.end(await answer.text());
+    } catch {
+      res.writeHead(500).end("Erreur de fixture");
+    }
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  origin = "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+  const config = new Configuration({
+    issuer: origin, authorization_endpoint: origin + "/authorize", response_types_supported: ["code"],
+  }, "fixture", { token_endpoint_auth_method: "none" }, None());
+  allowInsecureRequests(config); // uniquement la boucle locale du test.
+  handlers = createAuthHandlers({
+    redirectUri: new URL(origin + "/auth/callback"),
+    transactionSeconds: 30, refreshValiditySeconds: 120,
+    oidc: async () => config,
+    transactionStore: store,
+    exchange: async (_config, callback, pending) => {
+      if (callback.searchParams.get("state") !== pending.state || callback.searchParams.get("code") !== "fixture") throw new Error();
+      return { profile: { kind: "resolved", userId }, tokens: {
+        issuer: origin, subject: "fixture", idToken: "fixture-id-token",
+        refreshToken: "fixture-refresh-token", idTokenExpiresAt: new Date(Date.now() + 60_000),
+      } };
+    },
+    isInvited: id => createBetaInviteStore(db).isInvited(id),
+    issue: renewable.issue,
+    read: renewable.read,
+    canRead: (_id, path) => path === "/post/permis",
+  });
+
+  try {
+    await page.goto(origin + "/auth/start?next=%2Fpost%2Fpermis%3Ftest%3D1");
+    await expect(page).toHaveURL(origin + "/post/permis?test=1");
+    const rows = await db.nodeFriendsSession.findMany({ where: { userId } });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].credentialCiphertext).not.toContain("fixture-refresh-token");
+    await page.goto(origin + "/auth/start?next=%2Fpost%2Finterdit");
+    await expect(page).toHaveURL(origin + "/fil");
+
+    const foreign = await page.context().request.post(origin + "/auth/logout", { headers: { Origin: "https://example.test" } });
+    expect(foreign.status()).toBe(403);
+    const logout = await page.context().request.post(origin + "/auth/logout", { headers: { Origin: origin }, maxRedirects: 0 });
+    expect(logout.status()).toBe(303);
+    expect(await db.nodeFriendsSession.count({ where: { userId } })).toBe(0);
+    await page.goto(origin + "/fil");
+    await expect(page).toHaveURL(origin + "/?next=%2Ffil");
+    await page.reload();
+    await expect(page.locator("body")).toHaveText("Accueil");
+    expect(authorizationRequests).toBe(2);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    await db.$disconnect();
+  }
+});
+
+test("T-16.02 · renouvelle une seule fois après expiration et ne dépasse pas la validité Cognito configurée", async () => {
+  const db = createNodeFriendsDb(isolatedTestDatabaseUrl());
+  const userId = randomUUID();
+  await db.nodeFriendsBetaInvite.create({ data: { userId } });
+  let now = new Date();
+  const issuer = "https://cognito.example";
+  const clientId = "fixture";
+  const keyPair = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const publicKey = { ...keyPair.publicKey.export({ format: "jwk" }), kid: "fixture", alg: "RS256", use: "sig" };
+  const config = new Configuration({
+    issuer, token_endpoint: issuer + "/token", jwks_uri: issuer + "/jwks",
+    response_types_supported: ["code"], id_token_signing_alg_values_supported: ["RS256"],
+  }, clientId, { token_endpoint_auth_method: "none" }, None());
+  enableNonRepudiationChecks(config);
+  let renewals = 0;
+  config[customFetch] = async (target, options) => {
+    if (String(target) === issuer + "/jwks") return Response.json({ keys: [publicKey] });
+    expect(String(target)).toBe(issuer + "/token");
+    const fields = new URLSearchParams(String(options.body));
+    expect(fields.get("grant_type")).toBe("refresh_token");
+    expect(fields.get("refresh_token")).toBe("fixture-refresh");
+    renewals++;
+    const epoch = Math.floor(Date.now() / 1000);
+    const encode = (field: object) => Buffer.from(JSON.stringify(field)).toString("base64url");
+    const data = [
+      encode({ alg: "RS256", kid: "fixture" }),
+      encode({ iss: issuer, aud: clientId, sub: "fixture", iat: epoch, exp: epoch + 60 }),
+    ].join(".");
+    const signature = sign("RSA-SHA256", Buffer.from(data), keyPair.privateKey).toString("base64url");
+    return Response.json({
+      token_type: "Bearer", access_token: "fixture-access", id_token: data + "." + signature,
+      expires_in: 60, refresh_token: "fixture-rotated",
+    });
+  };
+  const bound = new Date(now.getTime() + 120_000);
+  const store = createRenewableSessionStore(db, Buffer.alloc(32, 2), () => now);
+  try {
+    const expires = new Date(now.getTime() + 1_000);
+    const token = await store.issue(userId, {
+      issuer, subject: "fixture", idToken: "fixture-original", refreshToken: "fixture-refresh", idTokenExpiresAt: expires,
+    }, bound);
+    now = expires;
+    const getProvider = async () => config;
+    expect(await Promise.all([store.read(token, getProvider), store.read(token, getProvider)])).toEqual([{ userId }, { userId }]);
+    expect(renewals).toBe(1);
+    const row = await db.nodeFriendsSession.findFirstOrThrow({ where: { userId } });
+    expect(row.credentialCiphertext).not.toContain("fixture-rotated");
+    expect(row.renewableUntil).toEqual(bound);
+    now = bound;
+    expect(await store.read(token, getProvider)).toBeNull();
+    expect(renewals).toBe(1);
+  } finally {
     await db.$disconnect();
   }
 });

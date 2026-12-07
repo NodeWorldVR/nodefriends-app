@@ -37,25 +37,26 @@ export function createNodeFriendsSessionStore(
       await prisma.nodeFriendsSession.deleteMany({ where: { tokenHash: hashToken(token) } });
     },
 
-    async beginTransaction(transaction: CognitoAuthorizationTransaction, expiresAt: Date) {
+    async beginTransaction(transaction: CognitoAuthorizationTransaction, expiresAt: Date, returnPath?: string) {
       requireFutureExpiry(expiresAt, getNow());
       if (!transaction.state || !transaction.nonce || !transaction.codeVerifier) {
         throw new Error("Transaction OIDC incomplète.");
       }
       const token = newToken();
       await prisma.nodeFriendsOidcTransaction.create({
-        data: { ...transaction, expiresAt, tokenHash: hashToken(token) },
+        data: { ...transaction, expiresAt, returnPath, tokenHash: hashToken(token) },
       });
       return token;
     },
 
-    async consumeTransaction(token: string | null | undefined): Promise<CognitoAuthorizationTransaction | null> {
+    async consumeTransaction(token: string | null | undefined): Promise<(CognitoAuthorizationTransaction & { returnPath?: string }) | null> {
       if (!token || !opaquePattern.test(token)) return null;
       try {
-        return await prisma.nodeFriendsOidcTransaction.delete({
+        const { returnPath, ...transaction } = await prisma.nodeFriendsOidcTransaction.delete({
           where: { tokenHash: hashToken(token), expiresAt: { gt: getNow() } },
-          select: { state: true, nonce: true, codeVerifier: true },
+          select: { state: true, nonce: true, codeVerifier: true, returnPath: true },
         });
+        return returnPath ? { ...transaction, returnPath } : transaction;
       } catch (error) {
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") return null;
         throw error;
