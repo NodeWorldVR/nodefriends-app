@@ -32,3 +32,10 @@ model NodeFriendsOidcTransaction {
   @@index([expiresAt])
   @@map("nodefriends_oidc_transactions")
 }
+
+model NodeFriendsBetaInvite {
+  /// UUID externe du compte NodeWorld, sans copie de ses champs.
+  userId String @id @map("user_id") @db.Uuid
+
+  @@map("nodefriends_beta_invites")
+}

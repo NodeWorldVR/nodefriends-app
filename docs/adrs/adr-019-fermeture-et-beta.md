@@ -11,7 +11,7 @@ Le compte est commun mais un accès NodeFriends peut être ouvert ou fermé sans
 
 Offrir l’export des données NodeFriends avant la fermeture du profil. La fermeture coupe l’accès NodeFriends et retire de l’affichage le profil, les publications et les commentaires. **30 jours** permettent d’annuler avant la fermeture définitive. Cela ne supprime ni le compte NodeWorld VR ni l’historique Messenger.
 
-Ouvrir d’abord une bêta sur invitation. Un compte invité peut entrer même s’il attend encore l’accès au jeu VR ; l’invitation NodeFriends ne donne pas accès au jeu. Prévoir un canal d’aide identifiable pour la bêta.
+Ouvrir d’abord une bêta sur invitation. Un compte invité peut entrer même s’il attend encore l’accès au jeu VR ; l’invitation NodeFriends ne donne pas accès au jeu. Prévoir un canal d’aide identifiable pour la bêta. La liste d’invités est conservée dans NodeFriends et ne stocke que les UUID des comptes NodeWorld. Une identité Cognito ne suffit pas : retrouver le compte existant via NodeWorld puis vérifier sa présence sur la liste, sans modifier l’admission au jeu.
 
 ## Diagramme
 

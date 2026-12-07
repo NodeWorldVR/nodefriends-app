@@ -1,5 +1,6 @@
 import * as oidc from "openid-client";
 import { readCognitoConfig } from "./cognito-config.server";
+import { resolveNodeWorldProfile } from "./sessions/beta-access.server";
 
 type ClientAuthentication =
   | { method: "none" }
@@ -107,7 +108,7 @@ export async function startCognitoAuthorization(config: oidc.Configuration, redi
   return { authorizationUrl, transaction };
 }
 
-export async function finishCognitoAuthorization(
+async function exchangeCognitoAuthorization(
   config: oidc.Configuration,
   redirectUri: URL,
   currentUrl: URL,
@@ -130,7 +131,29 @@ export async function finishCognitoAuthorization(
     idTokenExpected: true,
   });
   const identity = tokens.claims();
-  if (!identity?.sub) throw new Error("Identité OIDC absente.");
+  if (!identity?.sub || !tokens.id_token) throw new Error("Identité OIDC absente.");
+  return { identity: { issuer: identity.iss, subject: identity.sub }, idToken: tokens.id_token };
+}
+
+export async function finishCognitoAuthorization(
+  config: oidc.Configuration,
+  redirectUri: URL,
+  currentUrl: URL,
+  transaction: CognitoAuthorizationTransaction,
+) {
   // La preuve d'identité ne crée pas une session et n'accorde aucun droit de bêta.
-  return { issuer: identity.iss, subject: identity.sub };
+  return (await exchangeCognitoAuthorization(config, redirectUri, currentUrl, transaction)).identity;
+}
+
+/** Le jeton vérifié ne quitte le serveur que pour l'API NodeWorld explicitement configurée. */
+export async function finishCognitoAuthorizationForNodeWorld(
+  config: oidc.Configuration,
+  redirectUri: URL,
+  currentUrl: URL,
+  transaction: CognitoAuthorizationTransaction,
+  apiBase: URL,
+  fetcher?: typeof fetch,
+) {
+  const { idToken } = await exchangeCognitoAuthorization(config, redirectUri, currentUrl, transaction);
+  return resolveNodeWorldProfile(apiBase, idToken, fetcher);
 }

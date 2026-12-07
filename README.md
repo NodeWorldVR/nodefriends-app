@@ -42,6 +42,8 @@ Le [`.env.local`](.env.local) versionné est un modèle sans valeurs reprenant l
 
 Utiliser une **base PostgreSQL dédiée à NodeFriends**. Ne jamais pointer les migrations vers la base de `nodeworldvr-api`. Définir `NODEFRIENDS_DATABASE_URL` dans l’environnement, puis lancer `npx prisma migrate deploy`. Le schéma ne contient aucune table de comptes ni de copie de profils : le stockage de session référence un UUID NodeWorld.
 
+La liste bêta `nodefriends_beta_invites` ne contient que des UUID de comptes NodeWorld. Fournir `NODEWORLD_API_URL` côté serveur pour la lecture de `GET /profiles/me`. Le catalogue de profils et l’admission VR restent chez NodeWorld. Un refus de l’API au sujet du jeton ne donne pas accès à la bêta.
+
 Pour la recette PostgreSQL, migrer une base **jetable locale** nommée `nodefriends_test_*`, définir `NODEFRIENDS_TEST_DATABASE_URL` avec son URL, puis lancer `npm run test:e2e:postgres`. Ce test utilise la base réelle mais un scénario de session synthétique ; le déploiement et le SSO de staging ne sont pas couverts.
 
 ## Lire le projet

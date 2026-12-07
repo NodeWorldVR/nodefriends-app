@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test } from "@playwright/test";
 import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
+import { createBetaInviteStore, issueInvitedSession, resolveNodeWorldProfile } from "../../app/sessions/beta-access.server";
 import { createNodeFriendsSessionStore } from "../../app/sessions/store.server";
 import { clearOpaqueCookie, nodeFriendsSessionCookie, readOpaqueCookie } from "../../app/sessions/cookies.server";
 
@@ -91,6 +92,63 @@ test("T-16.02 · consommation atomique d'une transaction et expiration", async (
     expect(await store.readSession(session)).toBeNull();
     await expect(store.issueSession(randomUUID(), expiresAt)).rejects.toThrow("Une expiration future doit être fournie.");
   } finally {
+    await db.$disconnect();
+  }
+});
+
+test("T-16.02 · seul l’invité entre, sans modifier l’attente VR", async ({ page }) => {
+  const db = createNodeFriendsDb(isolatedTestDatabaseUrl());
+  const invitedId = randomUUID();
+  const otherId = randomUUID();
+  const fixture = {
+    invited: { onboardingRequired: false, waitlisted: true, channels: [], user: { id: invitedId } },
+    other: { onboardingRequired: false, waitlisted: true, channels: [], user: { id: otherId } },
+  };
+  const expectedFixture = structuredClone(fixture);
+  const getProfile: typeof fetch = async (input, init) => {
+    if (String(input) !== "https://nodeworld.example/profiles/me" || init?.method !== "GET") return new Response(null, { status: 405 });
+    const token = new Headers(init.headers).get("authorization");
+    if (token === "Bearer invite-fictif") return Response.json(fixture.invited);
+    if (token === "Bearer autre-fictif") return Response.json(fixture.other);
+    return new Response(null, { status: 401 });
+  };
+  const invitations = createBetaInviteStore(db);
+  const sessions = createNodeFriendsSessionStore(db);
+  const server = createServer(async (req, res) => {
+    try {
+      const fixtureToken = req.url === "/invited" ? "invite-fictif" : "autre-fictif";
+      const profile = await resolveNodeWorldProfile(new URL("https://nodeworld.example"), fixtureToken, getProfile);
+      const result = await issueInvitedSession(profile, invitations, sessions, new Date(Date.now() + 60_000));
+      if (result.kind === "admitted") {
+        res.setHeader("Set-Cookie", await nodeFriendsSessionCookie.serialize(result.token));
+      }
+      res.writeHead(result.kind === "admitted" ? 200 : 403, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end(result.kind === "admitted" ? "Bêta accessible" : "Accès bêta refusé");
+    } catch {
+      res.writeHead(500).end("Erreur dans le banc de test");
+    }
+  });
+
+  await db.nodeFriendsBetaInvite.create({ data: { userId: invitedId } });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const base = "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+  try {
+    expect((await page.goto(base + "/other"))?.status()).toBe(403);
+    await expect(page.locator("body")).toHaveText("Accès bêta refusé");
+    expect(await page.context().cookies(base)).toHaveLength(0);
+    expect((await page.goto(base + "/invited"))?.status()).toBe(200);
+    await expect(page.locator("body")).toHaveText("Bêta accessible");
+    expect(await page.context().cookies(base)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: "__Host-nodefriends_session", httpOnly: true }),
+    ]));
+    expect(await db.nodeFriendsSession.count({ where: { userId: otherId } })).toBe(0);
+    expect(await db.nodeFriendsSession.count({ where: { userId: invitedId } })).toBe(1);
+    expect(fixture).toEqual(expectedFixture);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
     await db.$disconnect();
   }
 });

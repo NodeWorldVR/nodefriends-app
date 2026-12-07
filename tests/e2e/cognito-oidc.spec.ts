@@ -5,11 +5,12 @@ import { Configuration, None, allowInsecureRequests, enableNonRepudiationChecks 
 import { expect, test } from "@playwright/test";
 import {
   finishCognitoAuthorization,
+  finishCognitoAuthorizationForNodeWorld,
   startCognitoAuthorization,
   type CognitoAuthorizationTransaction,
 } from "../../app/cognito-oidc.server";
 
-type Mode = "ok" | "state" | "nonce";
+type Mode = "ok" | "state" | "nonce" | "nodeworld-denied";
 const pair = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const kid = "fixture";
 const jwk = { ...pair.publicKey.export({ format: "jwk" }), kid, alg: "RS256", use: "sig" };
@@ -95,6 +96,21 @@ async function createHarness(mode: Mode) {
           const pending = transaction;
           transaction = undefined;
           if (!pending) throw new Error("Aucune transaction valide");
+          if (mode === "nodeworld-denied") {
+            const profile = await finishCognitoAuthorizationForNodeWorld(
+              configuration, callback, current, pending, new URL("https://nodeworld.example"),
+              async (input, init) => {
+                if (String(input) !== "https://nodeworld.example/profiles/me" ||
+                  !new Headers(init?.headers).get("authorization")?.startsWith("Bearer ")) {
+                  throw new Error("Appel du contrat NodeWorld invalide");
+                }
+                return new Response(null, { status: 401 });
+              },
+            );
+            res.writeHead(401, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+            res.end(profile.kind);
+            return;
+          }
           const identity = await finishCognitoAuthorization(configuration, callback, current, pending);
           res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
           res.end("Identité vérifiée : " + identity.subject);
@@ -134,7 +150,7 @@ async function createHarness(mode: Mode) {
   };
 }
 
-for (const mode of ["ok", "state", "nonce"] as const) {
+for (const mode of ["ok", "state", "nonce", "nodeworld-denied"] as const) {
   test(`T-16.02 · fournisseur OIDC synthétique : ${mode}`, async ({ page }) => {
     const fixture = await createHarness(mode);
     try {
@@ -144,6 +160,10 @@ for (const mode of ["ok", "state", "nonce"] as const) {
         await expect(page.locator("body")).toHaveText("Identité vérifiée : compte-fictif");
         // Le même retour ne peut pas être traité une seconde fois dans le banc de test.
         expect((await page.reload())?.status()).toBe(400);
+        expect(fixture.tokenRequests()).toBe(1);
+      } else if (mode === "nodeworld-denied") {
+        expect(response?.status()).toBe(401);
+        await expect(page.locator("body")).toHaveText("api-denied");
         expect(fixture.tokenRequests()).toBe(1);
       } else {
         expect(response?.status()).toBe(400);
