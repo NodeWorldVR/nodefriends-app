@@ -13,6 +13,8 @@ NodeWorld VR gère l’inscription, l’authentification et la récupération du
 
 **Raccordement OIDC validé :** utiliser `openid-client` côté serveur, avec le flux code d’autorisation + PKCE S256. Réutiliser le client Cognito de staging choisi pour NodeFriends et son URL de retour déjà autorisée, fournie par configuration. La vérification d’identité ne crée pas à elle seule une session NodeFriends, ni une admission en bêta.
 
+**Session validée :** stocker les sessions dans le PostgreSQL propre à NodeFriends. Un cookie hôte uniquement, Secure et HttpOnly ne transporte qu’un identifiant aléatoire. La base conserve son empreinte et une référence au compte NodeWorld, jamais un second compte. L’implémentation doit distinguer identité vérifiée et admission à la bêta.
+
 La déconnexion demandée **dans NodeFriends** ferme seulement la session NodeFriends ; elle laisse ouverte la session NodeWorld VR. Une nouvelle connexion peut réutiliser le SSO ; le parcours de recette vérifie qu’un simple rafraîchissement après déconnexion ne reconnecte pas l’utilisateur.
 
 ## Diagramme
@@ -22,8 +24,10 @@ flowchart LR
   A["Membre"] --> B["NodeFriends"]
   B --> C["openid-client · code et PKCE"]
   C --> D["Cognito existant de NodeWorld VR"]
-  D --> E["Session NodeFriends"]
-  E --> F["Déconnexion de NodeFriends"]
+  D --> E["Identité vérifiée"]
+  E --> H["Session locale après contrôle d’accès"]
+  H --> P["PostgreSQL NodeFriends"]
+  H --> F["Déconnexion de NodeFriends"]
   F --> G["Session NodeWorld VR conservée"]
 ```
 
@@ -37,7 +41,7 @@ En staging, utiliser des comptes de test distincts : e-mail/mot de passe, puis c
 
 ## Points ouverts
 
-Méthode d’authentification et retour du client existant en staging, stockage et durée de session NodeFriends, expiration et effets d’une déconnexion depuis NodeWorld VR restent à préciser. Les décisions ultérieures sur les conversations partagées, la fermeture NodeFriends et les comptes invités en liste d’attente sont consignées dans [ADR-017](adr-017-messagerie-partagee-et-blocage.md) et [ADR-019](adr-019-fermeture-et-beta.md). Aucun partage supplémentaire des amis ou profils n’en découle.
+Méthode d’authentification et retour du client existant en staging, durée de session NodeFriends, expiration et effets d’une déconnexion depuis NodeWorld VR restent à préciser. Les décisions ultérieures sur les conversations partagées, la fermeture NodeFriends et les comptes invités en liste d’attente sont consignées dans [ADR-017](adr-017-messagerie-partagee-et-blocage.md) et [ADR-019](adr-019-fermeture-et-beta.md). Aucun partage supplémentaire des amis ou profils n’en découle.
 
 ## Références
 

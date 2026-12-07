@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
-- **État :** En cours ; flux OIDC testé avec fournisseur synthétique ; routes, session et recette staging à faire
+- **État :** En cours ; flux OIDC et stockage de session testés ; routes, admission et recette staging à faire
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -40,8 +40,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - Configuration serveur : lecture des variables Cognito alignées sur l’API NodeWorld ; émetteur dérivé du pool si aucune surcharge n’est renseignée. Les valeurs de staging ne sont pas versionnées et aucun fournisseur n’est activé si la configuration est vide.
 - Module serveur `openid-client` : découverte, demande de code + PKCE S256 et vérification du retour (état, nonce, signature du jeton). Tests Playwright sur fournisseur synthétique : succès, retour rejoué et refus d’un état ou d’un nonce incorrects.
-- À confirmer : paramètres du client de staging existant, stratégie de session NodeFriends et règles d’accès encore marquées comme propositions. Aucun raccordement de route ni admission automatique en bêta.
-- Le module retourne une identité vérifiée au serveur sans créer de session, sans retourner les jetons au navigateur et sans accorder de droits. La recette Cognito réelle, distincte pour e-mail et Discord, n’a pas été exécutée.
+- Stockage de session et transactions OIDC à usage unique testés sur une base PostgreSQL 17.11 jetable. Cookie hôte uniquement, Secure et HttpOnly ; aucun compte ni champ de profil copié, aucune migration NodeWorld.
+- À confirmer : paramètres du client de staging existant, durée de session, rattachement au compte commun et contrôle de l’invitation en bêta. Aucun raccordement de route ni admission automatique en bêta.
+- Le module OIDC et le dépôt de sessions restent distincts : l’application n’accorde pas de session sans un raccordement qui contrôle le compte et l’admission. La recette Cognito réelle, distincte pour e-mail et Discord, n’a pas été exécutée.
 
 ## Livrable attendu
 

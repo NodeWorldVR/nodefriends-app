@@ -38,6 +38,12 @@ Le [`.env.local`](.env.local) versionné est un modèle sans valeurs reprenant l
 - Renseigner `COGNITO_REDIRECT_URI` avec l’URL HTTPS autorisée et `COGNITO_CLIENT_AUTH_METHOD` avec le mode du client existant (`none`, `client_secret_basic` ou `client_secret_post`). Fournir `COGNITO_CLIENT_SECRET` uniquement côté serveur si ce mode en a besoin. Ne jamais le versionner.
 - Le module `openid-client` vérifie le retour et le jeton avec le flux code + PKCE. Il n’est pas encore branché aux routes ni aux sessions NodeFriends ; les tests avec fournisseur synthétique ne valident pas les parcours réels e-mail ou Discord.
 
+### Base NodeFriends
+
+Utiliser une **base PostgreSQL dédiée à NodeFriends**. Ne jamais pointer les migrations vers la base de `nodeworldvr-api`. Définir `NODEFRIENDS_DATABASE_URL` dans l’environnement, puis lancer `npx prisma migrate deploy`. Le schéma ne contient aucune table de comptes ni de copie de profils : le stockage de session référence un UUID NodeWorld.
+
+Pour la recette PostgreSQL, migrer une base **jetable locale** nommée `nodefriends_test_*`, définir `NODEFRIENDS_TEST_DATABASE_URL` avec son URL, puis lancer `npm run test:e2e:postgres`. Ce test utilise la base réelle mais un scénario de session synthétique ; le déploiement et le SSO de staging ne sont pas couverts.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
