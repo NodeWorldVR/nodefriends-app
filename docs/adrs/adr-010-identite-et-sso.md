@@ -15,6 +15,8 @@ NodeWorld VR gère l’inscription, l’authentification et la récupération du
 
 **Session validée :** stocker les sessions dans le PostgreSQL propre à NodeFriends. Un cookie hôte uniquement, Secure et HttpOnly ne transporte qu’un identifiant aléatoire. La base conserve son empreinte et une référence au compte NodeWorld, jamais un second compte. L’implémentation doit distinguer identité vérifiée et admission à la bêta.
 
+**Renouvellement validé :** suivre le comportement NodeWorld : renouveler le jeton d’identité quand il expire tant que Cognito accepte le jeton de renouvellement. Ne pas appliquer de durée fixe de 8 ou 24 heures par défaut ; l’expiration maximale du jeton de renouvellement dépend du client Cognito. Un refus définitif du renouvellement demande une nouvelle connexion.
+
 La déconnexion demandée **dans NodeFriends** ferme seulement la session NodeFriends ; elle laisse ouverte la session NodeWorld VR. Une nouvelle connexion peut réutiliser le SSO ; le parcours de recette vérifie qu’un simple rafraîchissement après déconnexion ne reconnecte pas l’utilisateur.
 
 ## Diagramme
@@ -41,11 +43,12 @@ En staging, utiliser des comptes de test distincts : e-mail/mot de passe, puis c
 
 ## Points ouverts
 
-Méthode d’authentification et retour du client existant en staging, durée de session NodeFriends, expiration et effets d’une déconnexion depuis NodeWorld VR restent à préciser. Les décisions ultérieures sur les conversations partagées, la fermeture NodeFriends et les comptes invités en liste d’attente sont consignées dans [ADR-017](adr-017-messagerie-partagee-et-blocage.md) et [ADR-019](adr-019-fermeture-et-beta.md). Aucun partage supplémentaire des amis ou profils n’en découle.
+Méthode d’authentification et retour du client existant en staging, validité maximale et rotation du jeton de renouvellement sur le client de staging, persistance sécurisée du jeton, destination après connexion et effets d’une déconnexion depuis NodeWorld VR restent à préciser. Les décisions ultérieures sur les conversations partagées, la fermeture NodeFriends et les comptes invités en liste d’attente sont consignées dans [ADR-017](adr-017-messagerie-partagee-et-blocage.md) et [ADR-019](adr-019-fermeture-et-beta.md). Aucun partage supplémentaire des amis ou profils n’en découle.
 
 ## Références
 
 - [openid-client](https://github.com/panva/openid-client#readme)
 - [Inscription et accès](../specs/spec-16-inscription-et-acces.md)
 - [Recette transversale](../produit/recette-transversale.md)
-- [Sessions Cognito : documentation AWS](https://docs.aws.amazon.com/en_en/cognito/latest/developerguide/managing-user-sessions.html)
+- [Sessions Amplify](https://docs.amplify.aws/javascript/frontend/auth/manage-user-sessions/)
+- [Jetons de renouvellement Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-refresh-token.html)

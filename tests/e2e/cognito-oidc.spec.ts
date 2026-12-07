@@ -10,7 +10,9 @@ import {
   type CognitoAuthorizationTransaction,
 } from "../../app/cognito-oidc.server";
 
-type Mode = "ok" | "state" | "nonce" | "nodeworld-denied";
+import { renewCognitoSessionIfNeeded, type CognitoSessionTokens } from "../../app/sessions/cognito-renewal.server";
+
+type Mode = "ok" | "state" | "nonce" | "nodeworld-denied" | "renew" | "renew-rotate" | "renew-other";
 const pair = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const kid = "fixture";
 const jwk = { ...pair.publicKey.export({ format: "jwk" }), kid, alg: "RS256", use: "sig" };
@@ -26,6 +28,7 @@ async function createHarness(mode: Mode) {
   let providerChallenge = "";
   let exchanged = false;
   let tokenRequests = 0;
+  let localSession: CognitoSessionTokens | null = null;
 
   const server = createServer(async (req, res) => {
     try {
@@ -62,6 +65,25 @@ async function createHarness(mode: Mode) {
           let body = "";
           for await (const chunk of req) body += chunk;
           const fields = new URLSearchParams(body);
+          const grant = fields.get("grant_type");
+          if (grant === "refresh_token") {
+            if (fields.get("refresh_token") !== "fixture-refresh" || fields.get("client_id") !== clientId) {
+              res.writeHead(400, { "content-type": "application/json" }).end(JSON.stringify({ error: "invalid_grant" }));
+              return;
+            }
+            const epoch = Math.floor(Date.now() / 1000);
+            const encode = (field: object) => Buffer.from(JSON.stringify(field)).toString("base64url");
+            const data = [
+              encode({ alg: "RS256", kid, typ: "JWT" }),
+              encode({ iss: origin, aud: clientId, sub: mode === "renew-other" ? "autre-compte" : "compte-fictif", iat: epoch, exp: epoch + 60 }),
+            ].join(".");
+            const signature = sign("RSA-SHA256", Buffer.from(data), pair.privateKey).toString("base64url");
+            res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({
+              token_type: "Bearer", access_token: "fixture", expires_in: 60, id_token: data + "." + signature,
+              ...(mode === "renew-rotate" ? { refresh_token: "fixture-refresh-rotated" } : {}),
+            }));
+            return;
+          }
           const verifier = fields.get("code_verifier") ?? "";
           if (exchanged || req.method !== "POST" || fields.get("grant_type") !== "authorization_code"
             || fields.get("code") !== code || fields.get("client_id") !== clientId
@@ -113,7 +135,20 @@ async function createHarness(mode: Mode) {
           }
           const identity = await finishCognitoAuthorization(configuration, callback, current, pending);
           res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+          if (mode.startsWith("renew")) {
+            localSession = {
+              ...identity, idToken: "fixture-expired", idTokenExpiresAt: new Date(0), refreshToken: "fixture-refresh",
+            };
+          }
           res.end("Identité vérifiée : " + identity.subject);
+          return;
+        }
+        case "/renew": {
+          const result = await renewCognitoSessionIfNeeded(configuration, localSession);
+          if (result.kind !== "renewed") throw new Error("Renouvellement absent");
+          localSession = result.tokens;
+          res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+          res.end("Session prolongée : " + result.tokens.subject);
           return;
         }
         default:
@@ -146,6 +181,7 @@ async function createHarness(mode: Mode) {
   return {
     origin,
     tokenRequests: () => tokenRequests,
+    refreshToken: () => localSession?.refreshToken,
     close: () => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())),
   };
 }
@@ -170,6 +206,29 @@ for (const mode of ["ok", "state", "nonce", "nodeworld-denied"] as const) {
         await expect(page.locator("body")).toHaveText("Retour OIDC refusé");
         expect(fixture.tokenRequests()).toBe(mode === "state" ? 0 : 1);
       }
+    } finally {
+      await fixture.close();
+    }
+  });
+}
+
+
+for (const mode of ["renew", "renew-rotate", "renew-other"] as const) {
+  test(`T-16.02 · renouvellement Cognito synthétique : ${mode}`, async ({ page }) => {
+    const fixture = await createHarness(mode);
+    try {
+      expect((await page.goto(fixture.origin + "/begin"))?.status()).toBe(200);
+      const refreshed = await page.goto(fixture.origin + "/renew");
+      if (mode === "renew-other") {
+        expect(refreshed?.status()).toBe(400);
+        await expect(page.locator("body")).not.toContainText("autre-compte");
+        expect(fixture.refreshToken()).toBe("fixture-refresh");
+      } else {
+        expect(refreshed?.status()).toBe(200);
+        await expect(page.locator("body")).toHaveText("Session prolongée : compte-fictif");
+        expect(fixture.refreshToken()).toBe(mode === "renew-rotate" ? "fixture-refresh-rotated" : "fixture-refresh");
+      }
+      expect(fixture.tokenRequests()).toBe(2);
     } finally {
       await fixture.close();
     }

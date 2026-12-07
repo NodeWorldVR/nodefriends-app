@@ -46,6 +46,8 @@ La liste bêta `nodefriends_beta_invites` ne contient que des UUID de comptes No
 
 Pour la recette PostgreSQL, migrer une base **jetable locale** nommée `nodefriends_test_*`, définir `NODEFRIENDS_TEST_DATABASE_URL` avec son URL, puis lancer `npm run test:e2e:postgres`. Ce test utilise la base réelle mais un scénario de session synthétique ; le déploiement et le SSO de staging ne sont pas couverts.
 
+La politique de renouvellement suit Cognito : pas de délai local supposé de 24 h. Le stockage des jetons de renouvellement et l’exécution du flux en staging restent à raccorder.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
