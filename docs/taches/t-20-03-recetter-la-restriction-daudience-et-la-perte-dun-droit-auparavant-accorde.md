@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
 - **Type :** Recette
-- **Lot indicatif :** Socle bêta ; catalogue d’audiences à arbitrer
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **Lot indicatif :** Socle bêta ; Public et défaut Amis validés, règles complémentaires ouvertes
+- **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-20 · Droits et audiences des contenus](../specs/spec-20-droits-et-audiences.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -15,7 +15,11 @@ Recetter la restriction d’audience et la perte d’un droit auparavant accord�
 - **EF-20.3** — **Proposition MVP.** Les médias joints, légendes, commentaires et réactions d’une publication non accessible ne sont pas présentés au lecteur concerné, y compris via un aperçu de lien.
 - **EF-20.4** — **Proposition MVP.** Après retrait de l’amitié ou restriction d’audience, une nouvelle consultation applique le droit courant et ne confirme pas le succès d’une interaction devenue interdite.
 
+- Décision appliquée : Vérifier après changement d’accès qu’un ancien lien ne contourne pas l’audience applicable.
+
 ## Dépendances et décisions
+
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)
 
 - [T-20.01 · Définir la matrice auteur, ami, autre membre, invité et groupe](./t-20-01-definir-la-matrice-auteur-ami-autre-membre-invite-et-groupe.md)
 - [T-20.02 · Appliquer le droit de lecture aux contenus et aperçus sur toutes les surfaces](./t-20-02-appliquer-le-droit-de-lecture-aux-contenus-et-apercus-sur-toutes-les-surfaces.md)
@@ -30,6 +34,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-20.4** — Étant donné un post « Amis » et un lecteur non autorisé, quand ce lecteur ouvre le post ou un lien de média joint, alors ni le média ni l’aperçu du post ne lui sont présentés.
 - [ ] **CA-20.5** — Étant donné un ancien ami qui a conservé le lien, quand il rouvre le post après retrait de la relation, alors la vue ne contient ni légende ni commentaires du post.
 - [ ] **CA-20.6** — Étant donné une vue précédemment ouverte par un ami, quand son droit disparaît et qu’il tente de réagir, alors l’action ne s’affiche pas comme réussie.
+
+- [ ] **Recette de l’arbitrage** — Comparer avant/après retrait de l’autorisation : le contenu, ses médias et son aperçu ne s’affichent plus pour la personne non autorisée.
 
 ## Livrable attendu
 

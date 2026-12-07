@@ -1,6 +1,6 @@
 # F-23 — Médias et accessibilité
 
-- **Lot indicatif :** Bêta photo ; musique et vidéo au MVP proposé
+- **Lot indicatif :** Quatre formats au MVP ; limites à arbitrer
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-23 · Médias et accessibilité](../specs/spec-23-medias-et-accessibilite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -14,12 +14,14 @@ Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ;
 
 ## Périmètre fonctionnel et niveau de validation
 
-- **EF-23.1** — Confirmé.** **Médias** regroupe Photo, Musique, Vidéo et Short dans le formulaire ; Photo peut montrer un carrousel ordonné. **Galerie** présente la mosaïque, **Shorts** le lecteur vidéo vertical plein écran.
+- **EF-23.1** — **Confirmé.** Photo, Musique, Vidéo classique et Short sont disponibles au MVP. Médias les regroupe dans le formulaire ; Photo peut montrer un carrousel ordonné.
 - **EF-23.2** — Confirmé.** Montrer l’aperçu des éléments sélectionnés et une action de retrait. Sur mobile, une action **Réorganiser les médias** complète les vignettes.
 - **EF-23.3** — Proposition MVP.** Si un élément échoue ou est refusé, indiquer l’élément concerné et une correction possible sans perdre les médias valides ou le texte.
 - **EF-23.4** — Proposition MVP.** Permettre le retrait et la réorganisation au clavier sans glisser-déposer ; annoncer la position de chaque vignette et le résultat d’un déplacement.
 - **EF-23.5** — Proposition MVP.** Offrir une description textuelle pour les images significatives ; nommer les commandes du carrousel et du lecteur, et fournir un contrôle de pause/reprise lisible au clavier et au toucher.
 - **EF-23.6** — Après MVP.** Étudier la création et l’édition de sous-titres ou transcriptions automatiques séparément, sans promettre de service distant.
+
+> **Arbitrage produit validé.** Les quatre formats de partage sont au MVP : photo, musique, vidéo classique, Short. Tailles, durées, volumes, conteneurs et codecs restent à fixer ; ne pas présenter une proposition chiffrée comme une limite validée.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -40,7 +42,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-05](../taches/t-00-05-faire-valider-a-05-quel-perimetre-media-pour-le-premier-lancement.md)
 
-**Bloqué par arbitrage :** formats, tailles, durée, nombre de fichiers, combinaison de formats, règle d’éligibilité Shorts, possibilité de joindre des sous-titres existants et libellé de la description d’image. Ne pas publier de limites chiffrées avant validation.
+- Bloqué par arbitrage : conteneurs/codecs, tailles, durées, nombre de fichiers, combinaison de formats, éligibilité Shorts, sous-titres importés et description d’image.
 
 ## Validation de la fonctionnalité
 
@@ -50,6 +52,11 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-23.4** — Étant donné la navigation au clavier, quand l’auteur déplace la dernière vignette en tête, alors l’ordre visible et annoncé correspondent.
 - [ ] **CA-23.5** — Étant donné un lecteur d’écran, quand un lecteur ou un carrousel reçoit le focus, alors la fonction des commandes et, pour le carrousel, la position sont compréhensibles.
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Les parcours de partage Photo, Musique, Vidéo classique et Short sont présents au MVP ; les tests chiffrés attendent les limites validées.
+
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-020](../adrs/adr-020-medias-du-mvp.md)

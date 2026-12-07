@@ -17,6 +17,8 @@ Consulter les demandes d’amis et retrouver ses contacts.
 - **EF-07.1** — Séparer « Demandes d’amis » et « Mes amis ». Les demandes visibles proposent « Accepter » ou « Refuser ».
 - **EF-07.2** — Distinguer la recherche de personnes et la recherche dans la liste de ses amis. Un contact peut présenter un raccourci « Message ».
 
+> **Arbitrage produit validé.** Le raccourci Message suit les règles Messenger : direct entre amis, demande de message entre non-amis, pas de nouvel échange en cas de blocage.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -46,3 +48,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Amis PC](../maquettes/NodeFriends-amis-pc-menu-pleine-hauteur.webp)
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)

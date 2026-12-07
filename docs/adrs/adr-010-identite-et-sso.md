@@ -35,7 +35,7 @@ En staging, utiliser des comptes de test distincts : e-mail/mot de passe, puis c
 
 ## Points ouverts
 
-Configuration et détails de session en staging, expiration, effets d’une déconnexion déclenchée depuis NodeWorld VR, accès des comptes en liste d’attente, partage éventuel des données sociales et fermeture du compte restent à préciser. Aucun partage d’amis, de messages ou de profils n’est acté.
+Configuration et détails de session en staging, expiration et effets d’une déconnexion depuis NodeWorld VR restent à préciser. Les décisions ultérieures sur les conversations partagées, la fermeture NodeFriends et les comptes invités en liste d’attente sont consignées dans [ADR-017](adr-017-messagerie-partagee-et-blocage.md) et [ADR-019](adr-019-fermeture-et-beta.md). Aucun partage supplémentaire des amis ou profils n’en découle.
 
 ## Références
 

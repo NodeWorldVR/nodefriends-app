@@ -15,7 +15,9 @@ Gérer qui peut voir le profil et interagir avec le membre.
 ## Périmètre fonctionnel et niveau de validation
 
 - **EF-12.1** — La page distingue visibilité du profil, audience par défaut des publications, demandes d’amis, nouveaux messages et comptes bloqués.
-- **EF-12.2** — L’audience proposée lors de la rédaction peut être changée pour une publication donnée. Les valeurs illustrées dans la maquette ne sont pas des réglages universels.
+- **EF-12.2** — **Confirmé.** Amis est l’audience initiale des nouveaux posts, modifiable avant publication. Le mini-profil visible hors connexion comprend le nom affiché, le pseudo et l’avatar.
+
+> **Arbitrages produit validés.** Audience **Amis** présélectionnée au départ ; mini-profil limité rendu public. Les droits d’envoi suivent Messenger et le blocage s’applique entre comptes connectés, même dans un groupe commun. La présence d’un réglage dans la maquette ne valide pas une règle d’envoi spécifique à NodeFriends.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -36,7 +38,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-03](../taches/t-00-03-faire-valider-a-03-que-doit-faire-un-blocage.md), [A-06](../taches/t-00-06-faire-valider-a-06-qui-peut-ecrire-a-qui.md), [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
-- Liste des audiences possibles, valeurs initiales, effet rétroactif des changements et portée exacte du blocage.
+- Autres audiences, effets d’une modification après publication, réglages d’interface et propagation opérationnelle du blocage.
 
 ## Validation de la fonctionnalité
 
@@ -46,3 +48,5 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Paramètres Confidentialité](../maquettes/NodeFriends-parametres-confidentialite.webp)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)

@@ -1,6 +1,6 @@
 # SPEC-20 · Droits et audiences des contenus
 
-> Périmètre : sélecteur d’audience et exemple « Amis » **confirmés** ; règles de consultation **proposées pour le MVP** ; catalogue complet des audiences non validé.
+> Périmètre : Amis par défaut, lecture du Public hors compte et blocage côté comptes connectés confirmés ; indexation et interactions invité distinctes.
 
 ## Objectif
 
@@ -16,11 +16,11 @@ Rendre prévisible qui peut voir une publication et ses médias, indépendamment
 
 | ID | Niveau | Comportement observable |
 | --- | --- | --- |
-| EF-20.1 | Confirmé | La création présente un sélecteur d’audience ; l’exemple Lisbonne est réglé sur « Amis » et le détail du même post indique « Amis ». Cet exemple ne fixe pas une valeur par défaut. |
-| EF-20.2 | Proposition MVP | Une publication « Amis » est accessible à son auteur et aux amis autorisés. Une demande non acceptée ne suffit pas. Ni l’écran de détail, ni une URL partagée, ni la Galerie ne contournent l’audience. |
+| EF-20.1 | Confirmé | Pour un nouveau post, le sélecteur présélectionne « Amis ». L’auteur peut modifier ce choix, dont sélectionner « Public », avant publication. Le détail indique l’audience choisie. |
+| EF-20.2 | Confirmé | Une publication « Amis » est accessible à son auteur et aux amis autorisés, pas à une demande en attente. Un post explicitement « Public » est lisible sans compte par lien direct ; le lien ne change pas les droits du post. |
 | EF-20.3 | Proposition MVP | Les médias joints, légendes, commentaires et réactions d’une publication non accessible ne sont pas présentés au lecteur concerné, y compris via un aperçu de lien. |
 | EF-20.4 | Proposition MVP | Après retrait de l’amitié ou restriction d’audience, une nouvelle consultation applique le droit courant et ne confirme pas le succès d’une interaction devenue interdite. |
-| EF-20.5 | Bloqué par arbitrage | Définir les audiences disponibles, la valeur par défaut, le changement après publication, la relation avec l’appartenance à un groupe et la portée du partage hors session. |
+| EF-20.5 | Confirmé | Entre deux comptes connectés soumis à un blocage, profils et posts sont masqués, y compris dans un groupe commun et pour un post Public. Hors connexion, la lecture d’un post Public ne peut pas appliquer une relation entre comptes. |
 
 ## Parcours principaux
 
@@ -30,31 +30,34 @@ Rendre prévisible qui peut voir une publication et ses médias, indépendamment
 
 ## États et cas limites
 
-| Lecteur face à un post « Amis » | Consultation proposée au MVP |
-| --- | --- |
-| Auteur du post | Oui. |
-| Ami actuel et non exclu par une règle applicable | Oui. |
-| Demandeur ou destinataire d’une invitation en attente | Non. |
-| Non-ami ou visiteur sans session | Non, même avec le lien ou l’adresse d’un média joint. |
-| Ancien ami | Non lors de la prochaine consultation. |
-| Ami soumis à un blocage ; ami hors d’un groupe requis | Priorité et interaction entre règles à faire approuver. |
+| Lecteur | Post Amis | Post explicitement Public |
+| --- | --- | --- |
+| Auteur ou ami autorisé connecté | Oui. | Oui. |
+| Demande en attente ou non-ami connecté sans autre restriction | Non. | Oui. |
+| Visiteur sans compte | Non, même par lien. | Oui, par lien direct. |
+| Compte connecté concerné par un blocage avec l’auteur | Non. | Non, même par lien ou groupe commun. |
+| En dehors d’un groupe privé | Les posts du groupe ne sont pas visibles. | Aucun accès aux posts du groupe privé déduit de l’audience générale. |
+
 
 ## Critères d’acceptation
 
-- **CA-20.1 [EF-20.1, confirmé]** Étant donné la création du post Lisbonne réglée sur « Amis », quand le détail du même exemple s’affiche, alors il indique « Amis » ; aucun défaut global n’est inféré.
-- **CA-20.2 [EF-20.2, proposition MVP]** Étant donné un post « Amis » et un ami admissible, quand cet ami ouvre le même post depuis la Galerie puis depuis son lien, alors le post est accessible dans les deux cas.
-- **CA-20.3 [EF-20.2, proposition MVP]** Étant donné une demande d’ami en attente, quand le destinataire ouvre un lien vers un post « Amis » de l’autre membre, alors la demande ne lui donne pas accès.
+- **CA-20.1 [EF-20.1, confirmé]** Étant donné une nouvelle publication, quand l’auteur ouvre le compositeur, alors « Amis » est présélectionné ; s’il choisit « Public » avant publication, le détail indique « Public ».
+- **CA-20.2 [EF-20.2, confirmé]** Étant donné un post « Amis » et un ami admissible, quand cet ami ouvre le même post depuis la Galerie puis depuis son lien, alors le post est accessible dans les deux cas.
+- **CA-20.3 [EF-20.2, confirmé]** Étant donné une demande d’ami en attente, quand le destinataire ouvre un lien vers un post « Amis » de l’autre membre, alors la demande ne lui donne pas accès.
 - **CA-20.4 [EF-20.3, proposition MVP]** Étant donné un post « Amis » et un lecteur non autorisé, quand ce lecteur ouvre le post ou un lien de média joint, alors ni le média ni l’aperçu du post ne lui sont présentés.
 - **CA-20.5 [EF-20.4, proposition MVP]** Étant donné un ancien ami qui a conservé le lien, quand il rouvre le post après retrait de la relation, alors la vue ne contient ni légende ni commentaires du post.
 - **CA-20.6 [EF-20.4, proposition MVP]** Étant donné une vue précédemment ouverte par un ami, quand son droit disparaît et qu’il tente de réagir, alors l’action ne s’affiche pas comme réussie.
+- **CA-20.7 [EF-20.2, confirmé]** Étant donné un post explicitement Public et un post Amis du même auteur, quand un visiteur anonyme ouvre leurs liens respectifs, alors il peut lire le Public mais ne voit pas le contenu du post Amis.
+- **CA-20.8 [EF-20.5, confirmé]** Étant donné un post Public et deux comptes qui se bloquent ou dont l’un a bloqué l’autre, quand le compte concerné ouvre le lien connecté, alors le post est masqué ; un lecteur anonyme sans session peut néanmoins lire ce post Public.
 
 ## Points à valider
 
-- « Public » signifie-t-il visible par tous les membres ou aussi hors connexion ? Existe-t-il « Moi uniquement », des listes personnalisées ou des audiences de groupe ?
-- Quelle audience présélectionner ? L’auteur peut-il la changer après publication, et que deviennent les partages déjà envoyés ?
-- Comment combiner audience de publication, statut de groupe, blocage et accès direct à une pièce jointe ?
+- Indexation, aperçus externes et actions d’un visiteur ; l’accord couvre la lecture, non leur activation.
+- Audiences supplémentaires, changements après publication et lecture par des non-membres des posts de groupes ouverts.
+
 
 ## Références
 
 - Quatre maquettes de publication validées le 7 décembre 2026 ; carrousel Lisbonne et audience « Amis ».
 - [Relations et invitations](spec-19-relations-et-invitations.md) · [Profils publics](spec-18-profils-publics.md) · [Blocage et masquage](spec-21-blocage-et-masquage.md).
+- [ADR-015 — Publication et visibilité](../adrs/adr-015-publication-et-visibilite.md)

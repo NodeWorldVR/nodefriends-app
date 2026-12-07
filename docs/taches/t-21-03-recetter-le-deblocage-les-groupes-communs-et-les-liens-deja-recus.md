@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
 - **Type :** Recette
 - **Lot indicatif :** Socle bêta puis extensions
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-21 · Blocage et masquage](../specs/spec-21-blocage-et-masquage.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -15,9 +15,13 @@ Recetter le déblocage, les groupes communs et les liens déjà reçus.
 - **EF-21.2** — **Proposition MVP.** Après confirmation du blocage, les nouvelles sollicitations directes entre les membres (invitation d’ami ou nouveau message direct) ne sont pas possibles. Une action devenue interdite depuis une vue ancienne ne reçoit pas de confirmation de succès.
 - **EF-21.3** — **Proposition MVP.** La personne peut retrouver sa liste de blocages, puis lever un blocage. La levée n’envoie ni demande d’ami ni message et ne recrée pas automatiquement une relation.
 - **EF-21.4** — **Proposition après MVP.** « Masquer » retire un contenu de la vue personnelle du membre, sans le supprimer pour l’auteur ni modifier l’audience, l’amitié ou les droits de messagerie. Un retour permet d’annuler le masquage.
-- **EF-21.5** — **Bloqué par arbitrage.** Décider de la portée exacte du blocage sur les profils, recherches, groupes partagés, archives de messages et demandes en cours. Distinguer une action personnelle d’un signalement relevant de la modération.
+- **EF-21.5** — Voir le périmètre confirmé et les points ouverts dans l’ADR lié.
+
+- Décision appliquée : Recetter le groupe commun, le lien direct comme compte identifié et le déblocage sans recréation de l’amitié. Un post Public hors session reste lisible.
 
 ## Dépendances et décisions
+
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
 
 - [T-21.01 · Cadrer les effets distincts du blocage et du masquage](./t-21-01-cadrer-les-effets-distincts-du-blocage-et-du-masquage.md)
 - [T-21.02 · Appliquer les effets aux relations, contacts et surfaces visibles](./t-21-02-appliquer-les-effets-aux-relations-contacts-et-surfaces-visibles.md)
@@ -33,6 +37,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-21.4** — Étant donné un blocage actif, quand son auteur le lève, alors l’entrée disparaît de sa liste sans qu’une nouvelle demande ou relation soit créée automatiquement.
 - [ ] **CA-21.5** — Étant donné deux lecteurs autorisés d’un post, quand le premier masque le post, alors sa vue n’affiche plus l’élément et le second continue de pouvoir le lire.
 - [ ] **CA-21.6** — Étant donné un contenu nouvellement masqué, quand le membre annule le masquage, alors le contenu réapparaît s’il est toujours accessible.
+
+- [ ] **Recette de l’arbitrage** — Avant blocage, pendant blocage puis après déblocage, vérifier visibilité connectée selon droits, aucun rétablissement automatique d’amitié, historique non supprimé.
 
 ## Livrable attendu
 

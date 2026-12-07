@@ -15,7 +15,11 @@ Couvrir déconnexion, expiration et reprise d’accès.
 - **EF-16.3** — **Proposition MVP.** Un accès refusé ou interrompu laisse la personne hors session, montre un message exploitable et permet de réessayer ou de revenir à l’accueil. Le message ne confirme pas l’existence d’un compte à un tiers.
 - **EF-16.4** — **Confirmé.** Se déconnecter dans NodeFriends ferme sa session seulement, sans déconnecter NodeWorld VR. Après actualisation, les vues réservées ne montrent aucun contenu privé ; une nouvelle connexion peut être demandée explicitement.
 
+- Décision appliquée : En staging, dissocier les droits de la bêta de la session commune et de l’accès au jeu.
+
 ## Dépendances et décisions
+
+- [ADR-019](../adrs/adr-019-fermeture-et-beta.md)
 
 - [A-02 · Identité et SSO validés](./t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md)
 
@@ -29,6 +33,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-16.6** — En staging, étant donné un utilisateur déjà connecté à NodeWorld VR, quand il ouvre NodeFriends dans le même navigateur, alors il n’a pas à ressaisir ses identifiants. Exécuter séparément avec un compte e-mail/mot de passe et un compte Discord sans mot de passe NodeWorld.
 - [ ] En cas de retour vers une destination protégée, vérifier que les droits propres à NodeFriends restent appliqués.
 - [ ] Après une déconnexion locale, vérifier que le rafraîchissement ne réouvre pas la session et que l’utilisateur peut relancer volontairement la connexion.
+
+- [ ] **Recette de l’arbitrage** — Une session commune sans invitation ne donne pas accès aux zones membres de la bêta ; un lien de post Public reste lisible hors connexion.
 
 ## Livrable attendu
 

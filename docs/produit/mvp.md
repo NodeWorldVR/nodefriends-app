@@ -2,7 +2,7 @@
 
 [Sommaire produit](README.md) · [Arbitrages](arbitrages.md) · [Recette](recette-transversale.md)
 
-**Statut : proposition de découpage, pas un engagement de livraison.**
+**Statut :** périmètre ajusté selon les décisions validées. Les modalités encore ouvertes sont recensées dans le [registre des arbitrages](arbitrages.md).
 
 ## Ce que la version publique doit permettre
 
@@ -12,17 +12,17 @@ Un membre arrive depuis l’accueil, accède à son compte, trouve au moins un c
 
 | Domaine | Premier parcours testable en bêta fermée | MVP public proposé | Après le MVP ou à décider |
 | --- | --- | --- | --- |
-| Accès et identité | Accueil, deux parcours de SSO en staging et profil personnel | Compte commun géré par NodeWorld VR, SSO sans ressaisie et déconnexion limitée à NodeFriends | Admission distincte éventuelle, partage de données sociales, fermeture et effets de la déconnexion depuis NodeWorld VR à arbitrer |
-| Relations et confidentialité | Deux comptes, demande puis acceptation, vérification hors audience | Demandes, amitié, profil d’un tiers, contrôles d’audience et blocage opérationnel | Masquage fin, suggestions et éventuel abonnement indépendant |
-| Publications | Texte, carrousel photo, audience, détail et premier commentaire | Brouillon, correction et retrait simples ; photos, musique et vidéo selon limites validées ; réactions, commentaires et partage par lien selon droits | Planification, remplacements complexes, citations et fonctions de conversation étendues |
-| Fil et découverte | Classique et Galerie sur des données de test, aucune exposition hors audience | Les trois modes approuvés : Classique, Galerie et Shorts ; recherche ciblant les éléments visibles | Personnalisation avancée, tendances et classement à arbitrer ; pas de quatrième mode implicite |
-| Groupes | Fixtures de groupe pour vérifier au moins membre / non-membre | Consultations « Mes groupes » / « Découvrir », adhésion ou invitation et groupe de base selon les règles à valider | Rôles détaillés, gestion avancée et découverte enrichie |
-| Messagerie | Conversation texte de test avec contrôle des droits | Conversations individuelles et notification interne de base selon la politique de contact | Pièces jointes, appels, discussions collectives et indicateurs avancés |
+| Accès et identité | Accueil, invitation indépendante du jeu VR et SSO à recetter pour deux types de compte | Compte commun, déconnexion limitée à NodeFriends ; mini-profil public avec nom affiché, pseudo et avatar | Modalités d’invitation, droits détaillés du profil complet |
+| Relations et confidentialité | Deux comptes, amitié et retrait d’accès | Amis par défaut ; Public lisible hors connexion ; blocage avec historique Messenger en lecture seule | Indexation, aperçus externes et règles de profil détaillées |
+| Publications | Texte, carrousel photo, audience et détail | Photos, musique, vidéos classiques et Shorts, plus le parcours de publication et d’interaction | Chiffres, formats techniques, encodages et limites à trancher |
+| Fil et découverte | Fil chronologique par droits et format | Classique, Galerie et Shorts : posts propres, amis et groupes rejoints, du plus récent au plus ancien | Mise en avant des contenus regardés et centres d’intérêt quand assez de données ; pas de masquage |
+| Groupes | Fixtures de groupe pour vérifier au moins membre / non-membre | Groupes ouverts à adhésion directe et privés sur demande/invitation ; membres seuls publient | Droits des non-membres sur les groupes ouverts ; rôles détaillés |
+| Messagerie | Vérification du même historique dans Messenger et NodeFriends | API et WebSocket existants, mêmes règles (amis directs, demandes entre non-amis, blocage) | Détails d’intégration et parité des interfaces |
 | Notifications et réglages | Réglages minimum de confidentialité et un signal utile | Centre d’alertes interne, choix essentiels, apparence et confort à cadrer | Récapitulatif e-mail et notifications navigateur à prioriser ; leur présence en maquette ne fixe pas le lot |
-| Sécurité produit | Parcours signaler, bloquer et vérifier le retrait sur les comptes de test | Réception et traitement de signalements, limitations contre les abus, suivi accessible aux personnes habilitées | Automatisation, parcours de recours approfondi et délégation avancée ; définir les moyens humains avant l’ouverture |
-| Données et IA | Tester l’accès et le cycle de compte, sans dépendance IA | Prévoir les parcours de données nécessaires à l’ouverture ; arbitrer avant lancement leurs règles et le périmètre IA | L’IA reste strictement locale si activée ; usages non choisis, candidat à un lot séparé |
+| Sécurité produit | Parcours signaler, bloquer et vérifier le retrait | Modération humaine et recours simple ; groupes et équipe NodeFriends dans leurs périmètres séparés | Procédure et délais détaillés, exploitation |
+| Données et IA | Vérifier le cycle de compte sans dépendance IA | Export avant fermeture du profil NodeFriends et 30 jours pour annuler ; compte NodeWorld VR et Messenger inchangés | IA locale facultative pour affiner la mise en avant dans les trois modes ; apparition du réglage à décider |
 
-**À ne pas confondre :** une bêta texte/photo ne remplace pas le design validé pour le produit. Elle sert à vérifier les droits et tout le parcours publication → lecture → interaction avant de gérer d’autres médias. Mettre Shorts, les groupes ou la messagerie après le MVP public serait un choix de périmètre à faire valider, pas une suppression implicite.
+**À ne pas confondre :** une bêta texte/photo ne remplace pas le design validé pour le produit. Elle sert à vérifier les droits et tout le parcours publication → lecture → interaction avant de gérer d’autres médias. Shorts, les groupes et la réutilisation de la messagerie font partie du MVP ; le séquencement de tests ne les retire pas du périmètre.
 
 ## Ordre de travail proposé
 

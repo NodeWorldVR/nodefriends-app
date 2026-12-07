@@ -13,7 +13,7 @@ Rassembler les informations et actions relatives au compte.
 ## Exigences fonctionnelles
 
 - **EF-11.1** — La maquette montre l’adresse e-mail, le nom d’utilisateur, le mot de passe, l’authentification à deux facteurs et les sessions actives.
-- **EF-11.2** — Le téléchargement des données et la suppression du compte apparaissent dans une section distincte. La suppression est présentée comme définitive.
+- **EF-11.2** — Le téléchargement des données et la fermeture du compte apparaissent dans une section distincte. L’export des données NodeFriends est possible avant fermeture. La fermeture est annulable pendant 30 jours et n’affecte ni le compte NodeWorld VR ni l’historique partagé Messenger.
 
 ## Parcours principaux
 
@@ -26,11 +26,12 @@ Rassembler les informations et actions relatives au compte.
 ## Critères d’acceptation
 
 - [ ] **CA-11.1** — Le mot de passe n’est pas affiché en clair.
-- [ ] **CA-11.2** — La suppression n’est pas déclenchée par la seule ouverture de Compte ; la conséquence définitive est indiquée.
+- [ ] **CA-11.2** — Quand le membre ouvre « Compte », alors aucune fermeture n’est déclenchée. Avant confirmation, l’écran indique le retrait du profil, des posts et des commentaires ainsi que le délai d’annulation.
 
 ## Points à valider
 
-- Type d’authentification, gestion des sessions, options du second facteur, modalités d’export et de suppression.
+- Modalités d’export, de fermeture et d’annulation dans le délai ; options de session et de second facteur relevant du compte commun.
+
 
 ## Références
 
@@ -39,3 +40,4 @@ Rassembler les informations et actions relatives au compte.
 - [Complément : SPEC-16 · Inscription et accès](spec-16-inscription-et-acces.md)
 - [Complément : SPEC-17 · Cycle de vie du compte](spec-17-cycle-de-vie-compte.md)
 - [Complément : SPEC-33 — Données personnelles et portabilité](spec-33-donnees-et-portabilite.md)
+- [ADR-019 — Fermeture et bêta](../adrs/adr-019-fermeture-et-beta.md)

@@ -20,6 +20,8 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 - **EF-22.4** — Proposition MVP.** Si l’envoi échoue ou si un média sélectionné n’est pas prêt, conserver la saisie et permettre de corriger ou de réessayer.
 - **EF-22.5** — Après MVP.** Évaluer planification et historique d’édition séparément ; aucune date de publication future n’est promise.
 
+> **Arbitrage produit validé.** Pour un nouveau post l’audience initiale est Amis ; reprendre un brouillon n’est pas une approbation pour remplacer son audience enregistrée par la valeur initiale. La modification reste possible avant publication.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -52,3 +54,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)

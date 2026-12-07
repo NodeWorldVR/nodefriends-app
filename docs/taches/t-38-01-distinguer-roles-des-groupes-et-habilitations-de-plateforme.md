@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-38 · Rôles, exploitation et suivi des actions sensibles](../fonctionnalites/f-38-roles-et-exploitation.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle de confiance avant ouverture
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-38 · Rôles, exploitation et suivi des actions sensibles](../specs/spec-38-roles-et-exploitation.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,9 +13,13 @@ Distinguer rôles des groupes et habilitations de plateforme.
 ## Périmètre et travail
 
 - **EF-38.1** — **Proposition MVP.** Séparer responsabilités de groupe et de plateforme. Un rôle de groupe ne suffit pas pour administrer les autres groupes ou les comptes.
-- **EF-38.4** — **Bloqué par arbitrage.** Attribution et révocation des rôles, opérations autorisées, conditions de recours, visibilité interne des données et garde-fous sur les actions sensibles.
+- **EF-38.4** — **Bloqué par arbitrage.** Modalités d’attribution et révocation, règles du recours et détails d’exploitation à cadrer ; périmètre des responsabilités et recours MVP déjà validés.
+
+- Décision appliquée : Distinguer responsables de groupe et équipe NodeFriends ; la suspension d’accès NodeFriends est du seul ressort de cette équipe.
 
 ## Dépendances et décisions
+
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)
 
 - [F-26 · Groupes, adhésion et rôles](../fonctionnalites/f-26-groupes-adhesion-et-roles.md)
 - [F-30 · Modération et recours](../fonctionnalites/f-30-moderation-et-recours.md)
@@ -28,6 +32,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-38.1** — Quand un responsable de groupe tente de décider sur un autre groupe, alors son rôle local ne l’y autorise pas (proposition).
 - [ ] **CA-38.2** — Quand un rôle est retiré, alors les actions réservées ne réussissent pas depuis un écran déjà ouvert (proposition).
+
+- [ ] **Recette de l’arbitrage** — Une action de retrait dans le groupe est possible pour son responsable ; la suspension de plateforme lui est refusée.
 
 ## Livrable attendu
 

@@ -16,7 +16,11 @@ Recetter doublon, accès retiré et protection de l’identité du déclarant.
 - **EF-29.4** — **Proposition MVP :** Ne pas révéler l’identité du déclarant à la personne signalée dans l’interface standard. Le signalement seul ne masque pas publiquement la cible ni n’informe ses autres lecteurs.
 - **EF-29.5** — **Proposition après MVP :** Proposer au déclarant un suivi ou une notification de mise à jour dont le contenu ne révèle pas la situation privée ou les sanctions précises concernant d’autres comptes.
 
+- Décision appliquée : Protéger l’identité de la personne qui signale pendant la décision et le recours, pas seulement à la création du signalement.
+
 ## Dépendances et décisions
+
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)
 
 - [T-29.01 · Proposer le signalement depuis les surfaces retenues](./t-29-01-proposer-le-signalement-depuis-les-surfaces-retenues.md)
 - [T-29.02 · Collecter un motif et confirmer la prise en compte sans fuite](./t-29-02-collecter-un-motif-et-confirmer-la-prise-en-compte-sans-fuite.md)
@@ -30,6 +34,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-29.3** — **Étant donné** que un motif a été renseigné, **quand** le membre annule avant envoi, **alors** aucun accusé de réception n’apparaît.
 - [ ] **CA-29.4** — **Étant donné** que la soumission a été reconnue puis retentée, **quand** le même acte est rejoué, **alors** l’interface ne présente pas deux signalements distincts comme s’ils avaient été voulus.
 - [ ] **CA-29.5** — **Étant donné** que un dossier vient d’être reçu sans décision, **quand** la personne signalée consulte le contenu, **alors** elle n’apprend pas qui l’a signalée et l’état visible ne change pas par le seul signalement.
+
+- [ ] **Recette de l’arbitrage** — La personne concernée ouvre le recours : aucune identité du signalant ne lui est révélée.
 
 ## Livrable attendu
 

@@ -18,6 +18,8 @@ Présenter NodeFriends, réseau social libre et open source pour un public gén�
 - **EF-01.2** — La présentation cite les photos, la musique et les vidéos. GitHub reste un lien discret en pied de page, sans bouton « Voir le code source » mis en avant.
 - **EF-01.3** — Les écrans de création de compte et de connexion du site NodeWorld VR servent de référence visuelle. NodeWorld VR gère le compte commun.
 
+> **Arbitrages produit validés.** La bêta NodeFriends est sur invitation, y compris si le compte commun attend encore l’accès au jeu VR. Une invitation NodeFriends ne donne pas accès au jeu.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -47,3 +49,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 - [Accueil public PC](../maquettes/NodeFriends-bureau-public-medias.webp)
 - [Accueil public mobile](../maquettes/NodeFriends-mobile-public-medias.webp)
+- [ADR-019](../adrs/adr-019-fermeture-et-beta.md)

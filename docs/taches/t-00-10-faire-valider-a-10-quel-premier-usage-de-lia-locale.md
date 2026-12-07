@@ -1,26 +1,32 @@
 # T-00.10 — Faire valider A-10 : Quel premier usage de l’IA locale
- 
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+
+- **Type :** Décision
+- **État :** Partiellement validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Quel premier usage de l’IA locale ?
 
-## À examiner
+## Périmètre validé
 
-Aucun usage n’est acté. Valider un scénario, son écran, ses entrées et son lot avant de choisir de le livrer. Aucun repli cloud.
+L’opt-in dans **Paramètres** active uniquement l’IA locale compatible (Prompt API) pour affiner la mise en avant dans Classique, Galerie et Shorts, sans mode distinct ni masquage ni repli cloud. Le fil reste chronologique au lancement.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Le moment exact d’apparition du réglage, les entrées et les réglages fins de recommandation ne sont pas fixés. Ne pas imposer de téléchargement ni de disponibilité du réglage au MVP.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+- [ ] Obtenir l’arbitrage restant sans présumer la réponse.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Dans le lot d’affinage, sans opt-in ou sur navigateur incompatible, les trois modes restent utilisables sans calcul d’IA ni repli cloud ; le réglage ne crée pas de quatrième mode.
+
+[ADR-016](../adrs/adr-016-fil-et-recommandations.md)
 
 ## Fonctionnalités concernées
 

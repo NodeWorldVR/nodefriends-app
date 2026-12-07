@@ -14,6 +14,7 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 
 - **EF-08.1** — Afficher « Mes groupes » et « Découvrir », la recherche de groupe et une entrée pour les invitations.
 - **EF-08.2** — L’écran montre un raccourci de création ; les détails de création, de gestion et d’adhésion ne sont pas encore maquettés.
+- **EF-08.3** — **Confirmé.** Au MVP, un groupe ouvert s’intègre directement ; un groupe privé se rejoint sur demande ou invitation. Le groupe privé est découvrable sans exposer ses posts ; seuls ses membres les lisent. Dans les deux types, seuls les membres publient et les responsables gèrent les admissions.
 
 ## Parcours principaux
 
@@ -31,7 +32,8 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 
 ## Points à valider
 
-- Détail du groupe, champs de création, rôles, visibilité des groupes et parcours d’adhésion/invitation.
+- Détail et champs de création, droits complémentaires des responsables et visibilité des posts de groupes ouverts pour un non-membre ou un visiteur.
+
 
 ## Références
 
@@ -39,3 +41,4 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 - [Groupes PC](../maquettes/NodeFriends-groupes-pc-menu-pleine-hauteur.webp)
 - [Complément : SPEC-26 — Groupes, adhésion et rôles](spec-26-groupes-adhesion-et-roles.md)
 - [Complément : SPEC-38 — Rôles, exploitation et suivi des actions sensibles](spec-38-roles-et-exploitation.md)
+- [ADR-018 — Groupes et modération](../adrs/adr-018-groupes-et-moderation.md)

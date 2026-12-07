@@ -10,13 +10,15 @@ Ouvrir une publication individuelle depuis la Galerie et y consulter le contenu 
 
 ## Acteurs et contexte
 
-- Membre autorisé à voir la publication.
+- Membre autorisé à voir la publication ; visiteur non connecté pour un post Public.
 
 ## Périmètre fonctionnel et niveau de validation
 
 - **EF-05.1** — Le détail affiche auteur, date relative, visibilité, légende et média ; un carrousel montre sa position et ses commandes.
 - **EF-05.2** — Sur PC, le média est à gauche, les interactions et commentaires à droite. Sur mobile, ils sont sous le média dans une seule colonne.
 - **EF-05.3** — Le lien « Retour à la galerie » est visible lors du parcours depuis Galerie.
+
+> **Arbitrage produit validé.** Une publication d’audience **Public** est lisible par lien direct sans compte ; un lien ne crée aucun droit sur une autre audience. Les interactions des visiteurs et les aperçus externes ne sont pas arbitrés.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -38,14 +40,19 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** Voir les points ouverts de la spécification ; aucune décision technique n’est déduite.
 
-- Comportement d’ouverture depuis un lien externe ou un autre contexte, aperçu partagé, déclinaisons musique et vidéo.
+- Aperçu partagé, rendu hors Galerie, déclinaisons musique/vidéo et droits d’interaction hors session.
 
 ## Validation de la fonctionnalité
 
 - [ ] **CA-05.1** — Sur PC et mobile, la même publication conserve son auteur, sa légende, son audience et l’ordre des trois médias.
 - [ ] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Un post Public est lisible hors connexion par lien direct ; un lien hors audience n’expose pas le contenu.
+
 ## Maquettes et références
 
 - [Détail d’une publication PC](../maquettes/NodeFriends-detail-publication-pc.webp)
 - [Détail d’une publication mobile](../maquettes/NodeFriends-detail-publication-mobile.webp)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)

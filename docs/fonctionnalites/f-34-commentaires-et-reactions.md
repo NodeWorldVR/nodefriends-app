@@ -20,6 +20,8 @@ Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; mod�
 - **EF-34.4** — **Proposition MVP.** Un commentaire est distinct du brouillon saisi. Son auteur peut le retirer ; en cas de réponse déjà présente, décider entre conserver un repère neutre et masquer le fil avant de figer les règles.
 - **EF-34.5** — **Proposition après MVP.** Mentions avec accès conditionné, fils imbriqués au-delà du premier niveau et historique de modification visible. Ni la profondeur ni la palette finale ne sont validées.
 
+> **Arbitrage produit validé.** La lecture d’un post Public sans compte ne fixe pas le droit de commenter ou réagir sans compte. Les règles de visibilité des interactions doivent rester distinctes.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -54,3 +56,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)

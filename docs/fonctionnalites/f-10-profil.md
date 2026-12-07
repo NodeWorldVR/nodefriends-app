@@ -17,6 +17,8 @@ Présenter son identité, ses publications et ses médias.
 - **EF-10.1** — Afficher couverture, avatar, nom, description et informations de profil visibles dans la maquette.
 - **EF-10.2** — Le profil distingue Publications, Médias et À propos ; l’entrée « Modifier le profil » est distincte des Paramètres.
 
+> **Arbitrage produit validé.** Le mini-profil visible hors session est limité au nom affiché, au pseudo et à l’avatar. La bio et les autres champs nécessitent un membre autorisé ; les posts explicitement Public restent lisibles.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -46,3 +48,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Profil PC](../maquettes/NodeFriends-profil.webp)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-27 · Messagerie, droits et envoi](../fonctionnalites/f-27-messagerie-droits-et-envoi.md)
 - **Type :** Recette
 - **Lot indicatif :** MVP public proposé
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-27 · Messagerie, droits et envoi](../specs/spec-27-messagerie-droits-et-envoi.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -16,7 +16,11 @@ Recetter le changement de droit et l’absence de doublon après relance.
 - **EF-27.4** — Proposition MVP.** Ne pas envoyer un texte vide. Distinguer « en cours », « envoyé » et « échec ». Un statut « envoyé » n’est pas une preuve de lecture par le destinataire.
 - **EF-27.5** — Proposition MVP.** En cas d’échec, conserver le texte et permettre de réessayer sans duplication du même message ; si le contact est interdit, informer sans révéler un réglage privé.
 
+- Décision appliquée : Recetter en staging refus d’envoi par blocage dans les deux sens, historique lisible et réconciliation après interruption. Ne pas promettre un mécanisme de relance non démontré.
+
 ## Dépendances et décisions
+
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
 
 - [T-27.01 · Définir l’autorisation d’ouvrir et de contacter un destinataire](./t-27-01-definir-lautorisation-douvrir-et-de-contacter-un-destinataire.md)
 - [T-27.02 · Raccorder l’envoi texte et les résultats distincts d’échec ou succès](./t-27-02-raccorder-lenvoi-texte-et-les-resultats-distincts-dechec-ou-succes.md)
@@ -32,6 +36,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-27.3** — Étant donné qu’un destinataire modifie ses droits pendant la rédaction, quand l’expéditeur tente d’envoyer, alors l’envoi interdit n’est pas livré et le texte reste disponible.
 - [ ] **CA-27.4** — Étant donné un texte vide ou seulement composé d’espaces, quand la personne tente d’envoyer, alors aucun message n’est ajouté.
 - [ ] **CA-27.5** — Étant donné un envoi dont le résultat est perdu, quand l’expéditeur utilise la reprise, alors un seul exemplaire est présent après confirmation.
+
+- [ ] **Recette de l’arbitrage** — Vérifier que le blocage intervenu pendant la rédaction empêche l’envoi, et qu’une coupure du WebSocket n’affiche pas un faux succès lors de la reprise.
 
 ## Livrable attendu
 

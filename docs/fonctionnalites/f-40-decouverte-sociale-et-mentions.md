@@ -16,8 +16,10 @@ Membres connectés ; personne mentionnée ; lecteurs selon les audiences à rete
 
 - **EF-40.1** — **Confirmé.** La recherche de maquette propose des amis, groupes et publications ; « Commentaires et mentions » existe dans les réglages de notifications.
 - **EF-40.2** — **Proposition MVP.** Découverte de personnes et d’espaces auxquels un membre a droit ; ne pas assimiler une suggestion de recherche à une invitation envoyée.
-- **EF-40.3** — **Proposition après MVP.** Suivre un compte sans amitié, sujets ou mots-dièse, fils publics et diffusion recommandée à étudier comme fonctions distinctes.
-- **EF-40.4** — **Bloqué par arbitrage.** Qui peut mentionner qui, quel contenu le destinataire peut ouvrir, et quelles sources sont montrées par défaut.
+- **EF-40.3** — **Après MVP.** La mise en avant des posts sans masquer le reste est prévue après suffisamment de données. Le suivi unilatéral, les sujets et des fils publics restent des propositions distinctes.
+- **EF-40.4** — **Bloqué par arbitrage.** Mentions, droits, comportements et notifications restent à cadrer ; les sources chronologiques du MVP sont en F-35.
+
+> **Arbitrage produit validé.** Découvrir un post Public et le voir dans son fil sont distincts : pas d’insertion automatique hors réseau au lancement ; la recommandation est pour plus tard, sans masquer le reste. Cela ne valide pas un suivi unilatéral.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -51,3 +53,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)

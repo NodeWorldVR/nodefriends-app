@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-17 · Cycle de vie du compte](../fonctionnalites/f-17-cycle-de-vie-compte.md)
 - **Type :** Recette
 - **Lot indicatif :** MVP public proposé
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-17 · Cycle de vie du compte](../specs/spec-17-cycle-de-vie-compte.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,11 +13,15 @@ Recetter les cas d’échec et le sort des contenus concernés.
 ## Périmètre et travail
 
 - **EF-17.2** — **Proposition MVP.** L’écran distingue les données de compte des données du profil et ne montre au membre que ses propres informations. Une édition décrit ce qui est modifié, indique le succès seulement après prise en compte et affiche les erreurs à côté de la donnée concernée.
-- **EF-17.3** — **Proposition MVP.** Une action de fermeture, si retenue au MVP, affiche avant confirmation ce que deviennent l’accès, le profil et les contenus. Annuler la confirmation ne change ni l’accès ni les données.
-- **EF-17.4** — **Bloqué par arbitrage.** Il faut décider si le compte peut être désactivé temporairement, supprimé ou réactivé ; qu’advient-il des publications, groupes, commentaires et messages ; et quels états doivent être visibles aux autres.
-- **EF-17.5** — **Proposition après MVP.** Permettre une demande de copie des données avec suivi et résultat destiné exclusivement au membre concerné, si l’export n’est pas retenu au premier lot.
+- **EF-17.3** — **Proposition MVP.** L’action de fermeture affiche avant confirmation ce que deviennent l’accès, le profil et les contenus. Annuler la confirmation ne change ni l’accès ni les données.
+- **EF-17.4** — Voir le périmètre confirmé et les points ouverts dans l’ADR lié.
+- **EF-17.5** — **Confirmé.** Permettre l’export NodeFriends avant la fermeture ; modalités pratiques et format à cadrer.
+
+- Décision appliquée : Recetter la non-visibilité de profil/posts/commentaires après fermeture et le maintien de l’historique Messenger. Ne pas décider de la rétention ni des sauvegardes.
 
 ## Dépendances et décisions
+
+- [ADR-019](../adrs/adr-019-fermeture-et-beta.md)
 
 - [T-17.01 · Définir les transitions entre états du compte](./t-17-01-definir-les-transitions-entre-etats-du-compte.md)
 - [T-17.02 · Relier la fermeture aux droits d’accès et à ses retours](./t-17-02-relier-la-fermeture-aux-droits-dacces-et-a-ses-retours.md)
@@ -32,6 +36,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-17.3** — Étant donné un champ de compte modifiable, quand le membre saisit une valeur refusée, alors l’écran décrit le problème et n’indique pas de succès.
 - [ ] **CA-17.4** — Étant donné une fermeture disponible, quand le membre annule après lecture des conséquences, alors le compte reste dans l’état initial.
 - [ ] **CA-17.5** — Étant donné un export terminé, quand un autre membre tente d’accéder au résultat, alors celui-ci ne lui est pas présenté.
+
+- [ ] **Recette de l’arbitrage** — Ouvrir une ancienne URL du profil ou du post après fermeture ; le contenu retiré ne réapparaît pas.
 
 ## Livrable attendu
 

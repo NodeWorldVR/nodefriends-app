@@ -13,9 +13,13 @@ Ouvrir le bon historique dans la conversation sélectionnée.
 ## Périmètre et travail
 
 - **EF-09.1** — Sur PC, liste des conversations avec recherche et aperçu, puis conversation sélectionnée avec historique et champ « Écrire un message… ».
-- **EF-09.2** — Séparer le texte en cours de rédaction des messages envoyés. Respecter les restrictions de messagerie définies en Confidentialité.
+- **EF-09.2** — Séparer le texte en cours de rédaction des messages envoyés. Appliquer la politique du service partagé Messenger et les effets du blocage.
+
+- Décision appliquée : Lire l’historique partagé via le REST existant ; après blocage, garder la lecture seule et ne rien effacer. Réconcilier via REST après coupure du WebSocket.
 
 ## Dépendances et décisions
+
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
 
 - [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
 - [F-27 · Messagerie, droits et envoi](../fonctionnalites/f-27-messagerie-droits-et-envoi.md)
@@ -26,6 +30,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-09.1** — La colonne de droite montre uniquement la conversation sélectionnée.
 - [ ] **CA-09.2** — Un compte non autorisé n’a pas accès à l’historique. Une tentative échouée n’apparaît pas comme envoyée.
+
+- [ ] **Recette de l’arbitrage** — Ouvrir le même échange depuis les deux applications en staging ; après blocage, les anciens messages sont toujours lisibles et l’envoi est impossible.
 
 ## Livrable attendu
 

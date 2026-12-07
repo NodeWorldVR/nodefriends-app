@@ -1,6 +1,6 @@
 # F-21 — Blocage et masquage
 
-- **Lot indicatif :** Socle bêta puis extensions
+- **Lot indicatif :** Blocage validé ; masquage personnel à arbitrer
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-21 · Blocage et masquage](../specs/spec-21-blocage-et-masquage.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -17,10 +17,12 @@ Distinguer une action de protection qui modifie les interactions entre membres d
 ## Périmètre fonctionnel et niveau de validation
 
 - **EF-21.1** — **Proposition MVP.** Si la personne choisit « Bloquer », l’interface distingue cette action du masquage et indique avant validation les interactions affectées. Annuler ne modifie aucun état.
-- **EF-21.2** — **Proposition MVP.** Après confirmation du blocage, les nouvelles sollicitations directes entre les membres (invitation d’ami ou nouveau message direct) ne sont pas possibles. Une action devenue interdite depuis une vue ancienne ne reçoit pas de confirmation de succès.
-- **EF-21.3** — **Proposition MVP.** La personne peut retrouver sa liste de blocages, puis lever un blocage. La levée n’envoie ni demande d’ami ni message et ne recrée pas automatiquement une relation.
+- **EF-21.2** — **Confirmé.** Bloquer met fin à l’amitié et interdit les nouvelles demandes et l’envoi de nouveaux messages dans les deux sens.
+- **EF-21.3** — **Confirmé sur la relation.** Débloquer ne recrée pas l’amitié ni de demande. L’interface de gestion reste à recetter.
 - **EF-21.4** — **Proposition après MVP.** « Masquer » retire un contenu de la vue personnelle du membre, sans le supprimer pour l’auteur ni modifier l’audience, l’amitié ou les droits de messagerie. Un retour permet d’annuler le masquage.
-- **EF-21.5** — **Bloqué par arbitrage.** Décider de la portée exacte du blocage sur les profils, recherches, groupes partagés, archives de messages et demandes en cours. Distinguer une action personnelle d’un signalement relevant de la modération.
+- **EF-21.5** — **Confirmé.** Les profils et posts sont masqués entre comptes connectés même en groupe commun ; l’ancien historique Messenger reste en lecture seule. Pas de relation de blocage applicable à une lecture anonyme.
+
+> **Arbitrage produit validé.** Entre comptes connectés : le blocage met fin à l’amitié, empêche nouveaux messages et nouvelles demandes, masque les profils et les posts même en groupe commun. L’historique Messenger reste lisible mais non inscriptible ; lever le blocage ne recrée pas l’amitié. Un lecteur anonyme n’est pas associé à un blocage entre comptes.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -41,9 +43,8 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-03](../taches/t-00-03-faire-valider-a-03-que-doit-faire-un-blocage.md), [A-06](../taches/t-00-06-faire-valider-a-06-qui-peut-ecrire-a-qui.md), [A-07](../taches/t-00-07-faire-valider-a-07-comment-entre-t-on-dans-un-groupe.md)
 
-- Le blocage met-il fin à une amitié existante et aux demandes en attente ? Les conversations historiques restent-elles lisibles, et par qui ?
-- Quel comportement dans un groupe commun et sur un lien direct vers un profil ou un post ? Quels messages et indications montrer à chacun ?
-- Faut-il inclure au MVP le masquage d’un post, le masquage des publications d’un membre ou aucun des deux ?
+- Traitement des demandes déjà pendantes, restitution dans la recherche et notifications, libellés et recette d’intégration de propagation des blocages dans Messenger.
+- Arbitrer le masquage personnel séparément du blocage et du signalement.
 
 ## Validation de la fonctionnalité
 
@@ -54,6 +55,11 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-21.5** — Étant donné deux lecteurs autorisés d’un post, quand le premier masque le post, alors sa vue n’affiche plus l’élément et le second continue de pouvoir le lire.
 - [ ] **CA-21.6** — Étant donné un contenu nouvellement masqué, quand le membre annule le masquage, alors le contenu réapparaît s’il est toujours accessible.
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Deux comptes connectés bloqués, même dans un groupe commun, ne voient ni leurs profils ni leurs posts respectifs ; l’historique Messenger reste lisible, aucun nouvel envoi possible.
+
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)

@@ -22,6 +22,8 @@ Permettre de demander une relation d’amitié, d’y répondre et de comprendre
 - **EF-19.4** — **Proposition MVP.** Le demandeur peut annuler une demande encore en attente. Un membre peut retirer une amitié ; les deux vues cessent alors de considérer les personnes comme amies.
 - **EF-19.5** — **Bloqué par arbitrage.** Décider du traitement des demandes croisées, des délais éventuels après refus, de l’expiration et des règles contre les sollicitations répétées.
 
+> **Arbitrages produit validés.** Le blocage met fin à l’amitié et interdit les nouvelles demandes ; le déblocage ne recrée pas l’amitié. Après une fin d’amitié sans blocage, un fil Messenger déjà accepté reste inscriptible, mais la lecture de posts Amis dépend du droit courant.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -40,9 +42,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** Voir les points ouverts de la spécification ; aucune décision technique n’est déduite.
 
-- Une demande croisée devient-elle une acceptation explicite, un simple état déjà en attente ou un autre parcours ?
-- Faut-il limiter le renvoi après refus ou laisser la demande expirer ? Quels retours fournir à chaque membre ?
-- Quel lien entre amitié, messagerie et lecture de publications « Amis » après retrait ?
+- Demandes croisées, demandes déjà pendantes lors du blocage, expiration et délais après refus.
 
 ## Validation de la fonctionnalité
 
@@ -56,3 +56,5 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)

@@ -1,26 +1,31 @@
 # T-00.06 — Faire valider A-06 : Qui peut écrire à qui
- 
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Qui peut écrire à qui ?
 
-## À examiner
+## Périmètre validé
 
-Amis seulement par défaut, paramètres configurables, demandes de messages à part ; effets de la perte d’une relation et du blocage distincts.
+Réutiliser les mêmes conversations, les mêmes règles et le stockage partagé de **NodeWorld VR Messenger** via son API REST et son WebSocket existants. Pas de nouvelle base de messages. Amis : envoi direct ; non-amis : demande ; après perte d’amitié, un échange déjà accepté reste normalement inscriptible, sauf blocage. Blocage : aucun nouvel envoi dans les deux sens et historique conservé en lecture seule.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Vérifier sessions/jetons, même conversation et cohérence du blocage dans les deux applications en staging. Ne pas remplacer un refus du service par une autorisation ou restriction uniquement d’interface.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Envoyer depuis NodeFriends et relire le même échange dans Messenger ; vérifier demande non-ami, envoi après fin d’amitié sur fil accepté et refus après blocage dans les deux sens.
+
+[ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
 
 ## Fonctionnalités concernées
 

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-35 · Composition du fil et cohérence des vues](../fonctionnalites/f-35-composition-du-fil.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** Bêta puis MVP public proposé
-- **État :** À cadrer ; ne vaut pas autorisation de trancher
+- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
 - **Références :** [SPEC-35 · Composition du fil et cohérence des vues](../specs/spec-35-composition-du-fil.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,9 +13,13 @@ Décider les sources et l’éligibilité par mode du fil.
 ## Périmètre et travail
 
 - **EF-35.1** — **Confirmé.** Classique, Galerie et Shorts sont trois entrées du Fil d’actualité. Galerie est une mosaïque ; Shorts est un lecteur vertical plein écran.
-- **EF-35.4** — **Bloqué par arbitrage.** Définir les sources et leur priorité : amis uniquement, groupes rejoints, contenus publics recommandés, abonnements si retenus. Aucun algorithme ni ordre n’est acté.
+- **EF-35.4** — Voir le périmètre confirmé et les points ouverts dans l’ADR lié.
+
+- Décision appliquée : Conserver les sources validées (moi, amis, groupes rejoints) dans les trois modes selon formats et droits, classées du plus récent au plus ancien.
 
 ## Dépendances et décisions
+
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)
 
 - [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
 - [F-23 · Médias et accessibilité](../fonctionnalites/f-23-medias-et-accessibilite.md)
@@ -28,6 +32,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-35.1** — Quand un membre ouvre Classique puis Galerie, alors chaque onglet montre sa représentation sans créer un sous-onglet supplémentaire.
 - [ ] **CA-35.2** — Étant donné un post texte seul visible, quand le membre ouvre la Galerie, alors aucune tuile sans média n’est présentée pour ce post (proposition).
+
+- [ ] **Recette de l’arbitrage** — Un post Public hors réseau est lisible sur lien mais absent des trois fils pouvant l’accepter par format.
 
 ## Livrable attendu
 

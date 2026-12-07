@@ -16,7 +16,11 @@ Recetter changement de vidéo, refus du format et retrait d’accès.
 - **EF-36.3** — **Proposition MVP.** Prévoir une sortie visible et une commande alternative au geste vertical. Quand le lecteur change de vidéo ou quitte la vue, seul le contenu au premier plan peut jouer.
 - **EF-36.4** — **Proposition MVP.** Un fichier non accepté comme Short ne devient pas automatiquement un post vidéo. L’auteur peut ajuster son choix sans confondre échec et réussite.
 
+- Décision appliquée : Distinguer refus d’un fichier hors réglages retenus et perte d’accès pendant la lecture. Ne présumer d’aucune limite non approuvée.
+
 ## Dépendances et décisions
+
+- [ADR-020](../adrs/adr-020-medias-du-mvp.md)
 
 - [T-36.01 · Valider les règles d’éligibilité d’un Short](./t-36-01-valider-les-regles-deligibilite-dun-short.md)
 - [T-36.02 · Intégrer le lecteur vertical avec une sortie explicite](./t-36-02-integrer-le-lecteur-vertical-avec-une-sortie-explicite.md)
@@ -31,6 +35,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-36.3** — Quand le membre quitte le lecteur, alors il retrouve le Fil d’actualité ; la destination exacte et la position restent à préciser.
 - [ ] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
 - [ ] **CA-36.5** — Étant donné une vidéo devenue inaccessible, quand le membre revient dessus dans le lecteur, alors le média n’est plus lisible (proposition).
+
+- [ ] **Recette de l’arbitrage** — Quand un Short devient inaccessible, les actions et médias privés de la vidéo ne restent pas consultables.
 
 ## Livrable attendu
 

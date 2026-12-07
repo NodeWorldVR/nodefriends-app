@@ -1,26 +1,31 @@
 # T-00.09 — Faire valider A-09 : Quelles conséquences après fermeture de compte
- 
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Quelles conséquences après fermeture de compte ?
 
-## À examiner
+## Périmètre validé
 
-Définir contenu propre, messages d’autrui, délai, éventuelle réactivation, portée et suivi des exports et des retraits.
+Permettre l’export des données NodeFriends avant la fermeture. À la fermeture, couper l’accès NodeFriends et retirer profil, posts et commentaires de l’affichage. La personne dispose de **30 jours pour annuler** avant fermeture définitive. Le compte NodeWorld VR et l’historique partagé Messenger restent intacts.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Format et contenu de l’export, modalité pratique d’annulation, conservation et effacement physique ne sont pas fixés.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Après confirmation, profil/posts/commentaires ne sont plus affichés et l’accès NodeFriends est coupé ; vérifier la possibilité d’annuler dans le délai et la préservation des deux autres services.
+
+[ADR-019](../adrs/adr-019-fermeture-et-beta.md)
 
 ## Fonctionnalités concernées
 

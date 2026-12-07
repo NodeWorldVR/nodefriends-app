@@ -13,7 +13,8 @@ Retrouver une conversation et écrire un message.
 ## Exigences fonctionnelles
 
 - **EF-09.1** — Sur PC, liste des conversations avec recherche et aperçu, puis conversation sélectionnée avec historique et champ « Écrire un message… ».
-- **EF-09.2** — Séparer le texte en cours de rédaction des messages envoyés. Respecter les restrictions de messagerie définies en Confidentialité.
+- **EF-09.2** — Distinguer une rédaction d’un message envoyé. Appliquer les règles existantes de Messenger décrites dans SPEC-27 ; NodeFriends n’ajoute pas de filtre de contact propre à son interface.
+- **EF-09.3** — **Confirmé.** NodeFriends ouvre le même échange que NodeWorld VR Messenger via son API REST et son WebSocket existants. L’historique est partagé, sans second stockage des messages.
 
 ## Parcours principaux
 
@@ -28,6 +29,7 @@ Retrouver une conversation et écrire un message.
 
 - [ ] **CA-09.1** — La colonne de droite montre uniquement la conversation sélectionnée.
 - [ ] **CA-09.2** — Un compte non autorisé n’a pas accès à l’historique. Une tentative échouée n’apparaît pas comme envoyée.
+- [ ] **CA-09.3** — Étant donné une même paire de comptes, quand un message est envoyé depuis NodeFriends puis un autre depuis Messenger, alors ils figurent dans le même fil dans les deux applications ; à vérifier en staging.
 
 ## Points à valider
 
@@ -39,3 +41,4 @@ Retrouver une conversation et écrire un message.
 - [Messagerie PC](../maquettes/NodeFriends-messagerie-pc-menu-pleine-hauteur.webp)
 - [Complément : SPEC-27 — Messagerie, droits et envoi](spec-27-messagerie-droits-et-envoi.md)
 - [Complément : SPEC-21 · Blocage et masquage](spec-21-blocage-et-masquage.md)
+- [ADR-017 — Messagerie partagée et blocage](../adrs/adr-017-messagerie-partagee-et-blocage.md)

@@ -1,6 +1,6 @@
 # F-08 — Groupes
 
-- **Lot indicatif :** MVP public proposé
+- **Lot indicatif :** Groupes ouverts et privés au MVP
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-08 · Groupes](../specs/spec-08-groupes.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -16,6 +16,8 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 
 - **EF-08.1** — Afficher « Mes groupes » et « Découvrir », la recherche de groupe et une entrée pour les invitations.
 - **EF-08.2** — L’écran montre un raccourci de création ; les détails de création, de gestion et d’adhésion ne sont pas encore maquettés.
+
+> **Arbitrage produit validé.** MVP : groupe ouvert à adhésion directe ou groupe privé sur demande ou invitation. Un groupe privé est découvrable sans exposer ses posts ; seuls les membres publient et les responsables gèrent les admissions.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -36,13 +38,18 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-07](../taches/t-00-07-faire-valider-a-07-comment-entre-t-on-dans-un-groupe.md)
 
-- Détail du groupe, champs de création, rôles, visibilité des groupes et parcours d’adhésion/invitation.
+- Détail et champs de création, rôles fins, expérience d’invitation et lecture anonyme des posts des groupes ouverts.
 
 ## Validation de la fonctionnalité
 
 - [ ] **CA-08.1** — Les deux vues Groupes sont distinctes et ne deviennent pas des onglets du Fil d’actualité.
 - [ ] **CA-08.2** — Les invitations sont distinguées de la liste des groupes.
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Un membre peut adhérer directement à un groupe ouvert ; un groupe privé découvrable demande une admission ou une invitation et ne montre pas ses posts aux non-membres.
+
 ## Maquettes et références
 
 - [Groupes PC](../maquettes/NodeFriends-groupes-pc-menu-pleine-hauteur.webp)
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)

@@ -35,7 +35,10 @@ Lecteur connecté disposant de l’accès au post ; destinataire du lien, évent
 - **CA-25.5 (EF-25.4)** Étant donné un post devenu inaccessible, quand on consulte ses enregistrés, alors il ne divulgue plus d’information et les autres éléments restent consultables.
 
 ## Points à valider
-**Bloqué par arbitrage :** entrée mobile d’**Enregistrés**, design de la liste, aperçu et détail accessibles hors connexion pour un post public, destinations possibles du partage.
+
+- Entrée mobile d’**Enregistrés**, design de la liste, aperçu externe et destinations possibles du partage. La lecture anonyme d’un post explicitement Public est confirmée, distinctement de ses aperçus et interactions.
+
 
 ## Références
 Maquettes validées « Détail d’une publication » et navigation PC ; [cycle de publication](spec-22-brouillons-et-cycle-publication.md) ; [recherche](spec-24-recherche-et-decouverte.md).
+- [ADR-015 — Publication et visibilité](../adrs/adr-015-publication-et-visibilite.md)

@@ -1,26 +1,31 @@
 # T-00.08 — Faire valider A-08 : Qui modère, avec quels pouvoirs et quel recours
- 
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Qui modère, avec quels pouvoirs et quel recours ?
 
-## À examiner
+## Périmètre validé
 
-Distinguer responsables de groupe et équipe plateforme ; préciser critères, communication, restriction, retrait et réexamen.
+Modération humaine et recours simple dès le MVP, sans révéler le signalant. Les responsables retirent les contenus de leur groupe. L’équipe NodeFriends traite le hors-groupe et les situations graves ; elle seule peut suspendre l’accès, uniquement à NodeFriends.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Canal et délais de recours, détails de revue et autres actions ne sont pas fixés. Une suspension NodeFriends n’est pas une suspension du compte commun.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Le responsable agit dans son groupe mais ne suspend pas l’accès NodeFriends ; un membre peut contester sans voir l’identité de la personne qui l’a signalé.
+
+[ADR-018](../adrs/adr-018-groupes-et-moderation.md)
 
 ## Fonctionnalités concernées
 

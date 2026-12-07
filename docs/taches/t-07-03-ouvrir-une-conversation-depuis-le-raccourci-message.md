@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-07 · Amis](../fonctionnalites/f-07-amis.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Socle bêta
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-07 · Amis](../specs/spec-07-amis.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -14,7 +14,11 @@ Ouvrir une conversation depuis le raccourci Message.
 
 - **EF-07.2** — Distinguer la recherche de personnes et la recherche dans la liste de ses amis. Un contact peut présenter un raccourci « Message ».
 
+- Décision appliquée : Ouvrir l’échange partagé existant, non une nouvelle conversation locale qui dupliquerait Messenger.
+
 ## Dépendances et décisions
+
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
 
 - [F-19 · Relations et invitations entre membres](../fonctionnalites/f-19-relations-et-invitations.md)
 - [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
@@ -25,6 +29,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [ ] **CA-07.2** — La recherche d’un ami ne montre pas des personnes absentes de la liste des amis.
+
+- [ ] **Recette de l’arbitrage** — Un ami choisi dans NodeFriends ouvre le fil et l’historique déjà vus dans Messenger.
 
 ## Livrable attendu
 

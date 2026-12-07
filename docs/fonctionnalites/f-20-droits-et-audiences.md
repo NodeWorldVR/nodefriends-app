@@ -1,6 +1,6 @@
 # F-20 — Droits et audiences des contenus
 
-- **Lot indicatif :** Socle bêta ; catalogue d’audiences à arbitrer
+- **Lot indicatif :** Socle bêta ; Public et Amis décidés, autres audiences à arbitrer
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-20 · Droits et audiences des contenus](../specs/spec-20-droits-et-audiences.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -20,7 +20,9 @@ Rendre prévisible qui peut voir une publication et ses médias, indépendamment
 - **EF-20.2** — **Proposition MVP.** Une publication « Amis » est accessible à son auteur et aux amis autorisés. Une demande non acceptée ne suffit pas. Ni l’écran de détail, ni une URL partagée, ni la Galerie ne contournent l’audience.
 - **EF-20.3** — **Proposition MVP.** Les médias joints, légendes, commentaires et réactions d’une publication non accessible ne sont pas présentés au lecteur concerné, y compris via un aperçu de lien.
 - **EF-20.4** — **Proposition MVP.** Après retrait de l’amitié ou restriction d’audience, une nouvelle consultation applique le droit courant et ne confirme pas le succès d’une interaction devenue interdite.
-- **EF-20.5** — **Bloqué par arbitrage.** Définir les audiences disponibles, la valeur par défaut, le changement après publication, la relation avec l’appartenance à un groupe et la portée du partage hors session.
+- **EF-20.5** — **Confirmé.** Public est lisible hors session ; Amis est l’audience initiale des nouveaux posts et peut être modifiée avant publication. Autres audiences, indexation, interactions invitées et changements après publication restent ouverts.
+
+> **Arbitrages produit validés.** **Public** : lecture possible même sans compte. **Amis** : audience par défaut d’un nouveau post, modifiable avant publication. Les restrictions de groupe privé et le masquage entre comptes connectés bloqués ne se contournent pas par un lien. Le blocage relationnel ne s’applique pas à une consultation anonyme d’un post Public.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -40,9 +42,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-01](../taches/t-00-01-faire-valider-a-01-peut-on-lire-une-publication-public-sans-etre-connecte.md), [A-03](../taches/t-00-03-faire-valider-a-03-que-doit-faire-un-blocage.md), [A-07](../taches/t-00-07-faire-valider-a-07-comment-entre-t-on-dans-un-groupe.md), [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
-- « Public » signifie-t-il visible par tous les membres ou aussi hors connexion ? Existe-t-il « Moi uniquement », des listes personnalisées ou des audiences de groupe ?
-- Quelle audience présélectionner ? L’auteur peut-il la changer après publication, et que deviennent les partages déjà envoyés ?
-- Comment combiner audience de publication, statut de groupe, blocage et accès direct à une pièce jointe ?
+- Autres audiences, droit de changer l’audience après publication, indexation, aperçus, interactions des visiteurs et accès anonyme aux posts des groupes ouverts.
 
 ## Validation de la fonctionnalité
 
@@ -53,6 +53,13 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-20.5** — Étant donné un ancien ami qui a conservé le lien, quand il rouvre le post après retrait de la relation, alors la vue ne contient ni légende ni commentaires du post.
 - [ ] **CA-20.6** — Étant donné une vue précédemment ouverte par un ami, quand son droit disparaît et qu’il tente de réagir, alors l’action ne s’affiche pas comme réussie.
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Un visiteur hors session peut lire un post Public ; Amis est l’audience initiale d’un nouveau post, et le changer avant publication reste possible.
+
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)

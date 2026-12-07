@@ -13,6 +13,6 @@
 1. Saisis ton texte dans **Écrire un message…**.
 2. Utilise l’icône d’envoi pour l’envoyer.
 
-Tu peux aussi passer par **Amis → Mes amis → Message** à côté de la personne concernée. Les personnes qui peuvent t’écrire se règlent dans [Confidentialité](profil-parametres.md#confidentialité).
+Tu peux aussi passer par **Amis → Mes amis → Message** à côté de la personne concernée. Avec ton compte commun, tu retrouveras les mêmes conversations que dans Messenger. Un ami peut t’écrire directement ; le premier échange avec quelqu’un qui n’est pas ton ami passe par une demande. Une conversation déjà acceptée reste possible après la fin de l’amitié ; si l’un des deux bloque l’autre, les anciens messages restent lisibles mais les nouveaux envois sont bloqués.
 
 Voir aussi : [Amis et groupes](amis-groupes.md) · [Sommaire du guide](README.md)

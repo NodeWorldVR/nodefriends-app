@@ -16,6 +16,7 @@ Permettre de consulter les mêmes espaces sociaux sous trois modes principaux di
 - **EF-03.2** — Classique : flux vertical de publications, avec le texte, les médias et les interactions du post. Le compositeur utilise le libellé générique « Médias ».
 - **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une tuile peut représenter une photo, une vidéo ou une musique ; son ouverture mène au détail de la publication.
 - **EF-03.4** — Shorts : lecteur immersif plein écran avec une vidéo verticale à la fois et parcours vertical entre les vidéos.
+- **EF-03.5** — **Confirmé.** Au MVP, les trois modes partagent les mêmes sources autorisées : propres posts, amis et groupes rejoints, du plus récent au plus ancien ; chaque mode applique son éligibilité média. Aucun post Public hors réseau ne s’y ajoute automatiquement.
 
 ## Parcours principaux
 
@@ -34,7 +35,9 @@ Permettre de consulter les mêmes espaces sociaux sous trois modes principaux di
 
 ## Points à valider
 
-- Ordre des publications, sources du fil, stratégie de chargement, gestes et commandes détaillés du lecteur.
+- Chargement, reprise du défilement, gestes et commandes détaillées du lecteur.
+- Après le MVP : données suffisantes et modalités de la mise en avant, voir la SPEC-35.
+
 
 ## Références
 
@@ -49,3 +52,4 @@ Permettre de consulter les mêmes espaces sociaux sous trois modes principaux di
 - [Décision associée](../adrs/adr-003-modes-fil.md)
 - [Complément : SPEC-35 — Composition du fil et cohérence des vues](spec-35-composition-du-fil.md)
 - [Complément : SPEC-36 — Shorts : lecture, éligibilité et retour](spec-36-shorts-lecture-et-publication.md)
+- [ADR-016 — Fil et recommandations](../adrs/adr-016-fil-et-recommandations.md)

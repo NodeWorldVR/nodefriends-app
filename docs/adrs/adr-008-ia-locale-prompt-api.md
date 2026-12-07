@@ -32,7 +32,7 @@ Sur un appareil compatible, vérifier que les conditions restent accessibles sou
 
 ## Points ouverts
 
-Les usages concrets de l’IA dans NodeFriends et les libellés pendant le téléchargement ou après une erreur ne sont pas validés.
+Le premier usage est désormais précisé dans l’[ADR-016](adr-016-fil-et-recommandations.md). Le moment d’apparition du réglage et les libellés pendant le téléchargement ou après une erreur restent ouverts.
 
 ## Références
 

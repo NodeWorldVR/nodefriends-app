@@ -1,8 +1,8 @@
 # Spécifications fonctionnelles
 
-[Documentation](../README.md) · [Maquettes validées](../maquettes/README.md) · [MVP proposé](../produit/mvp.md) · [Arbitrages](../produit/arbitrages.md)
+[Documentation](../README.md) · [Maquettes validées](../maquettes/README.md) · [Périmètre MVP](../produit/mvp.md) · [Arbitrages](../produit/arbitrages.md)
 
-Les fiches 01 à 15 documentent les maquettes. Les suivantes complètent les droits, états, limites et résultats observables, au-delà de chaque écran. **Confirmé** = issu d’une validation ; **Proposition MVP / Après MVP** = recommandation à accepter ; **Bloqué par arbitrage** = ne rien présumer. Même structure de section pour chaque fiche.
+Les fiches 01 à 15 documentent les maquettes. Les suivantes complètent les droits, états, limites et résultats observables, au-delà de chaque écran. **Confirmé** = issu d’une validation ; **Proposition MVP / Après MVP** = recommandation à accepter ; **Bloqué par arbitrage** = ne rien présumer. Même structure de section pour chaque fiche. Les règles arbitrées le 7 décembre sont intégrées aux fiches concernées : [lecture et audience](spec-20-droits-et-audiences.md), [blocage](spec-21-blocage-et-masquage.md), [médias](spec-23-medias-et-accessibilite.md), [groupes](spec-26-groupes-adhesion-et-roles.md), [messagerie commune](spec-27-messagerie-droits-et-envoi.md), [modération](spec-30-moderation-et-recours.md), [fermeture](spec-33-donnees-et-portabilite.md), [fil](spec-35-composition-du-fil.md), [bêta](spec-37-parcours-de-demarrage.md) et [IA locale](spec-41-ia-locale-cycle-et-garde-fous.md).
 
 ## Maquettes et parcours validés
 

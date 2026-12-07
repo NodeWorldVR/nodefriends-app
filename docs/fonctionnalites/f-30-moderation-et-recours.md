@@ -1,6 +1,6 @@
 # F-30 — Modération et recours
 
-- **Lot indicatif :** MVP public proposé puis recours approfondi
+- **Lot indicatif :** Modération humaine et recours simple au MVP
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-30 · Modération et recours](../specs/spec-30-moderation-et-recours.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -15,11 +15,13 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 
 ## Périmètre fonctionnel et niveau de validation
 
-- **EF-30.1** — **Proposition MVP :** Seule une personne habilitée peut consulter la file de dossiers et exercer les actions explicitement autorisées pour son périmètre. Un rôle de modération de groupe n’ouvre pas par défaut les dossiers globaux ou privés.
+- **EF-30.1** — **Confirmé sur la répartition.** Modération humaine ; le responsable peut retirer du contenu dans son groupe. L’équipe NodeFriends traite le hors-groupe et le grave, et seule peut suspendre l’accès NodeFriends.
 - **EF-30.2** — **Proposition MVP :** Distinguer correctement dossier reçu, dossier en examen et dossier statué. Une personne habilitée peut clore sans action, ou appliquer une mesure prévue par la politique produit avec un motif compréhensible.
 - **EF-30.3** — **Proposition MVP :** Une décision précise sa cible et sa portée avant confirmation. La mesure concernant une publication n’étend pas silencieusement ses effets au compte ni aux autres publications.
 - **EF-30.4** — **Proposition MVP :** Conserver un historique de décisions accessible aux personnes habilitées, sans exposer l’identité du déclarant ou les éléments internes au membre visé. Les informations communicables et le moment de notification restent à valider.
-- **EF-30.5** — **Proposition après MVP :** Permettre au membre habilité à contester de soumettre un recours lié à une décision existante. Distinguer maintien, révision et rétablissement ; ne jamais élargir une audience préexistante lorsque le contenu est rétabli.
+- **EF-30.5** — **Confirmé au MVP.** Un recours simple lié à une décision est possible, sans révéler le signalant. La procédure, les délais et le détail du rétablissement restent à préciser.
+
+> **Arbitrage produit validé.** Modération humaine et recours simple au MVP sans révéler le signalant. Les responsables retirent des contenus dans leur groupe ; l’équipe NodeFriends traite le hors-groupe ou le grave, et seule peut suspendre l’accès **NodeFriends**, sans suspendre le compte NodeWorld VR.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -39,8 +41,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-08](../taches/t-00-08-faire-valider-a-08-qui-modere-avec-quels-pouvoirs-et-quel-recours.md), [A-12](../taches/t-00-12-faire-valider-a-12-quels-roles-et-publics-pour-la-premiere-ouverture.md)
 
-- Bloqué par arbitrage : règles du service, catégories de mesures, acteurs habilités, distinction groupe/global et traitement des situations urgentes.
-- Bloqué par arbitrage : contenu des avis, conservation des éléments, procédure et délais de recours, habilitation de réexamen.
+- Bloqué par arbitrage : règles détaillées, gravité et procédures, avis, conservation, habilitations, délais et mécanismes concrets du recours simple.
 
 ## Validation de la fonctionnalité
 
@@ -51,6 +52,11 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-30.5** — **Étant donné** que un membre reçoit une information communicable sur la mesure, **quand** il consulte le motif, **alors** l’identité du déclarant et les notes internes ne sont pas affichées.
 - [ ] **CA-30.6** — **Étant donné** que un post réservé aux amis a été retiré puis rétabli après recours, **quand** un non-ami tente de l’ouvrir, **alors** l’accès reste refusé.
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Au MVP, un recours simple est possible sans dévoiler le signalant ; un responsable de groupe ne peut pas suspendre un accès NodeFriends.
+
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)

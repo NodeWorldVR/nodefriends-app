@@ -1,6 +1,6 @@
 # F-18 — Profils publics et profils d’autres membres
 
-- **Lot indicatif :** MVP public proposé
+- **Lot indicatif :** Mini-profil public validé ; profil complet à cadrer
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-18 · Profils publics et profils d’autres membres](../specs/spec-18-profils-publics.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -20,7 +20,9 @@ Aider un membre à reconnaître la personne dont il consulte le profil, à parco
 - **EF-18.2** — **Proposition MVP.** Ouvrir le profil d’un autre membre présente son identité affichée et les seules sections accessibles au lecteur. Les commandes de modification du propriétaire n’y figurent pas.
 - **EF-18.3** — **Proposition MVP.** Les actions de relation reflètent l’état réel : ajouter, demande en attente ou relation existante, selon les permissions. « Envoyer un message » n’est proposé que lorsque la règle d’accès à la messagerie l’autorise.
 - **EF-18.4** — **Proposition MVP.** Les onglets « Publications » et « Médias » n’affichent aucun extrait, miniature ni total d’éléments inaccessibles. Un état vide reste compréhensible sans révéler de contenu masqué.
-- **EF-18.5** — **Bloqué par arbitrage.** La consultation hors session, la liste des champs visibles par défaut et la visibilité quand une personne est bloquée doivent être approuvées.
+- **EF-18.5** — **Confirmé.** Le mini-profil est lisible hors session ; la bio et les autres informations sont réservées aux membres autorisés. Le blocage masque le profil entre comptes connectés.
+
+> **Arbitrages produit validés.** Mini-profil anonyme : nom affiché, pseudo, avatar seulement ; bio et autres champs réservés aux membres autorisés. Entre comptes connectés bloqués, masquage réciproque du profil et des posts. Le mini-profil n’est pas une condition d’accès aux posts explicitement Public.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -42,9 +44,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
-- Quelles informations autoriser hors session et lesquelles sont accessibles aux membres, amis ou seulement au propriétaire ?
-- La messagerie est-elle ouverte à tous les membres, réservée aux amis ou soumise à une invitation ?
-- Quels libellés, identifiants visibles et actions garder pour la future maquette d’un autre profil ?
+- Autorisations des champs additionnels entre membres, design du profil d’un tiers et libellés des actions ; droits de contact en [F-27](f-27-messagerie-droits-et-envoi.md).
 
 ## Validation de la fonctionnalité
 
@@ -54,6 +54,12 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-18.4** — Étant donné un média hors audience, quand le lecteur consulte « Médias », alors aucune miniature, aucun extrait et aucun compteur issu de cet élément ne s’affiche.
 - [ ] **CA-18.5** — Étant donné un profil devenu inaccessible, quand le lecteur ouvre son lien, alors il n’obtient aucun champ du profil et dispose d’une issue.
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Hors session, le visiteur voit seulement nom affiché, pseudo et avatar dans le mini-profil et peut lire les posts Public ; aucune bio n’est exposée.
+
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)

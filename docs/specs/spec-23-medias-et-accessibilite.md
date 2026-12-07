@@ -7,7 +7,7 @@ Permettre d’ajouter, vérifier, réorganiser et consulter les médias sous une
 Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ; personne utilisant un clavier, un lecteur d’écran ou des commandes tactiles.
 
 ## Exigences fonctionnelles
-- **EF-23.1 — Confirmé.** **Médias** regroupe Photo, Musique, Vidéo et Short dans le formulaire ; Photo peut montrer un carrousel ordonné. **Galerie** présente la mosaïque, **Shorts** le lecteur vidéo vertical plein écran.
+- **EF-23.1 — Confirmé.** Photo, Musique, Vidéo classique et Short sont au MVP sous **Médias**. Photo peut montrer un carrousel ordonné. **Galerie** présente la mosaïque, **Shorts** le lecteur vidéo vertical plein écran.
 - **EF-23.2 — Confirmé.** Montrer l’aperçu des éléments sélectionnés et une action de retrait. Sur mobile, une action **Réorganiser les médias** complète les vignettes.
 - **EF-23.3 — Proposition MVP.** Si un élément échoue ou est refusé, indiquer l’élément concerné et une correction possible sans perdre les médias valides ou le texte.
 - **EF-23.4 — Proposition MVP.** Permettre le retrait et la réorganisation au clavier sans glisser-déposer ; annoncer la position de chaque vignette et le résultat d’un déplacement.
@@ -34,9 +34,13 @@ Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ;
 - **CA-23.3 (EF-23.3)** Étant donné un média refusé et un média valide, quand l’auteur corrige, alors seul l’élément refusé est à remplacer ou retirer.
 - **CA-23.4 (EF-23.4)** Étant donné la navigation au clavier, quand l’auteur déplace la dernière vignette en tête, alors l’ordre visible et annoncé correspondent.
 - **CA-23.5 (EF-23.5)** Étant donné un lecteur d’écran, quand un lecteur ou un carrousel reçoit le focus, alors la fonction des commandes et, pour le carrousel, la position sont compréhensibles.
+- [ ] **CA-23.6** — Étant donné le compositeur du MVP, quand l’auteur ouvre « Médias », alors les quatre familles sont disponibles ; les fichiers de recette seront fixés une fois leurs formats et limites validés.
 
 ## Points à valider
-**Bloqué par arbitrage :** formats, tailles, durée, nombre de fichiers, combinaison de formats, règle d’éligibilité Shorts, possibilité de joindre des sous-titres existants et libellé de la description d’image. Ne pas publier de limites chiffrées avant validation.
+
+**Bloqué par arbitrage :** conteneurs, codecs, extensions, tailles, durées, nombre de fichiers, combinaison de formats, critères détaillés d’éligibilité Shorts, sous-titres déjà existants et libellé de la description d’image. Aucun plafond chiffré n’a été adopté.
+
 
 ## Références
 Maquettes validées « Créer une publication », « Galerie », « Shorts » et « Détail d’une publication » ; [cycle de publication](spec-22-brouillons-et-cycle-publication.md).
+- [ADR-020 — Médias du MVP](../adrs/adr-020-medias-du-mvp.md)

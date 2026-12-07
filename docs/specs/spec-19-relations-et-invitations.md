@@ -21,6 +21,7 @@ Permettre de demander une relation d’amitié, d’y répondre et de comprendre
 | EF-19.3 | Proposition MVP | Le destinataire peut accepter ou refuser une demande reçue. Après acceptation, la relation apparaît pour les deux membres ; après refus, la demande n’est plus traitable. |
 | EF-19.4 | Proposition MVP | Le demandeur peut annuler une demande encore en attente. Un membre peut retirer une amitié ; les deux vues cessent alors de considérer les personnes comme amies. |
 | EF-19.5 | Bloqué par arbitrage | Décider du traitement des demandes croisées, des délais éventuels après refus, de l’expiration et des règles contre les sollicitations répétées. |
+| EF-19.6 | Confirmé | Un blocage met fin à l’amitié et interdit de nouvelles demandes dans les deux sens ; lever le blocage ne recrée pas l’amitié. |
 
 ## Parcours principaux
 
@@ -47,12 +48,13 @@ Permettre de demander une relation d’amitié, d’y répondre et de comprendre
 - **CA-19.4 [EF-19.3, proposition MVP]** Étant donné que B a refusé la demande, quand un écran ancien tente une acceptation, alors aucune amitié n’est créée.
 - **CA-19.5 [EF-19.4, proposition MVP]** Étant donné qu’A a annulé sa demande, quand B rouvre sa liste, alors il ne peut plus l’accepter.
 - **CA-19.6 [EF-19.4, proposition MVP]** Étant donné qu’A et B sont amis, quand A retire B, alors B ne figure plus dans sa liste et A ne figure plus dans celle de B.
+- **CA-19.7 [EF-19.6, confirmé]** Étant donné deux amis, quand l’un bloque l’autre puis le débloque, alors ils ne sont plus amis et le déblocage seul ne rétablit pas la relation.
 
 ## Points à valider
 
-- Une demande croisée devient-elle une acceptation explicite, un simple état déjà en attente ou un autre parcours ?
-- Faut-il limiter le renvoi après refus ou laisser la demande expirer ? Quels retours fournir à chaque membre ?
-- Quel lien entre amitié, messagerie et lecture de publications « Amis » après retrait ?
+- Traitement d’une demande croisée, limite après refus, expiration éventuelle et retour à chaque membre.
+- Sort des demandes déjà en attente quand un blocage est appliqué. Un fil Messenger déjà accepté suit ses propres règles après retrait d’amitié ([SPEC-27](spec-27-messagerie-droits-et-envoi.md)).
+
 
 ## Références
 

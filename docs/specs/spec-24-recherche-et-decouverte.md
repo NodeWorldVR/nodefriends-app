@@ -13,6 +13,7 @@ Personne connectée ; propriétaire ou auteur dont les réglages limitent la vis
 - **EF-24.4 — Proposition MVP.** Exclure les objets non accessibles et leurs extraits, y compris si un réglage change pendant la recherche. Les messages privés ne figurent pas dans la recherche globale.
 - **EF-24.5 — Proposition MVP.** Distinguer recherche vide, en cours, sans résultat et échec. Conserver la saisie lors d’une erreur récupérable.
 - **EF-24.6 — Après MVP.** Suggestions, tendances et classement personnalisé restent des enrichissements à discuter, non des engagements.
+- **EF-24.7** — **Confirmé.** La découvrabilité des groupes privés permet de montrer le groupe, pas ses publications à un non-membre. La lecture anonyme d’un post Public par lien n’implique aucune décision d’indexation.
 
 ## Parcours principaux
 1. Ouvrir la recherche depuis l’en-tête ; saisir puis soumettre sa requête.
@@ -39,3 +40,4 @@ Personne connectée ; propriétaire ou auteur dont les réglages limitent la vis
 
 ## Références
 En-têtes des maquettes validées ; écrans « Amis », « Groupes », « Messagerie » ; [groupes](spec-26-groupes-adhesion-et-roles.md) ; [messagerie](spec-27-messagerie-droits-et-envoi.md).
+- [ADR-018 — Groupes et modération](../adrs/adr-018-groupes-et-moderation.md)

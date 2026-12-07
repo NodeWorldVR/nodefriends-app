@@ -16,6 +16,7 @@ Informer sur la disponibilité de l’IA locale et permettre le téléchargement
 - **EF-15.2** — Afficher « Télécharger le modèle » et, immédiatement dessous, l’accordéon « Conditions de compatibilité ». Fermé par défaut si compatible, ouvert par défaut sinon.
 - **EF-15.3** — Sur navigateur/appareil indisponible, montrer une explication et désactiver le téléchargement. Aucun badge « Compatible » ou « Non compatible ».
 - **EF-15.4** — Les conditions distinguent appareil, navigateur, espace libre et connexion initiale selon la [documentation Chrome](https://developer.chrome.com/docs/ai/prompt-api#review_the_hardware_requirements). Les 22 Go documentés représentent de l’espace libre, pas la taille du téléchargement.
+- **EF-15.5** — **Confirmé.** Lorsque la fonction est livrée, un opt-in dans Paramètres active seulement l’affinage local de la mise en avant dans Classique, Galerie et Shorts. Cela ne crée aucun mode dédié et ne retire aucun contenu autrement éligible. Au lancement le fil reste chronologique.
 
 ## Parcours principaux
 
@@ -34,7 +35,8 @@ Informer sur la disponibilité de l’IA locale et permettre le téléchargement
 
 ## Points à valider
 
-- Fonctions qui utiliseront l’IA, libellés des états intermédiaires et scénarios de reprise.
+- Moment exact d’apparition du réglage, données utilisées par l’affinage, libellés des états intermédiaires et scénarios de reprise.
+
 
 ## Références
 
@@ -43,3 +45,4 @@ Informer sur la disponibilité de l’IA locale et permettre le téléchargement
 - [Intelligence artificielle : indisponible](../maquettes/NodeFriends-parametres-non-compatible-final.webp)
 - [Décision associée](../adrs/adr-008-ia-locale-prompt-api.md)
 - [Complément : SPEC-41 — IA locale : disponibilité, choix et indisponibilité](spec-41-ia-locale-cycle-et-garde-fous.md)
+- [ADR-016 — Fil et recommandations](../adrs/adr-016-fil-et-recommandations.md)

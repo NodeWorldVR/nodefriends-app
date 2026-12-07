@@ -13,7 +13,7 @@ Membre connecté ; auteur d’un média ; lecteur autorisé.
 ## Exigences fonctionnelles
 
 - **EF-36.1** — **Confirmé.** Shorts ouvre une vue plein écran, vidéo verticale, défilement vertical et un seul Short au premier plan. La navigation globale ne reste pas visible dans le lecteur.
-- **EF-36.2** — **Confirmé.** Le compositeur affiche l’option « Short » séparément de « Vidéo ».
+- **EF-36.2** — **Confirmé.** « Short » est une famille de publication du MVP, distincte de « Vidéo » dans le compositeur.
 - **EF-36.3** — **Proposition MVP.** Prévoir une sortie visible et une commande alternative au geste vertical. Quand le lecteur change de vidéo ou quitte la vue, seul le contenu au premier plan peut jouer.
 - **EF-36.4** — **Proposition MVP.** Un fichier non accepté comme Short ne devient pas automatiquement un post vidéo. L’auteur peut ajuster son choix sans confondre échec et réussite.
 - **EF-36.5** — **Bloqué par arbitrage.** Critères de durée et de cadrage ; formats acceptés ; lecture automatique, son initial, sous-titres et reprise après interruption.
@@ -40,8 +40,9 @@ Membre connecté ; auteur d’un média ; lecteur autorisé.
 
 ## Points à valider
 
-- Shorts dès le lancement public ou lot suivant ? Limites d’éligibilité, vidéo hors format, audio et sous-titres, visibilité des interactions.
+- Conteneurs/codecs, cadrage exact, limites de durée, de taille et autres conditions d’éligibilité ; audio, lecture automatique, sous-titres et place des interactions.
 - Retour à l’onglet précédent ou à une position mémorisée ; geste clavier et alternatives accessibles.
+
 
 ## Références
 
@@ -50,3 +51,4 @@ Membre connecté ; auteur d’un média ; lecteur autorisé.
 - [SPEC-04 : creation publication](spec-04-creation-publication.md)
 - [SPEC-23 : medias et accessibilite](spec-23-medias-et-accessibilite.md)
 - [SPEC-35 : composition du fil](spec-35-composition-du-fil.md)
+- [ADR-020 — Médias du MVP](../adrs/adr-020-medias-du-mvp.md)

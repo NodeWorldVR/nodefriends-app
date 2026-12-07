@@ -1,26 +1,31 @@
 # T-00.12 — Faire valider A-12 : Quels rôles et publics pour la première ouverture
- 
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Quels rôles et publics pour la première ouverture ?
 
-## À examiner
+## Périmètre validé
 
-Définir la population invitée, l’assistance et la gestion des situations sensibles. Pas d’âge minimal ni de politique inventés.
+La première ouverture NodeFriends est une bêta sur invitation, même pour un compte commun encore en attente du jeu VR. L’invitation NodeFriends ne donne pas accès au jeu.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Canal d’aide identifié proposé ; dispositif opérationnel, taille et cadence des invitations restent à fixer.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Un compte invité dans NodeFriends mais en attente du jeu accède à la bêta NodeFriends ; son droit d’accès au jeu reste inchangé.
+
+[ADR-019](../adrs/adr-019-fermeture-et-beta.md)
 
 ## Fonctionnalités concernées
 

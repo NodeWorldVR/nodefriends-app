@@ -1,0 +1,46 @@
+# ADR-017 · Messenger partagé et règles de blocage
+
+- **Statut :** Validé ; intégration à recetter en staging
+- **Date :** 2026-12-07
+
+## Contexte
+
+NodeWorld Messenger utilise l’API REST pour les opérations de chat et le WebSocket NodeWorld pour recevoir les changements. Le service existant permet les demandes entre non-amis et conserve les conversations déjà acceptées. NodeFriends doit réutiliser ce service plutôt que maintenir une copie des messages.
+
+## Décision
+
+Réutiliser les **mêmes conversations, le même historique et les mêmes règles** que Messenger via l’API et le WebSocket existants. Échange direct entre amis, demande entre non-amis, conversation acceptée toujours utilisable après la fin de l’amitié sauf blocage. Pas de second magasin de messages. Cela n’ajoute pas de deuxième serveur métier à déployer pour NodeFriends : l’application dépend d’un service NodeWorld déjà en place.
+
+Le blocage met fin à l’amitié et interdit nouveaux messages et demandes. Il masque les profils et publications entre ces deux comptes connectés, même dans leurs groupes communs. L’historique existant reste **en lecture seule** et n’est pas effacé. Débloquer ne rétablit pas automatiquement l’amitié. Un post Public peut rester lisible anonymement.
+
+## Diagramme
+
+```mermaid
+flowchart LR
+  NF["NodeFriends"] --> REST["API chat NodeWorld"]
+  MS["Messenger"] --> REST
+  REST --> DM["Conversations et historique partagés"]
+  WS["WebSocket NodeWorld"] --> NF
+  WS --> MS
+  B["Blocage"] --> R["Pas de nouveaux messages ni demandes"]
+  B --> H["Historique en lecture seule"]
+```
+
+## Alternatives étudiées
+
+Un deuxième historique, la restriction aux seuls amis et le masquage de tout l’historique en cas de blocage n’ont pas été retenus.
+
+## Conséquences et validation
+
+Tester dans l’environnement de validation : même compte et même fil dans les deux clients, envoi visible de l’autre côté, demande de non-ami, blocage qui interdit l’envoi dans chaque client, historique lisible et resynchronisation après reconnexion. Vérifier la résolution des identités et la cohérence du blocage côté service, pas seulement la présence de boutons. Une lecture du code ne prouve pas l’intégration déployée.
+
+## Points ouverts
+
+Contrat d’authentification entre le client OIDC NodeFriends et les transports existants ; raccordement et propagation des blocages. Le choix ne décide pas d’autres partages du graphe social ni de la parité complète des interfaces.
+
+## Références
+
+- [Messenger](https://github.com/NodeWorldVR/Messenger)
+- [API de chat](https://github.com/NodeWorldVR/nodeworldvr-api/blob/main/src/routes/chat.ts)
+- [Règles du service DM](https://github.com/NodeWorldVR/dm-microservice/blob/main/src/services/dms.ts)
+- [SPEC-27 · Messagerie](../specs/spec-27-messagerie-droits-et-envoi.md)

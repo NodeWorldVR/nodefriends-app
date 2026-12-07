@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-23 · Médias et accessibilité](../fonctionnalites/f-23-medias-et-accessibilite.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** Bêta photo ; musique et vidéo au MVP proposé
-- **État :** À cadrer ; ne vaut pas autorisation de trancher
+- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
 - **Références :** [SPEC-23 · Médias et accessibilité](../specs/spec-23-medias-et-accessibilite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -16,7 +16,11 @@ Cadrer les formats admis et les états d’ajout ou de refus.
 - **EF-23.2** — Confirmé.** Montrer l’aperçu des éléments sélectionnés et une action de retrait. Sur mobile, une action **Réorganiser les médias** complète les vignettes.
 - **EF-23.5** — Proposition MVP.** Offrir une description textuelle pour les images significatives ; nommer les commandes du carrousel et du lecteur, et fournir un contrôle de pause/reprise lisible au clavier et au toucher.
 
+- Décision appliquée : Les quatre formats sont inclus au MVP ; tailles, durées et conteneurs/codecs ne sont pas adoptés. Finaliser des jeux de fichiers distincts après arbitrage.
+
 ## Dépendances et décisions
+
+- [ADR-020](../adrs/adr-020-medias-du-mvp.md)
 
 - [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
 - [F-22 · Brouillons et cycle de publication](../fonctionnalites/f-22-brouillons-et-cycle-publication.md)
@@ -30,6 +34,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-23.1** — Étant donné un carrousel de trois photos, quand le post s’ouvre depuis la Galerie, alors la première image enregistrée et le compteur sont visibles.
 - [ ] **CA-23.2** — Étant donné trois aperçus, quand le deuxième est retiré, alors les deux autres conservent leur ordre.
+
+- [ ] **Recette de l’arbitrage** — Prévoir une recette photo, musique, vidéo classique et Short, et une erreur ciblée sur un fichier hors des limites retenues une fois celles-ci fixées.
 
 ## Livrable attendu
 

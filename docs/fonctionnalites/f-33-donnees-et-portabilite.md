@@ -1,6 +1,6 @@
 # F-33 — Données personnelles et portabilité
 
-- **Lot indicatif :** MVP public proposé ; modalités à arbitrer
+- **Lot indicatif :** MVP : export avant fermeture et annulation pendant 30 jours
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-33 · Données personnelles et portabilité](../specs/spec-33-donnees-et-portabilite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -11,16 +11,18 @@ Permettre au membre de comprendre la portée et l’état de son export ainsi qu
 ## Acteurs et contexte
 
 - Membre agissant sur son propre compte ; propriétaire du compte et de la demande à vérifier selon le parcours à définir.
-- Le partage ou non des comptes avec NodeWorld VR n’est pas décidé ; ne présumer d’aucun effet sur un autre service.
+- NodeWorld VR gère le compte commun. L’export et la fermeture portent sur NodeFriends ; ils ne changent ni le compte NodeWorld VR ni l’historique partagé Messenger.
 
 ## Périmètre fonctionnel et niveau de validation
 
-- **EF-33.1** — **Confirmé :** Paramètres → Compte montre « Télécharger mes données » et « Supprimer le compte » ; la suppression est présentée comme définitive. Les étapes après ces points d’entrée n’ont pas été maquettées.
+- **EF-33.1** — **Confirmé.** Compte donne accès à l’export avant fermeture et au parcours de fermeture NodeFriends. La fermeture devient définitive après 30 jours sans annulation ; les écrans de confirmation n’ont pas été maquettés.
 - **EF-33.2** — **Proposition MVP :** Avant une demande d’export, indiquer le périmètre prévu, le résultat attendu et l’état visible. Distinguer demande reçue, archive disponible et tentative échouée ; ne pas annoncer un téléchargement terminé avant sa disponibilité.
 - **EF-33.3** — **Proposition MVP :** Limiter la remise de l’export au titulaire autorisé. Un lien partagé, un autre compte ou une demande devenue inaccessible ne doit pas donner accès à un export privé.
 - **EF-33.4** — **Proposition MVP :** Avant de confirmer la suppression, distinguer suppression du compte, déconnexion et autre fermeture éventuelle ; préciser les conséquences et signaler les éléments dont le sort dépend d’une politique non arrêtée.
-- **EF-33.5** — **Proposition MVP :** Après suppression confirmée, ne plus offrir l’accès au compte supprimé. L’historique des conversations, le contenu de tiers, les groupes et leurs responsabilités obéissent à une règle distincte à préciser avant lancement ; ne pas promettre l’effacement universel.
+- **EF-33.5** — **Confirmé.** Fermer NodeFriends coupe son accès et retire profil, posts et commentaires de l’affichage, sans supprimer le compte NodeWorld VR ni l’historique partagé Messenger.
 - **EF-33.6** — **Proposition après MVP :** Étudier la réutilisation des contenus exportés, par exemple un import ou une migration volontaire ; l’existence d’un export ne valide aucun format ni compatibilité externe.
+
+> **Arbitrage produit validé.** Export des données NodeFriends avant fermeture. Dès fermeture, l’accès NodeFriends est coupé et profil, posts et commentaires retirés de l’affichage ; fenêtre de 30 jours pour annuler avant fermeture définitive. Compte NodeWorld VR et historique partagé Messenger inchangés. Retrait de l’affichage ne signifie pas effacement physique immédiat.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -40,9 +42,8 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-09](../taches/t-00-09-faire-valider-a-09-quelles-consequences-apres-fermeture-de-compte.md)
 
-- Bloqué par arbitrage : données exportables (profil, médias, publications, relations, messages), masquage des données de tiers, format, délai, durée d’accès et possibilité d’annuler une demande.
-- Bloqué par arbitrage : portée d’une suppression sur groupes et rôles, messages reçus par d’autres, posts partagés, archives en attente et situations nécessitant une conservation particulière.
-- Si un lien de compte entre les services est un jour validé, redéfinir la responsabilité et la portée de chaque action.
+- Bloqué par arbitrage : périmètre et format de l’export NodeFriends, données de tiers, délai et remise.
+- Bloqué par arbitrage : mécanisme de l’annulation pendant les 30 jours, gouvernance de groupes, rétention, sauvegardes et effacement physique. Le compte NodeWorld VR et l’historique partagé Messenger ne sont pas concernés par la fermeture.
 
 ## Validation de la fonctionnalité
 
@@ -50,9 +51,10 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-33.2** — **Étant donné** que une demande est reçue mais l’archive n’est pas disponible, **quand** le membre vérifie son état, **alors** il ne lit pas « téléchargement terminé » et aucun fichier non prêt n’est proposé.
 - [ ] **CA-33.3** — **Étant donné** que A est titulaire d’une archive disponible, **quand** B tente d’utiliser son lien de récupération, **alors** B n’obtient ni le fichier ni son contenu.
 - [ ] **CA-33.4** — **Étant donné** que l’écran de suppression est ouvert, **quand** le membre choisit Annuler, **alors** il retrouve le compte inchangé.
-- [ ] **CA-33.5** — **Étant donné** que la suppression du compte est confirmée comme réalisée, **quand** l’ancien titulaire tente de rouvrir son espace, **alors** le compte supprimé ne redevient pas accessible par simple navigation.
-- [ ] **CA-33.6** — **Étant donné** que le lien entre comptes NodeFriends et NodeWorld VR n’a pas été décidé, **quand** l’écran décrit la portée de la suppression, **alors** il n’affirme ni une suppression ni un maintien garanti du compte sur l’autre service.
+- [ ] **CA-33.5** — La fermeture retire profil, posts et commentaires et coupe l’accès immédiatement ; elle devient définitive après 30 jours sans annulation.
+- [ ] **CA-33.6** — Quand une fermeture NodeFriends est réalisée, alors le compte NodeWorld VR et l’historique partagé Messenger sont inchangés.
 
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-019](../adrs/adr-019-fermeture-et-beta.md)

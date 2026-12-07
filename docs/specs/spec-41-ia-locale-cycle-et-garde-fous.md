@@ -4,7 +4,8 @@
 
 ## Objectif
 
-Spécifier les états utilisateur autour de l’IA locale sans définir d’usage IA à la place du produit.
+Spécifier le choix de l’utilisateur, la disponibilité et les limites de l’affinage local de la mise en avant dans les trois modes du Fil d’actualité.
+
 
 ## Acteurs et préconditions
 
@@ -14,8 +15,8 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 
 - **EF-41.1** — **Confirmé.** L’IA éventuelle fonctionne exclusivement en local via l’API Prompt de Chrome, sans bascule cloud. Le reste du réseau doit rester utilisable.
 - **EF-41.2** — **Confirmé.** « Conditions de compatibilité » se trouve sous « Télécharger le modèle », fermé par défaut si compatible, ouvert sinon ; aucun badge de compatibilité.
-- **EF-41.3** — **Proposition MVP si la fonction est retenue au lot initial.** Distinguer modèle à télécharger, téléchargement ou préparation en cours, modèle prêt et échec. Ne pas lancer le téléchargement à la seule ouverture du réglage.
-- **EF-41.4** — **Bloqué par arbitrage.** Le premier usage de l’IA, ses entrées, la conservation éventuelle des résultats et son lot de livraison ne sont pas définis.
+- **EF-41.3** — **Proposition pour le lot qui expose le réglage.** Distinguer modèle à télécharger, préparation, modèle prêt et échec. La simple ouverture du réglage ne déclenche pas le téléchargement.
+- **EF-41.4** — **Confirmé.** Un opt-in dans Paramètres active un affinage local et optionnel de la mise en avant dans Classique, Galerie et Shorts sur un navigateur compatible. Pas de mode séparé, masquage, contournement des droits ni bascule cloud. Le fil reste chronologique au lancement. La date d’apparition du réglage reste à arbitrer.
 
 ## Parcours principaux
 
@@ -36,12 +37,16 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 - [ ] **CA-41.3** — Quand un téléchargement n’a pas été déclenché par le membre, alors l’ouverture de la page ne lance rien (proposition).
 - [ ] **CA-41.4** — Quand le local échoue, alors aucun service IA distant n’est offert en remplacement et le membre peut utiliser le fil.
 - [ ] **CA-41.5** — Étant donné un modèle en préparation, quand le téléchargement atteint sa fin mais que le modèle n’est pas prêt, alors l’interface ne prétend pas qu’il est déjà utilisable (proposition).
+- [ ] **CA-41.6** — Étant donné un lot où l’opt-in et la recommandation sont disponibles, quand un membre active l’affinage local sur un navigateur compatible, alors chacun des trois modes conserve ses contenus éligibles ; en désactivant le réglage, le fil reste utilisable sans affinage local.
 
 ## Points à valider
 
-- Quel premier usage, par qui et dans quel écran ? Livrer en même temps que le MVP ou après ? Quelles données restent strictement locales selon le parcours validé ?
+- À quel moment montrer le réglage ? Quels signaux utiliser, sur quelle durée et avec quels seuils de données suffisantes ? Quels résultats éventuels conserver ?
+- Libellés de disponibilité et reprise après échec ; aucun calendrier n’a été validé.
+
 
 ## Références
 
 - [Sommaire des spécifications](README.md)
 - [SPEC-15 : parametres ia locale](spec-15-parametres-ia-locale.md)
+- [ADR-016 — Fil et recommandations](../adrs/adr-016-fil-et-recommandations.md)

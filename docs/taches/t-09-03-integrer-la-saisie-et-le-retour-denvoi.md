@@ -12,9 +12,13 @@ Intégrer la saisie et le retour d’envoi.
 
 ## Périmètre et travail
 
-- **EF-09.2** — Séparer le texte en cours de rédaction des messages envoyés. Respecter les restrictions de messagerie définies en Confidentialité.
+- **EF-09.2** — Séparer le texte en cours de rédaction des messages envoyés. Appliquer la politique du service partagé Messenger et les effets du blocage.
+
+- Décision appliquée : Appliquer les droits Messenger : amis directs, demande entre non-amis, échange accepté inscriptible après fin d’amitié hors blocage.
 
 ## Dépendances et décisions
+
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
 
 - [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
 - [F-27 · Messagerie, droits et envoi](../fonctionnalites/f-27-messagerie-droits-et-envoi.md)
@@ -24,6 +28,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [ ] **CA-09.2** — Un compte non autorisé n’a pas accès à l’historique. Une tentative échouée n’apparaît pas comme envoyée.
+
+- [ ] **Recette de l’arbitrage** — En staging, envoyer directement entre amis, vérifier la demande non-ami et le refus dans les deux sens après blocage.
 
 ## Livrable attendu
 

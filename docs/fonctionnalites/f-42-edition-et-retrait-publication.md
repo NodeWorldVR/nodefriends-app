@@ -20,6 +20,8 @@ Auteur connecté ; lecteur actuel ou ancien ; modérateur habilité si l’actio
 - **EF-42.4** — **Proposition MVP.** Distinguer correction échouée, retrait par l’auteur et retrait décidé en modération. L’auteur ne doit pas voir une édition confirmée si elle ne l’a pas été.
 - **EF-42.5** — **Proposition après MVP.** Restauration, historique d’édition exposé au public et remplacement de médias après publication à étudier séparément.
 
+> **Arbitrages produit validés.** Amis présélectionné avant publication ; la lecture Public est possible sans compte. La modification d’audience après publication n’est pas arrêtée. Un retrait dû à la fermeture de compte suit le parcours et la portée distincts de F-33.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -54,3 +56,5 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)
+- [ADR-019](../adrs/adr-019-fermeture-et-beta.md)

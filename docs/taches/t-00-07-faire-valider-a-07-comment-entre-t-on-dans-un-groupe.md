@@ -1,26 +1,31 @@
 # T-00.07 — Faire valider A-07 : Comment entre-t-on dans un groupe
- 
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Comment entre-t-on dans un groupe ?
 
-## À examiner
+## Périmètre validé
 
-Ouvert, sur demande ou sur invitation ; rôles minimaux, publication autorisée et devenir du contenu après avoir quitté le groupe.
+Dès le MVP, les groupes ouverts proposent l’adhésion directe ; les groupes privés, la demande ou l’invitation. Un groupe privé est découvrable mais ses publications ne sont lisibles que par ses membres. Seuls les membres publient ; les responsables gèrent les admissions. Quitter ne supprime pas automatiquement les publications antérieures.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+L’accès anonyme aux publications des groupes ouverts n’est pas fixé ; modalités détaillées de gestion des admissions et des rôles à cadrer sans extrapoler.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Un non-membre trouve le groupe privé sans lire ses posts ; après admission il peut publier ; son départ retire son accès de membre sans effacer automatiquement son ancien post.
+
+[ADR-018](../adrs/adr-018-groupes-et-moderation.md)
 
 ## Fonctionnalités concernées
 

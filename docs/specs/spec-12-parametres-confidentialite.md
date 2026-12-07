@@ -13,7 +13,8 @@ Gérer qui peut voir le profil et interagir avec le membre.
 ## Exigences fonctionnelles
 
 - **EF-12.1** — La page distingue visibilité du profil, audience par défaut des publications, demandes d’amis, nouveaux messages et comptes bloqués.
-- **EF-12.2** — L’audience proposée lors de la rédaction peut être changée pour une publication donnée. Les valeurs illustrées dans la maquette ne sont pas des réglages universels.
+- **EF-12.2** — « Amis » est l’audience présélectionnée d’un nouveau post ; l’auteur choisit une autre audience, dont « Public », avant publication. Le mini-profil visible hors connexion se limite à nom affiché, pseudo et avatar.
+- **EF-12.3** — **Confirmé.** Le blocage entre comptes connectés suit SPEC-21. La présence d’un réglage de message dans une maquette ne définit pas une nouvelle politique différente de Messenger.
 
 ## Parcours principaux
 
@@ -30,7 +31,8 @@ Gérer qui peut voir le profil et interagir avec le membre.
 
 ## Points à valider
 
-- Liste des audiences possibles, valeurs initiales, effet rétroactif des changements et portée exacte du blocage.
+- Catalogue d’audiences additionnelles, effet des changements après publication, modifiabilité de la préférence globale et éventuels contrôles de messagerie compatibles avec les règles partagées.
+
 
 ## Références
 
@@ -39,3 +41,5 @@ Gérer qui peut voir le profil et interagir avec le membre.
 - [Complément : SPEC-20 · Droits et audiences des contenus](spec-20-droits-et-audiences.md)
 - [Complément : SPEC-21 · Blocage et masquage](spec-21-blocage-et-masquage.md)
 - [Complément : SPEC-39 — Liens directs, états d’accès et navigation](spec-39-liens-et-perte-acces.md)
+- [ADR-015 — Publication et visibilité](../adrs/adr-015-publication-et-visibilite.md)
+- [ADR-017 — Messagerie partagée et blocage](../adrs/adr-017-messagerie-partagee-et-blocage.md)

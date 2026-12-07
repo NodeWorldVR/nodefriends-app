@@ -22,6 +22,8 @@ Donner une voie de recours lorsqu’un contenu, une interaction ou un comporteme
 - **EF-29.4** — **Proposition MVP :** Ne pas révéler l’identité du déclarant à la personne signalée dans l’interface standard. Le signalement seul ne masque pas publiquement la cible ni n’informe ses autres lecteurs.
 - **EF-29.5** — **Proposition après MVP :** Proposer au déclarant un suivi ou une notification de mise à jour dont le contenu ne révèle pas la situation privée ou les sanctions précises concernant d’autres comptes.
 
+> **Arbitrage produit validé.** Traitement humain : responsables de groupe pour les retraits dans leur groupe ; équipe NodeFriends pour le hors-groupe ou les cas graves. Recours simple au MVP sans révéler le signalant ; ne pas promettre un suivi détaillé au déclarant.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -55,3 +57,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)

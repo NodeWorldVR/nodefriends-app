@@ -1,6 +1,6 @@
 # SPEC-16 · Inscription et accès
 
-> Périmètre : compte commun, SSO et déconnexion locale confirmés ; recette SSO en staging à exécuter. Les autres comportements proposés restent à valider.
+> Périmètre : compte commun, SSO, déconnexion locale et bêta sur invitation confirmés ; recette SSO en staging à exécuter.
 
 ## Objectif
 
@@ -9,7 +9,7 @@ Permettre de rejoindre NodeFriends avec le compte commun géré par NodeWorld VR
 ## Acteurs et préconditions
 
 - Visiteur sans session, arrivant sur l’accueil public ou un lien qui nécessite une session.
-- Membre disposant d’un compte NodeWorld VR et autorisé à accéder à NodeFriends.
+- Membre disposant d’un compte NodeWorld VR et, pendant la bêta, d’une invitation NodeFriends ; l’admission au jeu VR n’est pas un prérequis.
 - Les écrans « Créer un compte » et « Connexion » du site NodeWorld VR servent de référence ; aucun nouveau visuel n’est demandé pour ces deux pages.
 
 ## Exigences fonctionnelles
@@ -21,6 +21,7 @@ Permettre de rejoindre NodeFriends avec le compte commun géré par NodeWorld VR
 | EF-16.3 | Proposition MVP | Un accès refusé ou interrompu laisse la personne hors session, montre un message exploitable et permet de réessayer ou de revenir à l’accueil. Le message ne confirme pas l’existence d’un compte à un tiers. |
 | EF-16.4 | Confirmé | Se déconnecter dans NodeFriends ferme sa session seulement, sans déconnecter NodeWorld VR. Après actualisation, les vues réservées ne montrent aucun contenu privé ; une nouvelle connexion peut être demandée explicitement. |
 | EF-16.5 | Confirmé ; à recetter | Le MVP doit réutiliser une session NodeWorld VR valide sans ressaisir ses identifiants. Le choix OIDC/Cognito avec client dédié doit être vérifié en staging pour les parcours e-mail/mot de passe et Discord. |
+| EF-16.6 | Confirmé | La bêta NodeFriends nécessite une invitation NodeFriends. Un compte commun invité peut entrer même s’il est toujours en attente pour le jeu VR ; cette invitation ne débloque pas le jeu. La validation de la session commune ne remplace pas l’invitation. |
 
 ## Parcours principaux
 
@@ -46,6 +47,7 @@ Permettre de rejoindre NodeFriends avec le compte commun géré par NodeWorld VR
 - **CA-16.5 [EF-16.4, confirmé]** Étant donné les deux services ouverts, quand le membre se déconnecte dans NodeFriends puis actualise une page réservée, alors la session NodeWorld VR reste ouverte et aucun contenu privé NodeFriends ne s’affiche sans nouvelle connexion.
 
 - **CA-16.6 [EF-16.5, à vérifier en staging]** En staging, étant donné un utilisateur déjà connecté à NodeWorld VR, quand il ouvre NodeFriends dans le même navigateur, alors il n’a pas à ressaisir ses identifiants. Exécuter séparément avec un compte e-mail/mot de passe et un compte Discord sans mot de passe NodeWorld.
+- **CA-16.7 [EF-16.6, confirmé]** Étant donné deux comptes NodeWorld VR en attente du jeu, dont un seul a reçu une invitation NodeFriends, quand chacun tente d’entrer en bêta, alors seul l’invité peut accéder à NodeFriends ; les deux restent en attente du jeu VR.
 
 ## Points à valider
 
@@ -60,3 +62,4 @@ Permettre de rejoindre NodeFriends avec le compte commun géré par NodeWorld VR
 - [Cycle de vie du compte](spec-17-cycle-de-vie-compte.md) · [Droits et audiences](spec-20-droits-et-audiences.md).
 
 - [ADR-010 · Identité et SSO](../adrs/adr-010-identite-et-sso.md)
+- [ADR-019 — Fermeture et bêta](../adrs/adr-019-fermeture-et-beta.md)

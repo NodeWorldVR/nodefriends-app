@@ -18,6 +18,8 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 - **EF-06.2** — Le détail propose aimer, commenter, partager et enregistrer. Les commentaires affichent leur auteur et les actions visibles « J’aime » et « Répondre ».
 - **EF-06.3** — Le champ « Écrire un commentaire… » permet de préparer une réponse sans lui donner l’apparence d’un commentaire déjà envoyé.
 
+> **Arbitrage produit validé.** La lecture anonyme d’un post Public ne statue pas sur le droit de réagir, commenter ou enregistrer hors session.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -49,3 +51,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [Réaction en cours PC](../maquettes/NodeFriends-reaction-pc-menu-pleine-hauteur.webp)
 - [Détail d’une publication PC](../maquettes/NodeFriends-detail-publication-pc.webp)
 - [Détail d’une publication mobile](../maquettes/NodeFriends-detail-publication-mobile.webp)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)

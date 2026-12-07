@@ -6,4 +6,4 @@
 - [Arbitrages à soumettre à Nicolas](arbitrages.md)
 - [Recette fonctionnelle transversale](recette-transversale.md)
 
-Le dossier complet est le catalogue des capacités et des cas que le produit doit examiner, pas une promesse de tout livrer au lancement. Le MVP ci-dessous reste une recommandation : Nicolas a validé le format du cadrage, pas la répartition des fonctionnalités.
+Le dossier complet est le catalogue des capacités et des cas que le produit doit examiner, pas une promesse de tout livrer au lancement. Le MVP distingue les périmètres explicitement validés des choix de séquencement et des modalités encore à préciser.

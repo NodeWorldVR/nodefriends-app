@@ -1,26 +1,31 @@
 # T-00.11 — Faire valider A-11 : Quelle audience par défaut et quels champs de profil
- 
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Quelle audience par défaut et quels champs de profil ?
 
-## À examiner
+## Périmètre validé
 
-Valider le choix par défaut et chaque champ visible séparément ; « Amis » dans une maquette est un exemple.
+L’audience initiale des nouveaux posts est **Amis** ; l’auteur peut la modifier avant publication. Le mini-profil hors connexion montre uniquement nom affiché, pseudo et avatar ; bio et autres champs sont réservés aux membres autorisés. Les posts explicitement Public restent lisibles.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Affichage détaillé pour les membres et éventuelle indexation externe à préciser séparément.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Ouvrir un nouveau compositeur et vérifier Amis ; en visite anonyme, constater uniquement les trois champs du mini-profil sans bio ni coordonnées.
+
+[ADR-015](../adrs/adr-015-publication-et-visibilite.md)
 
 ## Fonctionnalités concernées
 

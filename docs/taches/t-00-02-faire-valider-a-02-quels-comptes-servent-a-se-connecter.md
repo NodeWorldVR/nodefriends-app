@@ -1,5 +1,5 @@
 # T-00.02 — Faire valider A-02 : Quels comptes servent à se connecter
- 
+
 - **Type :** Décision
 - **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
@@ -14,7 +14,7 @@ Compte commun géré par NodeWorld VR ; connexion unique dès le MVP via OIDC/Co
 
 ## Suite et périmètre non décidé
 
-Vérifier en staging les parcours e-mail/mot de passe et Discord. Ne pas traiter la clôture de la décision comme une preuve de fonctionnement ou une autorisation de changer la production. Données sociales, admission et fermeture restent ouvertes.
+Vérifier en staging les parcours e-mail/mot de passe et Discord. Ne pas traiter la clôture de la décision comme une preuve de fonctionnement ou une autorisation de changer la production. Les décisions d’admission et de fermeture NodeFriends sont précisées dans [ADR-019](../adrs/adr-019-fermeture-et-beta.md), sans changer le compte commun.
 
 ## Vérification de clôture
 

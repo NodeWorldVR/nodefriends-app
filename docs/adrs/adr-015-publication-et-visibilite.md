@@ -1,0 +1,39 @@
+# ADR-015 · Lecture publique et audience par défaut
+
+- **Statut :** Validé pour le MVP
+- **Date :** 2026-12-07
+
+## Contexte
+
+Il faut distinguer l’audience d’un post, la visibilité du profil et les droits d’action. Un lien partagé ne doit pas rendre un média privé accessible.
+
+## Décision
+
+Les nouvelles publications ont **Amis** comme audience par défaut ; l’auteur peut sélectionner **Public** avant publication. Tout le monde, y compris sans compte, peut lire un post Public, hors contraintes de visibilité d’un groupe privé. Hors connexion, le mini-profil affiche uniquement le nom affiché, le pseudo et l’avatar. La bio et les autres champs sont réservés aux membres autorisés. La lecture anonyme d’un post Public ne peut pas appliquer une relation de blocage entre comptes.
+
+## Diagramme
+
+```mermaid
+flowchart LR
+  P["Publication"] --> A{"Audience choisie"}
+  A -->|Public| G["Lecture possible sans compte"]
+  A -->|Amis par défaut| F["Contrôle des droits de lecture"]
+  G --> M["Identité publique minimale"]
+```
+
+## Alternatives étudiées
+
+Réserver « Public » aux membres, ne proposer aucun post public au lancement, utiliser Public par défaut ou cacher entièrement le profil hors connexion n’ont pas été retenus.
+
+## Conséquences et validation
+
+Recetter le même post depuis un lien direct sans compte, avec un non-ami connecté et avec un ami. Comparer avec un post réglé sur Amis et vérifier le détail, les aperçus et les médias. Répéter après modification de l’audience si ce parcours est retenu. Pour les règles de blocage entre comptes, voir ADR-017. L’accès en lecture ne vaut pas autorisation d’écrire, de réagir ni d’indexer le post.
+
+## Points ouverts
+
+Indexation, aperçus externes, granularité des profils complets, options d’audience supplémentaires, modification après publication et portée de lecture des groupes ouverts.
+
+## Références
+
+- [SPEC-20 · Droits et audiences](../specs/spec-20-droits-et-audiences.md)
+- [SPEC-18 · Profils](../specs/spec-18-profils-publics.md)

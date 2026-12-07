@@ -1,6 +1,6 @@
 # F-15 — Paramètres : Intelligence artificielle locale
 
-- **Lot indicatif :** Lot à arbitrer
+- **Lot indicatif :** Affinage local facultatif ; calendrier du réglage à arbitrer
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-15 · Paramètres : Intelligence artificielle locale](../specs/spec-15-parametres-ia-locale.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -18,6 +18,8 @@ Informer sur la disponibilité de l’IA locale et permettre le téléchargement
 - **EF-15.2** — Afficher « Télécharger le modèle » et, immédiatement dessous, l’accordéon « Conditions de compatibilité ». Fermé par défaut si compatible, ouvert par défaut sinon.
 - **EF-15.3** — Sur navigateur/appareil indisponible, montrer une explication et désactiver le téléchargement. Aucun badge « Compatible » ou « Non compatible ».
 - **EF-15.4** — Les conditions distinguent appareil, navigateur, espace libre et connexion initiale selon la [documentation Chrome](https://developer.chrome.com/docs/ai/prompt-api#review_the_hardware_requirements). Les 22 Go documentés représentent de l’espace libre, pas la taille du téléchargement.
+
+> **Arbitrage produit validé.** Quand l’usage IA sera disponible, l’opt-in depuis Paramètres l’active uniquement en local sur navigateur compatible pour affiner la mise en avant dans Classique, Galerie et Shorts. Aucun recours cloud, onglet dédié ni masquage de contenu ; fil chronologique au lancement.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -37,7 +39,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-10](../taches/t-00-10-faire-valider-a-10-quel-premier-usage-de-lia-locale.md)
 
-- Fonctions qui utiliseront l’IA, libellés des états intermédiaires et scénarios de reprise.
+- Date d’apparition du réglage et libellés des états intermédiaires ; entrées exactes d’affinage et scénarios de reprise.
 
 ## Validation de la fonctionnalité
 
@@ -48,3 +50,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 - [Intelligence artificielle : compatible](../maquettes/NodeFriends-parametres-compatible-accordeon.webp)
 - [Intelligence artificielle : indisponible](../maquettes/NodeFriends-parametres-non-compatible-final.webp)
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)

@@ -15,7 +15,11 @@ Reproduire les vues compatible et indisponible sans badge.
 - **EF-15.2** — Afficher « Télécharger le modèle » et, immédiatement dessous, l’accordéon « Conditions de compatibilité ». Fermé par défaut si compatible, ouvert par défaut sinon.
 - **EF-15.3** — Sur navigateur/appareil indisponible, montrer une explication et désactiver le téléchargement. Aucun badge « Compatible » ou « Non compatible ».
 
+- Décision appliquée : Appliquer les états de la maquette uniquement quand le réglage sera livré ; ne pas préjuger de son affichage au lancement.
+
 ## Dépendances et décisions
+
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)
 
 - [F-41 · IA locale : disponibilité, choix et indisponibilité](../fonctionnalites/f-41-ia-locale-cycle-et-garde-fous.md)
 
@@ -25,6 +29,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-15.1** — En compatible, l’accordéon démarre fermé ; en indisponible, il démarre ouvert et le bouton n’est pas actionnable.
 - [ ] **CA-15.2** — Aucun badge de compatibilité, aucun fallback IA distant, aucun téléchargement sans action du membre.
+
+- [ ] **Recette de l’arbitrage** — Sur appareils compatible et incompatible, vérifier l’accordéon respectivement fermé et ouvert, sans badge.
 
 ## Livrable attendu
 

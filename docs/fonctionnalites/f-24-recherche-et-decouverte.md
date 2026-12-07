@@ -21,6 +21,8 @@ Personne connectée ; propriétaire ou auteur dont les réglages limitent la vis
 - **EF-24.5** — Proposition MVP.** Distinguer recherche vide, en cours, sans résultat et échec. Conserver la saisie lors d’une erreur récupérable.
 - **EF-24.6** — Après MVP.** Suggestions, tendances et classement personnalisé restent des enrichissements à discuter, non des engagements.
 
+> **Arbitrages produit validés.** Les droits priment sur les résultats : lecture Public sans compte distincte de l’indexation ; groupe privé découvrable sans contenu privé ; profils et posts masqués entre comptes connectés bloqués. Le périmètre de la recherche invitée n’est pas décidé.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -41,7 +43,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-01](../taches/t-00-01-faire-valider-a-01-peut-on-lire-une-publication-public-sans-etre-connecte.md), [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
-**Bloqué par arbitrage :** maquette de la page de résultats, critères de correspondance et de tri, extraits et résultats dans les groupes privés. Les parcours du profil tiers et du détail d’un groupe sont à maqueter.
+**Bloqué par arbitrage :** maquette de la page de résultats, critères de correspondance et de tri, extraits, indexation et règles de recherche invitée ; ne pas exposer les publications des groupes privés. Les parcours du profil tiers et du détail d’un groupe sont à maqueter.
 
 ## Validation de la fonctionnalité
 
@@ -54,3 +56,6 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)

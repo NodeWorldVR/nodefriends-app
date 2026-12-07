@@ -16,7 +16,11 @@ Recetter révocation et périmètre d’un responsable.
 - **EF-38.2** — **Proposition MVP.** Pour une action sensible acceptée, les personnes habilitées peuvent distinguer l’objet, l’auteur de l’action, la raison et le résultat. Ce suivi n’est pas un flux public.
 - **EF-38.3** — **Proposition MVP.** Prévoir un responsable identifiable pour les signalements et un moyen de corriger une erreur de décision après revue, sans supposer un volume d’équipe ni une astreinte.
 
+- Décision appliquée : Vérifier l’étanchéité des responsabilités et la protection du signalant dans les décisions et recours.
+
 ## Dépendances et décisions
+
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)
 
 - [T-38.01 · Distinguer rôles des groupes et habilitations de plateforme](./t-38-01-distinguer-roles-des-groupes-et-habilitations-de-plateforme.md)
 - [T-38.02 · Définir le suivi des actions de modération sensibles](./t-38-02-definir-le-suivi-des-actions-de-moderation-sensibles.md)
@@ -31,6 +35,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-38.2** — Quand un rôle est retiré, alors les actions réservées ne réussissent pas depuis un écran déjà ouvert (proposition).
 - [ ] **CA-38.3** — Quand une décision sensible échoue, alors elle ne figure pas comme appliquée (proposition).
 - [ ] **CA-38.4** — Quand un membre ordinaire consulte le réseau, alors le suivi interne de la modération n’est pas visible (proposition).
+
+- [ ] **Recette de l’arbitrage** — Un responsable perdant son habilitation ou agissant hors de son groupe ne peut plus exercer le retrait via ce rôle.
 
 ## Livrable attendu
 

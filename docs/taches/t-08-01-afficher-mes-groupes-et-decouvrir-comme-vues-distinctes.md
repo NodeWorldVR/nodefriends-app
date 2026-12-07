@@ -14,7 +14,11 @@ Afficher Mes groupes et Découvrir comme vues distinctes.
 
 - **EF-08.1** — Afficher « Mes groupes » et « Découvrir », la recherche de groupe et une entrée pour les invitations.
 
+- Décision appliquée : Présenter les groupes privés dans **Découvrir** sans leurs posts privés ; les groupes rejoints figurent dans **Mes groupes**.
+
 ## Dépendances et décisions
+
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)
 
 - [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
 - [F-26 · Groupes, adhésion et rôles](../fonctionnalites/f-26-groupes-adhesion-et-roles.md)
@@ -25,6 +29,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-08.1** — Les deux vues Groupes sont distinctes et ne deviennent pas des onglets du Fil d’actualité.
 - [ ] **CA-08.2** — Les invitations sont distinguées de la liste des groupes.
+
+- [ ] **Recette de l’arbitrage** — Un non-membre trouve le groupe privé sans y lire de contenu.
 
 ## Livrable attendu
 

@@ -20,6 +20,8 @@ Lecteur connecté disposant de l’accès au post ; destinataire du lien, évent
 - **EF-25.4** — Proposition MVP.** Si un post n’est plus accessible, ne pas afficher son contenu dans **Enregistrés**, ni en aperçu d’un lien. Préserver les autres enregistrements.
 - **EF-25.5** — Après MVP.** Collections d’enregistrés ou repartage sous forme de nouveau post à étudier séparément ; aucune extension de visibilité implicite.
 
+> **Arbitrage produit validé.** Un lien d’un post Public peut être ouvert sans compte ; partager un lien ne change pas l’audience. Aperçus externes, indexation et interactions invitées restent à décider.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -39,7 +41,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-01](../taches/t-00-01-faire-valider-a-01-peut-on-lire-une-publication-public-sans-etre-connecte.md)
 
-**Bloqué par arbitrage :** entrée mobile d’**Enregistrés**, design de la liste, aperçu et détail accessibles hors connexion pour un post public, destinations possibles du partage.
+- Bloqué par arbitrage : accès mobile à Enregistrés, maquette de la liste, aperçu externe, indexation, interactions invitées et destinations du partage.
 
 ## Validation de la fonctionnalité
 
@@ -52,3 +54,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-015](../adrs/adr-015-publication-et-visibilite.md)

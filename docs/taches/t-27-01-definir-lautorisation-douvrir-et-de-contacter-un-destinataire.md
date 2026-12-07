@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-27 · Messagerie, droits et envoi](../fonctionnalites/f-27-messagerie-droits-et-envoi.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** MVP public proposé
-- **État :** À cadrer ; ne vaut pas autorisation de trancher
+- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
 - **Références :** [SPEC-27 · Messagerie, droits et envoi](../specs/spec-27-messagerie-droits-et-envoi.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -16,7 +16,11 @@ Définir l’autorisation d’ouvrir et de contacter un destinataire.
 - **EF-27.2** — Confirmé.** Depuis **Mes amis**, **Message** permet d’accéder à un échange. Le réglage **Qui peut t’envoyer un message ?** et la gestion de comptes bloqués figurent dans **Confidentialité**.
 - **EF-27.6** — Après MVP.** Pièces jointes, messages de groupe, accusés de lecture et appels à cadrer séparément.
 
+- Décision appliquée : Traiter la politique comme celle du Messenger partagé : ami direct ; non-ami, demande ; échange accepté encore inscriptible après fin d’amitié sauf blocage.
+
 ## Dépendances et décisions
+
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
 
 - [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
@@ -30,6 +34,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-27.1** — Étant donné une conversation avec un ami, quand l’utilisateur sélectionne **Message** sur sa ligne, alors le destinataire affiché est cette personne.
 - [ ] **CA-27.2** — Étant donné un compte tiers, quand il tente d’ouvrir l’échange, alors aucun contenu ni participant ne lui est révélé.
 - [ ] **CA-27.5** — Étant donné un envoi dont le résultat est perdu, quand l’expéditeur utilise la reprise, alors un seul exemplaire est présent après confirmation.
+
+- [ ] **Recette de l’arbitrage** — En staging, reproduire chaque transition dans NodeFriends et vérifier les mêmes droits et l’historique dans Messenger.
 
 ## Livrable attendu
 

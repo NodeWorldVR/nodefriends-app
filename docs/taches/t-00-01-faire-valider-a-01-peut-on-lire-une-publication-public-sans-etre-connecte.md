@@ -1,26 +1,31 @@
 # T-00.01 — Faire valider A-01 : Peut-on lire une publication « Public » sans être connecté
- 
-- **Type :** Décision à valider
-- **État :** Question déjà envoyée, sans réponse intégrée au dossier source
+
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Peut-on lire une publication « Public » sans être connecté ?
 
-## À examiner
+## Périmètre validé
 
-Accès anonyme, membres connectés seulement, ou pas d’audience Public au lancement.
+Un post explicitement **Public** est lisible même sans compte. Une audience plus restrictive ne bénéficie pas de cet accès anonyme.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Indexation externe, interactions d’un visiteur et composition des aperçus externes restent ouvertes.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Sans session, le lien du post Public permet de le lire ; le même parcours vers un post Amis n’en révèle pas le contenu.
+
+[ADR-015](../adrs/adr-015-publication-et-visibilite.md)
 
 ## Fonctionnalités concernées
 

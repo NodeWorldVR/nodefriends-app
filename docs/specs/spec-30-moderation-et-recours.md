@@ -13,11 +13,11 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 
 ## Exigences fonctionnelles
 
-- **EF-30.1** — **Proposition MVP :** Seule une personne habilitée peut consulter la file de dossiers et exercer les actions explicitement autorisées pour son périmètre. Un rôle de modération de groupe n’ouvre pas par défaut les dossiers globaux ou privés.
+- **EF-30.1** — **Confirmé.** Modération humaine au MVP. Les responsables de groupe peuvent retirer le contenu de leur propre groupe ; l’équipe NodeFriends traite le hors-groupe et les situations graves, et elle seule peut suspendre l’accès à NodeFriends. Une suspension NodeFriends n’est pas une sanction d’accès au jeu VR.
 - **EF-30.2** — **Proposition MVP :** Distinguer correctement dossier reçu, dossier en examen et dossier statué. Une personne habilitée peut clore sans action, ou appliquer une mesure prévue par la politique produit avec un motif compréhensible.
 - **EF-30.3** — **Proposition MVP :** Une décision précise sa cible et sa portée avant confirmation. La mesure concernant une publication n’étend pas silencieusement ses effets au compte ni aux autres publications.
 - **EF-30.4** — **Proposition MVP :** Conserver un historique de décisions accessible aux personnes habilitées, sans exposer l’identité du déclarant ou les éléments internes au membre visé. Les informations communicables et le moment de notification restent à valider.
-- **EF-30.5** — **Proposition après MVP :** Permettre au membre habilité à contester de soumettre un recours lié à une décision existante. Distinguer maintien, révision et rétablissement ; ne jamais élargir une audience préexistante lorsque le contenu est rétabli.
+- **EF-30.5** — **Confirmé.** Recours simple au MVP. Le membre visé peut contester la décision via un parcours accessible, sans que le signalant soit révélé. Les modalités précises de revue et de restitution restent à définir.
 
 ## Parcours principaux
 
@@ -43,11 +43,14 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 - [ ] **CA-30.4** (EF-30.3) — **Étant donné** que une mesure vise un post précis, **quand** elle est confirmée, **alors** les autres posts et le compte ne sont pas modifiés par extension implicite.
 - [ ] **CA-30.5** (EF-30.4) — **Étant donné** que un membre reçoit une information communicable sur la mesure, **quand** il consulte le motif, **alors** l’identité du déclarant et les notes internes ne sont pas affichées.
 - [ ] **CA-30.6** (EF-30.5) — **Étant donné** que un post réservé aux amis a été retiré puis rétabli après recours, **quand** un non-ami tente de l’ouvrir, **alors** l’accès reste refusé.
+- [ ] **CA-30.7** — Étant donné un responsable de groupe et un cas hors de son groupe, quand il tente de retirer le contenu ou de suspendre l’accès d’un compte, alors son rôle ne le permet pas ; seule l’équipe NodeFriends peut suspendre l’accès à NodeFriends.
+- [ ] **CA-30.8** — Étant donné une mesure notifiée contestable, quand le membre ouvre le recours, alors il peut contester sans voir l’identité de la personne qui a signalé.
 
 ## Points à valider
 
-- Bloqué par arbitrage : règles du service, catégories de mesures, acteurs habilités, distinction groupe/global et traitement des situations urgentes.
-- Bloqué par arbitrage : contenu des avis, conservation des éléments, procédure et délais de recours, habilitation de réexamen.
+- Règles du service, catégories de mesures, critères et traitement de l’urgence, attribution des rôles.
+- Détails du recours, délai, contenu des notifications, instances de réexamen et conservation des dossiers.
+
 
 ## Références
 
@@ -55,3 +58,4 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 - [Signalements](spec-29-signalements.md)
 - [Groupes](spec-08-groupes.md)
 - [Confidentialité](spec-12-parametres-confidentialite.md)
+- [ADR-018 — Groupes et modération](../adrs/adr-018-groupes-et-moderation.md)

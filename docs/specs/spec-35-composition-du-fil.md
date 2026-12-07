@@ -4,7 +4,7 @@
 
 ## Objectif
 
-Préciser quels contenus peuvent apparaître dans les trois modes, sans décider l’ordre ni les sources.
+Définir les sources et l’ordre de lancement dans les trois modes, puis les garde-fous de la mise en avant ultérieure.
 
 ## Acteurs et préconditions
 
@@ -13,21 +13,26 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 ## Exigences fonctionnelles
 
 - **EF-35.1** — **Confirmé.** Classique, Galerie et Shorts sont trois entrées du Fil d’actualité. Galerie est une mosaïque ; Shorts est un lecteur vertical plein écran.
-- **EF-35.2** — **Proposition MVP.** Appliquer l’audience et les restrictions à toutes les vues et au détail : passer de Classique à Galerie ne doit pas élargir les droits.
+- **EF-35.2** — **Confirmé.** Les trois modes appliquent les mêmes droits et restrictions, sans élargir l’audience. L’éligibilité par format reste distincte de la sélection des sources.
 - **EF-35.3** — **Proposition MVP.** Distinguer les filtres de représentation : Classique peut afficher un post texte seul ; Galerie demande un média éligible ; Shorts demande une vidéo éligible en tant que Short.
-- **EF-35.4** — **Bloqué par arbitrage.** Définir les sources et leur priorité : amis uniquement, groupes rejoints, contenus publics recommandés, abonnements si retenus. Aucun algorithme ni ordre n’est acté.
+- **EF-35.4** — **Confirmé.** Au lancement, le fil du plus récent au plus ancien contient les posts du membre, de ses amis et de ses groupes rejoints, selon ses droits. Les trois modes partagent ces sources. Un post Public hors réseau est lisible par lien sans être automatiquement injecté dans le fil.
+- **EF-35.5** — **Confirmé.** Après collecte de données suffisantes, prévoir une mise en avant selon les contenus déjà regardés et les centres d’intérêt. Aucun post précédemment éligible ne disparaît à cause de cette mise en avant.
+- **EF-35.6** — **Confirmé.** L’opt-in du réglage IA, lorsqu’il est disponible, affine localement cette même mise en avant dans Classique, Galerie et Shorts, sans mode distinct ni repli cloud. L’IA ne filtre pas les contenus, ne change pas les droits et n’est pas nécessaire au fil.
 
 ## Parcours principaux
 
-1. Consulter le fil, ouvrir la Galerie, puis vérifier les types présents et l’ouverture correcte de chaque contenu.
-2. Reprendre la lecture après une absence ou un retour depuis un détail, sans confondre contenu nouveau et contenu déjà parcouru.
-3. Retirer l’accès à une publication de test, puis parcourir chacune des vues en tant que lecteur qui n’y a plus droit.
+1. Ouvrir Classique, Galerie et Shorts : comparer les sources autorisées, les formats éligibles et l’ordre du plus récent au plus ancien au lancement.
+2. Ouvrir un post Public hors réseau par lien ; il reste lisible par le lien sans insertion automatique dans le fil.
+3. Après le lancement éventuel de la recommandation, comparer pour chaque mode les contenus éligibles avant et après mise en avant, puis avec ou sans l’opt-in local sur un appareil compatible.
+
 
 ## États et cas limites
 
-- Distinguer chargement initial, aucun contenu éligible, échec de chargement, fin du fil et nouvel élément disponible.
-- Pour un post à plusieurs médias, décider si Galerie montre le premier, une couverture choisie ou plusieurs tuiles. Ne pas traiter la règle comme validée.
-- En cas de retrait de visibilité, un compteur ou un aperçu ne doit pas révéler le contenu masqué.
+- Classique peut afficher un post texte seul ; Galerie exige un média éligible et Shorts une vidéo éligible dans cette famille. Une absence dans une vue liée à son format ou à ses droits n’est pas un filtrage par recommandation.
+- Un post Public hors réseau reste accessible par lien, mais absent du fil chronologique par défaut.
+- Une fois la mise en avant disponible, si l’opt-in est absent, si l’appareil n’est pas compatible ou si le modèle local n’est pas prêt, aucun affinage IA ne s’applique ; le fil reste utilisable, sans service IA distant.
+- Distinguer chargement, fil vide et erreur (présentation proposée).
+
 
 ## Critères d’acceptation
 
@@ -36,11 +41,14 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 - [ ] **CA-35.3** — Étant donné un post avec plusieurs médias, quand la tuile est ouverte, alors elle ouvre le détail du bon post et non une publication différente.
 - [ ] **CA-35.4** — Étant donné un post devenu privé pour le lecteur, quand il recharge Classique, Galerie ou Shorts, alors il n’y figure plus (proposition).
 - [ ] **CA-35.5** — Étant donné une erreur de chargement, quand elle est affichée, alors elle ne se présente pas comme un fil réellement vide (proposition).
+- [ ] **CA-35.6** — Étant donné des contenus autorisés de dates connues venant du membre, d’un ami, d’un groupe rejoint et d’un auteur public hors réseau, quand les trois modes MVP sont ouverts, alors seuls les contenus éligibles des trois premières sources apparaissent et chacun suit l’ordre décroissant des dates.
+- [ ] **CA-35.7** — Étant donné une mise en avant activée après le lancement, quand les données sont suffisantes, quand on compare pour chacun des trois modes les résultats complets avec et sans l’affinage IA local, alors aucun contenu éligible à ce mode n’est retiré, aucune audience n’est élargie et aucun mode IA supplémentaire n’apparaît ; seul l’ordre de mise en avant peut varier.
 
 ## Points à valider
 
-- Sources et ordre de chaque fil, présence des publications propres, règles de rafraîchissement et de reprise, choix de la tuile d’un carrousel.
-- Les Shorts apparaissent-ils aussi dans Classique ou Galerie ? Les posts de groupes sont-ils dans le fil global ?
+- Seuil/durée nécessaires, signaux, présentation exacte de la mise en avant et éventuelles préférences ; aucun déploiement de recommandation au lancement.
+- Rafraîchissement et reprise, tuile représentative des carrousels, éventuelle représentation d’un Short dans Classique ou Galerie et calendrier du réglage IA.
+
 
 ## Références
 
@@ -49,3 +57,4 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 - [SPEC-05 : detail publication](spec-05-detail-publication.md)
 - [SPEC-20 : droits et audiences](spec-20-droits-et-audiences.md)
 - [SPEC-36 : shorts lecture et publication](spec-36-shorts-lecture-et-publication.md)
+- [ADR-016 — Fil et recommandations](../adrs/adr-016-fil-et-recommandations.md)

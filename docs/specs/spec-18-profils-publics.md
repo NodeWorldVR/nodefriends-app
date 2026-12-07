@@ -1,15 +1,15 @@
 # SPEC-18 · Profils publics et profils d’autres membres
 
-> Périmètre : profil personnel **confirmé** ; consultation d’un autre profil **proposée pour le MVP** ; accès hors connexion non décidé.
+> Périmètre : profil personnel et mini-profil hors connexion confirmés ; détails du profil complet d’un autre membre proposés.
 
 ## Objectif
 
-Aider un membre à reconnaître la personne dont il consulte le profil, à parcourir les données qu’elle rend visibles et à trouver les actions relationnelles disponibles. « Public » désigne ici la partie visible par un autre lecteur autorisé, pas nécessairement par un visiteur anonyme.
+Aider un membre à reconnaître la personne dont il consulte le profil, à parcourir les données qu’elle rend visibles et à trouver les actions relationnelles disponibles. Le mini-profil est visible par un visiteur anonyme ; la vue complète dépend des droits du lecteur.
 
 ## Acteurs et préconditions
 
 - Propriétaire du profil et membre qui le consulte depuis un post, la liste d’amis ou une autre entrée disponible.
-- Visiteur non connecté uniquement si l’exposition publique hors session est approuvée.
+- Visiteur non connecté autorisé à consulter le mini-profil et les posts explicitement publics.
 - Les sections de contenu restent soumises aux audiences de chaque élément ; l’accès au profil n’accorde pas l’accès à tous ses posts.
 
 ## Exigences fonctionnelles
@@ -20,7 +20,7 @@ Aider un membre à reconnaître la personne dont il consulte le profil, à parco
 | EF-18.2 | Proposition MVP | Ouvrir le profil d’un autre membre présente son identité affichée et les seules sections accessibles au lecteur. Les commandes de modification du propriétaire n’y figurent pas. |
 | EF-18.3 | Proposition MVP | Les actions de relation reflètent l’état réel : ajouter, demande en attente ou relation existante, selon les permissions. « Envoyer un message » n’est proposé que lorsque la règle d’accès à la messagerie l’autorise. |
 | EF-18.4 | Proposition MVP | Les onglets « Publications » et « Médias » n’affichent aucun extrait, miniature ni total d’éléments inaccessibles. Un état vide reste compréhensible sans révéler de contenu masqué. |
-| EF-18.5 | Bloqué par arbitrage | La consultation hors session, la liste des champs visibles par défaut et la visibilité quand une personne est bloquée doivent être approuvées. |
+| EF-18.5 | Confirmé | Hors connexion, le mini-profil n’affiche que le nom affiché, le pseudo et l’avatar ; la bio et les autres informations restent réservées aux membres autorisés. Les posts explicitement publics restent lisibles. Entre deux comptes connectés soumis à un blocage, profil et posts sont masqués. |
 
 ## Parcours principaux
 
@@ -36,7 +36,8 @@ Aider un membre à reconnaître la personne dont il consulte le profil, à parco
 | Autre profil accessible | Commandes de relation selon l’état ; aucune commande de propriétaire. |
 | Profil accessible sans publication visible | État vide neutre ; ne pas indiquer combien de contenus ont été écartés. |
 | Profil inexistant ou non accessible | Sortie claire sans exposer des champs ni confirmer l’existence d’un profil non accessible. |
-| Profil après blocage | À arbitrer en cohérence avec la règle de blocage. |
+| Profil après blocage | Profil et posts masqués entre comptes connectés concernés. |
+| Hors connexion | Mini-profil : nom affiché, pseudo, avatar ; accès aux posts explicitement publics, sans bio ni données réservées. |
 
 ## Critères d’acceptation
 
@@ -45,14 +46,16 @@ Aider un membre à reconnaître la personne dont il consulte le profil, à parco
 - **CA-18.3 [EF-18.3, proposition MVP]** Étant donné une demande d’ami déjà envoyée, quand le demandeur rouvre le profil de l’autre membre, alors l’état de demande en cours remplace le bouton d’ajout initial.
 - **CA-18.4 [EF-18.4, proposition MVP]** Étant donné un média hors audience, quand le lecteur consulte « Médias », alors aucune miniature, aucun extrait et aucun compteur issu de cet élément ne s’affiche.
 - **CA-18.5 [EF-18.2, proposition MVP]** Étant donné un profil devenu inaccessible, quand le lecteur ouvre son lien, alors il n’obtient aucun champ du profil et dispose d’une issue.
+- **CA-18.6 [EF-18.5, confirmé]** Étant donné la page de profil d’un membre avec bio et contenus Amis et Public, quand un visiteur non connecté l’ouvre, alors seules l’identité minimale et les publications explicitement publiques peuvent lui être présentées.
 
 ## Points à valider
 
-- Quelles informations autoriser hors session et lesquelles sont accessibles aux membres, amis ou seulement au propriétaire ?
-- La messagerie est-elle ouverte à tous les membres, réservée aux amis ou soumise à une invitation ?
-- Quels libellés, identifiants visibles et actions garder pour la future maquette d’un autre profil ?
+- Champs complets visibles pour les membres autorisés ; libellés et actions dans la maquette de l’autre profil.
+- Indexation et présentation des liens de profil ; options d’interaction hors connexion.
+
 
 ## Références
 
 - Maquette approuvée du profil personnel ; la consultation d’un autre profil a été identifiée comme écran à concevoir.
 - [Relations et invitations](spec-19-relations-et-invitations.md) · [Droits et audiences](spec-20-droits-et-audiences.md) · [Blocage et masquage](spec-21-blocage-et-masquage.md).
+- [ADR-015 — Publication et visibilité](../adrs/adr-015-publication-et-visibilite.md)

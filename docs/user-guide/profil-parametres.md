@@ -16,7 +16,7 @@ Depuis le profil, sélectionne **Paramètres**. Sur ordinateur, le sous-menu se 
 
 ### Compte
 
-**Compte** rassemble l’adresse e-mail, le nom d’utilisateur, le mot de passe, l’authentification à deux facteurs et les sessions actives. Les choix **Télécharger mes données** et **Supprimer le compte** se trouvent sous **Données et compte**. La suppression est indiquée comme définitive : si tu veux garder une copie de tes données, télécharge-les d’abord.
+**Compte** rassemble l’adresse e-mail, le nom d’utilisateur, le mot de passe, l’authentification à deux facteurs et les sessions actives. Les choix **Télécharger mes données** et **Supprimer le compte** se trouvent sous **Données et compte**. Tu pourras exporter tes données avant de fermer ton profil NodeFriends et annuler la fermeture pendant 30 jours. Fermer NodeFriends ne supprime ni ton compte NodeWorld VR ni l’historique de Messenger.
 
 ### Confidentialité
 
@@ -24,9 +24,9 @@ Utilise **Confidentialité** pour choisir :
 
 - qui peut voir ton profil ;
 - l’audience proposée par défaut quand tu crées une publication ;
-- qui peut t’envoyer des demandes d’amis ou des messages.
+- qui peut t’envoyer des demandes d’amis ; la messagerie suit les [règles de Messenger](messagerie.md).
 
-Tu peux changer l’audience d’un post avant de le publier. Le bouton **Gérer les comptes bloqués** se trouve aussi dans cette rubrique.
+Les nouveaux posts sont réglés sur **Amis** par défaut. Tu peux choisir **Public** avant de publier : toute personne, même sans compte, pourra alors lire ce post. Sans compte, le mini-profil affiche ton nom affiché, ton pseudo et ton avatar. Le bouton **Gérer les comptes bloqués** se trouve aussi dans cette rubrique.
 
 ### Notifications
 
@@ -38,6 +38,6 @@ Choisis un thème **Clair**, **Sombre** ou **Système**. Ajuste la taille du tex
 
 ### Intelligence artificielle
 
-L’IA est facultative et fonctionne uniquement sur l’appareil, sans service d’IA distant. Consulte le [guide sur l’intelligence artificielle locale](intelligence-artificielle.md) pour vérifier la compatibilité et télécharger le modèle.
+L’IA est facultative et fonctionne uniquement sur l’appareil, sans service d’IA distant. Consulte le [guide sur l’intelligence artificielle locale](intelligence-artificielle.md) pour comprendre son usage et la compatibilité lorsqu’elle sera proposée.
 
 [Sommaire du guide](README.md)

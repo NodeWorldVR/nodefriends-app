@@ -22,6 +22,8 @@ Protéger les usages ordinaires contre le harcèlement répétitif, les actions 
 - **EF-31.5** — **Proposition MVP :** Le masquage d’un contenu pour soi, le blocage d’un compte et le signalement sont des actions distinctes. Si elles sont présentées ensemble, chaque effet doit être annoncé avant confirmation.
 - **EF-31.6** — **Proposition après MVP :** Étudier les réglages anti-sollicitation plus fins, par exemple pour les mentions ou invitations de groupe, sans les confondre avec l’audience des publications.
 
+> **Arbitrages produit validés.** La modération humaine et le blocage sont distincts : blocage coupe les nouveaux messages et demandes, même si les personnes restent dans un groupe commun ; historique de messages en lecture seule. La détection, les seuils et mesures anti-abus n’ont pas été arbitrés.
+
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
 ## Tâches
@@ -42,8 +44,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-12](../taches/t-00-12-faire-valider-a-12-quels-roles-et-publics-pour-la-premiere-ouverture.md)
 
-- Bloqué par arbitrage : familles d’actions concernées, comportements après refus, portée et durée des mesures, seuils et messages, possibilités de levée et d’appel.
-- Confirmer l’effet exact d’un blocage ou masquage sur demandes, groupes communs, mentions et conversations déjà existantes.
+- Bloqué par arbitrage : garde-fous, seuils, durée et messages, demandes déjà pendantes lors d’un blocage, règles de mentions et de masquage personnel.
 
 ## Validation de la fonctionnalité
 
@@ -56,3 +57,5 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
+- [ADR-018](../adrs/adr-018-groupes-et-moderation.md)

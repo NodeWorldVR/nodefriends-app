@@ -1,26 +1,31 @@
 # T-00.03 — Faire valider A-03 : Que doit faire un blocage
- 
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Que doit faire un blocage ?
 
-## À examiner
+## Périmètre validé
 
-Déterminer le sort de l’amitié, des messages déjà échangés, du contenu partagé dans un groupe commun et des aperçus. Décider séparément de la restauration au déblocage.
+Le blocage met fin à l’amitié, interdit tout nouveau message et toute demande d’ami entre les comptes, masque leurs profils et publications réciproquement lorsqu’ils sont connectés, même dans un groupe commun, et conserve l’historique des messages en lecture seule. Débloquer ne restaure pas l’amitié.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Vérifier en staging que les deux applications respectent le blocage. Sans compte identifié, une relation de blocage ne s’applique pas à la lecture d’un post Public.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas et périmètre documentés.
+- [x] Points non validés explicitement distingués.
+
+## Recette à préparer (pas exécutée)
+
+- [ ] Bloquer dans NodeFriends puis contrôler les deux sens dans NodeFriends et Messenger : profils/contenus masqués côté social, ancien échange lisible mais envoi impossible ; après déblocage, aucune amitié n’est recréée.
+
+[ADR-017](../adrs/adr-017-messagerie-partagee-et-blocage.md)
 
 ## Fonctionnalités concernées
 

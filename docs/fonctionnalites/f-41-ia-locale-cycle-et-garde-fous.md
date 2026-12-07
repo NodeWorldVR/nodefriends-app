@@ -1,6 +1,6 @@
 # F-41 — IA locale : disponibilité, choix et indisponibilité
 
-- **Lot indicatif :** Lot à arbitrer ; contrainte locale confirmée
+- **Lot indicatif :** Affinage local facultatif ; calendrier du réglage à arbitrer
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-41 · IA locale : disponibilité, choix et indisponibilité](../specs/spec-41-ia-locale-cycle-et-garde-fous.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -16,8 +16,10 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 
 - **EF-41.1** — **Confirmé.** L’IA éventuelle fonctionne exclusivement en local via l’API Prompt de Chrome, sans bascule cloud. Le reste du réseau doit rester utilisable.
 - **EF-41.2** — **Confirmé.** « Conditions de compatibilité » se trouve sous « Télécharger le modèle », fermé par défaut si compatible, ouvert sinon ; aucun badge de compatibilité.
-- **EF-41.3** — **Proposition MVP si la fonction est retenue au lot initial.** Distinguer modèle à télécharger, téléchargement ou préparation en cours, modèle prêt et échec. Ne pas lancer le téléchargement à la seule ouverture du réglage.
-- **EF-41.4** — **Bloqué par arbitrage.** Le premier usage de l’IA, ses entrées, la conservation éventuelle des résultats et son lot de livraison ne sont pas définis.
+- **EF-41.3** — **Proposition pour le lot IA.** Distinguer modèle à télécharger, téléchargement ou préparation en cours, modèle prêt et échec. Aucun téléchargement à la simple ouverture du réglage.
+- **EF-41.4** — **Confirmé sur l’usage.** Activer facultativement l’IA locale pour affiner la mise en avant dans les trois modes ; calendrier du réglage, entrées et conservation à arbitrer.
+
+> **Arbitrage produit validé.** Opt-in dans Paramètres ; navigateur compatible et IA locale disponible : affinage facultatif de la mise en avant dans **Classique, Galerie et Shorts**, sans mode séparé, masquage ni repli cloud. Le fil reste chronologique au lancement et utilisable sans modèle.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -37,7 +39,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-10](../taches/t-00-10-faire-valider-a-10-quel-premier-usage-de-lia-locale.md)
 
-- Quel premier usage, par qui et dans quel écran ? Livrer en même temps que le MVP ou après ? Quelles données restent strictement locales selon le parcours validé ?
+- Quand le réglage apparaît-il ? Comment présenter les états, quelles entrées utiliser et lesquelles conserver ? Le lot n’est pas choisi par le seul choix d’affinage local.
 
 ## Validation de la fonctionnalité
 
@@ -47,6 +49,11 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-41.4** — Quand le local échoue, alors aucun service IA distant n’est offert en remplacement et le membre peut utiliser le fil.
 - [ ] **CA-41.5** — Étant donné un modèle en préparation, quand le téléchargement atteint sa fin mais que le modèle n’est pas prêt, alors l’interface ne prétend pas qu’il est déjà utilisable (proposition).
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Quand l’affinage sera livré, opt-in sur navigateur compatible : mise en avant affinée dans les trois modes sans nouvel onglet et sans retirer de posts éligibles ; sans cet opt-in, pas d’affinage IA.
+
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)

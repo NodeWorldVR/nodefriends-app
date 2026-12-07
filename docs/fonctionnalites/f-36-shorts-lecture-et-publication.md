@@ -1,6 +1,6 @@
 # F-36 — Shorts : lecture, éligibilité et retour
 
-- **Lot indicatif :** MVP public proposé ; lot à confirmer
+- **Lot indicatif :** Shorts au MVP ; éligibilité à préciser
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-36 · Shorts : lecture, éligibilité et retour](../specs/spec-36-shorts-lecture-et-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -19,6 +19,8 @@ Membre connecté ; auteur d’un média ; lecteur autorisé.
 - **EF-36.3** — **Proposition MVP.** Prévoir une sortie visible et une commande alternative au geste vertical. Quand le lecteur change de vidéo ou quitte la vue, seul le contenu au premier plan peut jouer.
 - **EF-36.4** — **Proposition MVP.** Un fichier non accepté comme Short ne devient pas automatiquement un post vidéo. L’auteur peut ajuster son choix sans confondre échec et réussite.
 - **EF-36.5** — **Bloqué par arbitrage.** Critères de durée et de cadrage ; formats acceptés ; lecture automatique, son initial, sous-titres et reprise après interruption.
+
+> **Arbitrages produit validés.** Shorts fait partie des quatre formats validés au MVP, avec lecteur vertical. Même univers de sources que Classique/Galerie et mêmes contrôles de droits, sous réserve d’éligibilité au format.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -39,8 +41,8 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-05](../taches/t-00-05-faire-valider-a-05-quel-perimetre-media-pour-le-premier-lancement.md)
 
-- Shorts dès le lancement public ou lot suivant ? Limites d’éligibilité, vidéo hors format, audio et sous-titres, visibilité des interactions.
-- Retour à l’onglet précédent ou à une position mémorisée ; geste clavier et alternatives accessibles.
+- Limites d’éligibilité, vidéo hors format, audio et sous-titres, visibilité des interactions.
+- Retour à l’onglet/position précédente et commandes accessibles.
 
 ## Validation de la fonctionnalité
 
@@ -50,6 +52,12 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
 - [ ] **CA-36.5** — Étant donné une vidéo devenue inaccessible, quand le membre revient dessus dans le lecteur, alors le média n’est plus lisible (proposition).
 
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Au MVP, un Short éligible provenant d’une source autorisée rejoint le lecteur Shorts sous réserve de ses droits.
+
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)
+- [ADR-020](../adrs/adr-020-medias-du-mvp.md)

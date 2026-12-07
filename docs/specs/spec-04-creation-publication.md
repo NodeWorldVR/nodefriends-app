@@ -12,8 +12,8 @@ Permettre de préparer, conserver en brouillon ou publier un post avec ou sans m
 
 ## Exigences fonctionnelles
 
-- **EF-04.1** — Le formulaire affiche l’auteur, un champ de texte et un choix de visibilité ; « Amis » est un exemple, pas le défaut imposé à tous.
-- **EF-04.2** — Sous « Médias », proposer Photo, Musique, Vidéo et Short. La maquette validée montre un carrousel photo : ajouter, retirer et réorganiser les éléments.
+- **EF-04.1** — Le formulaire affiche l’auteur, un champ de texte et un choix de visibilité. Pour un nouveau post, **Amis** est présélectionné ; l’auteur peut choisir notamment **Public** avant publication.
+- **EF-04.2** — Les quatre familles Photo, Musique, Vidéo classique et Short sont au MVP sous « Médias ». La maquette montre un carrousel photo : ajouter, retirer et réorganiser les éléments.
 - **EF-04.3** — « Publier » et « Enregistrer le brouillon » sont deux actions séparées. Un brouillon n’est pas une publication visible par son audience.
 
 ## Parcours principaux
@@ -31,6 +31,7 @@ Permettre de préparer, conserver en brouillon ou publier un post avec ou sans m
 - [ ] **CA-04.1** — Une publication texte seule est possible.
 - [ ] **CA-04.2** — Le post reprend la visibilité choisie et l’ordre des photos présenté avant publication.
 - [ ] **CA-04.3** — Le brouillon n’apparaît pas dans le fil comme une publication.
+- [ ] **CA-04.4** — Étant donné un nouveau post, quand la composition s’ouvre, alors « Amis » est présélectionné ; un choix explicite « Public » le remplace pour ce post.
 
 ## Points à valider
 
@@ -44,3 +45,5 @@ Permettre de préparer, conserver en brouillon ou publier un post avec ou sans m
 - [Complément : SPEC-22 — Brouillons et cycle de publication](spec-22-brouillons-et-cycle-publication.md)
 - [Complément : SPEC-23 — Médias et accessibilité](spec-23-medias-et-accessibilite.md)
 - [Complément : SPEC-42 — Édition, retrait et changements d’audience](spec-42-edition-et-retrait-publication.md)
+- [ADR-015 — Publication et visibilité](../adrs/adr-015-publication-et-visibilite.md)
+- [ADR-020 — Médias du MVP](../adrs/adr-020-medias-du-mvp.md)

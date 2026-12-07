@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-35 · Composition du fil et cohérence des vues](../fonctionnalites/f-35-composition-du-fil.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Bêta puis MVP public proposé
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** À préparer ; mise en œuvre et recette non réalisées
 - **Références :** [SPEC-35 · Composition du fil et cohérence des vues](../specs/spec-35-composition-du-fil.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -15,7 +15,11 @@ Appliquer les droits au contenu et aux aperçus des trois modes.
 - **EF-35.2** — **Proposition MVP.** Appliquer l’audience et les restrictions à toutes les vues et au détail : passer de Classique à Galerie ne doit pas élargir les droits.
 - **EF-35.3** — **Proposition MVP.** Distinguer les filtres de représentation : Classique peut afficher un post texte seul ; Galerie demande un média éligible ; Shorts demande une vidéo éligible en tant que Short.
 
+- Décision appliquée : Filtrer droits et formats avant affichage ; un changement de mode ne fait pas entrer automatiquement des contenus hors réseau.
+
 ## Dépendances et décisions
+
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)
 
 - [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
 - [F-23 · Médias et accessibilité](../fonctionnalites/f-23-medias-et-accessibilite.md)
@@ -29,6 +33,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-35.2** — Étant donné un post texte seul visible, quand le membre ouvre la Galerie, alors aucune tuile sans média n’est présentée pour ce post (proposition).
 - [ ] **CA-35.3** — Étant donné un post avec plusieurs médias, quand la tuile est ouverte, alors elle ouvre le détail du bon post et non une publication différente.
 - [ ] **CA-35.4** — Étant donné un post devenu privé pour le lecteur, quand il recharge Classique, Galerie ou Shorts, alors il n’y figure plus (proposition).
+
+- [ ] **Recette de l’arbitrage** — Dans chaque mode, un contenu provenant d’un groupe rejoint et devenu inaccessible disparaît sans laisser d’aperçu.
 
 ## Livrable attendu
 

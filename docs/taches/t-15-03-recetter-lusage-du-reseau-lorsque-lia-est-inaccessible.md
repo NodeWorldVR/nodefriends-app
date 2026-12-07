@@ -15,7 +15,11 @@ Recetter l’usage du réseau lorsque l’IA est inaccessible.
 - **EF-15.1** — IA locale uniquement via l’API Prompt de Chrome, sans traitement de secours dans le cloud. Le reste de NodeFriends reste utilisable sans modèle.
 - **EF-15.3** — Sur navigateur/appareil indisponible, montrer une explication et désactiver le téléchargement. Aucun badge « Compatible » ou « Non compatible ».
 
+- Décision appliquée : Recetter le fil chronologique au lancement ; l’affinage local éventuel ne devient jamais une précondition de navigation.
+
 ## Dépendances et décisions
+
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)
 
 - [T-15.01 · Afficher le réglage IA locale et les conditions près du bouton](./t-15-01-afficher-le-reglage-ia-locale-et-les-conditions-pres-du-bouton.md)
 - [T-15.02 · Reproduire les vues compatible et indisponible sans badge](./t-15-02-reproduire-les-vues-compatible-et-indisponible-sans-badge.md)
@@ -26,6 +30,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [ ] **CA-15.2** — Aucun badge de compatibilité, aucun fallback IA distant, aucun téléchargement sans action du membre.
+
+- [ ] **Recette de l’arbitrage** — Sans compatibilité, Classique, Galerie et Shorts restent accessibles sans appel cloud ; aucun quatrième mode n’apparaît.
 
 ## Livrable attendu
 

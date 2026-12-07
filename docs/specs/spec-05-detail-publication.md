@@ -8,13 +8,14 @@ Ouvrir une publication individuelle depuis la Galerie et y consulter le contenu 
 
 ## Acteurs et préconditions
 
-- Membre autorisé à voir la publication.
+- Lecteur autorisé, membre connecté ou visiteur hors connexion pour un post explicitement Public.
 
 ## Exigences fonctionnelles
 
 - **EF-05.1** — Le détail affiche auteur, date relative, visibilité, légende et média ; un carrousel montre sa position et ses commandes.
 - **EF-05.2** — Sur PC, le média est à gauche, les interactions et commentaires à droite. Sur mobile, ils sont sous le média dans une seule colonne.
 - **EF-05.3** — Le lien « Retour à la galerie » est visible lors du parcours depuis Galerie.
+- **EF-05.4** — **Confirmé.** L’accès direct à un post explicitement Public permet sa lecture sans compte ; un post Amis n’accorde pas cette possibilité.
 
 ## Parcours principaux
 
@@ -33,7 +34,8 @@ Ouvrir une publication individuelle depuis la Galerie et y consulter le contenu 
 
 ## Points à valider
 
-- Comportement d’ouverture depuis un lien externe ou un autre contexte, aperçu partagé, déclinaisons musique et vidéo.
+- Présentation du détail en entrée directe, aperçus externes, interactions des visiteurs, déclinaisons musique et vidéo.
+
 
 ## Références
 
@@ -43,3 +45,4 @@ Ouvrir une publication individuelle depuis la Galerie et y consulter le contenu 
 - [Complément : SPEC-25 — Enregistrés et partage](spec-25-enregistres-et-partage.md)
 - [Complément : SPEC-39 — Liens directs, états d’accès et navigation](spec-39-liens-et-perte-acces.md)
 - [Complément : SPEC-42 — Édition, retrait et changements d’audience](spec-42-edition-et-retrait-publication.md)
+- [ADR-015 — Publication et visibilité](../adrs/adr-015-publication-et-visibilite.md)

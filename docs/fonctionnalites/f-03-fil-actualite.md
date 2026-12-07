@@ -1,6 +1,6 @@
 # F-03 — Fil d’actualité
 
-- **Lot indicatif :** Bêta puis MVP proposé
+- **Lot indicatif :** MVP chronologique ; recommandations après lancement
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
 - **Source de vérité :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
@@ -18,6 +18,8 @@ Permettre de consulter les mêmes espaces sociaux sous trois modes principaux di
 - **EF-03.2** — Classique : flux vertical de publications, avec le texte, les médias et les interactions du post. Le compositeur utilise le libellé générique « Médias ».
 - **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une tuile peut représenter une photo, une vidéo ou une musique ; son ouverture mène au détail de la publication.
 - **EF-03.4** — Shorts : lecteur immersif plein écran avec une vidéo verticale à la fois et parcours vertical entre les vidéos.
+
+> **Arbitrage produit validé.** MVP : fil chronologique du plus récent au plus ancien, provenant de ses propres posts, des amis et des groupes rejoints, sans insertion automatique hors réseau. Les trois modes appliquent les mêmes sources, filtrées selon les droits et les formats.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -39,12 +41,16 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** Voir les points ouverts de la spécification ; aucune décision technique n’est déduite.
 
-- Ordre des publications, sources du fil, stratégie de chargement, gestes et commandes détaillés du lecteur.
+- Stratégie de chargement, gestes et commandes détaillées du lecteur. Paramètres et seuils des recommandations après MVP non définis.
 
 ## Validation de la fonctionnalité
 
 - [ ] **CA-03.1** — Les contenus Classique et Galerie correspondent aux onglets principaux dans les deux formats.
 - [ ] **CA-03.2** — Aucun sous-onglet recréant les modes ; dans Shorts, la vidéo et la navigation verticale restent l’expérience centrale.
+
+**Recette des arbitrages validés (complément de cette vue) :**
+
+- [ ] Au MVP, les trois modes appliquent la chronologie de ses posts, des amis et des groupes rejoints, filtrée selon le mode et les droits ; un post Public hors réseau ne s’y ajoute pas automatiquement.
 
 ## Maquettes et références
 
@@ -55,3 +61,4 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [Shorts PC et mobile](../maquettes/NodeFriends-fil-shorts.webp)
 - [Détail d’une publication PC](../maquettes/NodeFriends-detail-publication-pc.webp)
 - [Détail d’une publication mobile](../maquettes/NodeFriends-detail-publication-mobile.webp)
+- [ADR-016](../adrs/adr-016-fil-et-recommandations.md)
