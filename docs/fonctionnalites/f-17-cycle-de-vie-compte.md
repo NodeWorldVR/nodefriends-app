@@ -11,7 +11,7 @@ Définir ce qu’un membre peut consulter ou changer au sujet de son compte et r
 ## Acteurs et contexte
 
 - Membre connecté qui gère son propre compte depuis « Paramètres → Compte ».
-- Personne hors session qui cherche à retrouver l’accès, ou ancien membre qui consulte une indication de fermeture. Les moyens d’identification et de récupération restent ouverts.
+- Personne hors session qui cherche à retrouver l’accès, ou ancien membre qui consulte une indication de fermeture. NodeWorld VR gère l’identification et la récupération du compte commun.
 - Les modifications du profil visible par d’autres sont séparées de la gestion des informations privées du compte.
 
 ## Périmètre fonctionnel et niveau de validation
@@ -44,6 +44,8 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - Quels champs précis peuvent être changés, et quand une nouvelle vérification d’identité est-elle demandée ?
 - Faut-il proposer désactivation, fermeture ou les deux au MVP ? Que voit autrui et comment conserver ou retirer les contenus liés au compte ?
 - Les membres peuvent-ils demander une copie de leurs données dès le MVP ? Quel contenu inclure ?
+
+Le compte commun est géré par NodeWorld VR. Ne pas assimiler la fermeture d’un accès NodeFriends à la suppression du compte commun ; ce périmètre reste à arbitrer avant tout développement de fermeture.
 
 ## Validation de la fonctionnalité
 

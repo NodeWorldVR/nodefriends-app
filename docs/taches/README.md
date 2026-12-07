@@ -2,18 +2,24 @@
 
 [Documentation](../README.md) · [Fonctionnalités](../fonctionnalites/README.md) · [Arbitrages](../produit/arbitrages.md)
 
-**126 tâches de réalisation, cadrage ou recette, plus 13 fiches de décision.** Chaque fichier indique le résultat attendu, les prérequis, le lot indicatif et les critères ou exigences à vérifier. Ce backlog ne présume pas d’un choix technique.
+**126 tâches de réalisation, cadrage ou recette, plus 13 fiches de décision, dont 2 validées.** Chaque fichier indique le résultat attendu, les prérequis, le lot indicatif et les critères ou exigences à vérifier. Ce backlog ne présume pas d’un choix technique.
 
 ## Par où commencer
 
-- **Cadrer d’abord** : [T-00.01](t-00-01-faire-valider-a-01-peut-on-lire-une-publication-public-sans-etre-connecte.md), [T-00.02](t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md), [T-00.03](t-00-03-faire-valider-a-03-que-doit-faire-un-blocage.md), [T-00.11](t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md), [T-00.13](t-00-13-faire-confirmer-le-socle-technique-avant-le-code-applicatif.md). Les décisions peuvent rester ouvertes, avec blocage explicite.
+- **Cadrer d’abord** : avancer sur A-01 (accès public), A-03 (blocage) et A-11 (audience par défaut). Le socle et l’identité sont validés ; l’effet du SSO reste à recetter en staging.
 - **Première boucle de bêta** : [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md) → [F-19 · Relations et invitations entre membres](../fonctionnalites/f-19-relations-et-invitations.md) → [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md) → [F-04 · Créer une publication](../fonctionnalites/f-04-creation-publication.md) → [F-05 · Détail d’une publication](../fonctionnalites/f-05-detail-publication.md) → [F-06 · Réactions, commentaires et partage](../fonctionnalites/f-06-interactions.md). Les tâches de navigation et d’accessibilité peuvent être préparées en parallèle.
 - **Avant d’ouvrir** : vérifier les gardes de confiance (signalement, blocage et droits) avec la [recette transversale](../produit/recette-transversale.md).
+
+## Décisions validées
+
+- [T-00.02](t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md) · Faire valider A-02 : Quels comptes servent à se connecter
+- [T-00.13](t-00-13-faire-confirmer-le-socle-technique-avant-le-code-applicatif.md) · Faire confirmer le socle technique avant le code applicatif
+
+Les fiches de décision sont closes ; cela ne signifie pas que l’implémentation est réalisée. Le SSO se vérifie dans [T-16.03](t-16-03-couvrir-deconnexion-expiration-et-reprise-dacces.md).
 
 ## Décisions à faire valider
 
 - [T-00.01](t-00-01-faire-valider-a-01-peut-on-lire-une-publication-public-sans-etre-connecte.md) · Faire valider A-01 : Peut-on lire une publication « Public » sans être connecté
-- [T-00.02](t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md) · Faire valider A-02 : Quels comptes servent à se connecter
 - [T-00.03](t-00-03-faire-valider-a-03-que-doit-faire-un-blocage.md) · Faire valider A-03 : Que doit faire un blocage
 - [T-00.04](t-00-04-faire-valider-a-04-dou-viennent-les-publications-du-premier-fil.md) · Faire valider A-04 : D’où viennent les publications du premier fil
 - [T-00.05](t-00-05-faire-valider-a-05-quel-perimetre-media-pour-le-premier-lancement.md) · Faire valider A-05 : Quel périmètre média pour le premier lancement
@@ -24,7 +30,6 @@
 - [T-00.10](t-00-10-faire-valider-a-10-quel-premier-usage-de-lia-locale.md) · Faire valider A-10 : Quel premier usage de l’IA locale
 - [T-00.11](t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md) · Faire valider A-11 : Quelle audience par défaut et quels champs de profil
 - [T-00.12](t-00-12-faire-valider-a-12-quels-roles-et-publics-pour-la-premiere-ouverture.md) · Faire valider A-12 : Quels rôles et publics pour la première ouverture
-- [T-00.13](t-00-13-faire-confirmer-le-socle-technique-avant-le-code-applicatif.md) · Faire confirmer le socle technique avant le code applicatif
 
 ## Entrée, shell et usages maquettés
 

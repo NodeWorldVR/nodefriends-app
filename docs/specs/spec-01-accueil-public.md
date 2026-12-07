@@ -14,7 +14,7 @@ Présenter NodeFriends, réseau social libre et open source pour un public gén�
 
 - **EF-01.1** — L’accueil présente la promesse et le bouton principal « Créer un compte » ; l’accès « Connexion » reste distinct.
 - **EF-01.2** — La présentation cite les photos, la musique et les vidéos. GitHub reste un lien discret en pied de page, sans bouton « Voir le code source » mis en avant.
-- **EF-01.3** — Les écrans de création de compte et de connexion du site NodeWorld VR servent de référence visuelle ; cela ne définit pas où sont gérés les comptes.
+- **EF-01.3** — Les écrans de création de compte et de connexion du site NodeWorld VR servent de référence visuelle. NodeWorld VR gère le compte commun.
 
 ## Parcours principaux
 
@@ -29,11 +29,11 @@ Présenter NodeFriends, réseau social libre et open source pour un public gén�
 ## Critères d’acceptation
 
 - [ ] **CA-01.1** — Sur PC et mobile, « Créer un compte » est le bouton principal et « Voir le code source » n’est pas affiché en bouton.
-- [ ] **CA-01.2** — L’interface n’affirme pas que le compte NodeWorld VR fonctionne sur NodeFriends.
+- [ ] **CA-01.2** — Les entrées « Créer un compte » et « Connexion » mènent au parcours du compte commun, pas à une création de compte NodeFriends distinct.
 
 ## Points à valider
 
-- Destination et gestion des comptes ; licence et adresse du futur dépôt GitHub.
+- Détails du retour après accès et licence précise ; voir l’[ADR d’identité](../adrs/adr-010-identite-et-sso.md).
 
 ## Références
 

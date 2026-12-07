@@ -28,7 +28,7 @@ Une fiche par capacité documentée dans les 42 spécifications. Les règles mé
 
 | Fonctionnalité | Lot indicatif |
 | --- | --- |
-| [F-16 · Inscription et accès](f-16-inscription-et-acces.md) | Socle bêta ; identité à arbitrer |
+| [F-16 · Inscription et accès](f-16-inscription-et-acces.md) | Socle bêta ; identité validée, SSO à recetter |
 | [F-17 · Cycle de vie du compte](f-17-cycle-de-vie-compte.md) | MVP public proposé |
 | [F-18 · Profils publics et profils d’autres membres](f-18-profils-publics.md) | MVP public proposé |
 | [F-19 · Relations et invitations entre membres](f-19-relations-et-invitations.md) | Socle bêta |

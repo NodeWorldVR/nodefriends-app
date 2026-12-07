@@ -12,7 +12,7 @@ Un membre arrive depuis l’accueil, accède à son compte, trouve au moins un c
 
 | Domaine | Premier parcours testable en bêta fermée | MVP public proposé | Après le MVP ou à décider |
 | --- | --- | --- | --- |
-| Accès et identité | Accueil, connexion de test et profil personnel | Inscription et connexion dans la charte référencée, sortie et reprise d’accès, gestion minimale du compte | Comptes partagés avec NodeWorld VR et modalités d’identité non décidés ; second facteur et gestion des sessions à arbitrer |
+| Accès et identité | Accueil, deux parcours de SSO en staging et profil personnel | Compte commun géré par NodeWorld VR, SSO sans ressaisie et déconnexion limitée à NodeFriends | Admission distincte éventuelle, partage de données sociales, fermeture et effets de la déconnexion depuis NodeWorld VR à arbitrer |
 | Relations et confidentialité | Deux comptes, demande puis acceptation, vérification hors audience | Demandes, amitié, profil d’un tiers, contrôles d’audience et blocage opérationnel | Masquage fin, suggestions et éventuel abonnement indépendant |
 | Publications | Texte, carrousel photo, audience, détail et premier commentaire | Brouillon, correction et retrait simples ; photos, musique et vidéo selon limites validées ; réactions, commentaires et partage par lien selon droits | Planification, remplacements complexes, citations et fonctions de conversation étendues |
 | Fil et découverte | Classique et Galerie sur des données de test, aucune exposition hors audience | Les trois modes approuvés : Classique, Galerie et Shorts ; recherche ciblant les éléments visibles | Personnalisation avancée, tendances et classement à arbitrer ; pas de quatrième mode implicite |
@@ -26,7 +26,7 @@ Un membre arrive depuis l’accueil, accède à son compte, trouve au moins un c
 
 ## Ordre de travail proposé
 
-1. **Décider le sens des droits.** Accès et identité, audiences par surface, départ d’un groupe, blocage et contacts autorisés.
+1. **Décider le sens des droits.** Vérification du SSO en staging, audiences par surface, départ d’un groupe, blocage et contacts autorisés.
 2. **Fermer la boucle sociale.** Un compte, une relation, une publication texte/photo, accès d’un lecteur ou refus, commentaire, retrait. Vérifier la boucle sur PC et mobile.
 3. **Brancher les usages majeurs.** Musique, vidéo, Shorts, recherche, groupes, messagerie et notifications internes. Vérifier qu’aucun nouveau point d’entrée ne contourne l’audience.
 4. **Préparer l’ouverture.** Modération humaine, signalements, droits sur les données, parcours d’erreur et accessibilité ; arrêter la liste des fonctions effectivement disponibles dans le guide.

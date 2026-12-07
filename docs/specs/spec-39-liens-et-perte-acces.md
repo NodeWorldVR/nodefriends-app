@@ -50,3 +50,4 @@ Visiteur non connecté ; membre autorisé ; membre sans droit ; auteur d’un li
 - [SPEC-20 : droits et audiences](spec-20-droits-et-audiences.md)
 - [SPEC-21 : blocage et masquage](spec-21-blocage-et-masquage.md)
 - [SPEC-25 : enregistres et partage](spec-25-enregistres-et-partage.md)
+- [ADR-010 · Identité et SSO](../adrs/adr-010-identite-et-sso.md). Le SSO authentifie le membre, sans élargir les droits sur la destination.

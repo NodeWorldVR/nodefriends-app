@@ -1,9 +1,9 @@
 # T-16.02 — Définir et raccorder le parcours d’accès retenu
 
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
-- **Type :** Cadrage fonctionnel
-- **Lot indicatif :** Socle bêta ; identité à arbitrer
-- **État :** À cadrer ; ne vaut pas autorisation de trancher
+- **Type :** Réalisation / intégration
+- **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
+- **État :** À faire ; cible validée, vérifier le raccordement en staging
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -14,11 +14,11 @@ Définir et raccorder le parcours d’accès retenu.
 
 - **EF-16.2** — **Proposition MVP.** Quand l’accès réussit, le membre voit le fil ou revient à sa destination si elle reste autorisée. Sans session, une destination réservée affiche l’invitation à se connecter sans révéler son contenu.
 - **EF-16.3** — **Proposition MVP.** Un accès refusé ou interrompu laisse la personne hors session, montre un message exploitable et permet de réessayer ou de revenir à l’accueil. Le message ne confirme pas l’existence d’un compte à un tiers.
-- **EF-16.5** — **Bloqué par arbitrage.** Les modes d’inscription, de vérification, de récupération et leur relation éventuelle avec NodeWorld VR ne sont pas définis. Ne pas traiter une inscription ou connexion NodeWorld VR comme une preuve d’accès NodeFriends.
+- **EF-16.5** — **Confirmé ; à recetter.** Le MVP doit réutiliser une session NodeWorld VR valide sans ressaisir ses identifiants. Le choix OIDC/Cognito avec client dédié doit être vérifié en staging pour les parcours e-mail/mot de passe et Discord.
 
 ## Dépendances et décisions
 
-- [A-02 · Quels comptes servent à se connecter ?](./t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md)
+- [A-02 · Identité et SSO validés](./t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md)
 
 Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
 
@@ -28,6 +28,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-16.3** — Étant donné une connexion réussie après ouverture d’un lien, quand la destination est autorisée, alors la personne la retrouve ; si elle ne l’est plus, une issue vers le fil est proposée.
 - [ ] **CA-16.4** — Étant donné deux échecs d’accès de même catégorie pour un compte inconnu et un compte connu, quand le résultat est affiché, alors le message ne permet pas de les distinguer et propose de réessayer.
 
+- [ ] **CA-16.6** — En staging, étant donné un utilisateur déjà connecté à NodeWorld VR, quand il ouvre NodeFriends dans le même navigateur, alors il n’a pas à ressaisir ses identifiants. Exécuter séparément avec un compte e-mail/mot de passe et un compte Discord sans mot de passe NodeWorld.
+
 ## Livrable attendu
 
-Obtenir une règle produit écrite avec son périmètre, ou documenter le blocage. Mettre à jour les exigences concernées sans convertir une proposition en décision.
+Raccordement OIDC au client NodeFriends en staging, avec les deux parcours documentés. Ne pas considérer les comptes communs comme une preuve de SSO. Voir l’[ADR-010](../adrs/adr-010-identite-et-sso.md).

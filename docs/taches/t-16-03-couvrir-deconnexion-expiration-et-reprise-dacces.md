@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Recette / consolidation
-- **Lot indicatif :** Socle bêta ; identité à arbitrer
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
+- **État :** À recetter en staging ; non exécuté
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,18 +13,22 @@ Couvrir déconnexion, expiration et reprise d’accès.
 ## Périmètre et travail
 
 - **EF-16.3** — **Proposition MVP.** Un accès refusé ou interrompu laisse la personne hors session, montre un message exploitable et permet de réessayer ou de revenir à l’accueil. Le message ne confirme pas l’existence d’un compte à un tiers.
-- **EF-16.4** — **Proposition MVP.** La déconnexion termine l’accès aux vues réservées. Après actualisation ou retour arrière, le contenu privé n’est plus affiché à une personne sans session.
+- **EF-16.4** — **Confirmé.** Se déconnecter dans NodeFriends ferme sa session seulement, sans déconnecter NodeWorld VR. Après actualisation, les vues réservées ne montrent aucun contenu privé ; une nouvelle connexion peut être demandée explicitement.
 
 ## Dépendances et décisions
 
-- [A-02 · Quels comptes servent à se connecter ?](./t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md)
+- [A-02 · Identité et SSO validés](./t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md)
 
 Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
 
 ## Vérification
 
 - [ ] **CA-16.4** — Étant donné deux échecs d’accès de même catégorie pour un compte inconnu et un compte connu, quand le résultat est affiché, alors le message ne permet pas de les distinguer et propose de réessayer.
-- [ ] **CA-16.5** — Étant donné un membre sur une page réservée, quand il se déconnecte puis actualise cette page, alors aucun contenu réservé ne s’affiche.
+- [ ] **CA-16.5** — Étant donné les deux services ouverts, quand le membre se déconnecte dans NodeFriends puis actualise une page réservée, alors la session NodeWorld VR reste ouverte et aucun contenu privé NodeFriends ne s’affiche sans nouvelle connexion.
+
+- [ ] **CA-16.6** — En staging, étant donné un utilisateur déjà connecté à NodeWorld VR, quand il ouvre NodeFriends dans le même navigateur, alors il n’a pas à ressaisir ses identifiants. Exécuter séparément avec un compte e-mail/mot de passe et un compte Discord sans mot de passe NodeWorld.
+- [ ] En cas de retour vers une destination protégée, vérifier que les droits propres à NodeFriends restent appliqués.
+- [ ] Après une déconnexion locale, vérifier que le rafraîchissement ne réouvre pas la session et que l’utilisateur peut relancer volontairement la connexion.
 
 ## Livrable attendu
 

@@ -2,7 +2,7 @@
 
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Cadrage et réalisation
-- **Lot indicatif :** Socle bêta ; identité à arbitrer
+- **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
 - **État :** À faire, dans le périmètre et le lot retenus
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
@@ -12,7 +12,7 @@ Reprendre les repères visuels d’inscription et de connexion NodeWorld.
 
 ## Périmètre et travail
 
-- **EF-16.1** — **Confirmé.** « Créer un compte » depuis l’accueil et la connexion suivent les écrans de référence NodeWorld VR. Cette reprise visuelle n’implique ni SSO ni compte commun.
+- **EF-16.1** — **Confirmé.** « Créer un compte » et « Connexion » mènent au parcours du compte commun, géré par NodeWorld VR. Aucun mot de passe distinct n’est créé sur NodeFriends.
 
 ## Dépendances et décisions
 
@@ -22,7 +22,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-16.1** — Étant donné l’accueil validé, quand le visiteur choisit « Créer un compte » ou « Connexion », alors le parcours attendu reprend les écrans NodeWorld VR de référence sans annoncer un compte commun non validé.
+- [ ] **CA-16.1** — Étant donné l’accueil validé, quand le visiteur choisit « Créer un compte » ou « Connexion », alors il rejoint le parcours du compte commun ; NodeFriends ne lui demande pas de créer un mot de passe séparé.
 
 ## Livrable attendu
 

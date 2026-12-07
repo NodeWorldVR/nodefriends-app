@@ -1,0 +1,44 @@
+# ADR-010 · Compte NodeWorld VR et connexion unique
+
+- **Statut :** Validé pour le MVP ; fonctionnement à vérifier en staging
+- **Date :** 2026-12-07
+
+## Contexte
+
+NodeFriends et NodeWorld VR doivent partager un compte. NodeWorld VR possède déjà les parcours de connexion e-mail/mot de passe et Discord. Dans le code existant, le premier appelle Amplify directement ; l’accès via Discord passe par une redirection. AWS distingue la session d’un client du cookie SSO créé par la connexion hébergée. Un compte partagé ne garantit donc pas à lui seul une connexion sans ressaisie.
+
+## Décision
+
+NodeWorld VR gère l’inscription, l’authentification et la récupération du compte commun. NodeFriends n’ajoute pas de mot de passe propre. Le MVP prévoit le SSO avec OpenID Connect sur l’instance Cognito existante et un client dédié à NodeFriends. Ce raccordement doit être vérifié en staging avant toute modification en production.
+
+La déconnexion demandée **dans NodeFriends** ferme seulement la session NodeFriends ; elle laisse ouverte la session NodeWorld VR. Une nouvelle connexion peut réutiliser le SSO ; le parcours de recette vérifie qu’un simple rafraîchissement après déconnexion ne reconnecte pas l’utilisateur.
+
+## Diagramme
+
+```mermaid
+flowchart LR
+  A["Membre"] --> B["NodeFriends"]
+  B --> C["Client OIDC NodeFriends"]
+  C --> D["Cognito existant de NodeWorld VR"]
+  D --> E["Session NodeFriends"]
+  E --> F["Déconnexion de NodeFriends"]
+  F --> G["Session NodeWorld VR conservée"]
+```
+
+## Alternatives étudiées
+
+Des comptes distincts, un service d’identité séparé, le partage du compte sans SSO et une déconnexion commune ont été examinés puis non retenus pour ce périmètre.
+
+## Conséquences et validation
+
+En staging, utiliser des comptes de test distincts : e-mail/mot de passe, puis compte Discord sans mot de passe NodeWorld. Dans le même navigateur, ouvrir NodeWorld VR, s’y connecter, puis ouvrir NodeFriends. Vérifier l’absence de ressaisie, l’absence d’écran de création de compte en double et l’accès selon les droits. Tester ensuite la déconnexion locale et une reconnexion volontaire. Si le parcours actuel ne crée pas de session SSO réutilisable, consigner le résultat et préciser l’adaptation à valider côté NodeWorld ; ne pas activer un changement en production sur la seule foi de cet ADR.
+
+## Points ouverts
+
+Configuration et détails de session en staging, expiration, effets d’une déconnexion déclenchée depuis NodeWorld VR, accès des comptes en liste d’attente, partage éventuel des données sociales et fermeture du compte restent à préciser. Aucun partage d’amis, de messages ou de profils n’est acté.
+
+## Références
+
+- [Inscription et accès](../specs/spec-16-inscription-et-acces.md)
+- [Recette transversale](../produit/recette-transversale.md)
+- [Sessions Cognito : documentation AWS](https://docs.aws.amazon.com/en_en/cognito/latest/developerguide/managing-user-sessions.html)

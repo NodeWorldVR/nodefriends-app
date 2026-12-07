@@ -1,26 +1,27 @@
 # T-00.02 — Faire valider A-02 : Quels comptes servent à se connecter
  
-- **Type :** Décision à valider
-- **État :** À faire valider, pas de règle retenue par défaut
+- **Type :** Décision
+- **État :** Validée le 7 décembre 2026
 - **Source :** [Registre des arbitrages](../produit/arbitrages.md) · [ADR existants](../adrs/README.md)
 
 ## Question
 
 Quels comptes servent à se connecter ?
 
-## À examiner
+## Décision validée
 
-Compte NodeFriends distinct ou identité partagée avec NodeWorld VR ; les écrans de NodeWorld VR restent une référence visuelle dans les deux cas.
+Compte commun géré par NodeWorld VR ; connexion unique dès le MVP via OIDC/Cognito existant avec un client dédié à NodeFriends ; déconnexion limitée à NodeFriends.
 
-## Résultat attendu
+## Suite et périmètre non décidé
 
-Faire confirmer le choix explicitement, documenter son périmètre et distinguer ce qui reste ouvert. Mettre à jour uniquement les fiches liées et leurs critères affectés.
+Vérifier en staging les parcours e-mail/mot de passe et Discord. Ne pas traiter la clôture de la décision comme une preuve de fonctionnement ou une autorisation de changer la production. Données sociales, admission et fermeture restent ouvertes.
 
 ## Vérification de clôture
 
-- [ ] Réponse explicite de Nicolas consignée ou report acté.
-- [ ] Les critères concernés décrivent un résultat observable, sans élargir le périmètre validé.
-- [ ] Un choix à reporter ne débloque pas les tâches qui en dépendent.
+- [x] Choix de Nicolas consigné.
+- [x] Portée et limites publiées dans les ADR.
+
+[ADR-010](../adrs/adr-010-identite-et-sso.md) · [Raccordement T-16.02](t-16-02-definir-et-raccorder-le-parcours-dacces-retenu.md) · [Recette T-16.03](t-16-03-couvrir-deconnexion-expiration-et-reprise-dacces.md)
 
 ## Fonctionnalités concernées
 

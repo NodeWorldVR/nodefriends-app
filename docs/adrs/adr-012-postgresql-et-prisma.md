@@ -1,0 +1,38 @@
+# ADR-012 · PostgreSQL et Prisma
+
+- **Statut :** Validé
+- **Date :** 2026-12-07
+
+## Contexte
+
+Les relations de comptes, amis, groupes, publications et droits demandent une base relationnelle. Le serveur retenu est TypeScript sous Node.js.
+
+## Décision
+
+Utiliser PostgreSQL comme base relationnelle et Prisma pour l’accès aux données et les migrations du schéma NodeFriends. Les métadonnées des médias sont dans PostgreSQL ; les octets sont hors base conformément à l’ADR-014. La base NodeFriends ne devient pas la source des comptes NodeWorld VR.
+
+## Diagramme
+
+```mermaid
+flowchart LR
+  N["Modules métier NodeFriends"] --> P["Prisma"]
+  P --> D["PostgreSQL"]
+  M["Migrations Prisma"] --> D
+```
+
+## Alternatives étudiées
+
+MariaDB/MySQL, Drizzle et le SQL direct sans ORM ont été proposés mais ne sont pas retenus.
+
+## Conséquences et validation
+
+Vérifier, lorsqu’un schéma existera, que les migrations Prisma rendent possible une installation sur une base PostgreSQL vierge et que l’application utilise cette base. Les migrations ne touchent pas aux comptes ni à la configuration d’identité de NodeWorld VR.
+
+## Points ouverts
+
+Versions exactes, schéma, rôles, sauvegardes et infrastructure PostgreSQL.
+
+## Références
+
+- [ADR-010 · Identité et SSO](adr-010-identite-et-sso.md)
+- [ADR-014 · Stockage des médias](adr-014-stockage-des-medias.md)

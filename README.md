@@ -2,7 +2,7 @@
 
 > [POC] Réseau social flat associé à nodeworld
 
-NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Ce dépôt est le **socle documentaire de l’implémentation** : il ne contient ni application exécutable, ni choix de stack par défaut.
+NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Ce dépôt est le **socle documentaire de l’implémentation** : il ne contient pas encore d’application exécutable. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
 
 ## Sommaire
 
@@ -22,15 +22,17 @@ Commencer par le [sommaire de la documentation](docs/README.md), puis par la fic
 
 ## Kanban des tickets
 
-Ce tableau [Mermaid Kanban](https://mermaid.js.org/syntax/kanban.html) reprend les **139 tickets**. Les décisions restent **à valider** et les autres tickets **à faire**, rangés par domaine. Une colonne « À faire » ne signifie pas que les arbitrages liés sont réglés. L’ordre de démarrage du MVP reste dans le [sommaire des tâches](docs/taches/README.md).
+Ce tableau [Mermaid Kanban](https://mermaid.js.org/syntax/kanban.html) reprend les **139 tickets**. Les décisions sont réparties entre **validées** et **à valider**. La réalisation et la recette restent **à faire**, rangées par domaine. Une colonne « À faire » ne signifie pas que les arbitrages liés sont réglés. L’ordre de démarrage du MVP reste dans le [sommaire des tâches](docs/taches/README.md).
 
 Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [sommaire cliquable des tâches](docs/taches/README.md). C’est aussi la version texte si ton lecteur ne rend pas les Kanban Mermaid.
 
 ```mermaid
 kanban
-  decisions[À valider · Décisions · 13]
-    t00_01[T-00.01 · Faire valider A-01 : Peut-on lire une publication « Public » sans être connecté]
+  validees[Validé · Décisions · 2]
     t00_02[T-00.02 · Faire valider A-02 : Quels comptes servent à se connecter]
+    t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
+  decisions[À valider · Décisions · 11]
+    t00_01[T-00.01 · Faire valider A-01 : Peut-on lire une publication « Public » sans être connecté]
     t00_03[T-00.03 · Faire valider A-03 : Que doit faire un blocage]
     t00_04[T-00.04 · Faire valider A-04 : D’où viennent les publications du premier fil]
     t00_05[T-00.05 · Faire valider A-05 : Quel périmètre média pour le premier lancement]
@@ -41,7 +43,6 @@ kanban
     t00_10[T-00.10 · Faire valider A-10 : Quel premier usage de l’IA locale]
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
-    t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
   interfaces[À faire · Interfaces · 45]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]

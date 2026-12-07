@@ -21,6 +21,10 @@ Utiliser des données fictives : Camille, autrice d’un carrousel ; Lucas, ami 
 | RT-09 | Refuser la permission navigateur et, sur un autre appareil, ouvrir le réglage IA en mode indisponible. | Le fil et les messages restent accessibles ; aucune IA distante ; accordéon ouvert sur l’appareil non éligible. | A-10 si IA livrée |
 | RT-10 | Un membre demande ses données ; un second membre tente d’ouvrir le résultat de cette demande. | Le second n’accède à aucune donnée privée ; l’état annoncé correspond à la disponibilité réelle pour le premier. | A-09 |
 
+| RT-11 | En staging, dans un profil de navigateur propre, se connecter à NodeWorld VR par e-mail/mot de passe puis ouvrir NodeFriends dans le même navigateur. Refaire le test avec un compte Discord sans mot de passe NodeWorld. | Pas de ressaisie, pas de compte en double ; le retour vers une destination réservée n’aboutit que si l’utilisateur y est autorisé. Documenter séparément les deux parcours. | ADR-010 ; client OIDC et environnement staging prêts |
+| RT-12 | Avec les deux services ouverts, se déconnecter dans NodeFriends, rafraîchir une vue réservée, puis choisir explicitement de se reconnecter. | NodeFriends ne montre plus son contenu réservé et ne se reconnecte pas au seul rafraîchissement. NodeWorld VR reste connecté ; le SSO peut servir à la reconnexion volontaire. | ADR-010 ; session et expiration à vérifier en staging |
+| RT-13 | Ouvrir un média non public avec un compte autorisé, puis avec un compte hors audience via le lien direct. Retirer ensuite le droit au premier compte et réessayer. | Le média reste privé, y compris si son adresse est connue ; observer aussi les aperçus. | ADR-014 ; règle d’audience applicable |
+
 ## Cas de frontière
 
 Pour chaque test d’accès, varier le point d’entrée : liste, index de recherche, lien direct, aperçu, alerte, ancienne page et retour dans l’historique. Tester aussi des échecs de chargement, la répétition d’un clic et les actions faites après un changement de droit. Les délais acceptables, seuils et modes opératoires chiffrés restent à arrêter.

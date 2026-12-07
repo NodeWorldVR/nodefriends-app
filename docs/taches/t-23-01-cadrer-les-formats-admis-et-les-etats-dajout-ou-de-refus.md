@@ -24,6 +24,8 @@ Cadrer les formats admis et les états d’ajout ou de refus.
 
 Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
 
+- [ADR-014 · Stockage des médias](../adrs/adr-014-stockage-des-medias.md) : fichiers en stockage compatible S3, métadonnées dans PostgreSQL ; format, fournisseur et diffusion restent ouverts.
+
 ## Vérification
 
 - [ ] **CA-23.1** — Étant donné un carrousel de trois photos, quand le post s’ouvre depuis la Galerie, alors la première image enregistrée et le compteur sont visibles.

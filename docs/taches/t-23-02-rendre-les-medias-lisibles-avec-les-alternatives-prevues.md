@@ -23,6 +23,8 @@ Rendre les médias lisibles avec les alternatives prévues.
 
 Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
 
+- [ADR-014 · Stockage des médias](../adrs/adr-014-stockage-des-medias.md) : fichiers en stockage compatible S3, métadonnées dans PostgreSQL ; format, fournisseur et diffusion restent ouverts.
+
 ## Vérification
 
 - [ ] **CA-23.3** — Étant donné un média refusé et un média valide, quand l’auteur corrige, alors seul l’élément refusé est à remplacer ou retirer.
