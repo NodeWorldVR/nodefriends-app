@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
-- **État :** En cours ; lecture de la configuration prête, raccordement et recette staging à faire
+- **État :** En cours ; flux OIDC testé avec fournisseur synthétique ; routes, session et recette staging à faire
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -39,8 +39,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Avancement
 
 - Configuration serveur : lecture des variables Cognito alignées sur l’API NodeWorld ; émetteur dérivé du pool si aucune surcharge n’est renseignée. Les valeurs de staging ne sont pas versionnées et aucun fournisseur n’est activé si la configuration est vide.
-- À confirmer : client de staging effectivement autorisé (flux, adresse de retour, éventuelle authentification du client), implémentation du retour OIDC, et décisions produit encore marquées comme propositions.
-- Le lecteur de configuration ne connecte personne et n’effectue aucune requête vers Cognito. Les tests de configuration sont distincts de la recette SSO e-mail et Discord.
+- Module serveur `openid-client` : découverte, demande de code + PKCE S256 et vérification du retour (état, nonce, signature du jeton). Tests Playwright sur fournisseur synthétique : succès, retour rejoué et refus d’un état ou d’un nonce incorrects.
+- À confirmer : paramètres du client de staging existant, stratégie de session NodeFriends et règles d’accès encore marquées comme propositions. Aucun raccordement de route ni admission automatique en bêta.
+- Le module retourne une identité vérifiée au serveur sans créer de session, sans retourner les jetons au navigateur et sans accorder de droits. La recette Cognito réelle, distincte pour e-mail et Discord, n’a pas été exécutée.
 
 ## Livrable attendu
 

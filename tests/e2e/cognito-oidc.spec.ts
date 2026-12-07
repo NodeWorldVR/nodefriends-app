@@ -1,0 +1,157 @@
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { Configuration, None, allowInsecureRequests, enableNonRepudiationChecks } from "openid-client";
+import { expect, test } from "@playwright/test";
+import {
+  finishCognitoAuthorization,
+  startCognitoAuthorization,
+  type CognitoAuthorizationTransaction,
+} from "../../app/cognito-oidc.server";
+
+type Mode = "ok" | "state" | "nonce";
+const pair = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const kid = "fixture";
+const jwk = { ...pair.publicKey.export({ format: "jwk" }), kid, alg: "RS256", use: "sig" };
+
+async function createHarness(mode: Mode) {
+  const clientId = "test-nodefriends";
+  const code = "code-ephemere";
+  let origin = "";
+  let callback: URL;
+  let configuration: Configuration;
+  let transaction: CognitoAuthorizationTransaction | undefined;
+  let providerNonce = "";
+  let providerChallenge = "";
+  let exchanged = false;
+  let tokenRequests = 0;
+
+  const server = createServer(async (req, res) => {
+    try {
+      const current = new URL(req.url ?? "/", origin);
+      switch (current.pathname) {
+        case "/begin": {
+          const started = await startCognitoAuthorization(configuration, callback);
+          transaction = started.transaction;
+          res.writeHead(302, { location: started.authorizationUrl.href });
+          res.end();
+          return;
+        }
+        case "/authorize": {
+          providerNonce = current.searchParams.get("nonce") ?? "";
+          providerChallenge = current.searchParams.get("code_challenge") ?? "";
+          const state = current.searchParams.get("state");
+          if (
+            current.searchParams.get("redirect_uri") !== callback.href ||
+            current.searchParams.get("client_id") !== clientId ||
+            current.searchParams.get("response_type") !== "code" ||
+            current.searchParams.get("scope") !== "openid" ||
+            current.searchParams.get("code_challenge_method") !== "S256" ||
+            !providerNonce || !providerChallenge || !state
+          ) throw new Error("Demande d’autorisation de test incohérente");
+          const target = new URL(callback);
+          target.searchParams.set("code", code);
+          target.searchParams.set("state", mode === "state" ? "etat-incorrect" : state);
+          res.writeHead(302, { location: target.href });
+          res.end();
+          return;
+        }
+        case "/token": {
+          tokenRequests++;
+          let body = "";
+          for await (const chunk of req) body += chunk;
+          const fields = new URLSearchParams(body);
+          const verifier = fields.get("code_verifier") ?? "";
+          if (exchanged || req.method !== "POST" || fields.get("grant_type") !== "authorization_code"
+            || fields.get("code") !== code || fields.get("client_id") !== clientId
+            || fields.get("redirect_uri") !== callback.href
+            || createHash("sha256").update(verifier).digest("base64url") !== providerChallenge) {
+            res.writeHead(400, { "content-type": "application/json" });
+            res.end(JSON.stringify({ error: "invalid_grant" }));
+            return;
+          }
+          exchanged = true;
+          const epoch = Math.floor(Date.now() / 1000);
+          const encode = (field: object) => Buffer.from(JSON.stringify(field)).toString("base64url");
+          const data = [
+            encode({ alg: "RS256", kid, typ: "JWT" }),
+            encode({
+              iss: origin, aud: clientId, sub: "compte-fictif", iat: epoch, exp: epoch + 60,
+              nonce: mode === "nonce" ? "nonce-incorrect" : providerNonce,
+            }),
+          ].join(".");
+          const signature = sign("RSA-SHA256", Buffer.from(data), pair.privateKey).toString("base64url");
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(JSON.stringify({
+            token_type: "Bearer", access_token: "fixture", expires_in: 60, id_token: data + "." + signature,
+          }));
+          return;
+        }
+        case "/jwks":
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(JSON.stringify({ keys: [jwk] }));
+          return;
+        case "/callback": {
+          const pending = transaction;
+          transaction = undefined;
+          if (!pending) throw new Error("Aucune transaction valide");
+          const identity = await finishCognitoAuthorization(configuration, callback, current, pending);
+          res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+          res.end("Identité vérifiée : " + identity.subject);
+          return;
+        }
+        default:
+          res.writeHead(404);
+          res.end();
+      }
+    } catch {
+      res.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
+      res.end("Retour OIDC refusé");
+    }
+  });
+
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  origin = "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+  callback = new URL(origin + "/callback");
+  configuration = new Configuration({
+    issuer: origin,
+    authorization_endpoint: origin + "/authorize",
+    token_endpoint: origin + "/token",
+    jwks_uri: origin + "/jwks",
+    response_types_supported: ["code"],
+    id_token_signing_alg_values_supported: ["RS256"],
+  }, clientId, { token_endpoint_auth_method: "none" }, None());
+  // Ne concerne que le serveur HTTP synthétique de ce test, sur loopback.
+  allowInsecureRequests(configuration);
+  enableNonRepudiationChecks(configuration);
+  return {
+    origin,
+    tokenRequests: () => tokenRequests,
+    close: () => new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())),
+  };
+}
+
+for (const mode of ["ok", "state", "nonce"] as const) {
+  test(`T-16.02 · fournisseur OIDC synthétique : ${mode}`, async ({ page }) => {
+    const fixture = await createHarness(mode);
+    try {
+      const response = await page.goto(fixture.origin + "/begin");
+      if (mode === "ok") {
+        expect(response?.status()).toBe(200);
+        await expect(page.locator("body")).toHaveText("Identité vérifiée : compte-fictif");
+        // Le même retour ne peut pas être traité une seconde fois dans le banc de test.
+        expect((await page.reload())?.status()).toBe(400);
+        expect(fixture.tokenRequests()).toBe(1);
+      } else {
+        expect(response?.status()).toBe(400);
+        await expect(page.locator("body")).toHaveText("Retour OIDC refusé");
+        expect(fixture.tokenRequests()).toBe(mode === "state" ? 0 : 1);
+      }
+    } finally {
+      await fixture.close();
+    }
+  });
+}

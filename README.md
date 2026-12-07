@@ -35,7 +35,8 @@ Le [`.env.local`](.env.local) versionné est un modèle sans valeurs reprenant l
 - Reprendre `COGNITO_REGION`, `COGNITO_USER_POOL_ID` et `COGNITO_DOMAIN` de la configuration de staging concernée.
 - Pour `COGNITO_WEB_CLIENT_ID`, utiliser le client Cognito retenu pour NodeFriends. Le nom est identique à celui de l’API ; cela ne change pas l’audience que l’API accepte.
 - `COGNITO_ISSUER` et `COGNITO_JWKS_URL` sont des surcharges facultatives pour un fournisseur local de test, pas des valeurs à inventer en staging.
-- L’URL de retour autorisée dépend du client enregistré dans Cognito. Ce modèle ne raccorde pas encore le SSO et ne valide pas les parcours e-mail ou Discord.
+- Renseigner `COGNITO_REDIRECT_URI` avec l’URL HTTPS autorisée et `COGNITO_CLIENT_AUTH_METHOD` avec le mode du client existant (`none`, `client_secret_basic` ou `client_secret_post`). Fournir `COGNITO_CLIENT_SECRET` uniquement côté serveur si ce mode en a besoin. Ne jamais le versionner.
+- Le module `openid-client` vérifie le retour et le jeton avec le flux code + PKCE. Il n’est pas encore branché aux routes ni aux sessions NodeFriends ; les tests avec fournisseur synthétique ne valident pas les parcours réels e-mail ou Discord.
 
 ## Lire le projet
 
