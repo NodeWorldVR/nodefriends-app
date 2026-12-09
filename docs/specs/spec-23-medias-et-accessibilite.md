@@ -23,6 +23,9 @@ Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ;
 | Vidéo classique | MP4 | 5 min et 250 Mo par fichier |
 | Short | MP4 | 90 s et 150 Mo par fichier ; format vertical 9:16 |
 
+- **EF-23.8 — Confirmé.** Les photos, la musique et les vidéos classiques peuvent cohabiter dans une publication ; un Short reste séparé.
+- **EF-23.9 — Confirmé.** Un média importé rejoint la bibliothèque privée de son propriétaire. Un autre membre et un visiteur ne peuvent ni la lister ni lire un fichier par son lien de bibliothèque. L’affichage dans une publication suit ses droits propres.
+
 ## Parcours principaux
 1. Sélectionner le format, ajouter les fichiers, vérifier les vignettes.
 2. Retirer un fichier ou déplacer une vignette ; vérifier le nouvel ordre avant publication.
@@ -47,9 +50,12 @@ Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ;
 
 - [ ] **CA-23.7 (EF-23.7)** — Tester chaque format admis, puis un format non admis par famille ; accepter exactement les plafonds et refuser leur dépassement. Vérifier 10 photos par publication puis 11, le poids par photo, les plafonds de poids et de durée séparément, et le ratio 9:16 des Shorts.
 
+- **CA-23.8 —** Une publication mixte accepte des médias classiques ordonnés ; un Short ne se mélange pas au même post.
+- **CA-23.9 —** Après import, l’auteur connecté retrouve le média. Un invité et un deuxième membre n’obtiennent ni l’élément dans la liste ni ses octets en recopiant le lien privé.
+
 ## Points à valider
 
-Codecs, transcodage, combinaisons de médias, traitement des fichiers incompatibles, sous-titres importés et libellé de la description d’image.
+Codecs, transcodage, limites cumulées des publications mixtes, traitement des fichiers incompatibles, sous-titres importés et libellé de la description d’image.
 
 
 ## Références

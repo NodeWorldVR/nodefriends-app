@@ -50,6 +50,12 @@ Pour la recette PostgreSQL, migrer une base **jetable locale** nommée `nodefrie
 
 La politique de renouvellement suit Cognito : pas de délai local supposé de 24 h. Les jetons serveur sont chiffrés en base ; aucun jeton Cognito n’est stocké dans un cookie. L’exécution du flux dans le staging réel reste à vérifier.
 
+### Bibliothèque privée de médias (T-04.02, première étape)
+
+La bibliothèque affiche d’abord les photos JPEG/PNG/WebP déjà importées par le propriétaire connecté. Un lien de bibliothèque ne fonctionne pas pour un autre membre ni sans compte. L’insertion et la lecture d’un média dans une publication sont des parcours distincts ; musique, vidéo et Shorts restent à implémenter.
+
+Appliquer les migrations dans la base dédiée NodeFriends et utiliser un bucket **privé** séparé. Renseigner `NODEFRIENDS_MEDIA_S3_ENDPOINT`, `NODEFRIENDS_MEDIA_S3_BUCKET`, `NODEFRIENDS_MEDIA_S3_REGION` ainsi que `NODEFRIENDS_MEDIA_S3_ACCESS_KEY_ID` et `NODEFRIENDS_MEDIA_S3_SECRET_ACCESS_KEY` côté serveur. Les identifiants ne sont pas versionnés et aucun bucket NodeWorld ne sert de repli. La recette locale utilise un faux service S3 sur boucle locale ; elle ne vaut pas validation d’un fournisseur réel.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.

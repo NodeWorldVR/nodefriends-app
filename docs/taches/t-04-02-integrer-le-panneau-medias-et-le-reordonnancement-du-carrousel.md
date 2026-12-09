@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-04 · Créer une publication](../fonctionnalites/f-04-creation-publication.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** Périmètre confirmé ; bibliothèque photo raccordée, compositeur multimédia et lecture des publications à poursuivre
 - **Références :** [SPEC-04 · Créer une publication](../specs/spec-04-creation-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -12,7 +12,7 @@ Intégrer le panneau Médias et le réordonnancement du carrousel.
 
 ## Périmètre et travail
 
-- **EF-04.2** — Sous « Médias », proposer Photo, Musique, Vidéo et Short. La maquette validée montre un carrousel photo : ajouter, retirer et réorganiser les éléments.
+- **EF-04.2** — Sous « Médias », proposer Photo, Musique, Vidéo et Short. La maquette validée montre un carrousel photo : ajouter, retirer et réorganiser les éléments. Photos, musique et vidéos classiques sont mélangeables ; les Shorts restent à part. Les médias importés figurent dans la bibliothèque du propriétaire, sans apparition dans les bibliothèques d’autres comptes.
 
 ## Dépendances et décisions
 
@@ -28,6 +28,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-04.2** — Le post reprend la visibilité choisie et l’ordre des photos présenté avant publication.
 
 - [ ] **Recette de l’arbitrage** — Vérifier l’ajout de 10 photos JPEG, PNG ou WebP, jusqu’à 10 Mo chacune, et le refus d’une 11e photo ou d’une photo au-delà de 10 Mo. Renvoyer aux [formats et limites média](../adrs/adr-020-medias-du-mvp.md).
+
+La bibliothèque privée accepte d’abord les photos JPEG/PNG/WebP. La route de lecture privée revérifie le propriétaire ; une publication pourra exposer un média via ses propres droits, sans réutiliser le lien de bibliothèque. L’affichage du carrousel de publication, la musique, la vidéo et Shorts restent à faire.
 
 ## Livrable attendu
 

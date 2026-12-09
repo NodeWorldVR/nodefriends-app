@@ -24,7 +24,7 @@ function settings() {
   const database = process.env.NODEFRIENDS_DATABASE_URL?.trim();
   if (!oidcSettings || !apiBase || !database) return null;
   const path = oidcSettings.redirectUri.pathname.replace(/\/+$/, "")?.toLowerCase() || "/";
-  if (["/", FEED_PATH, "/amis", "/publications/creer", "/auth/start", "/auth/logout"].includes(path)) throw new Error("URL de retour OIDC réservée.");
+  if (["/", FEED_PATH, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout"].includes(path)) throw new Error("URL de retour OIDC réservée.");
   return {
     oidcSettings, apiBase, database,
     key: readSessionKey(process.env.NODEFRIENDS_SESSION_KEY),
@@ -71,7 +71,7 @@ export function getAuthRuntime() {
     issue: renewable.issue,
     read: renewable.read,
     async canRead(userId, path, idToken) {
-      if (path === FEED_PATH || path === "/amis" || path === "/publications/creer") return true;
+      if (path === FEED_PATH || path === "/amis" || path === "/bibliotheque-medias" || path === "/publications/creer") return true;
       const match = /^\/publications\/([a-f0-9-]+)$/i.exec(path);
       if (!match) return false;
       try {

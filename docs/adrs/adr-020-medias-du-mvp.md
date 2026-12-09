@@ -20,11 +20,14 @@ Limites inclusives, toutes applicables au média concerné :
 | Vidéo classique | MP4 | 5 min et 250 Mo par fichier |
 | Short | MP4 | 90 s et 150 Mo par fichier ; format vertical 9:16 |
 
+Le 2026-12-09, Nicolas a confirmé que **photos, musique et vidéos classiques peuvent être combinées** dans une publication. Un Short reste distinct. Les médias ajoutés rejoignent une bibliothèque personnelle dont seul le propriétaire connecté peut consulter la liste et les fichiers. L’accès à un média par une publication ne donne jamais accès à la bibliothèque privée.
+
 ## Diagramme
 
 ```mermaid
 flowchart LR
   P["Composer une publication"] --> M["Médias au MVP"]
+  M --> LIB["Bibliothèque du propriétaire uniquement"]
   M --> PH["JPEG, PNG, WebP · 10 photos max · 10 Mo chacune"]
   M --> MU["MP3, M4A · 10 min · 50 Mo"]
   M --> VI["MP4 · 5 min · 250 Mo"]
@@ -41,7 +44,7 @@ Préparer au moins un scénario par famille média et vérifier le rendu, la nav
 
 ## Points ouverts
 
-Codecs, transcodage, combinaisons de médias, traitement des fichiers incompatibles et sous-titres.
+Codecs, transcodage, limites cumulées des publications mixtes au-delà des plafonds déjà fixés, traitement des fichiers incompatibles, sous-titres et sort des médias lors du retrait d’une publication.
 
 ## Références
 

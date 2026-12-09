@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:https";
+import { createServer as createHttp } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import express from "express";
@@ -97,6 +98,34 @@ globalThis.fetch = async (input, init) => {
   return missing();
 };
 
+const blobs = new Map();
+const s3 = createHttp(async (request, response) => {
+  if (!request.url?.startsWith("/nf-fixture/nodefriends/media/") || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
+    response.writeHead(403).end();
+    return;
+  }
+  const key = new URL(request.url, "http://127.0.0.1").pathname;
+  if (request.method === "PUT") {
+    const parts = [];
+    for await (const chunk of request) parts.push(chunk);
+    blobs.set(key, Buffer.concat(parts));
+    response.writeHead(200).end();
+    return;
+  }
+  if (request.method === "GET" && blobs.has(key)) {
+    const object = blobs.get(key);
+    response.writeHead(200, { "Content-Length": object.length }).end(object);
+    return;
+  }
+  response.writeHead(404).end();
+}).listen(0, "127.0.0.1");
+await once(s3, "listening");
+Object.assign(process.env, {
+  NODEFRIENDS_MEDIA_S3_ENDPOINT: `http://127.0.0.1:${s3.address().port}`,
+  NODEFRIENDS_MEDIA_S3_BUCKET: "nf-fixture", NODEFRIENDS_MEDIA_S3_REGION: "us-east-1",
+  NODEFRIENDS_MEDIA_S3_ACCESS_KEY_ID: "local-fixture", NODEFRIENDS_MEDIA_S3_SECRET_ACCESS_KEY: "local-fixture-only",
+});
+
 const build = await import("../../build/server/index.js");
 const app = express();
 app.use(express.static("build/client"));
@@ -118,4 +147,6 @@ process.send({ port: server.address().port, people });
 process.once("disconnect", () => {
   server.close(() => process.exit(0));
   server.closeAllConnections();
+  s3.close();
+  s3.closeAllConnections();
 });

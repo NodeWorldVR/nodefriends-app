@@ -1,6 +1,7 @@
 import { fork } from "node:child_process";
 import { once } from "node:events";
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { nodeFriendsSessionCookie } from "../../app/sessions/cookies.server";
 import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
 import { createRenewableSessionStore } from "../../app/sessions/renewable-store.server";
@@ -189,6 +190,41 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
     await bob.reload();
     await expect(awaitList(bob, "Demandes d’amis").getByRole("listitem")).toHaveCount(1);
     await expect(awaitList(bob, "Demandes d’amis")).not.toContainText("@alice");
+
+    await test.step("T-04.02 · la photo importée n’apparaît que dans la bibliothèque du propriétaire", async () => {
+      const photo = await sharp({ create: { width: 8, height: 6, channels: 3, background: "blue" } }).png().toBuffer();
+      const privatePage = base + "/bibliotheque-medias";
+      const fileName = "photo-privee.png";
+      const guestDenied = await guest.request.get(privatePage, { maxRedirects: 0 });
+      expect(guestDenied.status()).toBe(302);
+      expect(await guestDenied.text()).not.toContain(fileName);
+      await alice.goto(privatePage);
+      await alice.getByLabel("Ajouter une photo").setInputFiles({ name: fileName, mimeType: "image/png", buffer: photo });
+      await alice.getByRole("button", { name: "Ajouter à ma bibliothèque" }).click();
+      await expect(alice.getByRole("status")).toContainText("Photo ajoutée");
+      await alice.reload();
+      await expect(alice.getByText(fileName, { exact: true })).toBeVisible();
+      const row = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: people.alice.id } });
+      expect(row).toMatchObject({ kind: "PHOTO", fileName, sizeBytes: photo.byteLength, ready: true });
+      const link = await alice.getByRole("link", { name: fileName, exact: true }).getAttribute("href");
+      expect(link).toBe("/bibliotheque-medias/" + row.id);
+      const fileUrl = base + link;
+      const ownerRead = await alice.request.get(fileUrl);
+      expect(ownerRead.status()).toBe(200);
+      expect(ownerRead.headers()["cache-control"]).toContain("no-store");
+      expect(await ownerRead.body()).toEqual(photo);
+      expect((await guest.request.get(fileUrl)).status()).toBe(404);
+      expect((await bob.request.get(fileUrl)).status()).toBe(404);
+      expect(await alice.locator("body").innerText()).not.toContain(row.objectKey);
+      const bobLibrary = await bob.goto(privatePage);
+      expect(bobLibrary?.status()).toBe(200);
+      expect(await bobLibrary?.text()).not.toContain(fileName);
+      await expect(bob.getByText("Aucun média dans ta bibliothèque.")).toBeVisible();
+      await alice.getByLabel("Ajouter une photo").setInputFiles({ name: "invalide.png", mimeType: "image/png", buffer: Buffer.from("pas une image") });
+      await alice.getByRole("button", { name: "Ajouter à ma bibliothèque" }).click();
+      await expect(alice.getByRole("alert")).toContainText("photo JPEG, PNG ou WebP valide");
+      expect(await db.nodeFriendsMedia.count({ where: { ownerId: people.alice.id } })).toBe(1);
+    });
 
     await test.step("T-20/T-04 · texte persistant et audiences sur les vrais liens", async () => {
       const guestPage = await guest.newPage();

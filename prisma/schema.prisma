@@ -78,3 +78,26 @@ model NodeFriendsPublication {
   @@index([authorId, createdAt])
   @@map("nodefriends_publications")
 }
+
+enum NodeFriendsMediaKind {
+  PHOTO
+  MUSIC
+  VIDEO
+  SHORT
+}
+
+/// Fichiers privés par propriétaire, indépendamment de leurs usages dans des publications.
+model NodeFriendsMedia {
+  id          String               @id @default(uuid()) @db.Uuid
+  ownerId     String               @map("owner_id") @db.Uuid
+  kind        NodeFriendsMediaKind
+  fileName    String               @map("file_name")
+  objectKey   String               @unique @map("object_key")
+  mimeType    String               @map("mime_type")
+  sizeBytes   Int                  @map("size_bytes")
+  ready       Boolean              @default(false)
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([ownerId, createdAt])
+  @@map("nodefriends_media")
+}

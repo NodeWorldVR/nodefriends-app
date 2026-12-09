@@ -56,6 +56,7 @@ export default function CreatePublication({ loaderData, actionData }: Route.Comp
         <Link to="/fil">‹ Fil d’actualité</Link>
         <h1>Créer une publication</h1>
         <p>{loaderData.author}</p>
+        <p><Link to="/bibliotheque-medias">Ma bibliothèque de médias</Link></p>
         <Form method="post">
           <label htmlFor="publication-audience">Audience</label>
           <select id="publication-audience" name="audience" defaultValue={defaultPublicationAudience}>
