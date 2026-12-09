@@ -61,13 +61,11 @@ Depuis une conversation, **Amis** ou une publication, sélectionne **Bloquer** o
 Pour lever un blocage, ouvre **Paramètres → Confidentialité → Comptes bloqués**, puis sélectionne **Débloquer** et confirme. L’amitié n’est pas recréée.
 
 
-Utilise **Confidentialité** pour choisir :
+### Choisir l’audience de tes nouvelles publications
 
-- qui peut voir ton profil ;
-- l’audience proposée par défaut quand tu crées une publication ;
-- qui peut t’envoyer des demandes d’amis ; la messagerie suit les [règles de Messenger](messagerie.md).
+Dans **Paramètres → Confidentialité → Publications**, sélectionne **Amis** ou **Public**, puis **Enregistrer l’audience par défaut**. Tant que tu ne changes rien, **Amis** est présélectionné. Si tu choisis **Public**, toute personne pourra lire les publications que tu publies avec cette audience, même sans compte.
 
-Les nouveaux posts sont réglés sur **Amis** par défaut. Tu peux choisir **Public** avant de publier : toute personne, même sans compte, pourra alors lire ce post. Sans compte, le mini-profil affiche ton nom affiché, ton pseudo et ton avatar. Le bouton **Gérer les comptes bloqués** se trouve aussi dans cette rubrique.
+Tu peux choisir une audience différente au moment de publier. Les publications existantes, les brouillons enregistrés et les publications de groupe ne changent pas.
 
 ### Notifications
 

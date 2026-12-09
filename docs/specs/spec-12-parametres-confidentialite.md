@@ -13,10 +13,10 @@ Gérer qui peut voir le profil et interagir avec le membre.
 ## Exigences fonctionnelles
 
 - **EF-12.1** — La page distingue visibilité du profil, audience par défaut des publications, demandes d’amis, nouveaux messages et comptes bloqués.
-- **EF-12.2** — « Amis » est l’audience présélectionnée d’un nouveau post ; l’auteur choisit une autre audience, dont « Public », avant publication. Le mini-profil visible hors connexion se limite à nom affiché, pseudo et avatar.
+- **EF-12.2** — « Amis » est la valeur initiale. Un membre peut enregistrer « Amis » ou « Public » dans Confidentialité pour ses nouvelles publications personnelles. Il garde le dernier mot pour chaque publication. Ce réglage n’affecte ni les brouillons enregistrés, ni les publications existantes, ni la visibilité des groupes. Le mini-profil visible hors connexion se limite à nom affiché, pseudo et avatar.
 - **EF-12.3** — **Confirmé.** Le blocage entre comptes connectés suit SPEC-21. La présence d’un réglage de message dans une maquette ne définit pas une nouvelle politique différente de Messenger.
 
-Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée. Les autres réglages ne sont pas modifiés dans ce lot.
+Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée. Le réglage d’audience est indépendant du blocage et ne modifie aucun droit de contact.
 
 ## Parcours principaux
 
@@ -24,16 +24,16 @@ Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de
 
 ## États et cas limites
 
-- À concevoir : confirmation, erreur de modification, compte bloqué ou liste vide.
+- En cas de valeur invalide ou d’échec de l’enregistrement, la page affiche une erreur et ne confirme pas la modification.
 
 ## Critères d’acceptation
 
-- [ ] **CA-12.1** — L’audience choisie pour un post ne modifie pas automatiquement la préférence par défaut.
+- [x] **CA-12.1** — L’audience choisie pour un post ne modifie pas automatiquement la préférence par défaut.
 - [ ] **CA-12.2** — Les contrôles de visibilité s’appliquent aussi lorsque quelqu’un tente d’accéder à un contenu par lien direct.
 
 ## Points à valider
 
-- Catalogue d’audiences additionnelles, effet des changements après publication, modifiabilité de la préférence globale et éventuels contrôles de messagerie compatibles avec les règles partagées.
+- Les éventuels réglages de visibilité du profil et de contact au-delà des règles partagées restent à valider. Aucune audience supplémentaire n’est introduite par ce lot.
 
 
 ## Références

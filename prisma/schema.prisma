@@ -168,6 +168,7 @@ model NodeFriendsPublishedMedia {
 model NodeFriendsAccountPreference {
   userId         String  @id @map("user_id") @db.Uuid
   shortsAutoplay Boolean @default(true) @map("shorts_autoplay")
+  defaultPublicationAudience PublicationAudience @default(FRIENDS) @map("default_publication_audience")
   appearanceTheme String @default("dark") @map("appearance_theme")
   appearanceText String @default("standard") @map("appearance_text")
   appearanceDensity String @default("comfortable") @map("appearance_density")

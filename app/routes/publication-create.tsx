@@ -11,7 +11,8 @@ import { MemberNavigation } from "../member/navigation";
 import { MediaSelectionInvalid } from "../media/published-media.server";
 import { PhotoUnavailable } from "../media/published-photo.server";
 import { listLibraryMedia } from "../media/library.server";
-import { audienceLabels, defaultPublicationAudience, publicationId } from "../publications/audience";
+import { audienceLabels, publicationId } from "../publications/audience";
+import { readDefaultAudience } from "../publications/audience-preference.server";
 import { parseDraftInput, reorderMedia } from "../publications/draft";
 import { DraftMissing, getDraft, NotGroupMember, publishGroupForMember, publishPersonal, saveDraft } from "../publications/draft.server";
 import { mediaLabels, mediaSelectionError } from "../publications/media";
@@ -47,11 +48,12 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (id !== null && !publicationId.test(id)) throw new Response("Brouillon introuvable.", { status: 404, headers: privateHeaders });
   const draft = id === null ? null : await getDraft(session.userId, id, group?.id ?? null);
   if (id && !draft) throw new Response("Brouillon introuvable.", { status: 404, headers: privateHeaders });
-  const [identity, library] = await Promise.all([
+  const [identity, library, defaultAudience] = await Promise.all([
     nodeWorldPublicationIdentity(runtime.nodeWorldApi, session, session.userId),
     listLibraryMedia(session.userId),
+    !group && !draft ? readDefaultAudience(session.userId) : null,
   ]);
-  return data({ author: identity.label, draft, library, group: group ?? null }, { headers: privateHeaders });
+  return data({ author: identity.label, draft, library, defaultAudience, group: group ?? null }, { headers: privateHeaders });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -125,7 +127,7 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
           {draft && <input type="hidden" name="draftId" value={draft.id} />}
           {group ? <p>Dans {group.name} · {group.visibility === "OPEN" ? "Visible par les membres NodeFriends connectés" : "Visible par les membres du groupe"}</p> : <>
           <label htmlFor="publication-audience">Audience</label>
-          <select id="publication-audience" name="audience" defaultValue={resumed?.audience ?? draft?.audience ?? defaultPublicationAudience}>
+          <select id="publication-audience" name="audience" defaultValue={resumed?.audience ?? draft?.audience ?? loaderData.defaultAudience ?? undefined}>
             <option value="FRIENDS">{audienceLabels.FRIENDS}</option>
             <option value="PUBLIC">{audienceLabels.PUBLIC}</option>
           </select></>}
