@@ -11,3 +11,8 @@
 .friends-page button { color: inherit; gap: 8px; cursor: pointer; }
 .friends-page button:disabled { opacity: .7; cursor: wait; }
 .friends-page button:focus-visible, .friends-page input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.friends-list-heading { justify-content: space-between; padding-top: 12px; }
+.friends-list-heading h2 { margin: 0; }
+.friends-list-heading input { width: min(100%, 16rem); }
+.friends-list-heading input::placeholder { color: #c2cbea; }

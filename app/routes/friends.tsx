@@ -2,12 +2,13 @@ import { friendMutationError, mutateFriends } from "../friends/mutate.server";
 import { blockHref } from "../privacy/blocks";
 import { reportHref } from "../moderation/reports";
 import { CircleUserRound, UserPlus } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useFetcher, useNavigation } from "react-router";
 import { nodeWorldFriends, NodeWorldFriendsError, friendUsername, parseFriendsAction, type Friend } from "../friends/nodeworld-friends.server";
 import { MemberNavigation } from "../member/navigation";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/friends";
+import { foldSearch } from "../search/search";
 import "./friends.css";
 
 const privateHeaders = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
@@ -104,6 +105,9 @@ function Update({ id, label, intent, disabled }: { id: string; label: string; in
 export default function FriendsPage({ loaderData, actionData }: Route.ComponentProps) {
   const replay = useFetcher<Route.ComponentProps["actionData"]>();
   const attempted = useRef(false);
+  const [friendQuery, setFriendQuery] = useState("");
+  const query = foldSearch(friendQuery.trim());
+  const matchingFriends = loaderData.state === "ready" ? loaderData.friends.filter(person => foldSearch(person.username).includes(query)) : [];
   const canReplay = loaderData.state === "ready" && loaderData.pending.some(row => row.state === "WAITING");
   useEffect(() => {
     if (attempted.current || !canReplay) return;
@@ -176,9 +180,13 @@ export default function FriendsPage({ loaderData, actionData }: Route.ComponentP
               )}
             </section>
             <section aria-labelledby="my-friends">
-              <h2 id="my-friends">Mes amis</h2>
-              {loaderData.friends.length === 0 ? <p>Aucun ami pour le moment.</p> : (
-                <ul>{loaderData.friends.map(person => <li key={person.id}>
+              <div className="friend-add friends-list-heading">
+                <h2 id="my-friends">Mes amis</h2>
+                <input type="search" aria-label="Rechercher dans mes amis" placeholder="Rechercher dans mes amis"
+                  value={friendQuery} onChange={event => setFriendQuery(event.currentTarget.value)} />
+              </div>
+              {matchingFriends.length === 0 ? <p aria-live="polite">{query ? "Aucun ami ne correspond à cette recherche." : "Aucun ami pour le moment."}</p> : (
+                <ul>{matchingFriends.map(person => <li key={person.id}>
                   <Person person={person} />
                   <Link className="button button-outline" to={"/messages?avec=" + person.id}>Message</Link>
                   <Update id={person.id} label="Retirer cet ami" intent="remove" disabled={busy} />

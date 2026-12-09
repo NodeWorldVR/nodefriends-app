@@ -83,3 +83,17 @@ a.member-nav-entry:not([aria-current]):hover { background: #ffffff10; }
 @media (max-width: 700px) {
   .member-notifications + .member-mobile-shortcuts { margin-inline-start: 0; }
 }
+
+.member-header-search { margin-inline-start: clamp(16px, 8vw, 95px); width: min(44vw, 32rem); display: flex; align-items: center; min-width: 0; border: 1px solid var(--line); border-radius: 11px; color: #c2cbea; background: #070e29; }
+.member-header-search button { flex: 0 0 38px; min-height: 38px; display: grid; place-items: center; border: 0; border-radius: 11px; background: none; color: inherit; cursor: pointer; }
+.member-header-search input { width: 100%; min-width: 0; border: 0; background: none; color: inherit; padding: 8px 8px 8px 0; font: inherit; font-size: 14px; text-overflow: ellipsis; }
+.member-header-search input::placeholder { color: #c2cbea; }
+.member-search-shortcut { display: none; }
+@media (max-width: 700px) {
+  .member-header-search { display: none; }
+  .member-header { padding-inline: 12px; }
+  .member-header .brand { margin-inline-end: auto; }
+  .member-search-shortcut { display: grid; place-items: center; min-width: 40px; min-height: 44px; margin-inline-start: auto; }
+  .member-notifications { margin-inline-start: 0; min-width: 40px; }
+  .member-mobile-settings { min-width: 36px; }
+}

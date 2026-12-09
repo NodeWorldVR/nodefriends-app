@@ -1,8 +1,9 @@
 import { useContext } from "react";
 import { UnreadAlerts } from "../notifications/live";
-import { ArrowUpRight, Bell, Bookmark, Gamepad2, House, MessageSquare, Settings, UserRound, Users, UsersRound } from "lucide-react";
+import { ArrowUpRight, Bell, Bookmark, Gamepad2, House, MessageSquare, Search, Settings, UserRound, Users, UsersRound } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import type { ReactNode } from "react";
+import { searchPath } from "../search/search";
 import "./navigation.css";
 
 const destinations = {
@@ -41,6 +42,11 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
           </svg>
           <span>NodeFriends</span>
         </Link>
+        <form className="member-header-search" action={searchPath} method="get" role="search" aria-label="Recherche du site">
+          <button type="submit" aria-label="Lancer la recherche"><Search size={19} aria-hidden="true" /></button>
+          <input type="search" name="q" aria-label="Rechercher des amis, des groupes, des publications…" placeholder="Rechercher des amis, des groupes, des publications…" />
+        </form>
+        <Link className="member-search-shortcut" to={searchPath} aria-label="Recherche globale"><Search size={20} aria-hidden="true" /></Link>
         <NavLink className="member-notifications" to="/notifications"
           aria-label={unread ? `Notifications : ${unread} non lue${unread === 1 ? "" : "s"}` : "Notifications"}>
           <Bell size={22} aria-hidden="true" />

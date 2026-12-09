@@ -23,6 +23,7 @@ export default [
   route("profil/couverture", "routes/own-profile-cover.ts"),
   route("profil", "routes/own-profile.tsx"),
   route("enregistres", "routes/saved-publications.tsx"),
+  route("recherche", "routes/search.tsx"),
   route("fil", "routes/feed.tsx"),
   route("notifications/compteur", "routes/notification-count.ts"),
   route("notifications", "routes/notifications.tsx"),

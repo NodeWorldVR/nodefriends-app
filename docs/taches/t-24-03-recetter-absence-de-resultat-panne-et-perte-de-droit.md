@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-24 · Recherche et découverte](../fonctionnalites/f-24-recherche-et-decouverte.md)
 - **Type :** Recette
-- **Lot indicatif :** MVP public proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **Lot indicatif :** MVP · membres connectés
+- **État :** Implémenté et vérifié en local ; pas de staging
 - **Références :** [SPEC-24 · Recherche et découverte](../specs/spec-24-recherche-et-decouverte.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -12,8 +12,8 @@ Recetter absence de résultat, panne et perte de droit.
 
 ## Périmètre et travail
 
-- **EF-24.3** — Proposition MVP.** La recherche globale distingue les résultats par type. Chaque résultat ouvre l’écran correspondant s’il reste accessible ; les recherches locales restent bornées à leur liste d’origine.
-- **EF-24.4** — Proposition MVP.** Exclure les objets non accessibles et leurs extraits, y compris si un réglage change pendant la recherche. Les messages privés ne figurent pas dans la recherche globale.
+- **EF-24.3** — Confirmé pour le MVP.** La recherche globale distingue les résultats par type. Chaque résultat ouvre l’écran correspondant s’il reste accessible ; les recherches locales restent bornées à leur liste d’origine.
+- **EF-24.4** — Confirmé pour le MVP.** Exclure les objets non accessibles et leurs extraits, y compris si un réglage change pendant la recherche. Les messages privés ne figurent pas dans la recherche globale.
 
 ## Dépendances et décisions
 
@@ -27,9 +27,13 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-24.3** — Étant donné un post hors audience, quand la requête contient son texte exact, alors aucun titre, extrait ou compte ne trahit son existence.
-- [ ] **CA-24.4** — Étant donné un résultat dont l’accès vient d’être retiré, quand on l’ouvre, alors son contenu n’est pas affiché.
-- [ ] **CA-24.5** — Étant donné un échec, quand la recherche cesse de charger, alors la requête reste disponible pour réessayer.
+- [x] **CA-24.3** — Étant donné un post hors audience, quand la requête contient son texte exact, alors aucun titre, extrait ou compte ne trahit son existence.
+- [x] **CA-24.4** — Étant donné un résultat dont l’accès vient d’être retiré, quand on l’ouvre, alors son contenu n’est pas affiché.
+- [x] **CA-24.5** — Étant donné un échec, quand la recherche cesse de charger, alors la requête reste disponible pour réessayer.
+
+## Vérification locale
+
+[Vitest](../../tests/search.unit.test.ts) · [Playwright sur PostgreSQL jetable, NodeWorld simulé](../../tests/e2e-db/search.spec.ts) · [E2E-25](../qualite/e2e/e2e-25.md).
 
 ## Livrable attendu
 

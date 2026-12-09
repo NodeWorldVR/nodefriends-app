@@ -11,6 +11,9 @@ import express from "express";
 import { createRequestHandler } from "@react-router/express";
 
 const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user, { id: randomUUID(), username: user, profileImageUrl: null }]));
+const searchFixture = process.env.NODEFRIENDS_SEARCH_FIXTURE === "1";
+let searchOutage = false;
+let searchDelay = 0;
 const profileFixture = process.env.NODEFRIENDS_PROFILE_FIXTURE === "1";
 let updatedProfileUsername;
 let profileChatHistoryReads = 0;
@@ -42,6 +45,11 @@ process.on("message", command => {
     process.send("profile-renamed");
   }
   if (profileFixture && command === "profile-reads") process.send(profileChatHistoryReads);
+  if (searchFixture && command?.search !== undefined) {
+    searchOutage = command.search === "unavailable";
+    searchDelay = command.search === "delay" ? 350 : 0;
+    process.send("search-fixture-updated");
+  }
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
 const pair = (a, b) => [a, b].sort().join(":");
@@ -97,6 +105,11 @@ globalThis.fetch = async (input, init) => {
     return new Response(exportPhoto, { headers: { "content-type": "image/webp", "content-length": String(exportPhoto.length) } });
   }
   if (exportFixture && /^\/chat\/[^/]+\/messages$/.test(url.pathname)) exportChecks.history++;
+  if (searchFixture && url.pathname === "/profiles/me") {
+    if (searchOutage) return json({}, { status: 503 });
+    if (searchDelay) await new Promise(resolve => setTimeout(resolve, searchDelay));
+    return json({ user: people[me], waitlisted: me === "attente" && waitlisted });
+  }
   if (profileFixture && url.pathname === "/profiles/me") return json({ user: { ...people[me], ...(me === "alice" && updatedProfileUsername ? { username: updatedProfileUsername } : {}) }, waitlisted: me === "attente" && waitlisted });
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;

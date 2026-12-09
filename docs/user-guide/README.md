@@ -10,10 +10,12 @@
 | Lire le fil, parcourir les médias ou regarder des Shorts | [Explorer le fil d’actualité](fil-actualite.md) |
 | Écrire, préparer un brouillon ou partager un média | [Créer une publication](creer-publication.md) |
 | Ouvrir un post, réagir, commenter ou l’enregistrer | [Interagir avec une publication](interagir-publication.md) |
+| Retrouver un membre, un groupe ou une publication | [Recherche globale](recherche.md) |
 | Gérer mes amis et retrouver mes groupes | [Amis et groupes](amis-groupes.md) |
 | Retrouver une conversation et écrire un message | [Messagerie](messagerie.md) |
 | Retrouver ou régler mes alertes | [Notifications](notifications.md) |
 | Modifier mon profil, mon compte ou mes préférences | [Profil et paramètres](profil-parametres.md) |
 | Comprendre à quoi sert le téléchargement du modèle local | [Intelligence artificielle sur mon appareil](intelligence-artificielle.md) |
+
 
 [Revenir au sommaire de la documentation](../README.md)

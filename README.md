@@ -88,6 +88,10 @@ Dans **Paramètres → Compte**, le titulaire peut préparer son archive en arri
 
 Le [format ZIP](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) est produit avec les primitives de Node.js 24 et testé par un lecteur indépendant. Les tests ZIP utilisent Python 3. Le volet Messenger ne consulte jamais l’historique qui marque lu ; si l’API dédiée n’est pas accessible, le ZIP NodeFriends reste disponible avec un avertissement. Les routes Messenger sont vérifiées dans un banc simulé, pas en production. L’export demandé avant fermeture continue à se préparer et reste téléchargeable par le titulaire après reconnexion, sans rouvrir le profil. Voir [le parcours de fermeture et d’annulation](docs/user-guide/profil-parametres.md#fermer-ton-profil-nodefriends).
 
+### Recherche globale (T-24)
+
+Disponible aux membres connectés depuis l’en-tête ou la loupe mobile. Voir le [guide](docs/user-guide/recherche.md) et les [parcours de test](docs/qualite/e2e/e2e-25.md).
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -100,7 +104,8 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 28]
+  terminees[Terminé · Réalisation ou cadrage · 29]
+    t24_01[T-24.01 · Champs, tri et droits de recherche validés]
     t42_01[T-42.01 · Édition, visibilité des commentaires et corbeille validées]
     t17_01[T-17.01 · Transitions et délai de fermeture validés]
     t33_01[T-33.01 · Périmètre et accès privé de l’export validés]
@@ -129,7 +134,9 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
-  recetteLocale[Raccordé · Recette réelle en attente · 21]
+  recetteLocale[Raccordé · Recette réelle en attente · 23]
+    t24_02[T-24.02 · Recherche globale PC et mobile raccordée]
+    t24_03[T-24.03 · Panne, pagination et perte d’accès vérifiées localement]
     t10_01[T-10.01 · En-tête et informations du profil personnel vérifiés localement]
     t10_02[T-10.02 · Publications, Médias et À propos vérifiés localement]
     t42_02[T-42.02 · Édition et changement d’audience vérifiés localement]
@@ -201,16 +208,13 @@ kanban
     t20_01[T-20.01 · Définir la matrice auteur, ami, autre membre, invité et groupe]
     t20_02[T-20.02 · Appliquer le droit de lecture aux contenus et aperçus sur toutes les surfaces]
     t20_03[T-20.03 · Recetter la restriction d’audience et la perte d’un droit auparavant accordé]
-  social[À faire · Publications et échanges · 18]
+  social[À faire · Publications et échanges · 15]
     t22_01[T-22.01 · Conserver un brouillon privé et ses champs]
     t22_02[T-22.02 · Raccorder la reprise et la transition vers une publication unique]
     t22_03[T-22.03 · Couvrir la saisie invalide, le renvoi et l’échec sans perte de texte]
     t23_01[T-23.01 · Cadrer les formats admis et les états d’ajout ou de refus]
     t23_02[T-23.02 · Rendre les médias lisibles avec les alternatives prévues]
     t23_03[T-23.03 · Couvrir la réorganisation accessible et le média devenu indisponible]
-    t24_01[T-24.01 · Définir les entités recherchables et leurs règles de visibilité]
-    t24_02[T-24.02 · Présenter la recherche, les catégories et les résultats autorisés]
-    t24_03[T-24.03 · Recetter absence de résultat, panne et perte de droit]
     t25_01[T-25.01 · Raccorder Enregistrer et retirer un enregistrement]
     t25_02[T-25.02 · Préparer le partage qui conserve l’audience de l’original]
     t25_03[T-25.03 · Recetter un lien ou favori après retrait ou changement d’audience]

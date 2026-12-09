@@ -1,0 +1,32 @@
+.global-search { width: min(100% - 44px, 830px); padding-block: 36px; }
+.global-search-intro { color: #bfcae8; margin: 0 0 26px; }
+.global-search-form { display: flex; gap: 10px; margin-bottom: 26px; }
+.global-search-field { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; background: #0d183c; border: 1px solid #536491; border-radius: 10px; padding: 11px 15px; }
+.global-search-field svg { flex: none; }
+.global-search-field input { border: 0; background: none; color: inherit; width: 100%; font: inherit; min-width: 0; }
+.global-search-form button { font: inherit; font-weight: 650; border-radius: 10px; }
+.global-search-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 15px; border-bottom: 1px solid var(--line); }
+.global-search-tabs a { text-align: center; padding: 11px 0; color: #d0d9f4; border-bottom: 3px solid transparent; }
+.global-search-tabs a[aria-current="page"] { border-color: #74a8ff; color: #fff; font-weight: 700; }
+.global-search-sort { font-size: 13px; color: #bcc8eb; margin: 16px 0 6px; }
+.global-search-results { margin: 0; padding: 0; list-style: none; }
+.global-search-results li { display: flex; gap: 13px; padding: 16px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.global-search-avatar { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #213977; color: #e3ecff; font-size: 12px; font-weight: 750; }
+.global-search-results li:nth-of-type(3n+2) .global-search-avatar { background: #383264; }
+.global-search-results li:nth-of-type(3n) .global-search-avatar { background: #194954; }
+.global-search-results h2 { margin: 0; font-size: 16px; }
+.global-search-results time { font-size: 12px; color: #b9c5e8; }
+.global-search-results p { margin: 8px 0; color: #ebefff; line-height: 1.55; }
+.global-search-results a, .global-search-pages a { font-weight: 650; color: #9bc0ff; }
+.global-search-post a { font-size: 13px; }
+.global-search-results mark { color: #eaf2ff; background: #284f92; border-radius: 3px; }
+.global-search-pages { display: flex; flex-wrap: wrap; gap: 20px; margin: 18px 0; }
+@media (max-width: 700px) {
+  .global-search { width: calc(100% - 32px); padding-block: 23px; }
+  .global-search h1 { margin-bottom: 13px; }
+  .global-search-intro { font-size: 14px; margin-bottom: 18px; }
+  .global-search-form { gap: 7px; margin-bottom: 17px; }
+  .global-search-form button { font-size: 13px; padding-inline: 11px; }
+  .global-search-tabs a, .global-search-results p { font-size: 14px; }
+  .global-search-results li { padding: 13px 0; }
+}
