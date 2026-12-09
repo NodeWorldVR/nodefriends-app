@@ -28,6 +28,11 @@ describe("T-02.01 · navigation membre", () => {
     expect(markup.match(/href="\/groupes"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/groupes"/g)).toHaveLength(2);
   });
 
+  it("garde Profil actif pendant l’édition", () => {
+    const markup = render("/profil/modifier");
+    expect(markup.match(/aria-current="page"[^>]*href="\/profil"/g)).toHaveLength(2);
+  });
+
   it("garde un seul contenu principal et deux variantes de navigation nommées", () => {
     const markup = render("/fil");
     expect(markup.match(/<main>/g)).toHaveLength(1);

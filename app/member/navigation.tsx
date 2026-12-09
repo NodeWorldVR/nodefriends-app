@@ -23,7 +23,7 @@ function Entry({ name, compact = false }: { name: Destination; compact?: boolean
   const { label, mobileLabel, href, icon: Icon } = destinations[name];
   const content = <><Icon size={20} aria-hidden="true" /><span>{compact ? mobileLabel : label}</span></>;
   return href ? (
-    <NavLink to={href} end={name !== "groups"} className="member-nav-entry">{content}</NavLink>
+    <NavLink to={href} end={name !== "groups" && name !== "profile"} className="member-nav-entry">{content}</NavLink>
   ) : (
     <span className="member-nav-entry member-nav-unavailable" aria-disabled="true">{content}</span>
   );

@@ -61,11 +61,12 @@ export async function assembleArchive(folder: string, { db, owner, storage, mess
     select: { id: true, fileName: true, mimeType: true, sizeBytes: true, createdAt: true, objectKey: true },
   }), signal);
   async function* localJson() {
-    const [account, notifications] = await Promise.all([
+    const [account, notifications, profile] = await Promise.all([
       db.nodeFriendsAccountPreference.findUnique({ where: { userId: owner }, select: { shortsAutoplay: true } }),
       db.nodeFriendsNotificationPreference.findMany({ where: { userId: owner }, orderBy: { category: "asc" }, select: { category: true, enabled: true } }),
+      db.nodeFriendsProfileDetails.findUnique({ where: { userId: owner }, select: { displayName: true, bio: true, city: true, interests: true } }),
     ]);
-    yield Buffer.from('{"version":1,"reglages":' + JSON.stringify({ shortsAutoplay: account?.shortsAutoplay ?? true, notifications }) + ',"publications":');
+    yield Buffer.from('{"version":1,"reglages":' + JSON.stringify({ shortsAutoplay: account?.shortsAutoplay ?? true, notifications }) + ',"profil":' + JSON.stringify(profile) + ',"publications":');
     yield* array(posts(), ({ groupId, ...row }) => ({ ...row, enGroupe: groupId !== null }));
     yield Buffer.from(',"commentaires":');
     yield* array(comments(), row => row);

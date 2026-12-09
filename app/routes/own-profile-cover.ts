@@ -21,6 +21,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const file = await storage.read(key, undefined, request.signal).catch(() => null);
   if (!file) return absent();
   const current = await auth.readNodeWorldIdentity(request).catch(() => null);
-  if (current?.userId !== viewer.userId) { await file.body.cancel().catch(() => {}); return absent(); }
+  const unchanged = current?.userId === viewer.userId && Boolean(await db.nodeFriendsProfileDetails.findFirst({
+    where: { userId: viewer.userId, coverKey: key }, select: { userId: true },
+  }));
+  if (!unchanged) { await file.body.cancel().catch(() => {}); return absent(); }
   return new Response(file.body, { headers });
 }

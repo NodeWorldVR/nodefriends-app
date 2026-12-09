@@ -221,6 +221,11 @@ const s3 = createHttp(async (request, response) => {
     response.writeHead(204).end();
     return;
   }
+  if (profileFixture && request.method === "DELETE" && key.startsWith("/nf-fixture/nodefriends/profils/")) {
+    blobs.delete(key);
+    response.writeHead(204).end();
+    return;
+  }
   if (request.method === "GET" && blobs.has(key)) {
     const object = blobs.get(key);
     const range = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? "");

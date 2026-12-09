@@ -7,7 +7,7 @@ import { nodeFriendsSessionCookie } from "../../app/sessions/cookies.server";
 import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
 import { createRenewableSessionStore } from "../../app/sessions/renewable-store.server";
 
-test("T-10 · profil personnel, onglets et droits de groupe", async ({ browser }) => {
+test("T-10 · profil personnel, onglets, droits et édition", async ({ browser }) => {
   const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
   if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
     !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
@@ -171,6 +171,76 @@ test("T-10 · profil personnel, onglets et droits de groupe", async ({ browser }
       await bob.goto(base + "/profil?onglet=medias&userId=" + owner);
       await expect(bob.getByText("Aucun média publié à afficher.")).toBeVisible();
       await expect(bob.getByText("Cercle du test")).toHaveCount(0);
+    });
+
+    await test.step("T-10.03 · modifier le profil sans toucher au compte, import et bibliothèque", async () => {
+      const owner = people.alice.id;
+      const edit = base + "/profil/modifier";
+      const jpeg = await sharp({ create: { width: 21, height: 12, channels: 3, background: "green" } }).jpeg()
+        .withExifMerge({ IFD0: { Artist: "Donnée de test à ne pas publier" } }).toBuffer();
+      await bob.goto(base + "/bibliotheque-medias");
+      await bob.getByLabel("Ajouter une photo").setInputFiles({ name: "photo-bob-test.jpg", mimeType: "image/jpeg", buffer: jpeg });
+      await bob.getByRole("button", { name: "Ajouter à ma bibliothèque" }).click();
+      await expect(bob.getByRole("link", { name: "photo-bob-test.jpg" })).toBeVisible();
+      const foreign = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: people.bob.id, fileName: "photo-bob-test.jpg" } });
+      await alice.goto(base + "/profil");
+      await expect(alice.locator(".own-identity").getByRole("link", { name: "Paramètres" })).toHaveAttribute("href", "/parametres/compte");
+      await alice.getByRole("link", { name: "Modifier le profil" }).click();
+      await expect(alice).toHaveURL(edit);
+      await expect(alice.getByLabel("Nom d’affichage")).toHaveValue("Alice côté NodeFriends");
+      expect((await guest.request.get(edit, { maxRedirects: 0 })).status()).toBe(302);
+      const rejected = await alice.request.post(edit, { headers: { Origin: base }, multipart: {
+        displayName: "Ne pas enregistrer", bio: "", city: "", interests: "", coverAction: "library", photoId: foreign.id,
+      } });
+      expect(rejected.status()).toBe(400);
+      expect((await db.nodeFriendsProfileDetails.findUniqueOrThrow({ where: { userId: owner } })).displayName).toBe("Alice côté NodeFriends");
+
+      await alice.getByLabel("Nom d’affichage").fill("Alice nouveau nom");
+      await alice.getByLabel("Bio", { exact: true }).fill("Nouvelle bio locale");
+      await alice.getByLabel("Ville").fill("Lyon");
+      await alice.getByLabel("Centres d’intérêt (un par ligne)").fill("Astronomie\nXR");
+      await alice.getByRole("radio", { name: "Importer une image" }).check();
+      await alice.getByLabel("Image à importer").setInputFiles({
+        name: "faux.jpg", mimeType: "image/jpeg", buffer: Buffer.from("pas une image"),
+      });
+      await alice.getByRole("button", { name: "Enregistrer le profil" }).click();
+      await expect(alice.getByRole("alert")).toContainText("JPEG, PNG ou WebP valide");
+      await expect(alice.getByLabel("Bio", { exact: true })).toHaveValue("Nouvelle bio locale");
+      await alice.getByLabel("Image à importer").setInputFiles({ name: "couverture-originale.jpg", mimeType: "image/jpeg", buffer: jpeg });
+      await alice.getByRole("button", { name: "Enregistrer le profil" }).click();
+      await expect(alice).toHaveURL(base + "/profil");
+      await expect(alice.getByRole("heading", { name: "Alice nouveau nom" })).toBeVisible();
+      await expect(alice.getByText("@alice")).toBeVisible();
+      await expect(alice.getByRole("region", { name: "À propos" })).toContainText("Astronomie, XR");
+      const uploaded = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: owner, fileName: "couverture-originale.jpg" } });
+      const original = base + "/bibliotheque-medias/" + uploaded.id;
+      expect((await alice.request.get(original)).ok()).toBe(true);
+      expect(await (await alice.request.get(original)).body()).toEqual(jpeg);
+      expect((await bob.request.get(original)).status()).toBe(404);
+      const derivative = await alice.request.get(base + "/profil/couverture");
+      const metadata = await sharp(await derivative.body()).metadata();
+      expect(metadata.format).toBe("webp");
+      expect(metadata.exif).toBeUndefined();
+      expect((await bob.request.get(base + "/profil/couverture")).status()).toBe(404);
+      const importedKey = (await db.nodeFriendsProfileDetails.findUniqueOrThrow({ where: { userId: owner } })).coverKey;
+
+      await alice.getByRole("link", { name: "Modifier le profil" }).click();
+      await alice.getByRole("radio", { name: "Choisir dans ma bibliothèque" }).check();
+      await expect(alice.getByRole("option", { name: "photo-bob-test.jpg" })).toHaveCount(0);
+      await alice.getByLabel("Photo de la bibliothèque").selectOption(uploaded.id);
+      await alice.getByRole("button", { name: "Enregistrer le profil" }).click();
+      await expect(alice).toHaveURL(base + "/profil");
+      const selectedKey = (await db.nodeFriendsProfileDetails.findUniqueOrThrow({ where: { userId: owner } })).coverKey;
+      expect(selectedKey).toBeTruthy();
+      expect(selectedKey).not.toBe(importedKey);
+      expect(await db.nodeFriendsMedia.count({ where: { ownerId: owner, fileName: "couverture-originale.jpg" } })).toBe(1);
+
+      await alice.getByRole("link", { name: "Modifier le profil" }).click();
+      await alice.getByRole("radio", { name: "Retirer la couverture" }).check();
+      await alice.getByRole("button", { name: "Enregistrer le profil" }).click();
+      await expect(alice).toHaveURL(base + "/profil");
+      expect((await alice.request.get(base + "/profil/couverture")).status()).toBe(404);
+      expect(await (await alice.request.get(original)).body()).toEqual(jpeg);
     });
 
     await waiting.goto(base + "/profil");

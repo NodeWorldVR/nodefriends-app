@@ -64,6 +64,10 @@ test("T-33 · préparation privée du ZIP, repli Messenger et expiration réelle
     } });
     await db.nodeFriendsPublicationComment.create({ data: { publicationId: post.id, authorId: people.alice.id, body: "Mon commentaire" } });
     await db.nodeFriendsPublicationComment.create({ data: { publicationId: post.id, authorId: people.bob.id, body: "Commentaire du tiers" } });
+    await db.nodeFriendsProfileDetails.create({ data: {
+      userId: people.alice.id, displayName: "Fiche locale", bio: "Ma bio", city: "Nice", interests: ["VR"],
+      coverKey: "nodefriends/profils/clé-interne-ne-pas-exporter",
+    } });
     await db.nodeFriendsAccountPreference.create({ data: { userId: people.alice.id, shortsAutoplay: false } });
     await alice.goto(account);
     expect(await db.nodeFriendsExport.count({ where: { userId: people.alice.id } })).toBe(0);
@@ -116,6 +120,8 @@ with zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read())) as z:
     expect(local.publications[0].body).toBe("Mon propre texte.");
     expect(local.commentaires.map((it: { body: string }) => it.body)).toEqual(["Mon commentaire"]);
     expect(local.reglages.shortsAutoplay).toBe(false);
+    expect(local.profil).toEqual({ displayName: "Fiche locale", bio: "Ma bio", city: "Nice", interests: ["VR"] });
+    expect(JSON.stringify(local)).not.toContain("clé-interne-ne-pas-exporter");
     expect(local.medias[0].fileName).toBe("original-test.png");
     expect(Buffer.from(all[local.medias[0].fichier], "base64")).toEqual(original);
     const chat = zipJson(all, "messenger/messages.json");

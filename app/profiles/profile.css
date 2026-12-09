@@ -32,3 +32,9 @@
 .own-post .published-carousel video, .own-post .published-carousel .post-picture { display: block; width: 100%; max-height: 29rem; object-fit: contain; }
 .own-post .published-carousel audio { width: min(100%, 28rem); }
 @media (max-width: 760px) { .own-columns { grid-template-columns: minmax(0, 1fr); } }
+.own-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .55rem; }
+.own-edit-form fieldset { display: grid; gap: .65rem; min-width: 0; border: 1px solid #ffffff30; border-radius: .7rem; }
+.own-edit-form fieldset label:has(input[type="radio"]) { display: flex; flex-direction: row; align-items: center; gap: .5rem; }
+.own-edit-form fieldset input[type="radio"] { width: auto; }
+.own-edit-cover { width: min(100%, 28rem); height: 7rem; object-fit: cover; border-radius: .5rem; }
+.own-edit-field { display: grid; gap: 6px; width: min(100%, 34rem); }

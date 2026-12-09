@@ -84,7 +84,7 @@ Les actions de blocage depuis Amis, une conversation ou une publication utilisen
 
 ### Télécharger ses données (T-33)
 
-Dans **Paramètres → Compte**, le titulaire peut préparer son archive en arrière-plan. Le ZIP reste téléchargeable 24 h après préparation ; le lien est privé et revérifié à chaque téléchargement. Le stockage S3-compatible privé existant doit autoriser Get, Put, Delete dans le préfixe `nodefriends/export/` et les opérations multipart pour les grosses archives. Avec la gestion des versions, autoriser aussi la liste des versions et leur suppression. Configurer la purge des chargements multipart incomplets pour les arrêts brutaux du serveur. L’archive expirée ne peut plus être téléchargée ; la maintenance rejoue les suppressions après une panne. Les originaux ne sont ni recodés ni modifiés.
+Dans **Paramètres → Compte**, le titulaire peut préparer son archive en arrière-plan. Le ZIP reste téléchargeable 24 h après préparation ; le lien est privé et revérifié à chaque téléchargement. Le stockage S3-compatible privé existant doit autoriser Get, Put, Delete dans le préfixe `nodefriends/export/` et les opérations multipart pour les grosses archives. Avec la gestion des versions, autoriser aussi la liste des versions et leur suppression. Configurer la purge des chargements multipart incomplets pour les arrêts brutaux du serveur. L’archive expirée ne peut plus être téléchargée ; la maintenance rejoue les suppressions après une panne. Les originaux ne sont ni recodés ni modifiés. Le JSON contient aussi les champs propres au profil NodeFriends, sans clés de stockage. Pour les couvertures, le préfixe privé `nodefriends/profils/` requiert Get, Put et Delete pour servir et remplacer les copies.
 
 Le [format ZIP](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) est produit avec les primitives de Node.js 24 et testé par un lecteur indépendant. Les tests ZIP utilisent Python 3. Le volet Messenger ne consulte jamais l’historique qui marque lu ; si l’API dédiée n’est pas accessible, le ZIP NodeFriends reste disponible avec un avertissement. Les routes Messenger sont vérifiées dans un banc simulé, pas en production. L’export demandé avant fermeture continue à se préparer et reste téléchargeable par le titulaire après reconnexion, sans rouvrir le profil. Voir [le parcours de fermeture et d’annulation](docs/user-guide/profil-parametres.md#fermer-ton-profil-nodefriends).
 
@@ -128,9 +128,10 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
-  recetteLocale[Raccordé · Recette réelle en attente · 15]
+  recetteLocale[Raccordé · Recette réelle en attente · 16]
     t10_01[T-10.01 · En-tête et informations du profil personnel vérifiés localement]
     t10_02[T-10.02 · Publications, Médias et À propos vérifiés localement]
+    t10_03[T-10.03 · Édition du profil et de la couverture vérifiée localement]
     t17_02[T-17.02 · Accès, annulation et passation raccordés]
     t17_03[T-17.03 · Retrait, restauration et échéance vérifiés localement]
     t33_03[T-33.03 · ZIP antérieur à la fermeture vérifié localement]
@@ -158,7 +159,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 29]
+  interfaces[À faire · Interfaces · 28]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
@@ -172,7 +173,6 @@ kanban
     t07_01[T-07.01 · Afficher et traiter les demandes reçues]
     t07_02[T-07.02 · Afficher et filtrer la liste d’amis]
     t07_03[T-07.03 · Ouvrir une conversation depuis le raccourci Message]
-    t10_03[T-10.03 · Relier Modifier le profil et Paramètres sans mélanger leurs rôles]
     t11_01[T-11.01 · Afficher les informations et actions relatives au compte]
     t11_02[T-11.02 · Intégrer les points d’entrée de sécurité autorisés]
     t11_03[T-11.03 · Relier export et suppression à leurs parcours distincts]

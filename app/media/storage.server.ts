@@ -1,7 +1,7 @@
 import { createReadStream } from "node:fs";
 import { exportUploadThreshold, purgeExportObject, uploadLargeExport } from "../exports/storage.server";
 import type { Readable } from "node:stream";
-import { GetObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 
 export function mediaStorageSettings(env: NodeJS.ProcessEnv = process.env) {
   const values = {
@@ -51,6 +51,11 @@ export function mediaStorage(settings: Settings, client = new S3Client({
           CacheControl: "private, no-store", ContentLength: size,
         }), { abortSignal: signal });
       } finally { body.destroy(); }
+    },
+    async deleteProfileCover(key: string) {
+      if (!/^nodefriends\/profils\/[a-f0-9-]{36}\/[a-f0-9-]{36}\.webp$/.test(key))
+        throw new Error("Clé de couverture non valable.");
+      await client.send(new DeleteObjectCommand({ Bucket: settings.bucket, Key: key }));
     },
     deleteExport(key: string) { return purgeExportObject(client, settings.bucket, key); },
     async read(key: string, range?: string, signal?: AbortSignal) {

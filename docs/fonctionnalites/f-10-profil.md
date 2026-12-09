@@ -1,7 +1,7 @@
 # F-10 — Profil personnel
 
 - **Lot indicatif :** Socle bêta
-- **État :** En-tête, informations et onglets du profil personnel raccordés ; édition en tâche séparée.
+- **État :** Affichage, onglets et édition du profil personnel vérifiés localement ; profil tiers distinct.
 - **Source de vérité :** [SPEC-10 · Profil personnel](../specs/spec-10-profil.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -28,6 +28,10 @@ Le pseudo et l’avatar viennent du compte commun NodeWorld. « Membre depuis »
 ## Rubriques
 
 Publications et Médias incluent les posts personnels et les posts de groupe dont le lecteur a le droit de voir le contenu. L’onglet Médias affiche uniquement les photos, musiques et vidéos publiées et autorisées, dont les Shorts ; aucun original de la bibliothèque privée, brouillon, média masqué ni compteur déduit d’un contenu inaccessible.
+
+## Édition
+
+« Modifier le profil » est distinct de « Paramètres ». L’édition ne modifie que le nom d’affichage, la bio, la ville, les centres d’intérêt et la couverture propres à NodeFriends. Elle propose l’import d’une photo ou le choix d’une photo de la bibliothèque privée, ainsi que le retrait de la couverture sans supprimer l’original. L’import conserve l’original dans la bibliothèque ; seule une copie WebP sans métadonnées incorporées est utilisée en couverture. Réutiliser la validation photo JPEG, PNG ou WebP, 10 Mo maximum. Les champs locaux, hors clés de stockage, sont inclus dans le JSON d’export du titulaire.
 
 ## Tâches
 

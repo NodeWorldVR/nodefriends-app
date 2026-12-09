@@ -1,5 +1,6 @@
+import { editProfilePath } from "../profiles/edit";
 import { useState } from "react";
-import { CalendarDays, MapPin, Mountain, Settings, UserRound } from "lucide-react";
+import { CalendarDays, MapPin, Mountain, Pencil, Settings, UserRound } from "lucide-react";
 import { data, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { ownProfilePath, profileCoverPath } from "../profiles/own-profile";
@@ -52,9 +53,10 @@ export default function OwnProfile({ loaderData }: Route.ComponentProps) {
           {p.bio && <p className="own-bio">{p.bio}</p>}
           {!p.username && <p role="status">L’identité NodeWorld est momentanément indisponible.</p>}
         </div>
-        <Link className="button button-outline own-settings" to="/parametres/compte">
-          <Settings size={19} aria-hidden="true" /> Paramètres
-        </Link>
+        <div className="own-actions">
+          <Link className="button button-primary own-settings" to={editProfilePath}><Pencil size={19} aria-hidden="true" /> Modifier le profil</Link>
+          <Link className="button button-outline own-settings" to="/parametres/compte"><Settings size={19} aria-hidden="true" /> Paramètres</Link>
+        </div>
       </header>
       <nav className="own-tabs" aria-label="Rubriques du profil">
         {profileSections.map(section => <Link key={section.id} to={profileSectionHref(section.id)}

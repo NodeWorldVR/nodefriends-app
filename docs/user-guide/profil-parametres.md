@@ -34,6 +34,12 @@ Pour revenir sur ta décision, reconnecte-toi avec NodeWorld VR et choisis **Ann
 
 Ouvre **Profil** pour retrouver tes publications personnelles et celles que tu as écrites dans les groupes dont les publications te sont encore accessibles. **Médias** montre les photos, musiques et vidéos que tu as publiées, pas les fichiers de ta bibliothèque privée. **À propos** reprend tes informations de profil. Si tu quittes un groupe privé, tes anciennes publications dans ce groupe ne sont plus affichées sur ton profil.
 
+### Modifier ton profil
+
+Depuis **Profil → Modifier le profil**, change ton nom d’affichage, ta bio, ta ville ou tes centres d’intérêt. Le pseudo et l’avatar communs restent gérés par NodeWorld VR. Tu peux conserver la couverture actuelle, importer une image, choisir une photo de ta bibliothèque privée ou revenir à la couverture neutre.
+
+Si tu importes un fichier, l’original rejoint ta bibliothèque privée. La couverture est une copie sans métadonnées. Retirer la couverture ne supprime pas l’original. **Paramètres** reste une entrée distincte.
+
 ## Confidentialité
 
 ### Bloquer ou débloquer un compte
