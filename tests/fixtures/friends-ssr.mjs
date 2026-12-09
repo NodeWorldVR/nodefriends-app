@@ -139,6 +139,10 @@ globalThis.fetch = async (input, init) => {
     const relation = isSharedBlock(me, target) || dmFixture?.relation(me, target) || me === "alice" && target === "attente" ? "blocked"
       : friends.has(pair(me, target)) ? "friends"
       : requestFor(me, target) ? "requestSent" : requestFor(target, me) ? "requestReceived" : "none";
+    if (profileFixture && relation === "friends") {
+      return json({ user: { ...readerSubject, createdAt: target === "alice" ? "2024-01-19T14:00:00.000Z" : "2025-03-19T00:00:00.000Z" },
+        relation, restricted: false });
+    }
     return json({ user: readerSubject, relation });
   }
   if (init.method === "GET") {

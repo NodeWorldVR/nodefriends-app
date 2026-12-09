@@ -1,7 +1,7 @@
 import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { nodeWorldVerifiedPublicationIdentity, type PublicationViewer } from "../publications/repository.server";
-import { parseOwnIdentity } from "./own-profile";
+import { parseOwnIdentity, profileCoverKey } from "./own-profile";
 import { publicAvatarUrl, publicProfileView } from "./public-profile";
 
 export async function syncPublicProfileFromOwn(userId: string, payload: unknown, api: URL) {
@@ -42,10 +42,28 @@ export async function miniProfile(owner: string) {
   return publicProfileView(identity, details?.displayName);
 }
 
-export async function otherProfileAvailable(owner: string, viewer: PublicationViewer | null, api?: URL) {
-  if (!viewer) return true;
-  if (!api) return false;
-  const relation = await nodeWorldVerifiedPublicationIdentity(api, viewer, owner);
-  return relation.access === "friend" || relation.access === "other" || relation.access === "author";
+export async function profileRelationship(owner: string, viewer: PublicationViewer | null, api?: URL) {
+  if (!viewer) return { access: "guest" } as const;
+  if (!api) return { access: "unverified" } as const;
+  return nodeWorldVerifiedPublicationIdentity(api, viewer, owner);
 }
 
+export async function otherProfileAvailable(owner: string, viewer: PublicationViewer | null, api?: URL) {
+  const { access } = await profileRelationship(owner, viewer, api);
+  return access === "guest" || access === "friend" || access === "other" || access === "author";
+}
+
+export async function localProfileDetails(owner: string) {
+  const db = getNodeFriendsDb()!;
+  const row = await db.nodeFriendsProfileDetails.findUnique({
+    where: { userId: owner }, select: { bio: true, city: true, interests: true, coverKey: true },
+  });
+  return { bio: row?.bio ?? null, city: row?.city ?? null, interests: row?.interests ?? [],
+    hasCover: Boolean(profileCoverKey(owner, row?.coverKey)) };
+}
+export async function localProfileCoverKey(owner: string) {
+  const row = await getNodeFriendsDb()?.nodeFriendsProfileDetails.findUnique({
+    where: { userId: owner }, select: { coverKey: true },
+  });
+  return profileCoverKey(owner, row?.coverKey);
+}

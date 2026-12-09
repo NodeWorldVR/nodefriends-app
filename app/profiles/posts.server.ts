@@ -7,16 +7,16 @@ import { publicationTime } from "../publication-preview-model";
 const size = 25;
 const visibleMedia = { hiddenByReportId: null } as const;
 
-async function readProfilePostPage(owner: string, mediaOnly: boolean, before: string | null, publicOnly: boolean) {
+async function readProfilePostPage(owner: string, mediaOnly: boolean, before: string | null, viewerId: string | null, friendsAudience: boolean) {
   const db = getNodeFriendsDb();
   if (!db) throw new Error("Base NodeFriends indisponible.");
-  // La route n’utilise que l’identité de session (pas d’UUID proposé par le navigateur).
+  // Le lecteur provient de la session ; jamais de l’UUID du profil consulté.
   // Même règle que sur le détail : groupe ouvert lisible, groupe privé réservé à ses membres.
   const scope = {
     authorId: owner, hiddenByReportId: null,
-    ...(publicOnly ? { groupId: null, audience: "PUBLIC" } : { OR: [
-      { groupId: null },
-      { group: { ready: true, OR: [{ visibility: "OPEN" }, { members: { some: { userId: owner } } }] } },
+    ...(viewerId === null ? { groupId: null, audience: "PUBLIC" } : { OR: [
+      { groupId: null, ...(!friendsAudience ? { audience: "PUBLIC" as const } : {}) },
+      { group: { ready: true, OR: [{ visibility: "OPEN" }, { members: { some: { userId: viewerId } } }] } },
     ] }),
     ...(mediaOnly ? { publishedMedia: { some: visibleMedia } } : {}),
   } satisfies Prisma.NodeFriendsPublicationWhereInput;
@@ -44,6 +44,9 @@ async function readProfilePostPage(owner: string, mediaOnly: boolean, before: st
 }
 
 export const readOwnProfilePosts = (owner: string, mediaOnly: boolean, before: string | null) =>
-  readProfilePostPage(owner, mediaOnly, before, false);
+  readProfilePostPage(owner, mediaOnly, before, owner, true);
 export const readPublicProfilePosts = (owner: string, before: string | null) =>
-  readProfilePostPage(owner, false, before, true);
+  readProfilePostPage(owner, false, before, null, false);
+export const readConnectedProfilePosts = (
+  owner: string, viewerId: string, friendsAudience: boolean, mediaOnly: boolean, before: string | null,
+) => readProfilePostPage(owner, mediaOnly, before, viewerId, friendsAudience);

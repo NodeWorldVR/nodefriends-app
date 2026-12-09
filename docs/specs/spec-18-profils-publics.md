@@ -26,6 +26,10 @@ Aider un membre à reconnaître la personne dont il consulte le profil, à parco
 
 Sans session, le mini-profil dispose d’une copie minimale autorisée : pseudo et URL publique d’avatar NodeWorld, et nom d’affichage local. Aucun jeton, e-mail, bio, ville, centre d’intérêt, couverture ou ancienneté n’est transmis. Les publications personnelles explicitement publiques peuvent être lues ; les posts de groupe ne deviennent pas publics. La fermeture NodeFriends rend le mini-profil inaccessible. Pour un lecteur connecté, le blocage est revérifié auprès de NodeWorld.
 
+## Détails réservés aux amis
+
+La couverture, la bio, la ville, les centres d’intérêt et « Membre depuis » ne sont affichés qu’au titulaire et à ses amis confirmés. Un membre connecté non ami conserve le mini-profil et les onglets Publications et Médias, filtrés selon les droits de lecture de chaque post. Les publications Amis exigent l’amitié ; les posts de groupe suivent les droits propres du lecteur dans le groupe. Hors connexion, la fiche reste limitée au mini-profil et aux posts personnels Publics.
+
 ## Parcours principaux
 
 1. **Depuis une publication** : le membre sélectionne le nom ou l’avatar de l’auteur et ouvre le profil ; l’indication de relation correspond à la situation observée.
@@ -54,7 +58,7 @@ Sans session, le mini-profil dispose d’une copie minimale autorisée : pseudo 
 
 ## Points à valider
 
-- Champs complets visibles pour les membres autorisés ; libellés et actions dans la maquette de l’autre profil.
+- Libellés et actions de relation sur la fiche d’un autre membre.
 - Indexation et présentation des liens de profil ; options d’interaction hors connexion.
 
 

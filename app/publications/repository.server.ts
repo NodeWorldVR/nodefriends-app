@@ -1,3 +1,4 @@
+import { parseMembershipDate } from "../profiles/own-profile";
 import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { canReadGroupPublication, type GroupRole, type GroupVisibility } from "../groups/groups";
 import type { Prisma } from "../generated/prisma/client.js";
@@ -7,7 +8,7 @@ import { canReadPersonalPublication, publicationId, type PublicationAudience, ty
 export type PublicationViewer = { userId: string; idToken: string };
 export const genericAuthor = "Membre NodeFriends";
 
-type PublicIdentity = { access: ViewerAccess; label: string; username?: string };
+type PublicIdentity = { access: ViewerAccess; label: string; username?: string; memberSince?: string };
 export async function nodeWorldVerifiedPublicationIdentity(
   api: URL, viewer: PublicationViewer, authorId: string, fetcher: typeof fetch = fetch,
 ): Promise<PublicIdentity> {
@@ -28,7 +29,10 @@ export async function nodeWorldVerifiedPublicationIdentity(
     if (self) return { access: "author", label, ...(username ? { username } : {}) };
     switch (relation) {
       case "blocked": return { access: "blocked", label: genericAuthor };
-      case "friends": return { access: "friend", label, ...(username ? { username } : {}) };
+      case "friends": {
+        const memberSince = parseMembershipDate({ user }, authorId);
+        return { access: "friend", label, ...(username ? { username } : {}), ...(memberSince ? { memberSince } : {}) };
+      }
       case "none":
       case "requestSent":
       case "requestReceived":

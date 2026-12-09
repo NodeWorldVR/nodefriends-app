@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { publicAvatarUrl, publicProfileId, publicProfileView } from "../app/profiles/public-profile";
+import { mayReadProfileDetails, publicAvatarUrl, publicProfileId, publicProfileView } from "../app/profiles/public-profile";
 
 describe("T-18.01 · Projection publique minimale", () => {
   it("n’expose que le nom d’affichage, le pseudo et l’avatar", () => {
@@ -13,6 +13,12 @@ describe("T-18.01 · Projection publique minimale", () => {
     for (const raw of ["http://image.example/a.png", "https://image.example/a.png?token=privé",
       "https://image.example/a.png#cle", "https://user@image.example/a.png", "javascript:void(0)"]) {
       expect(publicAvatarUrl(raw)).toBeNull();
+    }
+  });
+  it("ne considère qu’un ami confirmé comme lecteur du profil détaillé tiers", () => {
+    expect(mayReadProfileDetails("friend")).toBe(true);
+    for (const right of ["author", "guest", "other", "blocked", "unverified"] as const) {
+      expect(mayReadProfileDetails(right)).toBe(false);
     }
   });
   it("reconnaît seulement la route UUID canonique", () => {

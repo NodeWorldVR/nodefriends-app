@@ -1,3 +1,4 @@
+import type { ViewerAccess } from "../publications/audience";
 import { publicationId } from "../publications/audience";
 
 export const publicProfilePattern = /^\/profils\/([a-f0-9-]+)$/i;
@@ -20,3 +21,6 @@ export function publicAvatarUrl(raw: string | null | undefined) {
 export function publicProfileView(identity: { username: string; avatarUrl: string | null }, displayName: string | null | undefined) {
   return { displayName: displayName?.trim() || identity.username, username: identity.username, avatar: publicAvatarUrl(identity.avatarUrl) };
 }
+
+export const mayReadProfileDetails = (access: ViewerAccess) => access === "friend";
+export const friendProfileCoverHref = (userId: string) => publicProfileHref(userId) + "/couverture";

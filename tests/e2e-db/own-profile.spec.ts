@@ -279,6 +279,57 @@ test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browse
       await expect(alice).toHaveURL(base + "/profil");
       await expect(alice.getByRole("link", { name: "Modifier le profil" })).toBeVisible();
 
+      await test.step("T-18.02 · détails et couverture réservés aux amis", async () => {
+        await alice.getByRole("link", { name: "Modifier le profil" }).click();
+        await alice.getByRole("radio", { name: "Choisir dans ma bibliothèque" }).check();
+        await alice.getByLabel("Photo de la bibliothèque").selectOption({ label: "couverture-originale.jpg" });
+        await alice.getByRole("button", { name: "Enregistrer le profil" }).click();
+        await expect(alice).toHaveURL(base + "/profil");
+        const coverUrl = profile + "/couverture";
+        expect((await guest.request.get(coverUrl)).status()).toBe(404);
+        expect((await bob.request.get(coverUrl)).status()).toBe(404);
+        const hiddenGroup = await db.nodeFriendsGroup.create({ data: {
+          name: "Groupe privé hors droits", visibility: "PRIVATE", members: { create: { userId: owner, role: "OWNER" } },
+        } });
+        await db.nodeFriendsPublication.create({ data: {
+          authorId: owner, groupId: hiddenGroup.id, body: "Contenu du groupe hors droits",
+        } });
+
+        const friendsAction = (page: typeof alice, form: Record<string, string>) =>
+          page.request.post(base + "/amis", { headers: { Origin: base }, form });
+        expect((await friendsAction(alice, { intent: "send", username: "bob" })).ok()).toBe(true);
+        await bob.goto(profile);
+        await expect(bob.getByText("Nouvelle bio locale")).toHaveCount(0);
+        expect((await bob.request.get(coverUrl)).status()).toBe(404);
+        expect((await friendsAction(bob, { intent: "send", username: "alice" })).ok()).toBe(true);
+        await bob.reload();
+        await expect(bob.getByRole("region", { name: "À propos" })).toContainText("Nouvelle bio locale");
+        await expect(bob.getByRole("region", { name: "À propos" })).toContainText("Lyon");
+        await expect(bob.getByText("Membre depuis janvier 2024")).toBeVisible();
+        await expect(bob.getByText("Texte non public du mini-profil")).toBeVisible();
+        await expect(bob.getByText("Texte réservé au groupe privé")).toBeVisible();
+        await expect(bob.getByText("Contenu du groupe hors droits")).toHaveCount(0);
+        await expect(bob.getByRole("link", { name: "Modifier le profil" })).toHaveCount(0);
+        const cover = await bob.request.get(coverUrl);
+        expect(cover.status()).toBe(200);
+        expect(cover.headers()["cache-control"]).toContain("no-store");
+        expect((await sharp(await cover.body()).metadata()).exif).toBeUndefined();
+        const tabs = bob.getByRole("navigation", { name: "Rubriques du profil" });
+        await tabs.getByRole("link", { name: "Médias", exact: true }).click();
+        await expect(bob.locator(".own-posts audio")).toHaveCount(1);
+
+        expect((await friendsAction(bob, { intent: "remove", id: owner })).ok()).toBe(true);
+        await bob.reload();
+        await expect(tabs.getByRole("link", { name: "À propos", exact: true })).toHaveCount(0);
+        await expect(bob.locator(".own-posts audio")).toHaveCount(1); // Toujours membre du groupe concerné.
+        await tabs.getByRole("link", { name: "Publications", exact: true }).click();
+        await expect(bob.getByText("Nouvelle bio locale")).toHaveCount(0);
+        await expect(bob.getByText("Texte non public du mini-profil")).toHaveCount(0);
+        await expect(bob.getByText("Contenu public du mini-profil")).toBeVisible();
+        expect((await bob.request.get(coverUrl)).status()).toBe(404);
+        expect((await guest.request.get(coverUrl)).status()).toBe(404);
+      });
+
       // Blocage du compte de lecture dans le faux NodeWorld.
       const blocked = await bob.request.post(base + "/confidentialite/bloquer?membre=" + owner, {
         headers: { Origin: base }, form: { intent: "block" }, maxRedirects: 0,

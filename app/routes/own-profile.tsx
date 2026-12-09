@@ -1,11 +1,12 @@
 import { editProfilePath } from "../profiles/edit";
 import { useState } from "react";
-import { CalendarDays, MapPin, Mountain, Pencil, Settings, UserRound } from "lucide-react";
+import { Pencil, Settings, UserRound } from "lucide-react";
 import { data, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { ownProfilePath, profileCoverPath } from "../profiles/own-profile";
 import { readOwnProfile } from "../profiles/own-profile.server";
 import { readOwnProfilePosts } from "../profiles/posts.server";
+import { ProfileAbout } from "../profiles/about";
 import { ProfilePosts } from "../profiles/posts";
 import { profileSections, profileSectionHref, resolveProfileSection } from "../profiles/tabs";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
@@ -13,7 +14,6 @@ import type { Route } from "./+types/own-profile";
 import "../profiles/profile.css";
 
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
-const month = new Intl.DateTimeFormat("fr-FR", { year: "numeric", month: "long", timeZone: "UTC" });
 export function headers() { return privateHeaders; }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -68,16 +68,4 @@ export default function OwnProfile({ loaderData }: Route.ComponentProps) {
       </div>
     </main>
   </MemberNavigation>;
-}
-
-function ProfileAbout({ profile: p }: { profile: Route.ComponentProps["loaderData"] }) {
-  return <section className="own-about" aria-labelledby="own-about-heading">
-        <h2 id="own-about-heading">À propos</h2>
-        {p.bio && <p className="own-bio">{p.bio}</p>}
-        {p.city && <p><MapPin size={18} aria-hidden="true" /><span>{p.city}</span></p>}
-        {!!p.interests.length && <p><Mountain size={18} aria-hidden="true" /><span>{p.interests.join(", ")}</span></p>}
-        {p.memberSince && <p><CalendarDays size={18} aria-hidden="true" />
-          <span>Membre depuis <time dateTime={p.memberSince}>{month.format(new Date(p.memberSince))}</time></span></p>}
-        {!p.bio && !p.city && !p.interests.length && !p.memberSince && <p>Aucune information à afficher.</p>}
-      </section>;
 }

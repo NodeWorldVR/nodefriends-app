@@ -44,6 +44,10 @@ Si tu importes un fichier, l’original rejoint ta bibliothèque privée. La cou
 
 Depuis une publication publique, le lien de l’auteur permet d’ouvrir son mini-profil s’il est disponible. La page affiche le nom d’affichage, le pseudo, l’avatar et les publications personnelles déjà publiques. La bio, la ville, les centres d’intérêt, la couverture et l’ancienneté n’y figurent pas. Une fermeture de profil rend cette page inaccessible.
 
+### Voir le profil détaillé d’un ami
+
+Quand l’amitié est confirmée, tu peux aussi voir sa couverture et sa rubrique **À propos**. Une demande en attente ne donne pas cet accès. Le retrait d’amitié masque ces détails et les posts réservés aux amis, sans retirer le droit de voir une publication rendue publique ou accessible dans un groupe.
+
 ## Confidentialité
 
 ### Bloquer ou débloquer un compte

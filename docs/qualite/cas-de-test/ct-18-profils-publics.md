@@ -59,3 +59,5 @@
 - **Résultat réel :** non exécuté.
 
 **Recette locale T-18.01 :** `tests/e2e-db/own-profile.spec.ts` vérifie le lien depuis un post public, la projection nom/pseudo/avatar seule, l’absence d’actions du titulaire chez un tiers, le blocage entre membres connectés et le refus hors connexion après fermeture. Vérification avec un NodeWorld simulé.
+
+**Recette locale T-18.02 :** `tests/e2e-db/own-profile.spec.ts` exerce visite sans compte, membre non ami, demande en attente, ami confirmé puis retrait d’amitié. Elle vérifie la lecture directe de la copie de couverture, les droits du lecteur dans deux groupes différents et la disparition des détails après retrait. Le droit de lire un post de groupe accessible n’est pas perdu avec l’amitié.

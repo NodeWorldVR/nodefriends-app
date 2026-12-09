@@ -1,7 +1,7 @@
 # F-18 — Profils publics et profils d’autres membres
 
 - **Lot indicatif :** Mini-profil public validé ; profil complet à cadrer
-- **État :** Mini-profil vérifié localement ; vue détaillée et actions de relation séparées.
+- **État :** Mini-profil et vue détaillée réservée aux amis vérifiés localement ; actions de relation séparées.
 - **Source de vérité :** [SPEC-18 · Profils publics et profils d’autres membres](../specs/spec-18-profils-publics.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -29,6 +29,10 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Mini-profil
 
 Sans session, le mini-profil dispose d’une copie minimale autorisée : pseudo et URL publique d’avatar NodeWorld, et nom d’affichage local. Aucun jeton, e-mail, bio, ville, centre d’intérêt, couverture ou ancienneté n’est transmis. Les publications personnelles explicitement publiques peuvent être lues ; les posts de groupe ne deviennent pas publics. La fermeture NodeFriends rend le mini-profil inaccessible. Pour un lecteur connecté, le blocage est revérifié auprès de NodeWorld.
+
+## Vue détaillée et publications
+
+La couverture, la bio, la ville, les centres d’intérêt et « Membre depuis » ne sont affichés qu’au titulaire et à ses amis confirmés. Un membre connecté non ami conserve le mini-profil et les onglets Publications et Médias, filtrés selon les droits de lecture de chaque post. Les publications Amis exigent l’amitié ; les posts de groupe suivent les droits propres du lecteur dans le groupe. Hors connexion, la fiche reste limitée au mini-profil et aux posts personnels Publics.
 
 ## Tâches
 
