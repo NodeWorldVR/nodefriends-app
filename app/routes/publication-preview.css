@@ -38,3 +38,9 @@
   .post-picture { aspect-ratio: 1.28; object-position: center 62%; border-radius: 12px; margin-top: 14px; }
   .post-body { margin: 12px 0 16px; }
 }
+.published-carousel { min-width: 0; }
+.public-post-with-image .published-carousel { grid-area: photo; }
+.published-carousel .post-picture { aspect-ratio: auto; max-height: 65vh; object-fit: contain; }
+.published-carousel-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 8px; }
+.published-carousel-controls button { color: inherit; }
+.published-carousel-controls button:disabled { opacity: .55; cursor: not-allowed; }

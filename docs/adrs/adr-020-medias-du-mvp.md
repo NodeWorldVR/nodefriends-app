@@ -22,6 +22,8 @@ Limites inclusives, toutes applicables au média concerné :
 
 Le 2026-12-09, Nicolas a confirmé que **photos, musique et vidéos classiques peuvent être combinées** dans une publication. Un Short reste distinct. Les médias ajoutés rejoignent une bibliothèque personnelle dont seul le propriétaire connecté peut consulter la liste et les fichiers. L’accès à un média par une publication ne donne jamais accès à la bibliothèque privée.
 
+Pour une photo, conserver l’original intact, réservé au propriétaire. Réencoder une copie affichable correctement orientée, sans EXIF/GPS, et servir uniquement cette copie dans la publication. Le classement chronologique ou en dossiers de la bibliothèque avec l’IA locale est une piste pour plus tard ; aucune analyse distante ni activation au MVP.
+
 ## Diagramme
 
 ```mermaid

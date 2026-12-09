@@ -5,6 +5,7 @@ export default [
   route("bibliotheque-medias", "routes/media-library.tsx"),
   route("bibliotheque-medias/:id", "routes/media-library-file.ts"),
   route("publications/creer", "routes/publication-create.tsx"),
+  route("publications/:id/media/:position", "routes/publication-photo-file.ts"),
   route("publications/:id", "routes/publication-preview.tsx"),
   route("auth/start", "routes/auth-start.ts"),
   route("auth/logout", "routes/auth-logout.ts"),

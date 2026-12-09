@@ -100,7 +100,7 @@ globalThis.fetch = async (input, init) => {
 
 const blobs = new Map();
 const s3 = createHttp(async (request, response) => {
-  if (!request.url?.startsWith("/nf-fixture/nodefriends/media/") || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
+  if (!(request.url?.startsWith("/nf-fixture/nodefriends/media/") || request.url?.startsWith("/nf-fixture/nodefriends/published/photo-v1/")) || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
     response.writeHead(403).end();
     return;
   }

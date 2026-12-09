@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { MemberNavigation } from "../member/navigation";
+import { PhotoUnavailable } from "../media/published-photo.server";
 import { listLibraryMedia } from "../media/library.server";
 import { audienceLabels, defaultPublicationAudience, publicationId } from "../publications/audience";
 import { maxDraftPhotos, parseDraftInput, reorderMedia } from "../publications/draft";
-import { DraftMediaUnavailable, DraftMissing, getDraft, publishText, saveDraft } from "../publications/draft.server";
+import { DraftMediaUnavailable, DraftMissing, getDraft, publishPersonal, saveDraft } from "../publications/draft.server";
 import { nodeWorldPublicationIdentity } from "../publications/repository.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/publication-create";
@@ -51,12 +52,11 @@ export async function action({ request }: Route.ActionArgs) {
       const id = await saveDraft(session.userId, input);
       return redirect(createPath + "?brouillon=" + id, { status: 303, headers: privateHeaders });
     }
-    if (input.mediaIds.length) return error("La publication des photos n’est pas encore disponible. Enregistre le brouillon pour conserver ta sélection.", 409);
-    const post = await publishText(session.userId, input);
+    const post = await publishPersonal(session.userId, input);
     return redirect("/publications/" + post, { status: 303, headers: privateHeaders });
   } catch (issue) {
     if (issue instanceof DraftMissing) return error("Brouillon introuvable.", 404);
-    if (issue instanceof DraftMediaUnavailable) return error("Un média sélectionné n’est pas disponible dans ta bibliothèque.", 400);
+    if (issue instanceof DraftMediaUnavailable || issue instanceof PhotoUnavailable) return error("Un média sélectionné n’est pas disponible dans ta bibliothèque.", 400);
     return error("L’enregistrement n’a pas pu être confirmé.", 503);
   }
 }
@@ -112,13 +112,12 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
                   <button type="button" className="button button-outline" onClick={() => { setIds(ids.filter(item => item !== id)); setNotice("Photo retirée."); }} aria-label={"Retirer " + (names.get(id) ?? "la photo")}>Retirer</button>
                 </li>
               ))}</ol>
-              <p>Les photos peuvent être conservées dans le brouillon, mais pas encore publiées.</p>
             </>}
             <p role="status">{notice}</p>
           </fieldset>
           {actionData?.error && <p role="alert">{actionData.error}</p>}
           <div className="compose-actions">
-            <button type="submit" name="intent" value="publish" className="button button-primary" disabled={busy || ids.length > 0}>Publier</button>
+            <button type="submit" name="intent" value="publish" className="button button-primary" disabled={busy}>Publier</button>
             <button type="submit" name="intent" value="save" className="button button-outline" disabled={busy}>Enregistrer le brouillon</button>
           </div>
         </Form>

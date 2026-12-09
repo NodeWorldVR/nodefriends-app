@@ -228,29 +228,31 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
 
     await test.step("T-04.02/T-04.03 · photos ordonnées dans un brouillon privé", async () => {
       const library = base + "/bibliotheque-medias";
-      const photo = await sharp({ create: { width: 9, height: 7, channels: 3, background: "green" } }).png().toBuffer();
+      const photo = await sharp({ create: { width: 9, height: 7, channels: 3, background: "green" } }).jpeg()
+        .withMetadata({ orientation: 6 }).withExifMerge({ IFD3: { GPSLatitudeRef: "N", GPSLatitude: "1/1 2/1 3/1", GPSLongitudeRef: "E", GPSLongitude: "4/1 5/1 6/1" } }).toBuffer();
+      expect(await sharp(photo).metadata()).toMatchObject({ orientation: 6, width: 9, height: 7, exif: expect.any(Buffer) });
       await alice.goto(library);
       const upload = async (target: typeof alice, file: string) => {
-        await target.getByLabel("Ajouter une photo").setInputFiles({ name: file, mimeType: "image/png", buffer: photo });
+        await target.getByLabel("Ajouter une photo").setInputFiles({ name: file, mimeType: "image/jpeg", buffer: photo });
         await Promise.all([
           target.waitForResponse(response => response.request().method() === "POST"),
           target.getByRole("button", { name: "Ajouter à ma bibliothèque" }).click(),
         ]);
         await expect(target.getByRole("link", { name: file, exact: true })).toBeVisible();
       };
-      await upload(alice, "deuxieme-privee.png");
+      await upload(alice, "deuxieme-privee.jpg");
       await bob.goto(library);
-      await upload(bob, "photo-appartenant-a-bob.png");
+      await upload(bob, "photo-appartenant-a-bob.jpg");
       const composePath = base + "/publications/creer";
       await alice.goto(composePath);
       await expect(alice.getByRole("button", { name: /photo-appartenant-a-bob/ })).toHaveCount(0);
       await alice.getByRole("button", { name: "Ajouter photo-privee.png", exact: true }).click();
-      await alice.getByRole("button", { name: "Ajouter deuxieme-privee.png", exact: true }).click();
-      await alice.getByRole("button", { name: "Monter deuxieme-privee.png", exact: true }).press("Enter");
+      await alice.getByRole("button", { name: "Ajouter deuxieme-privee.jpg", exact: true }).click();
+      await alice.getByRole("button", { name: "Monter deuxieme-privee.jpg", exact: true }).press("Enter");
       const ordered = alice.getByRole("list", { name: "Photos sélectionnées" });
-      await expect(ordered.getByRole("listitem").first()).toContainText("deuxieme-privee.png");
+      await expect(ordered.getByRole("listitem").first()).toContainText("deuxieme-privee.jpg");
       await expect(ordered.getByRole("listitem").nth(1)).toContainText("photo-privee.png");
-      await expect(alice.getByRole("button", { name: "Publier", exact: true })).toBeDisabled();
+      await expect(alice.getByRole("button", { name: "Publier", exact: true })).toBeEnabled();
       await alice.getByLabel("Audience").selectOption("PUBLIC");
       await alice.getByLabel("Texte de la publication").fill("Brouillon confidentiel.");
       await Promise.all([
@@ -262,7 +264,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       await alice.reload();
       await expect(alice.getByLabel("Texte de la publication")).toHaveValue("Brouillon confidentiel.");
       await expect(alice.getByLabel("Audience")).toHaveValue("PUBLIC");
-      await expect(ordered.getByRole("listitem").first()).toContainText("deuxieme-privee.png");
+      await expect(ordered.getByRole("listitem").first()).toContainText("deuxieme-privee.jpg");
       expect((await bob.goto(resume))?.status()).toBe(404);
       await expect(bob.getByText("Brouillon confidentiel.")).toHaveCount(0);
       const guestDenied = await guest.request.get(resume, { maxRedirects: 0 });
@@ -277,8 +279,6 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       expect(forged.status()).toBe(400);
       expect(await db.nodeFriendsPublicationDraft.count()).toBe(1);
 
-      await alice.getByRole("button", { name: "Retirer deuxieme-privee.png", exact: true }).click();
-      await alice.getByRole("button", { name: "Retirer photo-privee.png", exact: true }).click();
       await alice.getByLabel("Audience").selectOption("FRIENDS");
       await Promise.all([
         alice.waitForURL(/\/publications\/[a-f0-9-]+$/),
@@ -286,6 +286,42 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       ]);
       await expect(alice.getByRole("article")).toContainText("Brouillon confidentiel.");
       expect(await db.nodeFriendsPublicationDraft.count()).toBe(0);
+      const privatePost = alice.url();
+      const privateMedia = privatePost + "/media/1";
+      const chosen = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: people.alice.id, fileName: "deuxieme-privee.jpg" } });
+      const photos = await db.nodeFriendsPublishedPhoto.findMany({
+        where: { publicationId: privatePost.split("/").at(-1) }, orderBy: { position: "asc" },
+      });
+      expect(photos.map(photo => photo.position)).toEqual([1, 2]);
+      expect(photos[0].mediaId).toBe(chosen.id);
+      expect(photos[0].objectKey).not.toBe(chosen.objectKey);
+      expect((await guest.request.get(privateMedia)).status()).toBe(404);
+      expect((await bob.request.get(privateMedia)).status()).toBe(404);
+      await expect(alice.getByRole("img", { name: "Photo 1 de la publication" })).toBeVisible();
+      await alice.getByRole("button", { name: "Photo suivante" }).press("Enter");
+      await expect(alice.getByRole("img", { name: "Photo 2 de la publication" })).toHaveAttribute("src", new URL(privatePost).pathname + "/media/2");
+
+      await alice.goto(composePath);
+      await alice.getByRole("button", { name: "Ajouter deuxieme-privee.jpg", exact: true }).click();
+      await alice.getByLabel("Audience").selectOption("PUBLIC");
+      await Promise.all([
+        alice.waitForURL(/\/publications\/[a-f0-9-]+$/),
+        alice.getByRole("button", { name: "Publier", exact: true }).click(),
+      ]);
+      const fileUrl = alice.url() + "/media/1";
+      const anonymous = await guest.request.get(fileUrl);
+      expect(anonymous.status()).toBe(200);
+      expect(anonymous.headers()["cache-control"]).toContain("no-store");
+      expect(anonymous.headers()["location"]).toBeUndefined();
+      const published = await sharp(await anonymous.body()).metadata();
+      expect(published).toMatchObject({ width: 7, height: 9 });
+      expect(published.orientation).toBeUndefined();
+      expect(published.exif).toBeUndefined();
+      const original = await alice.request.get(base + "/bibliotheque-medias/" + chosen.id);
+      expect(await original.body()).toEqual(photo);
+      expect((await waiting.request.get(fileUrl)).status()).toBe(404);
+      expect((await bob.request.get(base + "/bibliotheque-medias/" + chosen.id)).status()).toBe(404);
+      expect((await guest.request.get(alice.url() + "/media/2")).status()).toBe(404);
     });
 
     await test.step("T-20/T-04 · texte persistant et audiences sur les vrais liens", async () => {

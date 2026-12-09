@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-05 · Détail d’une publication](../fonctionnalites/f-05-detail-publication.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Carrousel photo du détail vérifié localement.
 - **Références :** [SPEC-05 · Détail d’une publication](../specs/spec-05-detail-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -27,6 +27,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-05.1** — Sur PC et mobile, la même publication conserve son auteur, sa légende, son audience et l’ordre des trois médias.
 - [ ] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
+
+**Recette locale.** Le détail montre la première photo dans l’ordre enregistré, le compteur et les commandes précédente/suivante. Aucun bloc média n’apparaît sur un post texte seul. Le lien du média revérifie ses droits séparément.
 
 ## Livrable attendu
 
