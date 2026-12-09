@@ -313,3 +313,10 @@ model NodeFriendsGroupInviteLink {
   @@index([groupId])
   @@map("nodefriends_group_invite_links")
 }
+
+model NodeFriendsModerator {
+  userId    String   @id @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("nodefriends_moderators")
+}

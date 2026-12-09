@@ -19,6 +19,8 @@ Dans un groupe, le post reprend la visibilité du groupe et n’a pas de sélect
 
 La modération est humaine. Les responsables retirent du contenu de leur propre groupe ; l’équipe NodeFriends traite le hors-groupe et les situations graves. Elle seule peut suspendre l’accès à NodeFriends. Un recours simple est disponible au MVP, sans révéler l’identité du signalant.
 
+Les admins NodeWorld VR font partie de l’équipe de modération NodeFriends. Seuls ces admins accèdent à l’écran privé pour ajouter ou retirer un modérateur local identifié par son UUID NodeWorld. Le serveur lit le statut admin de `GET /auth/session` côté NodeWorld ; le registre de droits locaux reste dans PostgreSQL NodeFriends. Aucun droit n’est ajouté dans NodeWorld VR et aucune invitation bêta n’est créée par cet écran.
+
 ## Diagramme
 
 ```mermaid
@@ -30,6 +32,10 @@ flowchart LR
   R{"Signalement"} -->|Groupe| H["Responsable du groupe"]
   R -->|Hors groupe ou grave| T["Équipe NodeFriends"]
   T --> A["Réexamen sur recours"]
+  W["Admin NodeWorld VR confirmé par l’API"] --> T
+  W --> E["Écran privé de gestion des modérateurs"]
+  E --> B["Registre local NodeFriends"]
+  B --> T
 ```
 
 ## Alternatives étudiées
@@ -42,9 +48,10 @@ Vérifier la différence entre découverte, lecture et publication, puis le dép
 
 ## Points ouverts
 
-Rôles détaillés, procédure de recours et délais, équipe de garde et critères d’escalade.
+Droits de traitement détaillés, procédure de recours et délais, équipe de garde et critères d’escalade.
 
 ## Références
 
 - [SPEC-26 · Adhésion et rôles](../specs/spec-26-groupes-adhesion-et-roles.md)
 - [SPEC-30 · Modération](../specs/spec-30-moderation-et-recours.md)
+- [SPEC-38 · Habilitations et exploitation](../specs/spec-38-roles-et-exploitation.md)

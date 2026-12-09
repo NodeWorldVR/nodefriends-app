@@ -56,6 +56,10 @@ La bibliothèque contient les photos JPEG/PNG/WebP, la musique et les fichiers v
 
 Appliquer les migrations dans la base dédiée NodeFriends et utiliser un bucket **privé** séparé. Renseigner `NODEFRIENDS_MEDIA_S3_ENDPOINT`, `NODEFRIENDS_MEDIA_S3_BUCKET`, `NODEFRIENDS_MEDIA_S3_REGION` ainsi que `NODEFRIENDS_MEDIA_S3_ACCESS_KEY_ID` et `NODEFRIENDS_MEDIA_S3_SECRET_ACCESS_KEY` côté serveur. Les identifiants ne sont pas versionnés et aucun bucket NodeWorld ne sert de repli. La recette locale utilise un faux service S3 sur boucle locale ; elle ne vaut pas validation d’un fournisseur réel.
 
+### Modérateurs NodeFriends (T-38.01)
+
+Les admins NodeWorld ont accès à **Paramètres → Compte → Gérer les modérateurs**. Ils peuvent ajouter ou retirer un droit local par UUID de compte NodeWorld. Cette liste ne modifie ni les droits NodeWorld ni les invitations bêta. NodeFriends interroge `GET /auth/session` côté serveur avant d’afficher la liste ou de la modifier. Le statut reflète les droits portés par le jeton Cognito courant : la recette locale ne mesure pas le délai de propagation d’un changement réel dans Cognito. Les signalements et les mesures de modération ne sont pas inclus dans cet écran.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -83,7 +87,8 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
-  recetteLocale[Raccordé · Recette réelle en attente · 4]
+  recetteLocale[Raccordé · Recette réelle en attente · 5]
+    t38_01[T-38.01 · Habilitations et écran privé raccordés ; mesures à venir]
     t19_02[T-19.02 · Raccorder les demandes sortantes, reçues et la fin d’amitié]
     t09_01[T-09.01 · Afficher et filtrer les conversations et leurs aperçus]
     t09_02[T-09.02 · Ouvrir le bon historique dans la conversation sélectionnée]
@@ -188,7 +193,7 @@ kanban
     t33_01[T-33.01 · Définir le contenu des données restituées et leurs destinataires]
     t33_02[T-33.02 · Raccorder demande, disponibilité, téléchargement et échec]
     t33_03[T-33.03 · Recetter séparation des comptes et devenir des demandes après fermeture]
-  regles[À faire · Règles transversales · 26]
+  regles[À faire · Règles transversales · 25]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
     t34_02[T-34.02 · Définir envoi et retrait d’un commentaire et sort de ses réponses]
     t34_03[T-34.03 · Recetter le refus, la perte d’accès et les réessais d’interaction]
@@ -200,7 +205,6 @@ kanban
     t37_01[T-37.01 · Définir la destination après le premier accès]
     t37_02[T-37.02 · Concevoir un démarrage utile sans amis ni publications]
     t37_03[T-37.03 · Vérifier le refus des permissions facultatives sans blocage]
-    t38_01[T-38.01 · Distinguer rôles des groupes et habilitations de plateforme]
     t38_02[T-38.02 · Définir le suivi des actions de modération sensibles]
     t38_03[T-38.03 · Recetter révocation et périmètre d’un responsable]
     t39_01[T-39.01 · Définir l’ouverture directe selon session et audience]

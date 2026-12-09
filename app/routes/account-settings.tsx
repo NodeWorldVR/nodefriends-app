@@ -1,5 +1,7 @@
 import { data, Form, Link, redirect } from "react-router";
 import { readShortsAutoplay, saveShortsAutoplay } from "../feed/shorts-preferences.server";
+import { nodeWorldAdmin } from "../moderation/roles.server";
+import { moderatorManagementPath } from "../moderation/paths";
 import { MemberNavigation } from "../member/navigation";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/account-settings";
@@ -12,8 +14,11 @@ export function headers() { return noStore; }
 export async function loader({ request }: Route.LoaderArgs) {
   const auth = configuredAuth() && getAuthRuntime();
   const viewer = auth && await auth.readNodeWorldIdentity(request);
-  if (!viewer) return redirect(signIn, { headers: noStore });
-  return data({ autoplay: await readShortsAutoplay(viewer.userId) }, { headers: noStore });
+  if (!auth || !viewer) return redirect(signIn, { headers: noStore });
+  const [autoplay, canManageModerators] = await Promise.all([
+    readShortsAutoplay(viewer.userId), nodeWorldAdmin(auth.nodeWorldApi, viewer.idToken),
+  ]);
+  return data({ autoplay, canManageModerators }, { headers: noStore });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -36,6 +41,7 @@ export default function AccountSettings({ loaderData, actionData }: Route.Compon
       <main className="member-feed">
         <h1>Paramètres</h1>
         <nav aria-label="Paramètres"><Link to="/parametres/compte" aria-current="page">Compte</Link></nav>
+        {loaderData.canManageModerators && <p><Link to={moderatorManagementPath}>Gérer les modérateurs</Link></p>}
         <section aria-labelledby="shorts-settings">
           <h2 id="shorts-settings">Lecture des Shorts</h2>
           <Form method="post">

@@ -17,6 +17,7 @@ export default [
   route("enregistres", "routes/saved-publications.tsx"),
   route("fil", "routes/feed.tsx"),
   route("parametres/compte", "routes/account-settings.tsx"),
+  route("parametres/moderateurs", "routes/moderators.tsx"),
   route("groupes/invitation", "routes/group-invite-accept.tsx"),
   route("groupes/invitations", "routes/group-invitations.tsx"),
   route("groupes/:id/invitations", "routes/group-invite-manage.tsx"),

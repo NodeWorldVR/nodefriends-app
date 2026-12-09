@@ -14,11 +14,16 @@ const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user,
 const requests = new Map();
 const friends = new Set();
 let waitlisted = true;
+let adminEnabled = process.env.NODEFRIENDS_MODERATION_FIXTURE === "1";
 let acceptedWaitlistSends = 0;
 process.on("message", command => {
   if (command === "admit") {
     waitlisted = false;
     process.send("admitted");
+  }
+  if (command === "remove-admin") {
+    adminEnabled = false;
+    process.send("admin-removed");
   }
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
@@ -40,6 +45,7 @@ globalThis.fetch = async (input, init) => {
   const auth = new Headers(init.headers).get("Authorization") ?? "";
   const me = auth.replace(/^Bearer friend-fixture-/, "");
   if (!Object.hasOwn(people, me)) return json({}, { status: 401 });
+  if (url.pathname === "/auth/session") return json({ isAdmin: adminEnabled && me === "alice" });
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
   if (dmFixture && (path === "/chat" || path.startsWith("/chat/"))) return dmFixture.api(me, url, init);

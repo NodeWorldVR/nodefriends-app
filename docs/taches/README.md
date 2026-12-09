@@ -6,6 +6,8 @@
 
 **Premier ticket réalisé :** [T-16.01](t-16-01-reprendre-les-reperes-visuels-dinscription-et-de-connexion-nodeworld.md), accueil SSR et liens du compte commun. Le SSO réel reste à vérifier indépendamment. T-01.03 est vérifié en local et T-19.02 est raccordé à l’API d’amitiés, avec recette PostgreSQL et API simulée ; la recette réelle reste ouverte.
 
+[T-38.01](t-38-01-distinguer-roles-des-groupes-et-habilitations-de-plateforme.md) : registre local et écran privé des admins NodeWorld raccordés et testés avec API simulée. La recette des sanctions et des recours reste ouverte.
+
 ## Par où commencer
 
 - **Avant intégration** : recetter en staging le SSO et la réutilisation de la messagerie Messenger (conversations et blocage). Préparer la recette des limites média. Ne pas inclure le réglage IA dans le lancement chronologique.
