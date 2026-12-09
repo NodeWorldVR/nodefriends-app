@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-03 · Fil d’actualité](../fonctionnalites/f-03-fil-actualite.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Bêta puis MVP proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Aller-retour Galerie ↔ détail vérifié en local ; lecteur Shorts à faire
 - **Références :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -12,7 +12,7 @@ Relier la Galerie au détail et Shorts à son lecteur.
 
 ## Périmètre et travail
 
-- **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une tuile peut représenter une photo, une vidéo ou une musique ; son ouverture mène au détail de la publication.
+- **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une seule tuile par publication, avec son premier média dans l’ordre choisi par l’auteur (photo, vidéo classique ou piste audio). Ouvrir la tuile mène au détail de la publication. Les posts texte seuls n’ont pas de tuile ; les Shorts restent dans leur onglet.
 - **EF-03.4** — Shorts : lecteur immersif plein écran avec une vidéo verticale à la fois et parcours vertical entre les vidéos.
 
 ## Dépendances et décisions

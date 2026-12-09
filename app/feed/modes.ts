@@ -12,3 +12,17 @@ export function resolveFeedMode(value: string | null): FeedMode {
 export function personalFeedAuthors(userId: string, confirmedFriends: readonly { id: string }[]) {
   return [...new Set([userId, ...confirmedFriends.map(friend => friend.id)])];
 }
+
+export function feedPageHref(mode: "classique" | "galerie", before: string) {
+  const params = new URLSearchParams(mode === "galerie" ? { mode } : {});
+  params.set("avant", before);
+  return "/fil?" + params;
+}
+
+export function galleryPublicationHref(id: string) {
+  return `/publications/${id}?depuis=galerie`;
+}
+
+export function galleryReturnHref(from: string | null) {
+  return from === "galerie" ? feedModes[1].href : null;
+}

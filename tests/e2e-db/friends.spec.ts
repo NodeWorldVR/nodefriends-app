@@ -438,6 +438,14 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       }
 
       await alice.goto(composePath);
+      await alice.getByRole("button", { name: "Ajouter plan-large.mp4", exact: true }).click();
+      await alice.getByLabel("Texte de la publication").fill("Vidéo classique pour la Galerie.");
+      await Promise.all([
+        alice.waitForURL(/\/publications\/[a-f0-9-]+$/),
+        alice.getByRole("button", { name: "Publier", exact: true }).click(),
+      ]);
+
+      await alice.goto(composePath);
       await alice.getByRole("button", { name: "Ajouter plan-vertical.mp4", exact: true }).click();
       await expect(alice.getByRole("button", { name: "Ajouter photo-privee.png", exact: true })).toBeDisabled();
       await Promise.all([
@@ -527,8 +535,34 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(modes.getByRole("link")).toHaveCount(3);
         await expect(modes.getByRole("link", { name: "Classique" })).toHaveAttribute("aria-current", "page");
         await modes.getByRole("link", { name: "Galerie" }).click();
-        await expect(bob.getByRole("region", { name: "Galerie" })).toBeVisible();
+        const desktopGallery = bob.getByRole("region", { name: "Galerie" });
+        await expect(desktopGallery).toBeVisible();
         await expect(posts).toHaveCount(0);
+        await expect(modes.getByRole("link", { name: "Galerie" })).toHaveAttribute("aria-current", "page");
+        const tiles = desktopGallery.getByRole("listitem");
+        await expect(tiles).toHaveCount(4);
+        await expect(tiles.nth(0).locator("video")).toHaveAttribute("src", /\/media\/1$/);
+        await expect(tiles.nth(0).locator("video")).not.toHaveAttribute("autoplay", "");
+        await expect(tiles.nth(1).getByRole("link")).toHaveAccessibleName(/Musique.*Publication mixte/);
+        await expect(tiles.nth(1).locator("img, audio, video")).toHaveCount(0);
+        await expect(tiles.nth(2).locator("img")).toHaveCount(1); // La photo publique créée pendant la recette de copie.
+        const firstPhoto = new URL(savedFriendsPhotoUrl);
+        await expect(tiles.nth(3).locator("img")).toHaveAttribute("src", firstPhoto.pathname);
+        await expect(tiles.nth(3).locator("img")).toHaveCount(1);
+        await expect(desktopGallery.locator("ul")).toHaveCSS("grid-template-columns", /^(\d+(?:\.\d+)?px ){3}\d+(?:\.\d+)?px$/);
+        await expect(bob.locator(".member-bottom")).toBeHidden();
+        await tiles.nth(3).getByRole("link").press("Enter");
+        const photoPostPath = firstPhoto.pathname.replace(/\/media\/1$/, "");
+        await expect(bob).toHaveURL(base + photoPostPath + "?depuis=galerie");
+        await expect(bob.getByRole("article")).toContainText("Brouillon confidentiel.");
+        await bob.getByRole("link", { name: "Retour à la Galerie" }).click();
+        await expect(tiles).toHaveCount(4);
+
+        await alice.goto(base + "/fil?mode=galerie");
+        const mobileGallery = alice.getByRole("region", { name: "Galerie" });
+        await expect(mobileGallery.getByRole("listitem")).toHaveCount(4);
+        await expect(mobileGallery.locator("ul")).toHaveCSS("grid-template-columns", /^(\d+(?:\.\d+)?px ){2}\d+(?:\.\d+)?px$/);
+        await expect(alice.locator(".member-bottom")).toBeVisible();
         await modes.getByRole("link", { name: "Shorts" }).click();
         await expect(bob.getByRole("heading", { name: "Shorts" })).toBeVisible();
         await expect(bob.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(0);
@@ -548,6 +582,9 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);
       await bob.goto(base + "/fil");
       await expect(bob.getByRole("article")).toHaveCount(0);
+      await bob.goto(base + "/fil?mode=galerie");
+      await expect(bob.getByRole("region", { name: "Galerie" }).getByRole("listitem")).toHaveCount(0);
+      await expect(bob.getByText("Aucune publication avec des médias pour le moment.")).toBeVisible();
       const oldPhotoLink = await bob.request.get(savedFriendsPhotoUrl);
       expect(oldPhotoLink.status()).toBe(404);
       expect((await oldPhotoLink.body()).byteLength).toBe(0);

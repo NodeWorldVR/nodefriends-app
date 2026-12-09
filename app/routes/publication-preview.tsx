@@ -1,5 +1,6 @@
 import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
 import { data } from "react-router";
+import { galleryReturnHref } from "../feed/modes";
 import { MemberNavigation } from "../member/navigation";
 import { PublishedMediaCarousel } from "../publications/carousel";
 import { publishedMediaUrl } from "../publications/media";
@@ -30,6 +31,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const createdAt = post.createdAt.toISOString();
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...post,
+        returnToGallery: session ? galleryReturnHref(new URL(request.url).searchParams.get("depuis")) : null,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(params.id, entry.position) })),
       } as const, { headers: noStore });
@@ -71,10 +73,11 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
   const items = loaderData.kind === "personal" ? loaderData.publishedMedia : [];
   const fixtureImage = available && loaderData.imageKey === "lisbonne";
   const hasImage = fixtureImage || items.length > 0;
+  const gallery = loaderData.kind === "personal" ? loaderData.returnToGallery : null;
   const article = (
     <main className="post-view">
-      <a className="back-link" href={loaderData.connected ? "/fil" : "/"}>
-        <ArrowLeft size={17} aria-hidden="true" /> {loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
+      <a className="back-link" href={gallery ?? (loaderData.connected ? "/fil" : "/")}>
+        <ArrowLeft size={17} aria-hidden="true" /> {gallery ? "Retour à la Galerie" : loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
       </a>
       <h1>Publication</h1>
       {available ? (

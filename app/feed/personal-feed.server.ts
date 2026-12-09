@@ -4,11 +4,11 @@ import { publicationId } from "../publications/audience";
 import { nodeWorldPublicationIdentity, type PublicationViewer } from "../publications/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { publishedMediaUrl } from "../publications/media";
-import { personalFeedAuthors } from "./modes";
+import { feedPageHref, personalFeedAuthors } from "./modes";
 
 const pageSize = 30;
 
-export async function readPersonalFeed(session: PublicationViewer, api: URL, before: string | null) {
+export async function readPersonalFeed(session: PublicationViewer, api: URL, before: string | null, mode: "classique" | "galerie") {
   const db = getNodeFriendsDb();
   if (!db) throw new Error("Base indisponible.");
   const [friendList, profile] = await Promise.all([
@@ -27,20 +27,20 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
   const posts = await db.nodeFriendsPublication.findMany({
     where: {
       authorId: { in: authors },
-      publishedMedia: { none: { kind: "SHORT" } },
+      publishedMedia: { none: { kind: "SHORT" }, ...(mode === "galerie" ? { some: {} } : {}) },
       ...(cursor ? { OR: [
         { createdAt: { lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, id: { lt: cursor.id } },
       ] } : {}),
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, authorId: true, audience: true, body: true, createdAt: true, publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
+    select: { id: true, authorId: true, audience: true, body: true, createdAt: true, publishedMedia: { orderBy: { position: "asc" }, ...(mode === "galerie" ? { take: 1 } : {}), select: { position: true, kind: true } } },
     take: pageSize + 1,
   });
   const now = Date.now();
   return {
     friendsAvailable: friendList !== null,
-    previousLink: posts.length > pageSize ? "/fil?avant=" + posts[pageSize - 1].id : null,
+    previousLink: posts.length > pageSize ? feedPageHref(mode, posts[pageSize - 1].id) : null,
     posts: posts.slice(0, pageSize).map(post => {
       const createdAt = post.createdAt.toISOString();
       return {

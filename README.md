@@ -52,7 +52,7 @@ La politique de renouvellement suit Cognito : pas de délai local supposé de 24
 
 ### Bibliothèque privée de médias (T-04.02)
 
-La bibliothèque contient les photos JPEG/PNG/WebP, la musique et les fichiers vidéo classiques ou Shorts importés par leur propriétaire. Pour l’audio et la vidéo, installer `ffprobe` dans le PATH du serveur. Aucun transcodage ; les profils et limites validés se trouvent dans [ADR-020](docs/adrs/adr-020-medias-du-mvp.md). Les tests Playwright avec PostgreSQL utilisent aussi `ffmpeg` pour leurs médias synthétiques et la vérification des pistes. Un lien de bibliothèque ne fonctionne pas pour un autre membre ni sans compte. Les médias publiés sont diffusés par NodeFriends, qui vérifie les droits à chaque lecture. Un post classique peut contenir 10 photos, une musique et une vidéo ; un Short reste seul et est lisible sur sa page de détail. Les originaux sont privés et intacts ; les copies audio/vidéo perdent les tags descriptifs sans réencodage (`ffmpeg` sur le serveur). La Galerie et le lecteur Shorts plein écran restent à implémenter.
+La bibliothèque contient les photos JPEG/PNG/WebP, la musique et les fichiers vidéo classiques ou Shorts importés par leur propriétaire. Pour l’audio et la vidéo, installer `ffprobe` dans le PATH du serveur. Aucun transcodage ; les profils et limites validés se trouvent dans [ADR-020](docs/adrs/adr-020-medias-du-mvp.md). Les tests Playwright avec PostgreSQL utilisent aussi `ffmpeg` pour leurs médias synthétiques et la vérification des pistes. Un lien de bibliothèque ne fonctionne pas pour un autre membre ni sans compte. Les médias publiés sont diffusés par NodeFriends, qui vérifie les droits à chaque lecture. Un post classique peut contenir 10 photos, une musique et une vidéo ; un Short reste seul et est lisible sur sa page de détail. Les originaux sont privés et intacts ; les copies audio/vidéo perdent les tags descriptifs sans réencodage (`ffmpeg` sur le serveur). La Galerie affiche une tuile par publication, avec son premier média ; le lecteur Shorts plein écran reste à implémenter.
 
 Appliquer les migrations dans la base dédiée NodeFriends et utiliser un bucket **privé** séparé. Renseigner `NODEFRIENDS_MEDIA_S3_ENDPOINT`, `NODEFRIENDS_MEDIA_S3_BUCKET`, `NODEFRIENDS_MEDIA_S3_REGION` ainsi que `NODEFRIENDS_MEDIA_S3_ACCESS_KEY_ID` et `NODEFRIENDS_MEDIA_S3_SECRET_ACCESS_KEY` côté serveur. Les identifiants ne sont pas versionnés et aucun bucket NodeWorld ne sert de repli. La recette locale utilise un faux service S3 sur boucle locale ; elle ne vaut pas validation d’un fournisseur réel.
 
@@ -68,12 +68,13 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 5]
+  terminees[Terminé · Réalisation ou cadrage · 6]
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
     t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
     t19_01[T-19.01 · Définir les états et actions d’une demande réciproque]
     t02_01[T-02.01 · Poser le rail PC et la barre mobile selon la maquette]
     t04_01[T-04.01 · Construire le compositeur texte et le choix d’audience]
+    t03_02[T-03.02 · Afficher la liste Classique et la mosaïque Galerie distinctement]
   recetteLocale[Raccordé · Recette réelle en attente · 1]
     t19_02[T-19.02 · Raccorder les demandes sortantes, reçues et la fin d’amitié]
   validees[Validé · Décisions · 13]
@@ -90,13 +91,12 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 42]
+  interfaces[À faire · Interfaces · 41]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
     t02_03[T-02.03 · Recetter les sous-pages et l’exception plein écran]
     t03_01[T-03.01 · Créer les trois onglets principaux du fil]
-    t03_02[T-03.02 · Afficher la liste Classique et la mosaïque Galerie distinctement]
     t03_03[T-03.03 · Relier la Galerie au détail et Shorts à son lecteur]
     t04_02[T-04.02 · Intégrer le panneau Médias et le réordonnancement du carrousel]
     t04_03[T-04.03 · Relier Publier et Enregistrer le brouillon aux résultats distincts]

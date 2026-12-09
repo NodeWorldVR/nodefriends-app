@@ -1,5 +1,6 @@
 import { data, Form, Link, redirect } from "react-router";
-import { feedModes, resolveFeedMode } from "../feed/modes";
+import { Music2, Play } from "lucide-react";
+import { feedModes, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
 import { readPersonalFeed } from "../feed/personal-feed.server";
 import { MemberNavigation } from "../member/navigation";
 import { PublishedMediaCarousel } from "../publications/carousel";
@@ -18,8 +19,8 @@ export async function loader({ request }: Route.LoaderArgs) {
   const viewer = await auth.readNodeWorldIdentity(request);
   if (!viewer) return redirect("/?next=" + encodeURIComponent(url.pathname + url.search), { headers: privateHeaders });
   const mode = resolveFeedMode(url.searchParams.get("mode"));
-  if (mode !== "classique") return data({ mode }, { headers: privateHeaders });
-  return data({ mode, ...(await readPersonalFeed(viewer, auth.nodeWorldApi, url.searchParams.get("avant"))) } as const, { headers: privateHeaders });
+  if (mode === "shorts") return data({ mode }, { headers: privateHeaders });
+  return data({ mode, ...(await readPersonalFeed(viewer, auth.nodeWorldApi, url.searchParams.get("avant"), mode)) } as const, { headers: privateHeaders });
 }
 
 export default function FeedAccess({ loaderData }: Route.ComponentProps) {
@@ -40,7 +41,31 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
           {feedModes.map(mode => <Link key={mode.id} to={mode.href} aria-current={loaderData.mode === mode.id ? "page" : undefined}>{mode.label}</Link>)}
         </nav>
         {loaderData.mode === "galerie" ? (
-          <section aria-label="Galerie"><p>La mosaïque sera disponible lorsque les médias pourront être publiés.</p></section>
+          <section className="feed-gallery" aria-label="Galerie">
+            {!loaderData.friendsAvailable && <p>Les publications de tes amis sont momentanément indisponibles.</p>}
+            {loaderData.posts.length === 0 && loaderData.friendsAvailable && <p>Aucune publication avec des médias pour le moment.</p>}
+            <ul className="feed-mosaic" aria-label="Publications avec des médias">
+              {loaderData.posts.map(post => {
+                const first = post.media[0];
+                if (!first) return null;
+                const format = first.kind === "PHOTO" ? "Photo" : first.kind === "MUSIC" ? "Musique" : "Vidéo";
+                const caption = post.body.trim();
+                return (
+                  <li key={post.id}>
+                    <Link to={galleryPublicationHref(post.id)} aria-label={`Ouvrir la publication de ${post.author} · ${format}${caption ? " · " + caption : ""}`}>
+                      {first.kind === "PHOTO" && <img src={first.url} alt="" loading="lazy" decoding="async" />}
+                      {first.kind === "VIDEO" && <>
+                        <video src={first.url} preload="metadata" playsInline muted aria-hidden="true" />
+                        <Play className="feed-tile-type" size={27} aria-hidden="true" />
+                      </>}
+                      {first.kind === "MUSIC" && <Music2 className="feed-tile-music" size={42} aria-hidden="true" />}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {loaderData.previousLink && <p><Link to={loaderData.previousLink}>Voir les publications précédentes</Link></p>}
+          </section>
         ) : loaderData.mode === "classique" ? (
           <section aria-label="Classique">
             <p><Link className="button button-primary" to="/publications/creer">Créer une publication</Link></p>

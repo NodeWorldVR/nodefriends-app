@@ -11,12 +11,14 @@ Les trois modes sont le contenu du « Fil d’actualité », pas trois destinati
 
 Afficher trois entrées principales : « Classique » pour le fil de publications, « Galerie » pour la mosaïque, « Shorts » pour les vidéos verticales en plein écran, avec défilement vertical. Dans la maquette approuvée, ouvrir une tuile de la Galerie mène à la page de détail du post, qui affiche son média, sa légende, ses réactions et ses commentaires. Sur PC, les commentaires sont à droite ; sur mobile, ils sont sous le média.
 
+Arbitrage du 9 décembre : la Galerie affiche une tuile par publication, avec le premier média dans l’ordre de publication. Les posts sans média et les Shorts n’y figurent pas.
+
 ## Diagramme
 
 ```mermaid
 flowchart TD
   A["Fil d’actualité"] --> B["Classique : liste"]
-  A --> C["Galerie : mosaïque"]
+  A --> C["Galerie : une tuile par publication · premier média"]
   A --> D["Shorts : vidéos verticales"]
   C --> E["Détail d’une publication"]
 ```

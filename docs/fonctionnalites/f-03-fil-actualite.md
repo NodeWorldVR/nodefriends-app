@@ -1,7 +1,7 @@
 # F-03 — Fil d’actualité
 
 - **Lot indicatif :** MVP chronologique ; recommandations après lancement
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Classique et Galerie raccordés pour les posts personnels et des amis confirmés ; groupes et lecteur Shorts à poursuivre.
 - **Source de vérité :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -16,7 +16,7 @@ Permettre de consulter les mêmes espaces sociaux sous trois modes principaux di
 
 - **EF-03.1** — Le Fil d’actualité comporte exactement trois onglets au premier niveau : Classique, Galerie et Shorts. Pas de sous-onglets « Fil » ni « Mosaïque ».
 - **EF-03.2** — Classique : flux vertical de publications, avec le texte, les médias et les interactions du post. Le compositeur utilise le libellé générique « Médias ».
-- **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une tuile peut représenter une photo, une vidéo ou une musique ; son ouverture mène au détail de la publication.
+- **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une seule tuile par publication, avec son premier média dans l’ordre choisi par l’auteur (photo, vidéo classique ou piste audio). Ouvrir la tuile mène au détail de la publication. Les posts texte seuls n’ont pas de tuile ; les Shorts restent dans leur onglet.
 - **EF-03.4** — Shorts : lecteur immersif plein écran avec une vidéo verticale à la fois et parcours vertical entre les vidéos.
 
 > **Arbitrage produit validé.** MVP : fil chronologique du plus récent au plus ancien, provenant de ses propres posts, des amis et des groupes rejoints, sans insertion automatique hors réseau. Les trois modes appliquent les mêmes sources, filtrées selon les droits et les formats.
