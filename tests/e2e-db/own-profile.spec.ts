@@ -16,7 +16,7 @@ test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browse
   const key = Buffer.alloc(32, 90);
   const child = fork("tests/fixtures/friends-ssr.mjs", [], {
     stdio: ["ignore", "inherit", "inherit", "ipc"],
-    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_PROFILE_FIXTURE: "1",
+    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_PROFILE_FIXTURE: "1", NODEFRIENDS_DM_FIXTURE: "1",
       NODEFRIENDS_DATABASE_URL: database.href, NODEFRIENDS_SESSION_KEY: key.toString("base64url"),
       NODEFRIENDS_OIDC_TRANSACTION_SECONDS: "60", COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS: "600",
       COGNITO_CLIENT_AUTH_METHOD: "none", COGNITO_CLIENT_SECRET: "", COGNITO_ISSUER: "https://nodeworld.example/issuer",
@@ -264,6 +264,7 @@ test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browse
       await guestPage.getByRole("link", { name: "Membre NodeFriends", exact: true }).click();
       await expect(guestPage).toHaveURL(profile);
       await expect(guestPage.getByRole("heading", { name: "Alice nouveau nom" })).toBeVisible();
+      await expect(guestPage.getByRole("region", { name: "Actions de relation" })).toHaveCount(0);
       await expect(guestPage.getByText("@alice")).toBeVisible();
       await expect(guestPage.getByText("Contenu public du mini-profil")).toBeVisible();
       await expect(guestPage.locator(".mini-avatar img")).toHaveAttribute("src", social.avatarUrl!);
@@ -279,7 +280,7 @@ test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browse
       await expect(alice).toHaveURL(base + "/profil");
       await expect(alice.getByRole("link", { name: "Modifier le profil" })).toBeVisible();
 
-      await test.step("T-18.02 · détails et couverture réservés aux amis", async () => {
+      await test.step("T-18.02/T-18.03 · actions et accès des amis", async () => {
         await alice.getByRole("link", { name: "Modifier le profil" }).click();
         await alice.getByRole("radio", { name: "Choisir dans ma bibliothèque" }).check();
         await alice.getByLabel("Photo de la bibliothèque").selectOption({ label: "couverture-originale.jpg" });
@@ -297,12 +298,31 @@ test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browse
 
         const friendsAction = (page: typeof alice, form: Record<string, string>) =>
           page.request.post(base + "/amis", { headers: { Origin: base }, form });
-        expect((await friendsAction(alice, { intent: "send", username: "bob" })).ok()).toBe(true);
+        const peerProfile = base + "/profils/" + people.bob.id;
+        await alice.goto(peerProfile);
+        await expect(alice.getByRole("link", { name: "Message", exact: true })).toHaveAttribute("href", "/messages?avec=" + people.bob.id);
+        const snapshot = once(child, "message");
+        child.send("profile-reads");
+        expect((await snapshot)[0]).toBe(0);
+        await alice.getByRole("link", { name: "Message", exact: true }).click();
+        await expect(alice).toHaveURL(base + "/messages?avec=" + people.bob.id);
+        await expect(alice.getByRole("heading", { name: "Messagerie", exact: true })).toBeVisible();
+        await alice.goto(peerProfile);
+        await alice.getByRole("button", { name: "Ajouter en ami" }).click();
+        await expect(alice.getByText("Demande en cours.", { exact: true })).toBeVisible();
+        const duplicate = await alice.request.post(peerProfile, { headers: { Origin: base }, form: { intent: "send" } });
+        expect(duplicate.status()).toBe(409);
         await bob.goto(profile);
         await expect(bob.getByText("Nouvelle bio locale")).toHaveCount(0);
         expect((await bob.request.get(coverUrl)).status()).toBe(404);
-        expect((await friendsAction(bob, { intent: "send", username: "alice" })).ok()).toBe(true);
+        await bob.getByRole("button", { name: "Refuser la demande" }).click();
+        await expect(bob.getByRole("button", { name: "Ajouter en ami" })).toBeVisible();
+        await alice.reload();
+        await alice.getByRole("button", { name: "Ajouter en ami" }).click();
+        await expect(alice.getByText("Demande en cours.", { exact: true })).toBeVisible();
         await bob.reload();
+        await bob.getByRole("button", { name: "Accepter la demande" }).click();
+        await expect(bob.getByText("Vous êtes amis.", { exact: true })).toBeVisible();
         await expect(bob.getByRole("region", { name: "À propos" })).toContainText("Nouvelle bio locale");
         await expect(bob.getByRole("region", { name: "À propos" })).toContainText("Lyon");
         await expect(bob.getByText("Membre depuis janvier 2024")).toBeVisible();
@@ -339,6 +359,18 @@ test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browse
       expect(denied.status()).toBe(404);
       expect(await denied.text()).not.toContain("Alice nouveau nom");
       expect((await guest.request.get(profile)).status()).toBe(200);
+
+      const unknown = await guest.request.get(base + "/profils/" + randomUUID());
+      expect(unknown.status()).toBe(404);
+      expect(await unknown.text()).not.toContain("Alice nouveau nom");
+      const renamed = once(child, "message");
+      child.send("profile-rename");
+      expect((await renamed)[0]).toBe("profile-renamed");
+      await alice.goto(base + "/profil");
+      await expect(alice.getByText("@alice_renommee")).toBeVisible();
+      const renamedPublic = await guest.request.get(profile);
+      expect(renamedPublic.status()).toBe(200);
+      expect(await renamedPublic.text()).toContain("alice_renommee");
 
       await alice.goto(base + "/fermeture-du-profil");
       await alice.getByRole("button", { name: "Confirmer la fermeture" }).click();

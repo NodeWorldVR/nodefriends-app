@@ -1,3 +1,4 @@
+import { friendMutationError, mutateFriends } from "../friends/mutate.server";
 import { blockHref } from "../privacy/blocks";
 import { reportHref } from "../moderation/reports";
 import { CircleUserRound, UserPlus } from "lucide-react";
@@ -69,27 +70,12 @@ export async function action({ request }: Route.ActionArgs) {
     }
     const intent = parseFriendsAction(form);
     if (!intent) return answer(false, "Vérifie le pseudo ou la demande.", 400);
-    if (intent.kind === "send" && (await auth.pendingFriends.list(userId)).some(row => row.recipientUsername === intent.username)) {
-      return answer(false, "Une demande locale existe déjà pour ce pseudo.", 409);
-    }
-    const result = await service.mutate(intent).catch(async (error: unknown) => {
-      if (intent.kind !== "send" || !(error instanceof NodeWorldFriendsError) || !error.waitlisted) throw error;
-      await auth.pendingFriends.save(userId, intent.username);
-      return "queued" as const;
-    });
-    if (result === "queued") return answer(true, "Demande conservée dans NodeFriends. Elle n’a pas encore été envoyée.");
-    if (intent.kind === "send") await auth.pendingFriends.clear(userId, intent.username);
-    if (result === "sent") return answer(true, "Demande d’amitié envoyée.");
-    if (result === "accepted") return answer(true, "Vous êtes maintenant amis.");
-    return answer(true, intent.kind === "remove" ? "Ami retiré." : intent.kind === "reject" ? "Demande refusée." : "Demande annulée.");
+    const result = await mutateFriends(userId, service, auth.pendingFriends, intent);
+    return answer(result.ok, result.message, result.status);
   } catch (error) {
     if (error instanceof Response) throw error;
-    const code = status(error);
-    if (code === 403) return answer(false, "Les amitiés ne sont pas accessibles pour ce compte côté NodeWorld.", 403);
-    if (code === 404 || code === 409) return answer(false, "Cette personne ou cette demande n’est plus disponible, ou la relation existe déjà.", code);
-    if (code === 429) return answer(false, "Trop de demandes. Réessaie plus tard.", 429);
-    if (code === 400) return answer(false, "Cette demande n’est pas valable.", 400);
-    return answer(false, "NodeWorld n’a pas confirmé l’opération. Consulte tes demandes avant de réessayer.", 503);
+    const result = friendMutationError(error);
+    return answer(result.ok, result.message, result.status);
   }
 }
 

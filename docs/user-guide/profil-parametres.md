@@ -48,6 +48,10 @@ Depuis une publication publique, le lien de l’auteur permet d’ouvrir son min
 
 Quand l’amitié est confirmée, tu peux aussi voir sa couverture et sa rubrique **À propos**. Une demande en attente ne donne pas cet accès. Le retrait d’amitié masque ces détails et les posts réservés aux amis, sans retirer le droit de voir une publication rendue publique ou accessible dans un groupe.
 
+### Agir depuis le profil d’un autre membre
+
+Si tu es connecté, **Ajouter en ami** envoie une demande. Tant qu’elle attend une réponse, tu vois **Demande en cours**. Si c’est toi qui reçois la demande, tu peux l’accepter ou la refuser. Le bouton **Message** ouvre la conversation quand Messenger est accessible ; ouvrir le profil seul ne marque aucun message comme lu.
+
 ## Confidentialité
 
 ### Bloquer ou débloquer un compte

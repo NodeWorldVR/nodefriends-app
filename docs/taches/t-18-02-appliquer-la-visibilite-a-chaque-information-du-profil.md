@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-18 · Profils publics et profils d’autres membres](../fonctionnalites/f-18-profils-publics.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** MVP public proposé
-- **État :** Détails et médias vérifiés localement ; actions de relation à arbitrer
+- **État :** Détails et médias vérifiés localement ; actions vérifiées en T-18.03
 - **Références :** [SPEC-18 · Profils publics et profils d’autres membres](../specs/spec-18-profils-publics.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,7 +13,7 @@ Appliquer la visibilité à chaque information du profil.
 ## Périmètre et travail
 
 - **EF-18.2** — **Proposition MVP.** Ouvrir le profil d’un autre membre présente son identité affichée et les seules sections accessibles au lecteur. Les commandes de modification du propriétaire n’y figurent pas.
-- **EF-18.3** — **Proposition MVP.** Les actions de relation reflètent l’état réel : ajouter, demande en attente ou relation existante, selon les permissions. « Envoyer un message » n’est proposé que lorsque la règle d’accès à la messagerie l’autorise.
+- **EF-18.3** — **Confirmé.** Les actions de relation reflètent l’état réel : ajouter, demande en attente ou relation existante, selon les permissions. « Envoyer un message » n’est proposé que lorsque la règle d’accès à la messagerie l’autorise.
 
 - Décision appliquée : Appliquer le mini-profil anonyme sans empêcher la lecture des posts explicitement publics.
 
@@ -33,12 +33,12 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [x] **CA-18.2** — Étant donné le profil accessible d’un autre membre, quand le lecteur l’ouvre, alors il voit l’identité affichée et ne voit pas de bouton de modification du profil.
-- [ ] **CA-18.3** — Étant donné une demande d’ami déjà envoyée, quand le demandeur rouvre le profil de l’autre membre, alors l’état de demande en cours remplace le bouton d’ajout initial.
+- [x] **CA-18.3** — Étant donné une demande d’ami déjà envoyée, quand le demandeur rouvre le profil de l’autre membre, alors l’état de demande en cours remplace le bouton d’ajout initial.
 - [x] **CA-18.4** — Étant donné un média hors audience, quand le lecteur consulte « Médias », alors aucune miniature, aucun extrait et aucun compteur issu de cet élément ne s’affiche.
 
 - [ ] **Recette de l’arbitrage** — Visiter un profil et un post Public hors connexion : seuls les trois champs du mini-profil sont présentés, mais le post s’ouvre.
 
-**Recette locale :** `tests/public-profile.unit.test.ts` et étape T-18.02 de `tests/e2e-db/own-profile.spec.ts`. Un ami confirmé obtient les détails et la couverture ; une demande en attente ou un retrait d’amitié n’ouvre pas la couverture. Les droits de groupe valides restent indépendants. CA-18.3 sur les actions de relation n’est pas fermé.
+**Recette locale :** `tests/public-profile.unit.test.ts` et étape T-18.02 de `tests/e2e-db/own-profile.spec.ts`. Un ami confirmé obtient les détails et la couverture ; une demande en attente ou un retrait d’amitié n’ouvre pas la couverture. Les droits de groupe valides restent indépendants. CA-18.3 est couvert en T-18.03.
 
 ## Livrable attendu
 

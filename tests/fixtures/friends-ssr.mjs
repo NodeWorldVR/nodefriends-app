@@ -12,6 +12,8 @@ import { createRequestHandler } from "@react-router/express";
 
 const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user, { id: randomUUID(), username: user, profileImageUrl: null }]));
 const profileFixture = process.env.NODEFRIENDS_PROFILE_FIXTURE === "1";
+let updatedProfileUsername;
+let profileChatHistoryReads = 0;
 const profileCoverKey = profileFixture ? "nodefriends/profils/" + people.alice.id + "/" + randomUUID() + ".webp" : null;
 if (profileFixture) people.alice.profileImageUrl = "https://nodeworld.example/static/test-avatar.webp";
 const requests = new Map();
@@ -35,6 +37,11 @@ process.on("message", command => {
     nextBlockFailure = command.blockFailure;
     process.send("block-failure-ready");
   }
+  if (profileFixture && command === "profile-rename") {
+    updatedProfileUsername = "alice_renommee";
+    process.send("profile-renamed");
+  }
+  if (profileFixture && command === "profile-reads") process.send(profileChatHistoryReads);
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
 const pair = (a, b) => [a, b].sort().join(":");
@@ -90,7 +97,7 @@ globalThis.fetch = async (input, init) => {
     return new Response(exportPhoto, { headers: { "content-type": "image/webp", "content-length": String(exportPhoto.length) } });
   }
   if (exportFixture && /^\/chat\/[^/]+\/messages$/.test(url.pathname)) exportChecks.history++;
-  if (profileFixture && url.pathname === "/profiles/me") return json({ user: people[me], waitlisted: me === "attente" && waitlisted });
+  if (profileFixture && url.pathname === "/profiles/me") return json({ user: { ...people[me], ...(me === "alice" && updatedProfileUsername ? { username: updatedProfileUsername } : {}) }, waitlisted: me === "attente" && waitlisted });
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
   if (path === "/blocks") {
@@ -125,7 +132,10 @@ globalThis.fetch = async (input, init) => {
     dmFixture?.notifyBlock(me, target);
     return json({ success: true });
   }
-  if (dmFixture && (path === "/chat" || path.startsWith("/chat/"))) return dmFixture.api(me, url, init);
+  if (dmFixture && (path === "/chat" || path.startsWith("/chat/"))) {
+    if (profileFixture && init.method === "GET" && /^\/chat\/[^/]+\/messages$/.test(path)) profileChatHistoryReads++;
+    return dmFixture.api(me, url, init);
+  }
   if (path === "/profiles/me") return json({ user: people[me] });
   const readerSubject = path.startsWith("/profiles/") ? Object.values(people).find(person => person.id === path.slice(10)) : null;
   if (readerSubject) {
@@ -143,7 +153,9 @@ globalThis.fetch = async (input, init) => {
       return json({ user: { ...readerSubject, createdAt: target === "alice" ? "2024-01-19T14:00:00.000Z" : "2025-03-19T00:00:00.000Z" },
         relation, restricted: false });
     }
-    return json({ user: readerSubject, relation });
+    const requestId = relation === "requestSent" ? requestFor(me, target)?.id
+      : relation === "requestReceived" ? requestFor(target, me)?.id : null;
+    return json({ user: readerSubject, relation, requestId: requestId ?? null });
   }
   if (init.method === "GET") {
     if (path === "/friends") return json({ friends: Object.values(people).filter(p => friends.has(pair(me, p.username))) });

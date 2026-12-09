@@ -18,7 +18,7 @@ Aider un membre à reconnaître la personne dont il consulte le profil, à parco
 | --- | --- | --- |
 | EF-18.1 | Confirmé | Le profil personnel validé présente une couverture, un avatar, les accès « Modifier » et « Paramètres », et les sections « Publications », « Médias », « À propos ». |
 | EF-18.2 | Proposition MVP | Ouvrir le profil d’un autre membre présente son identité affichée et les seules sections accessibles au lecteur. Les commandes de modification du propriétaire n’y figurent pas. |
-| EF-18.3 | Proposition MVP | Les actions de relation reflètent l’état réel : ajouter, demande en attente ou relation existante, selon les permissions. « Envoyer un message » n’est proposé que lorsque la règle d’accès à la messagerie l’autorise. |
+| EF-18.3 | Confirmé | Les actions de relation reflètent l’état réel : ajouter, demande en attente ou relation existante, selon les permissions. « Envoyer un message » n’est proposé que lorsque la règle d’accès à la messagerie l’autorise. |
 | EF-18.4 | Proposition MVP | Les onglets « Publications » et « Médias » n’affichent aucun extrait, miniature ni total d’éléments inaccessibles. Un état vide reste compréhensible sans révéler de contenu masqué. |
 | EF-18.5 | Confirmé | Hors connexion, le mini-profil n’affiche que le nom affiché, le pseudo et l’avatar ; la bio et les autres informations restent réservées aux membres autorisés. Les posts explicitement publics restent lisibles. Entre deux comptes connectés soumis à un blocage, profil et posts sont masqués. |
 
@@ -29,6 +29,10 @@ Sans session, le mini-profil dispose d’une copie minimale autorisée : pseudo 
 ## Détails réservés aux amis
 
 La couverture, la bio, la ville, les centres d’intérêt et « Membre depuis » ne sont affichés qu’au titulaire et à ses amis confirmés. Un membre connecté non ami conserve le mini-profil et les onglets Publications et Médias, filtrés selon les droits de lecture de chaque post. Les publications Amis exigent l’amitié ; les posts de groupe suivent les droits propres du lecteur dans le groupe. Hors connexion, la fiche reste limitée au mini-profil et aux posts personnels Publics.
+
+## Actions et accès direct
+
+Sur la fiche d’un autre membre, un lecteur connecté voit les actions d’amitié applicables : ajouter, demande en cours, accepter ou refuser une demande reçue. Les actions utilisent la relation et les identifiants vérifiés auprès de NodeWorld à chaque action, sans nouvelle base d’amitiés. Un raccourci Message mène à la conversation si la messagerie est accessible ; consulter le profil ne marque aucun message comme lu. Les profils fermés, absents ou masqués entre comptes bloqués ne révèlent pas leurs champs. L’URL NodeFriends repose sur l’identifiant stable et ne change pas quand le pseudo est actualisé.
 
 ## Parcours principaux
 
@@ -51,14 +55,14 @@ La couverture, la bio, la ville, les centres d’intérêt et « Membre depuis �
 
 - **CA-18.1 [EF-18.1, confirmé]** Étant donné son propre profil, quand le membre ouvre la page, alors il voit « Modifier », « Paramètres » et les trois sections validées.
 - **CA-18.2 [EF-18.2, proposition MVP]** Étant donné le profil accessible d’un autre membre, quand le lecteur l’ouvre, alors il voit l’identité affichée et ne voit pas de bouton de modification du profil.
-- **CA-18.3 [EF-18.3, proposition MVP]** Étant donné une demande d’ami déjà envoyée, quand le demandeur rouvre le profil de l’autre membre, alors l’état de demande en cours remplace le bouton d’ajout initial.
+- **CA-18.3 [EF-18.3, confirmé]** Étant donné une demande d’ami déjà envoyée, quand le demandeur rouvre le profil de l’autre membre, alors l’état de demande en cours remplace le bouton d’ajout initial.
 - **CA-18.4 [EF-18.4, proposition MVP]** Étant donné un média hors audience, quand le lecteur consulte « Médias », alors aucune miniature, aucun extrait et aucun compteur issu de cet élément ne s’affiche.
 - **CA-18.5 [EF-18.2, proposition MVP]** Étant donné un profil devenu inaccessible, quand le lecteur ouvre son lien, alors il n’obtient aucun champ du profil et dispose d’une issue.
 - **CA-18.6 [EF-18.5, confirmé]** Étant donné la page de profil d’un membre avec bio et contenus Amis et Public, quand un visiteur non connecté l’ouvre, alors seules l’identité minimale et les publications explicitement publiques peuvent lui être présentées.
 
 ## Points à valider
 
-- Libellés et actions de relation sur la fiche d’un autre membre.
+- Présentation et indexation externes restent séparées du périmètre d’action.
 - Indexation et présentation des liens de profil ; options d’interaction hors connexion.
 
 

@@ -1,7 +1,7 @@
 # F-18 — Profils publics et profils d’autres membres
 
 - **Lot indicatif :** Mini-profil public validé ; profil complet à cadrer
-- **État :** Mini-profil et vue détaillée réservée aux amis vérifiés localement ; actions de relation séparées.
+- **État :** Mini-profil, vue des amis et actions vérifiés localement.
 - **Source de vérité :** [SPEC-18 · Profils publics et profils d’autres membres](../specs/spec-18-profils-publics.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -33,6 +33,10 @@ Sans session, le mini-profil dispose d’une copie minimale autorisée : pseudo 
 ## Vue détaillée et publications
 
 La couverture, la bio, la ville, les centres d’intérêt et « Membre depuis » ne sont affichés qu’au titulaire et à ses amis confirmés. Un membre connecté non ami conserve le mini-profil et les onglets Publications et Médias, filtrés selon les droits de lecture de chaque post. Les publications Amis exigent l’amitié ; les posts de groupe suivent les droits propres du lecteur dans le groupe. Hors connexion, la fiche reste limitée au mini-profil et aux posts personnels Publics.
+
+## Actions et accès direct
+
+Sur la fiche d’un autre membre, un lecteur connecté voit les actions d’amitié applicables : ajouter, demande en cours, accepter ou refuser une demande reçue. Les actions utilisent la relation et les identifiants vérifiés auprès de NodeWorld à chaque action, sans nouvelle base d’amitiés. Un raccourci Message mène à la conversation si la messagerie est accessible ; consulter le profil ne marque aucun message comme lu. Les profils fermés, absents ou masqués entre comptes bloqués ne révèlent pas leurs champs. L’URL NodeFriends repose sur l’identifiant stable et ne change pas quand le pseudo est actualisé.
 
 ## Tâches
 

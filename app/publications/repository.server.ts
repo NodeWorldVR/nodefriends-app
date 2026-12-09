@@ -8,7 +8,8 @@ import { canReadPersonalPublication, publicationId, type PublicationAudience, ty
 export type PublicationViewer = { userId: string; idToken: string };
 export const genericAuthor = "Membre NodeFriends";
 
-type PublicIdentity = { access: ViewerAccess; label: string; username?: string; memberSince?: string };
+type PublicIdentity = { access: ViewerAccess; label: string; username?: string; memberSince?: string;
+  requestState?: "outgoing" | "incoming"; requestId?: string };
 export async function nodeWorldVerifiedPublicationIdentity(
   api: URL, viewer: PublicationViewer, authorId: string, fetcher: typeof fetch = fetch,
 ): Promise<PublicIdentity> {
@@ -22,7 +23,9 @@ export async function nodeWorldVerifiedPublicationIdentity(
       redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5_000),
     });
     if (!response.ok) return unavailable; // includes block from the author, as a generic 404
-    const { user, relation } = await response.json() as { user?: { id?: unknown; username?: unknown }; relation?: unknown };
+    const { user, relation, requestId } = await response.json() as {
+      user?: { id?: unknown; username?: unknown }; relation?: unknown; requestId?: unknown;
+    };
     if (user?.id !== authorId) return unavailable;
     const username = typeof user.username === "string" && user.username.trim() ? user.username : undefined;
     const label = username ?? genericAuthor;
@@ -34,9 +37,12 @@ export async function nodeWorldVerifiedPublicationIdentity(
         return { access: "friend", label, ...(username ? { username } : {}), ...(memberSince ? { memberSince } : {}) };
       }
       case "none":
+        return { access: "other", label, ...(username ? { username } : {}) };
       case "requestSent":
       case "requestReceived":
-        return { access: "other", label, ...(username ? { username } : {}) };
+        return { access: "other", label, ...(username ? { username } : {}),
+          requestState: relation === "requestSent" ? "outgoing" : "incoming",
+          ...(typeof requestId === "string" && publicationId.test(requestId) ? { requestId } : {}) };
       default: return unavailable;
     }
   } catch {
