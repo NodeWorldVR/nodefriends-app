@@ -20,7 +20,7 @@ export const targetLabels = {
 } as const;
 
 export type TargetKind = keyof typeof targetLabels;
-export type ReportTarget = { kind: TargetKind; id: string; post: string | null; position: number | null; peer: string | null; before: string | null };
+export type ReportTarget = { kind: TargetKind; id: string; post: string | null; position: number | null; peer: string | null; before: string | null; revision?: number };
 export const maxContextMessages = 5;
 export const maxReportDetails = 2000;
 export const evidenceRetentionMs = 30 * 24 * 60 * 60 * 1000;
@@ -32,12 +32,15 @@ export function parseReportTarget(search: URLSearchParams): ReportTarget | null 
   const peer = search.get("avec");
   const before = search.get("avant");
   const raw = search.get("media");
+  const revision = search.get("rev");
   if (!kind || !Object.hasOwn(targetLabels, kind) || !id || !uuid.test(id)) return null;
   if (kind === "media" && (!raw || !/^([1-9]|1[0-2])$/.test(raw))) return null;
+  if (kind === "media" && revision !== null && !/^\d{1,10}$/.test(revision)) return null;
   if (kind === "comment" && (!post || !uuid.test(post))) return null;
   if (kind === "message" && (!peer || !uuid.test(peer) || before && !uuid.test(before))) return null;
   return { kind: kind as TargetKind, id: id.toLowerCase(), post: kind === "comment" ? post!.toLowerCase() : null,
     position: kind === "media" ? Number(raw) : null,
+    ...(kind === "media" && revision !== null ? { revision: Number(revision) } : {}),
     peer: kind === "message" ? peer!.toLowerCase() : null, before: kind === "message" && before ? before.toLowerCase() : null };
 }
 

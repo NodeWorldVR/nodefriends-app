@@ -105,7 +105,7 @@ export default function GroupDetail({ loaderData: { group, posts }, actionData }
         {!posts ? <p>Les publications sont réservées aux membres de ce groupe privé.</p> : <>
           {!posts.items.length && <p>Aucune publication pour le moment.</p>}
           {posts.items.map(post => <article className="group-feed-post" key={post.id}>
-            <strong>{post.author}</strong>{" · "}<time dateTime={post.createdAt}>{post.timeLabel}</time>
+            <strong>{post.author}</strong>{" · "}<time dateTime={post.createdAt}>{post.timeLabel}</time>{post.modified && <span> · Modifié</span>}
             {post.body && <p>{post.body}</p>}
             {post.media.length > 0 && <PublishedMediaCarousel items={post.media} />}
             <p><Link to={"/publications/" + post.id}>{post.isShort ? "Ouvrir le Short" : "Ouvrir la publication"}</Link></p>

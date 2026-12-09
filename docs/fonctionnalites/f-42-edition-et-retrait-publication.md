@@ -1,7 +1,7 @@
 # F-42 — Édition, retrait et changements d’audience
 
 - **Lot indicatif :** MVP public proposé
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Édition, changement d’audience et corbeille vérifiés sur le banc local.
 - **Source de vérité :** [SPEC-42 · Édition, retrait et changements d’audience](../specs/spec-42-edition-et-retrait-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -23,6 +23,14 @@ Auteur connecté ; lecteur actuel ou ancien ; modérateur habilité si l’actio
 > **Arbitrages produit validés.** Amis présélectionné avant publication ; la lecture Public est possible sans compte. La modification d’audience après publication n’est pas arrêtée. Un retrait dû à la fermeture de compte suit le parcours et la portée distincts de F-33.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
+
+## Décisions validées
+
+L’auteur peut corriger le texte et réorganiser, ajouter, retirer ou remplacer les médias après publication. Il peut aussi changer l’audience d’un post personnel, mais un post de groupe garde la visibilité du groupe. Les réactions et commentaires existants sont conservés ; la mention « Modifié » signale la révision.
+
+Rendre un post public ne diffuse pas les commentaires écrits lorsqu’il était réservé aux amis. Ils restent visibles à l’auteur et à ses amis actuels, à condition que ces personnes puissent toujours lire le post. Les nouveaux commentaires suivent l’audience actuelle. Une réponse ne peut pas avoir une audience plus large que le commentaire d’origine.
+
+Après confirmation, retirer le post le masque sur toutes les surfaces, y compris via son ancien lien et les liens de ses médias. Son auteur peut le restaurer depuis la corbeille pendant 30 jours, sous réserve des droits actuels et sans lever une décision de modération. Les originaux restent dans la bibliothèque privée ; la fin du délai n’est pas une promesse d’effacement physique. Les références privées et repartages ne redonnent pas accès tant que l’original est inaccessible.
 
 ## Tâches
 

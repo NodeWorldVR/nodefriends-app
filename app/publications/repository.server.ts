@@ -62,7 +62,7 @@ export async function authorizedPublication(id: string, viewer: PublicationViewe
   const db = getNodeFriendsDb();
   if (!db) return null;
   const metadata = await db.nodeFriendsPublication.findUnique({
-    where: { id, hiddenByReportId: null }, select: { id: true, audience: true, authorId: true, commentPolicy: true, groupId: true },
+    where: { id, hiddenByReportId: null, removedAt: null }, select: { id: true, audience: true, authorId: true, commentPolicy: true, groupId: true, revision: true },
   });
   if (!metadata || (await closedProfiles([metadata.authorId], db)).size) return null;
   const identity = !viewer
@@ -86,7 +86,7 @@ export function authorizedPublicationScope(
   viewer: PublicationViewer | null,
 ) {
   return {
-    id: post.id, hiddenByReportId: null, authorId: post.authorId, audience: post.audience, groupId: post.groupId,
+    id: post.id, hiddenByReportId: null, removedAt: null, authorId: post.authorId, audience: post.audience, groupId: post.groupId,
     ...(post.group ? { group: {
       ready: true, visibility: post.group.visibility,
       ...(post.group.visibility === "PRIVATE" ? { members: { some: { userId: viewer?.userId ?? "00000000-0000-0000-0000-000000000000" } } } : {}),
@@ -99,7 +99,7 @@ export async function readPersonalPublication(id: string, viewer: PublicationVie
   if (!allowed) return null;
   const post = await getNodeFriendsDb()!.nodeFriendsPublication.findFirst({
     where: authorizedPublicationScope(allowed, viewer),
-    select: { body: true, audience: true, createdAt: true, commentPolicy: true, publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: { position: true, kind: true } } },
+    select: { body: true, audience: true, createdAt: true, editedAt: true, revision: true, commentPolicy: true, publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: { position: true, kind: true } } },
   });
   return post && !(await closedProfiles([allowed.authorId])).size ? { ...post, author: allowed.author, authorId: allowed.authorId, access: allowed.access, group: allowed.group } : null;
 }
@@ -122,11 +122,11 @@ export async function lockReadablePublication(tx: Prisma.TransactionClient, post
     membership = member?.role ?? null;
     if (!canReadGroupPublication(group.visibility, membership, post.access)) return null;
   }
-  const [existing] = await tx.$queryRaw<{ audience: PublicationAudience; commentPolicy: AuthorizedPublication["commentPolicy"] }[]>`
-    SELECT audience, comment_policy AS "commentPolicy"
+  const [existing] = await tx.$queryRaw<{ audience: PublicationAudience; commentPolicy: AuthorizedPublication["commentPolicy"]; revision: number }[]>`
+    SELECT audience, comment_policy AS "commentPolicy", revision
     FROM nodefriends_publications
     WHERE id = ${post.id}::uuid AND author_id = ${post.authorId}::uuid
-      AND hidden_by_report_id IS NULL
+      AND hidden_by_report_id IS NULL AND removed_at IS NULL
       AND group_id IS NOT DISTINCT FROM ${post.groupId}::uuid
     FOR UPDATE
   `;

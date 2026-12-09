@@ -64,7 +64,7 @@ test("T-30.02 · portée des mesures, expiration et levée locale", async ({ bro
     await db.nodeFriendsPublishedMedia.create({ data: { publicationId: pub.id, position: 1, mediaId: photo.id,
       objectKey: randomUUID(), mimeType: "image/webp" } });
 
-    const report = (targetKind: string, targetId: string, scope: { publicationId?: string; groupId?: string; mediaPosition?: number } = {}) =>
+    const report = (targetKind: string, targetId: string, scope: { publicationId?: string; groupId?: string; mediaPosition?: number; targetMediaId?: string } = {}) =>
       db.nodeFriendsReport.create({ data: { reporterId: adminId, submissionId: randomUUID(), targetKind, targetId, reason: "spam", ...scope } });
     const caseUrl = (page: string, id: string) => page + "?dossier=" + id;
     const decisionSection = (page: typeof admin) => page.getByRole("region", { name: "Décision appliquée" });
@@ -81,7 +81,7 @@ test("T-30.02 · portée des mesures, expiration et levée locale", async ({ bro
     await test.step("un responsable masque seulement la cible dans son groupe", async () => {
       const knownScope = { publicationId: pub.id, groupId: group.id };
       const commentCase = await report("comment", comment.id, knownScope);
-      const mediaCase = await report("media", pub.id, { ...knownScope, mediaPosition: 1 });
+      const mediaCase = await report("media", pub.id, { ...knownScope, mediaPosition: 1, targetMediaId: photo.id });
       const pubCase = await report("publication", pub.id, knownScope);
       const link = base + "/publications/" + pub.id;
       const forbidden = await owner.request.post(caseUrl(groupQueue, pubCase.id), {

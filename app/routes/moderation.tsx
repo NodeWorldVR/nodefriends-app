@@ -87,7 +87,7 @@ export default function Moderation({ loaderData, actionData }: Route.ComponentPr
         <p>Reçu le {date.format(new Date(selected.createdAt))}</p>
         {selected.transferredAt && <p>Transmis par un responsable de groupe.</p>}
         {selected.details && <p>{selected.details}</p>}
-        {selected.mediaPosition && <p>Média n° {selected.mediaPosition} de la publication.</p>}
+        {selected.mediaPosition && <p>Média n° {selected.mediaPosition} au moment du signalement.</p>}
         {link && <Link to={link}>Ouvrir le contenu selon mes droits de lecture</Link>}
         {selected.messages.length > 0 && <section aria-label="Extraits confirmés par le signalant">
           <h3>Extraits Messenger</h3>

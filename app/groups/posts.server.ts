@@ -13,18 +13,18 @@ export async function listGroupPosts(group: { id: string; visibility: GroupVisib
   const db = groupDatabase();
   const identities = new Map<string, Awaited<ReturnType<typeof nodeWorldPublicationIdentity>>>();
   let cursor = before && publicationId.test(before) ? await db.nodeFriendsPublication.findFirst({
-    where: { id: before, groupId: group.id, hiddenByReportId: null }, select: { id: true, createdAt: true },
+    where: { id: before, groupId: group.id, hiddenByReportId: null, removedAt: null }, select: { id: true, createdAt: true },
   }) : null;
   const items = [];
   const now = Date.now();
   for (;;) {
     const rows = await db.nodeFriendsPublication.findMany({
-      where: { groupId: group.id, hiddenByReportId: null, ...(cursor ? { OR: [
+      where: { groupId: group.id, hiddenByReportId: null, removedAt: null, ...(cursor ? { OR: [
         { createdAt: { lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, id: { lt: cursor.id } },
       ] } : {}) },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: pageSize + 1,
-      select: { id: true, body: true, authorId: true, createdAt: true,
+      select: { id: true, body: true, authorId: true, createdAt: true, editedAt: true,
         publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: { position: true, kind: true } } },
     });
     const closed = await closedProfiles(rows.map(row => row.authorId), db);
@@ -41,7 +41,7 @@ export async function listGroupPosts(group: { id: string; visibility: GroupVisib
       const isShort = row.publishedMedia.some(media => media.kind === "SHORT");
       items.push({
         id: row.id, body: row.body, author: identity.label, timeLabel: publicationTime(row.createdAt.toISOString(), now),
-        createdAt: row.createdAt.toISOString(), isShort,
+        createdAt: row.createdAt.toISOString(), isShort, modified: Boolean(row.editedAt),
         media: isShort ? [] : row.publishedMedia.map(media => ({ ...media, url: publishedMediaUrl(row.id, media.position) })),
       });
       if (items.length > pageSize) break;

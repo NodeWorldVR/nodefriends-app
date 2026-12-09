@@ -13,7 +13,7 @@ async function readProfilePostPage(owner: string, mediaOnly: boolean, before: st
   // Le lecteur provient de la session ; jamais de l’UUID du profil consulté.
   // Même règle que sur le détail : groupe ouvert lisible, groupe privé réservé à ses membres.
   const scope = {
-    authorId: owner, hiddenByReportId: null,
+    authorId: owner, hiddenByReportId: null, removedAt: null,
     ...(viewerId === null ? { groupId: null, audience: "PUBLIC" } : { OR: [
       { groupId: null, ...(!friendsAudience ? { audience: "PUBLIC" as const } : {}) },
       { group: { ready: true, OR: [{ visibility: "OPEN" }, { members: { some: { userId: viewerId } } }] } },
@@ -30,14 +30,14 @@ async function readProfilePostPage(owner: string, mediaOnly: boolean, before: st
     ] }] } : scope,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: size + 1,
     select: {
-      id: true, body: true, audience: true, createdAt: true,
+      id: true, body: true, audience: true, createdAt: true, editedAt: true,
       group: { select: { id: true, name: true, visibility: true } },
       publishedMedia: { where: visibleMedia, orderBy: { position: "asc" }, select: { position: true, kind: true } },
     },
   });
   const now = Date.now();
-  const items = rows.slice(0, size).map(({ publishedMedia, ...row }) => ({
-    ...row, createdAt: row.createdAt.toISOString(), timeLabel: publicationTime(row.createdAt.toISOString(), now),
+  const items = rows.slice(0, size).map(({ publishedMedia, editedAt, ...row }) => ({
+    ...row, modified: Boolean(editedAt), createdAt: row.createdAt.toISOString(), timeLabel: publicationTime(row.createdAt.toISOString(), now),
     media: publishedMedia.map(part => ({ ...part, url: publishedMediaUrl(row.id, part.position) })),
   }));
   return { items, previous: rows.length > size ? items[size - 1].id : null };

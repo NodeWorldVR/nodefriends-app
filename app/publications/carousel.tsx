@@ -3,7 +3,7 @@ import { reportHref } from "../moderation/reports";
 import { useState } from "react";
 import { mediaLabels, type PublishedMedia } from "./media";
 
-export function PublishedMediaCarousel({ items, reportPublication }: { items: PublishedMedia[]; reportPublication?: string }) {
+export function PublishedMediaCarousel({ items, reportPublication, reportRevision }: { items: PublishedMedia[]; reportPublication?: string; reportRevision?: number }) {
   const [picked, setPicked] = useState(0);
   if (!items.length) return null;
   const index = Math.min(picked, items.length - 1);
@@ -17,7 +17,7 @@ export function PublishedMediaCarousel({ items, reportPublication }: { items: Pu
         : item.kind === "MUSIC"
           ? <audio key={item.url} src={item.url} aria-label={name} preload="metadata" controls />
           : <video key={item.url} src={item.url} aria-label={name} playsInline preload="metadata" controls />}
-      {reportPublication && <Link to={reportHref("media", reportPublication, { media: String(item.position) })}>Signaler ce média</Link>}
+      {reportPublication && <Link to={reportHref("media", reportPublication, { media: String(item.position), ...(reportRevision === undefined ? {} : { rev: String(reportRevision) }) })}>Signaler ce média</Link>}
       {items.length > 1 && <div className="published-carousel-controls">
         <button type="button" className="button button-outline" disabled={index === 0} onClick={() => setPicked(index - 1)}>
           {photosOnly ? "Photo précédente" : "Média précédent"}

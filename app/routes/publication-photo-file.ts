@@ -41,7 +41,12 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     });
     const object = await storage.read(entry.objectKey, range ? `bytes=${range.start}-${range.end}` : undefined);
     if (!object) return absent();
-    if ((await closedProfiles([permitted.authorId])).size) {
+    const stillAllowed = !(await closedProfiles([permitted.authorId])).size &&
+      await getNodeFriendsDb()?.nodeFriendsPublishedMedia.findFirst({
+        where: { publicationId: permitted.id, position, objectKey: entry.objectKey, hiddenByReportId: null,
+          publication: authorizedPublicationScope(permitted, viewer) }, select: { position: true },
+      });
+    if (!stillAllowed) {
       await object.body.cancel();
       return absent();
     }

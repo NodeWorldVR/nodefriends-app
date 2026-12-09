@@ -48,3 +48,7 @@
 - **Action :** Exécuter : un ancien lecteur hors audience ouvre son favori.
 - **Attendu :** il n’accède plus à l’original (proposition).
 - **Résultat réel :** non exécuté.
+
+**Recette locale :** `tests/e2e-db/publication-lifecycle.spec.ts` valide correction et révision concurrente, remplacement d’une photo, interactions conservées, cloison des anciens commentaires et réponses, perte d’amitié, retrait et ancien lien, favoris, restauration et refus après trente jours. `tests/publication-lifecycle.unit.test.ts` couvre le plafond des commentaires et l’échéance exacte.
+
+Le même parcours vérifie qu’un signalement rattaché à un ancien média ne bascule pas sur son remplaçant ; la révision du lien de signalement est revérifiée par le serveur.

@@ -27,7 +27,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const status = await db.$transaction(async tx => {
     const [current] = await tx.$queryRaw<{ audience: typeof original.audience }[]>`
       SELECT audience FROM nodefriends_publications
-      WHERE id = ${original.id}::uuid AND author_id = ${original.authorId}::uuid FOR UPDATE
+      WHERE id = ${original.id}::uuid AND author_id = ${original.authorId}::uuid AND hidden_by_report_id IS NULL AND removed_at IS NULL FOR UPDATE
     `;
     if (!current || !canReadPersonalPublication(current.audience, original.access)) return 404;
     // Un nouvel essai du même envoi n'écrit pas un second repartage.

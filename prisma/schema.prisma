@@ -72,6 +72,9 @@ enum PublicationAudience {
 
 /// L’auteur est référencé par son UUID NodeWorld ; aucun profil n’est copié.
 model NodeFriendsPublication {
+  editedAt DateTime? @map("edited_at") @db.Timestamptz(3)
+  removedAt DateTime? @map("removed_at") @db.Timestamptz(3)
+  revision Int @default(0)
   hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
   id        String              @id @default(uuid()) @db.Uuid
   authorId  String              @map("author_id") @db.Uuid
@@ -88,6 +91,7 @@ model NodeFriendsPublication {
   comments       NodeFriendsPublicationComment[]
   commentPolicy  NodeFriendsCommentPolicy @default(CLOSED) @map("comment_policy")
 
+  @@index([authorId, removedAt], map: "nodefriends_publications_trash_idx")
   @@index([authorId, createdAt])
   @@index([groupId, createdAt, id], map: "nodefriends_publications_group_scope_idx")
   @@map("nodefriends_publications")
@@ -189,6 +193,7 @@ enum NodeFriendsCommentPolicy {
 }
 
 model NodeFriendsPublicationComment {
+  audienceCap PublicationAudience @default(PUBLIC) @map("audience_cap")
   hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
   id            String                 @id @default(uuid()) @db.Uuid
   publicationId String                @map("publication_id") @db.Uuid
@@ -338,6 +343,7 @@ model NodeFriendsReport {
   targetId      String    @map("target_id") @db.Uuid
   publicationId String?   @map("publication_id") @db.Uuid
   mediaPosition Int?      @map("media_position")
+  targetMediaId String? @map("target_media_id") @db.Uuid
   groupId       String?   @map("group_id") @db.Uuid
   reason        String
   privateData   String?   @map("private_data")

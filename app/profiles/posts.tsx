@@ -18,6 +18,7 @@ export function ProfilePosts({ posts, mediaOnly, displayName, olderHref }: {
       <header className="own-post-meta">
         {displayName && <strong>{displayName}</strong>}
         <time dateTime={post.createdAt}>{post.timeLabel}</time>
+        {post.modified && <span>Modifié</span>}
         {post.group
           ? <Link to={"/groupes/" + post.group.id}>{post.group.name} · groupe {groupVisibilityLabels[post.group.visibility].toLowerCase()}</Link>
           : <span>{audienceLabels[post.audience]}</span>}

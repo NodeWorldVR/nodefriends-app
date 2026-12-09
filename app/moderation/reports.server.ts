@@ -1,3 +1,4 @@
+import { canReadCommentCap } from "../publications/lifecycle";
 import { closedProfiles } from "../closure/repository.server";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { messengerApi, MessengerFailure, messengerSession } from "../messages/messenger.server";
@@ -53,7 +54,7 @@ export async function resolveReportTarget(session: ReportSession, target: Report
   const { viewer, auth } = session;
   const basic = {
     publication: null as Awaited<ReturnType<typeof authorizedPublication>>,
-    groupId: null as string | null, label: "", back: "/fil",
+    groupId: null as string | null, targetMediaId: null as string | null, label: "", back: "/fil",
     messages: [] as EvidenceMessage[],
   };
   if (target.kind === "message") {
@@ -77,25 +78,27 @@ export async function resolveReportTarget(session: ReportSession, target: Report
     return group ? { ...basic, groupId: group.id, label: group.name, back: "/groupes/" + group.id } : null;
   }
   const publication = await authorizedPublication(target.post ?? target.id, viewer, auth.nodeWorldApi);
-  if (!publication) return null;
+  if (!publication || target.kind === "media" && target.revision !== undefined && target.revision !== publication.revision) return null;
   const back = "/publications/" + publication.id;
   let label = publication.author;
+  let targetMediaId: string | null = null;
   if (target.kind === "comment") {
     const comment = await db.nodeFriendsPublicationComment.findFirst({
       where: { id: target.id, publicationId: publication.id, deletedAt: null, hiddenByReportId: null },
-      select: { id: true, authorId: true },
+      select: { id: true, authorId: true, audienceCap: true },
     });
-    if (!comment || (await closedProfiles([comment.authorId], db)).size) return null;
+    if (!comment || !canReadCommentCap(comment.audienceCap, publication.access) || (await closedProfiles([comment.authorId], db)).size) return null;
     label = "";
   }
   if (target.kind === "media") {
     const media = await db.nodeFriendsPublishedMedia.findFirst({
-      where: { publicationId: publication.id, position: target.position!, hiddenByReportId: null }, select: { kind: true },
+      where: { publicationId: publication.id, position: target.position!, hiddenByReportId: null }, select: { kind: true, mediaId: true },
     });
     if (!media) return null;
     label = mediaLabels[media.kind] + " " + target.position;
+    targetMediaId = media.mediaId;
   }
-  return { ...basic, publication, groupId: publication.groupId, label, back };
+  return { ...basic, publication, groupId: publication.groupId, targetMediaId, label, back };
 }
 
 export function selectedEvidence(target: ReportTarget, context: string[], messages: EvidenceMessage[]) {
@@ -113,22 +116,30 @@ export async function submitReport(session: ReportSession, target: ReportTarget,
   return db.$transaction(async tx => {
     const previous = await tx.nodeFriendsReport.findUnique({
       where: { reporterId_submissionId: { reporterId, submissionId: input.submissionId } },
-      select: { targetKind: true, targetId: true, publicationId: true, mediaPosition: true },
+      select: { targetKind: true, targetId: true, publicationId: true, mediaPosition: true, targetMediaId: true },
     });
     const sameTarget = (row: typeof previous) => Boolean(row && row.targetKind === target.kind && row.targetId === target.id &&
-      row.publicationId === (resolved.publication?.id ?? null) && row.mediaPosition === target.position);
+      row.publicationId === (resolved.publication?.id ?? null) && row.mediaPosition === target.position && row.targetMediaId === resolved.targetMediaId);
     if (previous) return sameTarget(previous);
-    if (resolved.publication && !await lockReadablePublication(tx, resolved.publication, reporterId, true)) return false;
-    if (target.kind === "comment" && !await tx.nodeFriendsPublicationComment.findFirst({
-      where: { id: target.id, publicationId: resolved.publication!.id, deletedAt: null, hiddenByReportId: null }, select: { id: true },
-    })) return false;
-    if (target.kind === "media" && !await tx.nodeFriendsPublishedMedia.findFirst({
-      where: { publicationId: resolved.publication!.id, position: target.position!, hiddenByReportId: null }, select: { position: true },
-    })) return false;
+    if (resolved.publication) {
+      const current = await lockReadablePublication(tx, resolved.publication, reporterId, true);
+      if (!current || target.kind === "media" && target.revision !== undefined && target.revision !== current.revision) return false;
+    }
+    if (target.kind === "comment") {
+      const row = await tx.nodeFriendsPublicationComment.findFirst({
+        where: { id: target.id, publicationId: resolved.publication!.id, deletedAt: null, hiddenByReportId: null },
+        select: { audienceCap: true },
+      });
+      if (!row || !canReadCommentCap(row.audienceCap, resolved.publication!.access)) return false;
+    }
+    if (target.kind === "media" && (!resolved.targetMediaId || !await tx.nodeFriendsPublishedMedia.findFirst({
+      where: { publicationId: resolved.publication!.id, position: target.position!, mediaId: resolved.targetMediaId, hiddenByReportId: null },
+      select: { position: true },
+    }))) return false;
     const id = randomUUID();
     const insert = await tx.nodeFriendsReport.createMany({ skipDuplicates: true, data: {
       id, reporterId, submissionId: input.submissionId, targetKind: target.kind, targetId: target.id,
-      publicationId: resolved.publication?.id, mediaPosition: target.position, groupId: resolved.groupId, reason: input.reason,
+      publicationId: resolved.publication?.id, mediaPosition: target.position, targetMediaId: resolved.targetMediaId, groupId: resolved.groupId, reason: input.reason,
       privateData: input.details || evidence.length ? sealReport(id, { details: input.details, messages: evidence }) : null,
     } });
     return insert.count === 1 || sameTarget(await tx.nodeFriendsReport.findUnique({

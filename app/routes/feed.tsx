@@ -96,7 +96,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
               <article className="feed-post" key={post.id}>
                 <header>
                   <strong>{post.author}</strong>{post.repost ? " a repartagé · " : " · "}
-                  <time dateTime={post.createdAt}>{post.timeLabel}</time>
+                  <time dateTime={post.createdAt}>{post.timeLabel}</time>{post.modified && <span> · Modifié</span>}
                   {!post.repost && <>{" · "}{post.group ? <Link to={"/groupes/" + post.group.id}>{post.group.name}</Link> : audienceLabels[post.audience]}</>}
                 </header>
                 {post.repost ? <>

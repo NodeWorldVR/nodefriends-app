@@ -76,13 +76,13 @@ export async function reviewPage(access: ReviewAccess, before: string | null, ca
       if (!uuid.test(caseId)) return null;
       const row = await tx.nodeFriendsReport.findFirst({
         where: { ...detailScope, id: caseId },
-        select: { ...summary, targetId: true, publicationId: true, groupId: true, mediaPosition: true, privateData: true, decision: true, decisionReason: true,
+        select: { ...summary, targetId: true, publicationId: true, groupId: true, mediaPosition: true, targetMediaId: true, privateData: true, decision: true, decisionReason: true,
           suspendedUntil: true, liftedAt: true, decidedAt: true, liftReason: true, closedAt: true,
           appealOutcome: true, appealReason: true, appealRequestedAt: true, appealResolvedAt: true, appealBody: true,
           decidedBy: true, subjectId: true },
       });
       if (!row) return null;
-      const { privateData, appealBody, appealReason, appealOutcome, appealRequestedAt, appealResolvedAt, decidedBy, subjectId, ...safe } = row;
+      const { privateData, appealBody, appealReason, appealOutcome, appealRequestedAt, appealResolvedAt, decidedBy, subjectId, targetMediaId: _targetMediaId, ...safe } = row;
       const finalClosure = row.closedAt ?? (!appealRequestedAt && row.decidedAt &&
         (row.decision === "hide" || row.decision === "suspend") ? appealDeadline(row.decidedAt) : null);
       const proof = privateData && !(row.targetKind === "message" && finalClosure && Date.now() >= finalClosure.getTime() + evidenceRetentionMs)
@@ -124,7 +124,7 @@ export async function transferGroupReport(access: ReviewAccess, id: string) {
 }
 
 type CaseTarget = {
-  targetKind: string; targetId: string; publicationId: string | null; mediaPosition: number | null; groupId: string | null;
+  targetKind: string; targetId: string; publicationId: string | null; mediaPosition: number | null; targetMediaId: string | null; groupId: string | null;
 };
 
 async function decisionTarget(tx: Prisma.TransactionClient, report: CaseTarget, senderId?: string) {
@@ -145,8 +145,8 @@ async function decisionTarget(tx: Prisma.TransactionClient, report: CaseTarget, 
   }
   if (report.targetId !== post.id) return null;
   if (report.targetKind === "media") {
-    const item = report.mediaPosition && await tx.nodeFriendsPublishedMedia.findFirst({
-      where: { publicationId: post.id, position: report.mediaPosition, hiddenByReportId: null }, select: { position: true },
+    const item = report.targetMediaId && await tx.nodeFriendsPublishedMedia.findFirst({
+      where: { publicationId: post.id, mediaId: report.targetMediaId!, hiddenByReportId: null }, select: { position: true },
     });
     if (!item) return null;
   }
@@ -213,7 +213,7 @@ export async function applyReportDecision(access: ReviewAccess, id: string, inpu
       }
       if (report.targetKind === "media") {
         const hidden = await tx.nodeFriendsPublishedMedia.updateMany({
-          where: { publicationId: postId, position: report.mediaPosition!, hiddenByReportId: null },
+          where: { publicationId: postId, mediaId: report.targetMediaId!, hiddenByReportId: null },
           data: { hiddenByReportId: id },
         });
         if (hidden.count !== 1) throw new StaleDecision();

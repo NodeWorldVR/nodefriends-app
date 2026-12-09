@@ -1,3 +1,4 @@
+import { canReadCommentCap } from "../publications/lifecycle";
 import { messengerSession } from "../messages/messenger.server";
 import { authorizedPublication, nodeWorldPublicationIdentity } from "../publications/repository.server";
 import { nodeWorldFriends } from "../friends/nodeworld-friends.server";
@@ -34,10 +35,10 @@ export async function alertDestination(alert: NodeFriendsNotification, session: 
       const [post, comment] = await Promise.all([
         authorizedPublication(targetId, viewer, auth.nodeWorldApi),
         db.nodeFriendsPublicationComment.findFirst({
-          where: { id: eventId, publicationId: targetId, deletedAt: null, hiddenByReportId: null }, select: { id: true },
+          where: { id: eventId, publicationId: targetId, deletedAt: null, hiddenByReportId: null }, select: { id: true, audienceCap: true },
         }),
       ]);
-      return post && comment ? "/publications/" + targetId + "#commentaires" : null;
+      return post && comment && canReadCommentCap(comment.audienceCap, post.access) ? "/publications/" + targetId + "#commentaires" : null;
     }
     case "group_invite": {
       const invite = await db.nodeFriendsGroupInvitation.findFirst({

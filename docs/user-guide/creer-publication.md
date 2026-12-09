@@ -38,3 +38,9 @@ Ajoute tes médias et vérifie leur aperçu. Pour un carrousel, mets les images 
 Si tu publies trop rapidement, NodeFriends te dit quand réessayer. Tu peux conserver ton texte et enregistrer un brouillon ; tu peux toujours lire le fil. Les commentaires et les réponses ont leur propre limite.
 
 Voir aussi : [Interagir avec une publication](interagir-publication.md) · [Sommaire du guide](README.md)
+
+## Modifier ou retirer un post
+
+Depuis une de tes publications, choisis **Modifier la publication** pour corriger le texte, changer les médias ou ajuster l’audience d’un post personnel. Les interactions ne sont pas remises à zéro. Les commentaires écrits entre amis ne deviennent pas publics si tu élargis l’audience.
+
+**Retirer la publication** la masque après confirmation. Va dans **Profil → Corbeille des publications** pour la restaurer pendant 30 jours. Tes fichiers originaux restent dans ta bibliothèque.

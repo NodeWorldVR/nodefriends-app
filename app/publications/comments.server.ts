@@ -1,7 +1,8 @@
+import { canReadCommentCap, newCommentCap } from "./lifecycle";
 import { closedProfiles } from "../closure/repository.server";
 import { consumeActionBudget } from "../abuse/limits.server";
 import { publishAlert } from "../notifications/repository.server";
-import { publicationId as isUUID } from "./audience";
+import { publicationId as isUUID, type ViewerAccess } from "./audience";
 import { canReplyToComment, canWriteComment, type CommentPolicy } from "./comments";
 import { genericAuthor, lockReadablePublication, nodeWorldPublicationIdentity, type AuthorizedPublication, type PublicationViewer } from "./repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
@@ -16,15 +17,16 @@ const pageSize = 25;
 const selectComment = { id: true, authorId: true, body: true, createdAt: true, editedAt: true, deletedAt: true, hiddenByReportId: true } as const;
 
 export async function readComments(
-  id: string, search: URLSearchParams, viewer: PublicationViewer | null, api?: URL, readOnly = false,
+  id: string, search: URLSearchParams, viewer: PublicationViewer | null, api?: URL, readOnly = false, access: ViewerAccess = "guest",
 ) {
   const db = database();
+  const scope = canReadCommentCap("FRIENDS", access) ? {} : { audienceCap: "PUBLIC" as const };
   async function page(parentId: string | null, before: string | null) {
     const cursor = before && isUUID.test(before) ? await db.nodeFriendsPublicationComment.findFirst({
-      where: { id: before, publicationId: id, parentId }, select: { id: true, createdAt: true },
+      where: { id: before, publicationId: id, parentId, ...scope }, select: { id: true, createdAt: true },
     }) : null;
     const rows = await db.nodeFriendsPublicationComment.findMany({
-      where: { publicationId: id, parentId, ...(cursor ? { OR: [
+      where: { publicationId: id, parentId, ...scope, ...(cursor ? { OR: [
         { createdAt: { lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, id: { lt: cursor.id } },
       ] } : {}) },
@@ -102,15 +104,17 @@ export async function appendComment(publication: AuthorizedPublication, authorId
     const existing = await lockReadablePublication(tx, publication, authorId);
     if (!existing || !canWriteComment(existing.commentPolicy, existing.audience, publication.access, existing.membership === undefined ? undefined : existing.membership !== null)) return "forbidden";
     let parentAuthor: string | null = null;
+    let audienceCap = newCommentCap(existing.audience, Boolean(publication.groupId));
     if (parentId) {
       const parent = await tx.nodeFriendsPublicationComment.findFirst({
-        where: { id: parentId, publicationId: publication.id, hiddenByReportId: null }, select: { parentId: true, deletedAt: true, authorId: true },
+        where: { id: parentId, publicationId: publication.id, hiddenByReportId: null }, select: { parentId: true, deletedAt: true, authorId: true, audienceCap: true },
       });
-      if (!parent || !canReplyToComment(parent) || (await closedProfiles([parent.authorId], tx)).size) return "unavailable";
+      if (!parent || !canReplyToComment(parent) || !canReadCommentCap(parent.audienceCap, publication.access) || (await closedProfiles([parent.authorId], tx)).size) return "unavailable";
       parentAuthor = parent.authorId;
+      audienceCap = newCommentCap(existing.audience, Boolean(publication.groupId), parent.audienceCap);
     }
     await consumeActionBudget(tx, authorId, "comment");
-    const { id } = await tx.nodeFriendsPublicationComment.create({ data: { publicationId: publication.id, authorId, body, parentId }, select: { id: true } });
+    const { id } = await tx.nodeFriendsPublicationComment.create({ data: { publicationId: publication.id, authorId, body, parentId, audienceCap }, select: { id: true } });
     const event = { eventId: id, targetId: publication.id, actorId: authorId };
     await publishAlert(tx, parentAuthor, { ...event, kind: "reply" });
     if (publication.authorId !== parentAuthor) await publishAlert(tx, publication.authorId, { ...event, kind: "comment" });
@@ -124,9 +128,9 @@ export async function editOrRemoveComment(publication: AuthorizedPublication, au
     if (!existing || (body !== null && existing.membership === null)) return false;
     const comment = await tx.nodeFriendsPublicationComment.findFirst({
       where: { id, publicationId: publication.id, authorId, deletedAt: null, hiddenByReportId: null },
-      select: { parentId: true, _count: { select: { replies: true } } },
+      select: { parentId: true, audienceCap: true, _count: { select: { replies: true } } },
     });
-    if (!comment) return false;
+    if (!comment || !canReadCommentCap(comment.audienceCap, publication.access)) return false;
     if (body !== null) {
       await tx.nodeFriendsPublicationComment.update({ where: { id }, data: { body, editedAt: new Date() } });
     } else if (comment._count.replies > 0) {
@@ -149,9 +153,9 @@ export async function writeCommentLike(publication: AuthorizedPublication, userI
     const existing = await lockReadablePublication(tx, publication, userId);
     if (!existing) return false;
     const comment = await tx.nodeFriendsPublicationComment.findFirst({
-      where: { id: commentId, publicationId: publication.id, hiddenByReportId: null }, select: { deletedAt: true, authorId: true },
+      where: { id: commentId, publicationId: publication.id, hiddenByReportId: null }, select: { deletedAt: true, authorId: true, audienceCap: true },
     });
-    if (!comment || comment.deletedAt || (await closedProfiles([comment.authorId], tx)).size) return false;
+    if (!comment || comment.deletedAt || !canReadCommentCap(comment.audienceCap, publication.access) || (await closedProfiles([comment.authorId], tx)).size) return false;
     if (liked) {
       await tx.nodeFriendsPublicationCommentLike.upsert({
         where: { commentId_userId: { commentId, userId } }, create: { commentId, userId }, update: {},

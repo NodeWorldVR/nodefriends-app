@@ -100,7 +100,8 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 27]
+  terminees[Terminé · Réalisation ou cadrage · 28]
+    t42_01[T-42.01 · Édition, visibilité des commentaires et corbeille validées]
     t17_01[T-17.01 · Transitions et délai de fermeture validés]
     t33_01[T-33.01 · Périmètre et accès privé de l’export validés]
     t33_02[T-33.02 · ZIP privé 24 h, repli et expiration vérifiés localement]
@@ -128,9 +129,11 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
-  recetteLocale[Raccordé · Recette réelle en attente · 19]
+  recetteLocale[Raccordé · Recette réelle en attente · 21]
     t10_01[T-10.01 · En-tête et informations du profil personnel vérifiés localement]
     t10_02[T-10.02 · Publications, Médias et À propos vérifiés localement]
+    t42_02[T-42.02 · Édition et changement d’audience vérifiés localement]
+    t42_03[T-42.03 · Retrait, liens, favoris et restauration vérifiés localement]
     t10_03[T-10.03 · Édition du profil et de la couverture vérifiée localement]
     t18_01[T-18.01 · Mini-profil public et distinction du titulaire vérifiés localement]
     t18_02[T-18.02 · Détails amis et audiences vérifiés]
@@ -221,7 +224,7 @@ kanban
     t32_01[T-32.01 · Vérifier clavier, focus, libellés, taille et mouvement]
     t32_02[T-32.02 · Distinguer états vides, chargement, erreur et perte d’accès]
     t32_03[T-32.03 · Vérifier les tâches essentielles sans geste exclusif ni couleur seule]
-  regles[À faire · Règles transversales · 25]
+  regles[À faire · Règles transversales · 22]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
     t34_02[T-34.02 · Définir envoi et retrait d’un commentaire et sort de ses réponses]
     t34_03[T-34.03 · Recetter le refus, la perte d’accès et les réessais d’interaction]
@@ -244,7 +247,4 @@ kanban
     t41_01[T-41.01 · Cadrer le premier usage IA et son lot sans l’imposer]
     t41_02[T-41.02 · Distinguer modèle absent, téléchargement, préparation et prêt]
     t41_03[T-41.03 · Recetter refus, échec et absence totale de bascule cloud]
-    t42_01[T-42.01 · Définir les champs éditables et la confirmation de retrait]
-    t42_02[T-42.02 · Répercuter correction, retrait et changement d’audience sur les surfaces]
-    t42_03[T-42.03 · Recetter l’ancienne vue, l’annulation du retrait et les favoris]
 ```

@@ -13,6 +13,10 @@ Les nouvelles publications ont **Amis** comme audience par défaut ; l’auteur 
 
 Le 2026-12-09, Nicolas a validé le libellé provisoire **« Membre NodeFriends »** hors connexion sur les vraies publications. Le libellé hors connexion reste le même ; il pointe vers le mini-profil lorsque l’identité publique existe. La copie minimale côté NodeFriends est autorisée : elle ne contient que le pseudo et l’URL publique d’avatar, associés à l’UUID. Le nom d’affichage local est lu séparément. La copie se met à jour lors d’une connexion réussie, à l’ouverture de son profil personnel ou à la publication d’un post explicitement public, à partir de son identité vérifiée. Aucune modification ni lecture anonyme de l’API NodeWorld n’est requise.
 
+L’édition d’un post personnel peut changer son audience, son texte ou ses médias. Les interactions ne sont pas remises à zéro. Un commentaire garde un plafond d’audience déterminé à sa publication ; pour une réponse, ce plafond ne dépasse pas celui du parent. L’accès effectif continue d’exiger la lecture du post et, pour un plafond Amis, une amitié en cours. Aucun instantané du graphe d’amitiés NodeWorld n’est conservé. En groupe, seule la visibilité du groupe s’applique.
+
+Le retrait cache le post, ses chemins directs et ses aperçus ; une corbeille du titulaire autorise la restauration pendant 30 jours sans modifier son audience ni lever une mesure de modération. Les originaux ne sont pas retirés de la bibliothèque privée. L’échéance n’annonce pas de purge physique.
+
 ## Diagramme
 
 ```mermaid
@@ -24,6 +28,10 @@ flowchart LR
   W["Identité NodeWorld vérifiée"] --> S["Copie du pseudo et de l’URL publique"]
   S --> M
   F --> B["Blocage vérifié pour un lecteur connecté"]
+  P --> C["Commentaire : plafond fixé à la création"]
+  C --> I["Intersection du plafond et des droits actuels"]
+  P --> R["Retrait confirmé : corbeille privée"]
+  R -->|Restaurer sous 30 jours| P
 ```
 
 ## Alternatives étudiées
@@ -36,7 +44,7 @@ Recetter le même post depuis un lien direct sans compte, avec un non-ami connec
 
 ## Points ouverts
 
-Indexation, aperçus externes, actions de relation sur le profil tiers, options d’audience supplémentaires, modification après publication et portée de lecture des groupes ouverts.
+Indexation, aperçus externes, actions de relation sur le profil tiers, options d’audience supplémentaires et effacement physique d’un post après la fin de la corbeille.
 
 ## Références
 

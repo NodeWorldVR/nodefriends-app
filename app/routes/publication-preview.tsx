@@ -1,3 +1,4 @@
+import { publicationEditHref, publicationRemoveHref } from "../publications/lifecycle";
 import { miniProfile } from "../profiles/public-profile.server";
 import { publicProfileHref } from "../profiles/public-profile";
 import { ownProfilePath } from "../profiles/own-profile";
@@ -42,20 +43,20 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const session = auth ? await auth.readNodeWorldIdentity(request) : null;
       const post = await readPersonalPublication(params.id, session, auth ? auth.nodeWorldApi : undefined);
       if (!post) return data({ kind: "unavailable", connected: Boolean(session), signInHref } as const, { status: 404, headers: noStore });
-      const { access, authorId, ...visiblePost } = post;
+      const { access, authorId, editedAt, ...visiblePost } = post;
       const profile = await miniProfile(authorId);
       const authorHref = session?.userId === authorId ? ownProfilePath
         : profile ? publicProfileHref(authorId) : null;
       const createdAt = post.createdAt.toISOString();
       const url = new URL(request.url);
-      const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined, post.group?.readOnly);
+      const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined, post.group?.readOnly, access);
       const [reaction, saved] = session ? await Promise.all([
         readReactionSummaries([params.id], session.userId).then(reactions => reactions.get(params.id) ?? emptyReactionSummary),
         savedIds(session.userId, [params.id]).then(ids => ids.has(params.id)),
       ]) : [null, false] as const;
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
-        authorHref,
+        authorHref, editedAt: editedAt?.toISOString() ?? null, canEditPublication: access === "author" && (!post.group || Boolean(post.group.role) && !post.group.readOnly),
         publicationId: params.id, reaction, saved, comments,
         reportAuthorId: session && (access === "friend" || access === "other") ? authorId : null,
         canManageComments: (!post.group || Boolean(post.group.role) && !post.group.readOnly) && access === "author",
@@ -129,13 +130,20 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
                   {loaderData.audience === "PUBLIC" ? <Globe size={14} aria-hidden="true" /> : <UsersRound size={14} aria-hidden="true" />}
                   {group ? group.name + (group.visibility === "OPEN" ? " · Groupe ouvert" : " · Groupe privé") : audienceLabels[loaderData.audience]}
                 </span>
+                {loaderData.kind === "personal" && loaderData.editedAt && <>
+                  <span aria-hidden="true">·</span><time dateTime={loaderData.editedAt}>Modifié</time>
+                </>}
               </div>
+              {loaderData.kind === "personal" && loaderData.canEditPublication && <nav className="post-owner-actions" aria-label="Gérer la publication">
+                <Link to={publicationEditHref(loaderData.publicationId)}>Modifier la publication</Link>
+                <Link to={publicationRemoveHref(loaderData.publicationId)}>Retirer la publication</Link>
+              </nav>}
             </div>
           </div>
           {fixtureImage && (
             <img className="post-picture" src={lisbonPreview} alt="Un tram jaune dans une rue de Lisbonne au coucher du soleil" />
           )}
-          {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} reportPublication={loaderData.connected && loaderData.kind === "personal" ? loaderData.publicationId : undefined} />}
+          {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} reportPublication={loaderData.connected && loaderData.kind === "personal" ? loaderData.publicationId : undefined} reportRevision={loaderData.kind === "personal" ? loaderData.revision : undefined} />}
           {loaderData.body && <p className="post-body">{loaderData.body}</p>}
           {loaderData.kind === "personal" && loaderData.reaction &&
             <div className="post-interactions">

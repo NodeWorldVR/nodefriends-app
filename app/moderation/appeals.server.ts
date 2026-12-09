@@ -66,9 +66,9 @@ export async function resolveAppeal(access: ReviewAccess, id: string, outcome: "
       await tx.nodeFriendsPublication.updateMany({
         where: { id: publicationId, hiddenByReportId: id }, data: { hiddenByReportId: null },
       });
-    } else if (report.targetKind === "media" && report.mediaPosition) {
+    } else if (report.targetKind === "media" && report.targetMediaId) {
       await tx.nodeFriendsPublishedMedia.updateMany({
-        where: { publicationId, position: report.mediaPosition, hiddenByReportId: id }, data: { hiddenByReportId: null },
+        where: { publicationId, mediaId: report.targetMediaId, hiddenByReportId: id }, data: { hiddenByReportId: null },
       });
     } else if (report.targetKind === "comment") {
       await tx.nodeFriendsPublicationComment.updateMany({

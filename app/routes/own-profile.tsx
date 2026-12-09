@@ -1,3 +1,4 @@
+import { publicationTrashPath } from "../publications/lifecycle";
 import { editProfilePath } from "../profiles/edit";
 import { useState } from "react";
 import { Pencil, Settings, UserRound } from "lucide-react";
@@ -58,6 +59,7 @@ export default function OwnProfile({ loaderData }: Route.ComponentProps) {
           <Link className="button button-outline own-settings" to="/parametres/compte"><Settings size={19} aria-hidden="true" /> Paramètres</Link>
         </div>
       </header>
+      <p><Link to={publicationTrashPath}>Corbeille des publications</Link></p>
       <nav className="own-tabs" aria-label="Rubriques du profil">
         {profileSections.map(section => <Link key={section.id} to={profileSectionHref(section.id)}
           aria-current={p.section === section.id ? "page" : undefined}>{section.label}</Link>)}

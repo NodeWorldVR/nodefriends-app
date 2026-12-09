@@ -11,7 +11,7 @@ import { feedPageHref, personalFeedAuthors, type FeedMode } from "./modes";
 
 const pageSize = 30;
 const selection = {
-  id: true, authorId: true, audience: true, body: true, createdAt: true,
+  id: true, authorId: true, audience: true, body: true, createdAt: true, editedAt: true,
   group: { select: { id: true, visibility: true, name: true, closureOwnerId: true } },
   publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" as const }, select: { position: true, kind: true } },
 } as const;
@@ -36,21 +36,21 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
   const labels = new Map((friendList ?? []).map(friend => [friend.id, friend.username]));
   const authorLabel = (id: string) => id === session.userId ? profile.label : labels.get(id) ?? genericAuthor;
   const cursorSelection = { id: true, createdAt: true } as const;
-  const source = { hiddenByReportId: null, OR: [
+  const source = { hiddenByReportId: null, removedAt: null, OR: [
     { groupId: null, authorId: { in: authors } },
     { group: { ready: true, members: { some: { userId: session.userId } } } },
   ] };
   const cursor = before && publicationId.test(before)
     ? await db.nodeFriendsPublication.findFirst({ where: { id: before, ...source }, select: cursorSelection }) ??
       (mode === "classique" ? await db.nodeFriendsPublicationRepost.findFirst({
-        where: { id: before, authorId: { in: authors }, original: { groupId: null, hiddenByReportId: null } }, select: cursorSelection,
+        where: { id: before, authorId: { in: authors }, original: { groupId: null, hiddenByReportId: null, removedAt: null } }, select: cursorSelection,
       }) : null)
     : null;
   const now = Date.now();
   const format = mode === "shorts" ? { some: { kind: "SHORT" as const, hiddenByReportId: null } }
     : { none: { kind: "SHORT" as const }, ...(mode === "galerie" ? { some: { hiddenByReportId: null } } : {}) };
   type Entry = {
-    id: string; author: string; body: string; audience: "PUBLIC" | "FRIENDS"; createdAt: string; timeLabel: string;
+    id: string; author: string; body: string; audience: "PUBLIC" | "FRIENDS"; createdAt: string; timeLabel: string; modified: boolean;
     media: Array<{ position: number; kind: "PHOTO" | "MUSIC" | "VIDEO" | "SHORT"; url: string }>;
     repost: { originalId: string; author: string; body: string; isShort: boolean } | null;
     group: { id: string; name: string; visibility: "OPEN" | "PRIVATE"; readOnly: boolean } | null;
@@ -74,7 +74,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
         where: {
           authorId: { in: authors }, ...after(pageCursor),
           original: {
-            groupId: null, hiddenByReportId: null, authorId: { notIn: knownDenied },
+            groupId: null, hiddenByReportId: null, removedAt: null, authorId: { notIn: knownDenied },
             OR: [{ audience: "PUBLIC" }, { authorId: { in: authors } }],
           },
         },
@@ -97,7 +97,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
     for (const row of batch) {
       if (closed.has(row.authorId) || ("original" in row && closed.has(row.original.authorId))) continue;
       const createdAt = row.createdAt.toISOString();
-      const entry = { id: row.id, author: authorLabel(row.authorId), body: row.body, createdAt, timeLabel: publicationTime(createdAt, now) };
+      const entry = { id: row.id, author: authorLabel(row.authorId), body: row.body, createdAt, timeLabel: publicationTime(createdAt, now), modified: "original" in row ? Boolean(row.original.editedAt) : Boolean(row.editedAt) };
       if ("original" in row) {
         const original = row.original;
         const identity = identities.get(original.authorId);
