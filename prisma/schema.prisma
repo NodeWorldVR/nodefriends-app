@@ -77,6 +77,7 @@ model NodeFriendsPublication {
   revision Int @default(0)
   hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
   id        String              @id @default(uuid()) @db.Uuid
+  submissionId String? @map("submission_id") @db.Uuid
   authorId  String              @map("author_id") @db.Uuid
   body      String
   audience  PublicationAudience @default(FRIENDS)
@@ -91,6 +92,7 @@ model NodeFriendsPublication {
   comments       NodeFriendsPublicationComment[]
   commentPolicy  NodeFriendsCommentPolicy @default(CLOSED) @map("comment_policy")
 
+  @@unique([authorId, submissionId], map: "nodefriends_publications_author_submission_key")
   @@index([authorId, removedAt], map: "nodefriends_publications_trash_idx")
   @@index([authorId, createdAt])
   @@index([groupId, createdAt, id], map: "nodefriends_publications_group_scope_idx")

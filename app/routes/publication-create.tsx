@@ -1,28 +1,24 @@
+import { randomUUID } from "node:crypto";
 import { AlternativeEditor, needsAlternative } from "../publications/alternatives-editor";
-import { InvalidAlternative, parseAlternatives, storedAlternatives, type Alternatives } from "../publications/alternatives";
-import { useRestoredDraft } from "../recovery/draft-boundary";
-import { draftActorMatches, retainedSelection } from "../recovery/drafts";
+import { storedAlternatives, type Alternatives } from "../publications/alternatives";
+import { useClearDraft, useMarkUncertainDraft, useRestoredDraft } from "../recovery/draft-boundary";
+import { retainedSelection } from "../recovery/drafts";
 import { useMediaOrderFocus } from "../accessibility/media-order-focus";
-import { refreshPublicProfile } from "../profiles/public-profile.server";
-import { ActionLimitReached } from "../abuse/limits";
-import { useState } from "react";
-import { data, Form, Link, redirect, useNavigation } from "react-router";
+import { useRef, useState, type FormEvent } from "react";
+import { data, Form, Link, redirect, useNavigate, useNavigation } from "react-router";
 import { MemberNavigation } from "../member/navigation";
-import { MediaSelectionInvalid } from "../media/published-media.server";
-import { PhotoUnavailable } from "../media/published-photo.server";
 import { listLibraryMedia } from "../media/library.server";
 import { audienceLabels, publicationId } from "../publications/audience";
 import { readDefaultAudience } from "../publications/audience-preference.server";
-import { parseDraftInput, reorderMedia } from "../publications/draft";
-import { DraftMissing, getDraft, NotGroupMember, publishGroupForMember, publishPersonal, saveDraft } from "../publications/draft.server";
+import { reorderMedia } from "../publications/draft";
+import { getDraft, publishedDraft, publishGroupForMember } from "../publications/draft.server";
+import { publicationCreatePath as createPath, publicationDestination, publicationResponseHeader, publicationResponseMode, publicationSendPath, publicationSubmissionField } from "../publications/publish-attempt";
 import { mediaLabels, mediaSelectionError } from "../publications/media";
+import { createPublicationAction, publicationAuthor, publicationPrivateHeaders as privateHeaders } from "../publications/create-action.server";
 import { nodeWorldPublicationIdentity } from "../publications/repository.server";
-import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/publication-create";
 import "./publication-create.css";
 
-const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
-const createPath = "/publications/creer";
 
 export function meta() { return [{ title: "Créer une publication · NodeFriends" }]; }
 export function headers({ actionHeaders }: { actionHeaders: Headers }) {
@@ -30,16 +26,8 @@ export function headers({ actionHeaders }: { actionHeaders: Headers }) {
   return wait ? { ...privateHeaders, "Retry-After": wait } : privateHeaders;
 }
 
-async function author(request: Request) {
-  const runtime = configuredAuth() && getAuthRuntime();
-  if (!runtime) throw redirect("/", { headers: privateHeaders });
-  const session = await runtime.readNodeWorldIdentity(request);
-  if (!session) throw redirect("/?next=" + encodeURIComponent(createPath + new URL(request.url).search), { headers: privateHeaders });
-  return { runtime, session };
-}
-
 export async function loader({ request }: Route.LoaderArgs) {
-  const { runtime, session } = await author(request);
+  const { runtime, session } = await publicationAuthor(request);
   const url = new URL(request.url);
   const groupId = url.searchParams.get("groupe");
   const group = groupId ? await publishGroupForMember(session.userId, groupId) : null;
@@ -47,56 +35,36 @@ export async function loader({ request }: Route.LoaderArgs) {
   const id = url.searchParams.get("brouillon");
   if (id !== null && !publicationId.test(id)) throw new Response("Brouillon introuvable.", { status: 404, headers: privateHeaders });
   const draft = id === null ? null : await getDraft(session.userId, id, group?.id ?? null);
-  if (id && !draft) throw new Response("Brouillon introuvable.", { status: 404, headers: privateHeaders });
+  if (id && !draft) {
+    const published = await publishedDraft(session.userId, id, group?.id ?? null);
+    if (published) throw redirect("/publications/" + published, { headers: privateHeaders });
+    throw new Response("Brouillon introuvable.", { status: 404, headers: privateHeaders });
+  }
   const [identity, library, defaultAudience] = await Promise.all([
     nodeWorldPublicationIdentity(runtime.nodeWorldApi, session, session.userId),
     listLibraryMedia(session.userId),
     !group && !draft ? readDefaultAudience(session.userId) : null,
   ]);
-  return data({ author: identity.label, draft, library, defaultAudience, group: group ?? null }, { headers: privateHeaders });
+  return data({ author: identity.label, draft, library, defaultAudience, submission: draft?.id ?? randomUUID(), group: group ?? null }, { headers: privateHeaders });
 }
 
-export async function action({ request }: Route.ActionArgs) {
-  const { runtime, session } = await author(request);
-  const error = (message: string, status: number) => data({ error: message }, { status, headers: privateHeaders });
-  if (request.method !== "POST" || !runtime.sameOrigin(request)) return error("Action non autorisée.", 403);
-  const form = await request.formData();
-  if (!draftActorMatches(form, session.userId)) return error("Ce compte ne correspond pas à la rédaction.", 403);
-  const intent = form.get("intent");
-  const groupId = new URL(request.url).searchParams.get("groupe");
-  if (groupId !== null && !await publishGroupForMember(session.userId, groupId)) {
-    return error("Il faut être membre de ce groupe pour y publier.", 403);
-  }
-  const input = parseDraftInput(form, groupId);
-  if (!input || (intent !== "save" && intent !== "publish")) return error("Ajoute du texte ou un média et choisis une audience valide.", 400);
-  try {
-    const alternatives = parseAlternatives(form, input.mediaIds);
-    if (intent === "save") {
-      const id = await saveDraft(session.userId, { ...input, alternatives });
-      const params = new URLSearchParams({ brouillon: id });
-      if (groupId) params.set("groupe", groupId);
-      return redirect(createPath + "?" + params, { status: 303, headers: privateHeaders });
-    }
-    const post = await publishPersonal(session.userId, { ...input, alternatives });
-    if (!input.groupId && input.audience === "PUBLIC") await refreshPublicProfile(session, runtime.nodeWorldApi).catch(() => {});
-    return redirect("/publications/" + post, { status: 303, headers: privateHeaders });
-  } catch (issue) {
-    if (issue instanceof ActionLimitReached) return data({ error: issue.message }, { status: 429, headers: { ...privateHeaders, "Retry-After": String(issue.retryAfter) } });
-    if (issue instanceof NotGroupMember) return error("Il faut être membre de ce groupe pour y publier.", 403);
-    if (issue instanceof DraftMissing) return error("Brouillon introuvable.", 404);
-    if (issue instanceof InvalidAlternative) return error(issue.message, 400);
-    if (issue instanceof MediaSelectionInvalid) return error(issue.message, 400);
-    if (issue instanceof PhotoUnavailable) return error("Un média sélectionné n’est pas disponible dans ta bibliothèque.", 400);
-    return error("L’enregistrement n’a pas pu être confirmé.", 503);
-  }
-}
+export function action({ request }: Route.ActionArgs) { return createPublicationAction(request); }
 
 function Composer({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
+  const navigate = useNavigate();
+  const clearDraft = useClearDraft();
+  const markUncertain = useMarkUncertainDraft();
   const { draft, library, group } = loaderData;
   const draftKey = "publication:create:" + (group?.id ?? "") + ":" + (draft?.id ?? "");
   const resumed = useRestoredDraft(draftKey);
-  const [ids, setIds] = useState(resumed?.media ? retainedSelection(resumed.media, library.map(item => item.id)) : draft?.mediaIds ?? []);
+  const [submission] = useState(resumed?.submission ?? loaderData.submission);
+  const [uncertain, setUncertain] = useState(resumed?.uncertain === true && Boolean(resumed.submission));
+  const [pending, setPending] = useState(false);
+  const [publishError, setPublishError] = useState("");
+  const publishing = useRef(false);
+  const [ids, setIds] = useState(resumed?.media ? (resumed.uncertain && resumed.submission ? resumed.media : retainedSelection(resumed.media, library.map(item => item.id))) : draft?.mediaIds ?? []);
+  const locked = pending || uncertain;
   const [alternatives, setAlternatives] = useState<Alternatives>(() => storedAlternatives(resumed?.alternatives ?? draft?.mediaAlternatives));
   const [notice, setNotice] = useState("");
   const mediaFocus = useMediaOrderFocus(ids);
@@ -114,6 +82,52 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
     setNotice((onlyPhotos ? "Photo" : "Média") + " en position " + (next.indexOf(id) + 1) + " sur " + next.length + ".");
   };
 
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    const button = (event.nativeEvent as SubmitEvent).submitter;
+    if (button instanceof HTMLButtonElement && button.value === "save") {
+      if (locked) event.preventDefault();
+      return;
+    }
+    event.preventDefault();
+    if (publishing.current) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    fields.set("intent", "publish");
+    // Pas de navigation/revalidation du routeur sur un échec réseau : la saisie
+    // et l’identifiant restent dans l’onglet, même si le serveur a fini son travail.
+    publishing.current = true;
+    setPending(true);
+    setPublishError("");
+    markUncertain(draftKey, true);
+    try {
+      const result = await fetch(publicationSendPath + new URL(form.action).search, {
+        method: "POST", body: fields, credentials: "same-origin", redirect: "error", cache: "no-store",
+        headers: { [publicationResponseHeader]: publicationResponseMode },
+      });
+      const payload = await result.json() as { error?: unknown };
+      if (!form.isConnected) return;
+      const destination = result.ok ? publicationDestination(payload) : null;
+      if (destination) {
+        clearDraft(draftKey);
+        void navigate(destination, { replace: true });
+        return;
+      }
+      if (result.status >= 400 && result.status < 500 && typeof payload.error === "string") {
+        setPublishError(payload.error);
+        // Une réponse de refus au premier clic est définitive ; après une
+        // panne antérieure elle ne prouve pas l'absence de publication.
+        if (!uncertain) markUncertain(draftKey, false);
+        return;
+      }
+      setUncertain(true);
+    } catch {
+      if (form.isConnected) setUncertain(true);
+    } finally {
+      publishing.current = false;
+      if (form.isConnected) setPending(false);
+    }
+  }
+
   return (
     <MemberNavigation>
       <main className="member-feed publication-compose">
@@ -122,7 +136,10 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
         <p>{loaderData.author}</p>
         <p><Link to="/bibliotheque-medias">Ma bibliothèque de médias</Link></p>
         {draft && <p>Brouillon privé enregistré. Tu peux reprendre les modifications ici.</p>}
-        <Form data-draft-kind="publication" data-draft-key={draftKey} method="post" action={group ? createPath + "?groupe=" + group.id : createPath}>
+        <Form data-draft-kind="publication" data-draft-key={draftKey} method="post"
+          action={group ? createPath + "?groupe=" + group.id : createPath} onSubmit={submit}>
+          <input type="hidden" name={publicationSubmissionField} value={submission} />
+          <div inert={locked} className="compose-fields">
           <input type="hidden" name="mediaAlternatives" value={JSON.stringify(Object.fromEntries(ids.flatMap(id => alternatives[id] ? [[id, alternatives[id]]] : [])))} />
           {draft && <input type="hidden" name="draftId" value={draft.id} />}
           {group ? <p>Dans {group.name} · {group.visibility === "OPEN" ? "Visible par les membres NodeFriends connectés" : "Visible par les membres du groupe"}</p> : <>
@@ -162,11 +179,14 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
             </>}
             <p role="status">{notice}</p>
           </fieldset>
-          {actionData?.error && <p role="alert">{actionData.error}</p>}
           {ids.some(id => { const part = assets.get(id); return part && needsAlternative(part.kind, alternatives[id]); }) && <p className="media-alternative-reminder">Certains médias n’ont pas encore de texte alternatif, de transcription ou de sous-titres. Tu peux les ajouter avant de publier, ou continuer sans.</p>}
+          </div>
+          {(actionData?.error || publishError) && <p role="alert">{publishError || actionData?.error}</p>}
+          {pending && <p role="status">Publication en cours…</p>}
+          {uncertain && !pending && <p role="status">Publication non confirmée. Ta saisie est conservée. Rien ne sera renvoyé automatiquement.</p>}
           <div className="compose-actions">
-            <button type="submit" name="intent" value="publish" className="button button-primary" disabled={busy}>Publier</button>
-            <button type="submit" name="intent" value="save" className="button button-outline" disabled={busy}>Enregistrer le brouillon</button>
+            <button type="submit" name="intent" value="publish" className="button button-primary" disabled={busy || pending}>{uncertain ? "Réessayer sans doublon" : "Publier"}</button>
+            <button type="submit" name="intent" value="save" className="button button-outline" disabled={busy || locked}>Enregistrer le brouillon</button>
           </div>
         </Form>
       </main>

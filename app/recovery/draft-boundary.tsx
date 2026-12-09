@@ -48,7 +48,10 @@ export function DraftBoundary({ actor, children }: { actor: string | null; child
   function inspect(form: HTMLFormElement | null) {
     if (!form || !actor || !isDraftKind(form.dataset.draftKind) || !form.dataset.draftKey) return null;
     const draft: Draft = { actor, path, key: form.dataset.draftKey, values: draftValues(form.dataset.draftKind, new FormData(form)) };
-    if (form.dataset.draftKind === "message" && latest.current?.key === draft.key && latest.current.values.uncertain) draft.values.uncertain = true;
+    if (latest.current?.key === draft.key && latest.current.values.uncertain &&
+        (form.dataset.draftKind === "message" || (draft.values.submission && draft.values.submission === latest.current.values.submission))) {
+      draft.values.uncertain = true;
+    }
     latest.current = draft;
     return draft;
   }

@@ -1,7 +1,7 @@
 # F-22 — Brouillons et cycle de publication
 
 - **Lot indicatif :** Socle bêta
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Partiel : conservation du brouillon et publication sans doublon vérifiées localement ; liste de reprise et conservation des brouillons à cadrer.
 - **Source de vérité :** [SPEC-22 · Brouillons et cycle de publication](../specs/spec-22-brouillons-et-cycle-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -16,7 +16,7 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 
 - **EF-22.1** — Confirmé.** Le formulaire permet de rédiger un texte, d’ajouter des médias facultatifs, de choisir une audience et d’utiliser distinctement **Publier** ou **Enregistrer le brouillon**.
 - **EF-22.2** — Proposition MVP.** Un brouillon conserve le texte, l’audience et l’ordre des médias. Seul l’auteur peut le reprendre ; il n’apparaît jamais dans le fil, la galerie ni le profil public.
-- **EF-22.3** — Proposition MVP.** Une publication réussie ouvre son détail et retire le brouillon du parcours de reprise. Une tentative répétée pendant l’envoi ou après perte de la réponse ne crée pas de doublon.
+- **EF-22.3 — Confirmé.** Une publication réussie ouvre son détail et consomme le brouillon. Après une coupure sans confirmation, **Réessayer sans doublon** poursuit la même tentative, sans renvoi automatique.
 - **EF-22.4** — Proposition MVP.** Si l’envoi échoue ou si un média sélectionné n’est pas prêt, conserver la saisie et permettre de corriger ou de réessayer.
 - **EF-22.5** — Après MVP.** Évaluer planification et historique d’édition séparément ; aucune date de publication future n’est promise.
 
@@ -48,7 +48,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [ ] **CA-22.1** — Étant donné un texte sans média, quand l’auteur le publie avec une audience, alors le post est visible aux lecteurs autorisés.
 - [ ] **CA-22.2** — Étant donné un brouillon avec trois médias, quand l’auteur le reprend, alors texte, audience et ordre sont conservés.
 - [ ] **CA-22.3** — Étant donné un brouillon, quand un tiers explore fil, galerie et profil, alors il n’y figure pas.
-- [ ] **CA-22.4** — Étant donné une publication en traitement, quand l’auteur répète l’action, alors un seul post et aucun brouillon résiduel sont visibles après succès.
+- [x] **CA-22.4** — Étant donné une publication en traitement, quand l’auteur répète l’action, alors un seul post et aucun brouillon résiduel sont visibles après succès.
 - [ ] **CA-22.5** — Étant donné un échec d’envoi, quand l’auteur revient au formulaire, alors il retrouve le contenu et peut corriger ou réessayer.
 
 ## Maquettes et références

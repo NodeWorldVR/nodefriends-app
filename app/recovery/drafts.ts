@@ -1,3 +1,4 @@
+import { publicationSubmission, publicationSubmissionField } from "../publications/publish-attempt";
 import { maxAlternativesField, storedAlternatives, type Alternatives } from "../publications/alternatives";
 export const draftSessionPath = "/session/redaction";
 export const draftActorField = "_draftActor";
@@ -25,7 +26,7 @@ export function draftValues(kind: DraftKind, form: FormData): DraftValues {
   if (rawAlternatives && rawAlternatives.length <= maxAlternativesField) {
     try { alternatives = storedAlternatives(JSON.parse(rawAlternatives)); } catch { /* Rien à restaurer. */ }
   }
-  return { body: string(form, "body"), revision: string(form, "revision"), alternatives, ...(audience === "FRIENDS" || audience === "PUBLIC" ? { audience } : {}), media: ids(form, "mediaId", 12) };
+  return { body: string(form, "body"), ...(form.has(publicationSubmissionField) ? { submission: publicationSubmission(form) ?? undefined } : {}), revision: string(form, "revision"), alternatives, ...(audience === "FRIENDS" || audience === "PUBLIC" ? { audience } : {}), media: ids(form, "mediaId", 12) };
 }
 export function retainedSelection(ids: readonly string[], permitted: readonly string[]) {
   const allowed = new Set(permitted);

@@ -10,6 +10,7 @@ import type { parseDraftInput } from "./draft";
 const selection = { id: true, body: true, audience: true, mediaIds: true, mediaAlternatives: true } as const;
 type Draft = NonNullable<ReturnType<typeof parseDraftInput>> & { alternatives?: Alternatives };
 export class DraftMissing extends Error {}
+export class SubmissionScopeMismatch extends Error {}
 export class NotGroupMember extends Error {}
 
 export async function publishGroupForMember(authorId: string, id: string) {
@@ -56,24 +57,55 @@ export async function saveDraft(authorId: string, input: Draft) {
   });
 }
 
-export async function publishPersonal(authorId: string, input: Draft) {
+type PublicationTable = Prisma.TransactionClient["nodeFriendsPublication"];
+
+async function committedAttempt(table: PublicationTable, authorId: string, submissionId: string | null, groupId: string | null) {
+  if (!submissionId) return null;
+  const found = await table.findUnique({
+    where: { authorId_submissionId: { authorId, submissionId } }, select: { id: true, groupId: true },
+  });
+  // Un reçu n’est jamais transposable vers un autre espace de publication.
+  if (found && found.groupId !== groupId) throw new SubmissionScopeMismatch();
+  return found?.id ?? null;
+}
+
+export async function publishedDraft(authorId: string, id: string, groupId: string | null) {
+  const db = getNodeFriendsDb();
+  if (!db) return null;
+  // La recherche reste dans le compte et l’espace demandés, même après consommation du brouillon.
+  return (await db.nodeFriendsPublication.findFirst({
+    where: { authorId, submissionId: id, groupId }, select: { id: true },
+  }))?.id ?? null;
+}
+
+export async function publishPersonal(authorId: string, input: Draft, attempt?: string) {
   const db = getNodeFriendsDb();
   if (!db) throw new Error("Base indisponible.");
-  // Avant d’écrire des copies, contrôler aussi le propriétaire d’un éventuel brouillon.
+  const submissionId = input.id ?? attempt ?? null;
   if (input.groupId && !await publishGroupForMember(authorId, input.groupId)) throw new NotGroupMember();
+  const existing = await committedAttempt(db.nodeFriendsPublication, authorId, submissionId, input.groupId);
+  if (existing) return existing;
   const draft = input.id ? await getDraft(authorId, input.id, input.groupId) : null;
-  if (input.id && !draft) throw new DraftMissing();
+  if (input.id && !draft) {
+    // Une demande concurrente a pu publier le brouillon entre les deux lectures.
+    const committed = await committedAttempt(db.nodeFriendsPublication, authorId, submissionId, input.groupId);
+    if (committed) return committed;
+    throw new DraftMissing();
+  }
   const alternatives = input.alternatives ?? storedAlternatives(draft?.mediaAlternatives);
   if (input.mediaIds.length) await checkPublicationBudget(db, authorId);
   const prepared = (await preparePublishedMedia(authorId, input.mediaIds, alternatives)).map(item => ({ ...item, ...alternativeColumns(alternatives[item.mediaId]) }));
   return db.$transaction(async tx => {
+    // Même verrou par auteur que les fermetures : le second envoi observe le reçu avant de consommer le quota.
     await ensureGroupMembership(tx, input.groupId, authorId);
+    const committed = await committedAttempt(tx.nodeFriendsPublication, authorId, submissionId, input.groupId);
+    if (committed) return committed;
     if (input.id && !(await tx.nodeFriendsPublicationDraft.deleteMany({
       where: { authorId, id: input.id, groupId: input.groupId },
     })).count) throw new DraftMissing();
     await consumeActionBudget(tx, authorId, "publication");
     return (await tx.nodeFriendsPublication.create({
-      data: { authorId, body: input.body, audience: input.audience, groupId: input.groupId, ...(prepared.length ? { publishedMedia: { createMany: { data: prepared } } } : {}) },
+      data: { authorId, submissionId, body: input.body, audience: input.audience, groupId: input.groupId, ...(prepared.length ? { publishedMedia: { createMany: { data: prepared } } } : {}) },
       select: { id: true },
     })).id;
   });

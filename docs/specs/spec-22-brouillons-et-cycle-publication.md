@@ -9,7 +9,7 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 ## Exigences fonctionnelles
 - **EF-22.1 — Confirmé.** Le formulaire permet de rédiger un texte, d’ajouter des médias facultatifs, de choisir une audience et d’utiliser distinctement **Publier** ou **Enregistrer le brouillon**.
 - **EF-22.2 — Proposition MVP.** Un brouillon conserve le texte, l’audience et l’ordre des médias. Seul l’auteur peut le reprendre ; il n’apparaît jamais dans le fil, la galerie ni le profil public.
-- **EF-22.3 — Proposition MVP.** Une publication réussie ouvre son détail et retire le brouillon du parcours de reprise. Une tentative répétée pendant l’envoi ou après perte de la réponse ne crée pas de doublon.
+- **EF-22.3 — Confirmé.** Une publication réussie ouvre son détail et consomme le brouillon. Après une coupure sans confirmation, le bouton **Réessayer sans doublon** permet de poursuivre la même tentative : ouvrir le post s’il existe, ou publier une seule fois sinon. Aucun renvoi automatique. Deux nouvelles rédactions distinctes peuvent publier un même texte.
 - **EF-22.4 — Proposition MVP.** Si l’envoi échoue ou si un média sélectionné n’est pas prêt, conserver la saisie et permettre de corriger ou de réessayer.
 - **EF-22.5 — Après MVP.** Évaluer planification et historique d’édition séparément ; aucune date de publication future n’est promise.
 
@@ -23,7 +23,8 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 | --- | --- | --- |
 | Saisie non enregistrée | Enregistrer | Confirmation, puis brouillon reprenable |
 | Brouillon | Publier, contenu valide | Traitement puis détail publié |
-| Traitement | Échec | Saisie conservée, raison et action de reprise |
+| Traitement | Échec | Saisie conservée ; distinguer un refus confirmé d’une réponse perdue |
+| Non confirmé | Réessayer sans doublon | Même tentative, même publication si elle existe, aucun renvoi automatique |
 | Publié | Activation répétée de Publier | Une seule publication consultable |
 | Saisie vide | Publier | Aucun post ; indication de ce qui manque |
 

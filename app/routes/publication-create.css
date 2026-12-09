@@ -1,4 +1,4 @@
-.publication-compose form { display: grid; gap: 12px; }
+.publication-compose form, .compose-fields { display: grid; gap: 12px; }
 .publication-compose label { font-weight: 650; }
 .publication-compose :is(select, textarea) { border: 1px solid var(--line); background: var(--rail); border-radius: 12px; color: inherit; padding: 10px 12px; font: inherit; }
 .publication-compose select, .publication-compose button { width: fit-content; }

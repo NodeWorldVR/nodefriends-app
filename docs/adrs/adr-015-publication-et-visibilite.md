@@ -17,6 +17,8 @@ L’édition d’un post personnel peut changer son audience, son texte ou ses m
 
 Le retrait cache le post, ses chemins directs et ses aperçus ; une corbeille du titulaire autorise la restauration pendant 30 jours sans modifier son audience ni lever une mesure de modération. Les originaux ne sont pas retirés de la bibliothèque privée. L’échéance n’annonce pas de purge physique.
 
+Pour la relance de publication, le navigateur conserve l’identifiant de la tentative dans le même onglet. La publication mémorise cet identifiant par auteur ; pour un brouillon, l’identifiant du brouillon est utilisé. Le premier succès enregistre le post et consomme le brouillon et le quota dans la même transaction. Une relance du même auteur et du même espace retourne le post déjà créé ; ses droits actuels sont toujours vérifiés à l’ouverture. Aucun renvoi automatique, aucune déduplication sur le texte. Une rédaction distincte conserve sa propre tentative.
+
 ## Diagramme
 
 ```mermaid
