@@ -1,4 +1,6 @@
-import { ArrowUpRight, Bookmark, Gamepad2, House, MessageSquare, Settings, UserRound, Users, UsersRound } from "lucide-react";
+import { useContext } from "react";
+import { UnreadAlerts } from "../notifications/live";
+import { ArrowUpRight, Bell, Bookmark, Gamepad2, House, MessageSquare, Settings, UserRound, Users, UsersRound } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import type { ReactNode } from "react";
 import "./navigation.css";
@@ -28,6 +30,7 @@ function Entry({ name, compact = false }: { name: Destination; compact?: boolean
 }
 
 export function MemberNavigation({ children }: { children: ReactNode }) {
+  const unread = useContext(UnreadAlerts);
   return (
     <div className="member-shell">
       <header className="member-header">
@@ -38,6 +41,11 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
           </svg>
           <span>NodeFriends</span>
         </Link>
+        <NavLink className="member-notifications" to="/notifications"
+          aria-label={unread ? `Notifications : ${unread} non lue${unread === 1 ? "" : "s"}` : "Notifications"}>
+          <Bell size={22} aria-hidden="true" />
+          {unread > 0 && <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
+        </NavLink>
         <div className="member-mobile-shortcuts">
           <NavLink className="member-mobile-settings" aria-label="Enregistrés" to="/enregistres"><Bookmark size={19} aria-hidden="true" /></NavLink>
           <NavLink className="member-mobile-settings" aria-label="Paramètres" to="/parametres/compte"><Settings size={19} aria-hidden="true" /></NavLink>

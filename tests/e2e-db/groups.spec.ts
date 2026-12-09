@@ -142,6 +142,7 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
       await bob.goto(hidden);
       await expect(bob.getByText("Les publications sont réservées aux membres de ce groupe privé.")).toBeVisible();
       const revoked = await db.nodeFriendsGroupInvitation.findFirstOrThrow({ where: { groupId: hiddenId, invitedUserId: people.bob.id } });
+      expect(await db.nodeFriendsNotification.count({ where: { recipientId: people.bob.id, kind: "group_invite", eventId: revoked.id } })).toBe(1);
       await alice.getByRole("button", { name: "Révoquer l’invitation" }).click();
       await expect(alice.getByRole("status")).toContainText("Invitation révoquée");
       const stale = await bob.request.post(base + "/groupes/invitations", {

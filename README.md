@@ -70,6 +70,10 @@ Les responsables accèdent à la file de leur groupe depuis sa fiche et peuvent 
 
 Les connexions PostgreSQL NodeFriends utilisent UTC pour que les délais restent exacts au changement d’heure. Le serveur NodeFriends en mode production démarre la maintenance au premier accès à l’application configurée et la relance chaque minute. Elle clôt les dossiers non contestés à la date d’échéance et purge les extraits Messenger 30 jours après clôture, y compris au retour d’un arrêt du serveur. L’accès aux preuves expirées est refusé, indépendamment de la purge physique.
 
+### Notifications internes (T-28)
+
+La cloche affiche les alertes et le nombre de non lues. **Paramètres → Notifications** permet de désactiver les alertes futures d’une catégorie sans les effacer. Messenger ne produit une alerte NodeFriends que pour un message reçu en direct : ni rattrapage, ni extrait, ni changement de lecture d’une conversation. La recette utilise PostgreSQL et un NodeWorld simulé ; aucun déploiement n’est requis. Voir le [guide des notifications](docs/user-guide/notifications.md).
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -82,7 +86,10 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 15]
+  terminees[Terminé · Réalisation ou cadrage · 18]
+    t28_01[T-28.01 · Identifier les événements et les préférences par canal]
+    t28_02[T-28.02 · Présenter le centre d’alertes et les liens encore autorisés]
+    t28_03[T-28.03 · Recetter lecture, désactivation et notification vers un contenu masqué]
     t29_03[T-29.03 · Recetter doublon, accès retiré et protection de l’identité du déclarant]
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
     t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
@@ -190,10 +197,7 @@ kanban
     t27_01[T-27.01 · Définir l’autorisation d’ouvrir et de contacter un destinataire]
     t27_02[T-27.02 · Raccorder l’envoi texte et les résultats distincts d’échec ou succès]
     t27_03[T-27.03 · Recetter le changement de droit et l’absence de doublon après relance]
-  confiance[À faire · Confiance et données · 12]
-    t28_01[T-28.01 · Identifier les événements et les préférences par canal]
-    t28_02[T-28.02 · Présenter le centre d’alertes et les liens encore autorisés]
-    t28_03[T-28.03 · Recetter lecture, désactivation et notification vers un contenu masqué]
+  confiance[À faire · Confiance et données · 9]
     t31_01[T-31.01 · Identifier les actions exposées au spam et leurs garde-fous]
     t31_02[T-31.02 · Présenter une limitation et une reprise sans révéler des informations privées]
     t31_03[T-31.03 · Recetter répétitions, dépassement et retour normal]

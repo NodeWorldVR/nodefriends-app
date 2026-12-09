@@ -1,0 +1,139 @@
+import { fork } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { expect, test } from "@playwright/test";
+import { nodeFriendsSessionCookie } from "../../app/sessions/cookies.server";
+import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
+import { createRenewableSessionStore } from "../../app/sessions/renewable-store.server";
+
+test("T-28 · cloche, réception en direct et lecture indépendante", async ({ browser }) => {
+  const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
+  if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
+    !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
+    throw new Error("Un PostgreSQL jetable local nodefriends_test_* est requis.");
+  }
+  const key = Buffer.alloc(32, 96);
+  const child = fork("tests/fixtures/friends-ssr.mjs", [], {
+    stdio: ["ignore", "inherit", "inherit", "ipc"],
+    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_DM_FIXTURE: "1",
+      NODEFRIENDS_DATABASE_URL: database.href, NODEFRIENDS_SESSION_KEY: key.toString("base64url"),
+      NODEFRIENDS_OIDC_TRANSACTION_SECONDS: "60", COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS: "600",
+      COGNITO_CLIENT_AUTH_METHOD: "none", COGNITO_CLIENT_SECRET: "", COGNITO_ISSUER: "https://nodeworld.example/issuer",
+      COGNITO_WEB_CLIENT_ID: "messages-local", NODEWORLD_API_URL: "https://nodeworld.example/",
+    },
+  });
+  const db = createNodeFriendsDb(database.href);
+  const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
+  const childExit = once(child, "exit");
+  try {
+    const [ready] = await Promise.race([
+      once(child, "message"), childExit.then(([exitCode]) => { throw new Error("SSR arrêté : " + exitCode); }),
+    ]);
+    const { port, people } = ready as { port: number; people: Record<"alice" | "bob" | "attente", { id: string }> };
+    const base = `https://127.0.0.1:${port}`;
+    const store = createRenewableSessionStore(db, key);
+    async function member(name: "alice" | "bob" | "attente") {
+      const { id } = people[name];
+      await db.nodeFriendsBetaInvite.create({ data: { userId: id } });
+      const cookie = await store.issue(id, {
+        issuer: "https://nodeworld.example/issuer", subject: name,
+        idToken: "friend-fixture-" + name, refreshToken: "local-only",
+        idTokenExpiresAt: new Date(Date.now() + 120_000),
+      }, new Date(Date.now() + 180_000));
+      const context = await browser.newContext({ ignoreHTTPSErrors: true,
+        ...(name === "bob" ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true } : {}),
+      });
+      contexts.push(context);
+      const header = await nodeFriendsSessionCookie.serialize(cookie);
+      const value = header.split(";", 1)[0].slice(nodeFriendsSessionCookie.name.length + 1);
+      await context.addCookies([{ name: nodeFriendsSessionCookie.name, value, url: base, secure: true, httpOnly: true }]);
+      return context.newPage();
+    }
+    const alice = await member("alice"), bob = await member("bob"), eve = await member("attente");
+    async function fixture(op: string, from = "alice", to = "bob", body?: string) {
+      const pending = once(child, "message");
+      child.send({ dm: { op, from, to, body } });
+      const [result] = await pending;
+      return result as { recipientSockets?: number; unread?: number; status?: number };
+    }
+    const bell = bob.getByRole("link", { name: /^Notifications/ });
+    await bob.goto(base + "/fil");
+    await expect(bell).toHaveAccessibleName("Notifications");
+    await expect(bob.getByRole("navigation", { name: "Navigation principale" }).filter({ visible: true })).toHaveCount(1);
+
+    // L’amitié est créée par l’API officielle de test, sans historique de messages importé.
+    await expect.poll(async () => (await fixture("snapshot")).recipientSockets).toBe(1);
+    expect((await alice.request.post(base + "/amis", { headers: { Origin: base }, form: { intent: "send", username: "bob" } })).ok()).toBe(true);
+    await expect(bell).toHaveAccessibleName("Notifications : 1 non lue");
+    await bell.click();
+    await expect(bob.getByText("Nouvelle demande d’amitié")).toBeVisible();
+    await bob.getByRole("button", { name: "Ouvrir", exact: true }).click();
+    await expect(bob).toHaveURL(base + "/amis");
+    await bob.getByRole("button", { name: "Accepter", exact: true }).click();
+    await expect(bob.getByText("Vous êtes maintenant amis.")).toBeVisible();
+    await bob.goto(base + "/notifications");
+    const lists = bob.getByRole("list", { name: "Tes notifications" });
+    await expect(lists.getByText("Nouvelle demande d’amitié")).toBeVisible();
+    const mirror = await bob.context().newPage();
+    await mirror.goto(base + "/fil");
+    await expect.poll(async () => (await fixture("snapshot")).recipientSockets).toBe(2);
+
+    for (let i = 0; i < 2; i++) expect((await fixture("external", "alice", "bob", "Même corps privé.")).status).toBe(200);
+    await fixture("repeat");
+    const message = lists.getByRole("listitem").filter({ hasText: "Nouveau message Messenger" });
+    await expect(message).toHaveCount(2);
+    await expect(bell).toHaveAccessibleName("Notifications : 2 non lues");
+    await expect(lists).not.toContainText("Même corps privé.");
+    await expect(lists).not.toContainText("alice");
+    expect(await (await alice.request.get(base + "/notifications/compteur")).json()).toEqual({ unread: 0 });
+    expect((await fixture("snapshot")).unread).toBe(2);
+    const first = await message.first().locator('[name="id"]').inputValue();
+    expect((await eve.request.post(base + "/notifications", {
+      headers: { Origin: base }, form: { id: first, intent: "read" },
+    })).status()).toBe(404);
+
+    await message.first().getByRole("button", { name: "Marquer comme lue" }).click();
+    await expect(bell).toHaveAccessibleName("Notifications : 1 non lue");
+    await expect(message.nth(1).getByText("Non lue")).toBeVisible();
+    expect((await fixture("snapshot")).unread).toBe(2);
+    await message.nth(1).getByRole("button", { name: "Ouvrir", exact: true }).click();
+    await expect(bob).toHaveURL(base + "/messages");
+    expect((await fixture("snapshot")).unread).toBe(2);
+    await bob.goto(base + "/messages?avec=" + people.alice.id);
+    expect((await fixture("snapshot")).unread).toBe(0);
+
+    // Une coupure ne déclenche ni lecture de l’historique ni rattrapage.
+    await mirror.close();
+    await bob.goto("about:blank");
+    await expect.poll(async () => (await fixture("snapshot")).recipientSockets).toBe(0);
+    expect((await fixture("external", "alice", "bob", "Hors connexion.")).status).toBe(200);
+    await bob.goto(base + "/notifications");
+    await expect(message).toHaveCount(2);
+    expect((await fixture("snapshot")).unread).toBe(1);
+
+    // Une ancienne alerte n’affiche pas l’auteur ni le contenu après changement d’accès.
+    const post = await db.nodeFriendsPublication.create({ data: {
+      authorId: people.alice.id, audience: "PUBLIC", body: "Contenu qui ne doit pas fuiter", commentPolicy: "MEMBERS",
+    } });
+    const comments = base + "/publications/" + post.id + "/commentaires";
+    expect((await bob.request.post(comments, {
+      headers: { Origin: base }, form: { intent: "comment", body: "Commentaire de Bob" },
+    })).ok()).toBe(true);
+    const parent = await db.nodeFriendsPublicationComment.findFirstOrThrow({ where: { publicationId: post.id } });
+    expect(await db.nodeFriendsNotification.count({ where: { recipientId: people.alice.id, kind: "comment", targetId: post.id } })).toBe(1);
+    expect((await alice.request.post(comments, {
+      headers: { Origin: base }, form: { intent: "comment", body: "Réponse qui ne doit pas fuiter", parentId: parent.id },
+    })).ok()).toBe(true);
+    await db.nodeFriendsPublication.update({ where: { id: post.id }, data: { hiddenByReportId: randomUUID() } });
+    await bob.reload();
+    await lists.getByRole("listitem").filter({ hasText: "Nouvelle réponse" }).getByRole("button", { name: "Ouvrir", exact: true }).click();
+    await expect(bob.getByRole("status")).toContainText("n’est plus disponible");
+    await expect(bob.locator("body")).not.toContainText("ne doit pas fuiter");
+    expect((await fixture("snapshot")).unread).toBe(1);
+  } finally {
+    await Promise.allSettled(contexts.map(context => context.close()));
+    if (child.connected) child.disconnect();
+    await childExit;
+    await db.$disconnect();
+  }
+});

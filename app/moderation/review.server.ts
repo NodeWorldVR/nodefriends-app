@@ -1,3 +1,4 @@
+import { publishAlert } from "../notifications/repository.server";
 import { appealDeadline } from "./appeals";
 import type { Prisma } from "../generated/prisma/client";
 import { messengerSession } from "../messages/messenger.server";
@@ -176,7 +177,10 @@ export async function applyReportDecision(access: ReviewAccess, id: string, inpu
           AND: [access.filter, { OR: [{ suspendedUntil: null }, { suspendedUntil: { gt: now } }] }] },
         data: { liftedAt: now, liftedBy: actor, liftReason: input.reason },
       });
-      return lifted.count === 1;
+      if (lifted.count !== 1) return false;
+      const report = await tx.nodeFriendsReport.findUnique({ where: { id }, select: { subjectId: true } });
+      await publishAlert(tx, report?.subjectId, { kind: "moderation_lift", eventId: id, targetId: id });
+      return true;
     }
     const report = await tx.nodeFriendsReport.findFirst({
       where: { ...access.filter, id, decidedAt: null, closedAt: null },
@@ -194,6 +198,8 @@ export async function applyReportDecision(access: ReviewAccess, id: string, inpu
         subjectId: target?.subject, suspendedUntil: input.until, ...(input.kind === "dismiss" ? { closedAt: now } : {}) },
     });
     if (saved.count !== 1) return false;
+    await publishAlert(tx, target?.subject, { kind: "moderation_decision", eventId: id, targetId: id });
+    await publishAlert(tx, report.reporterId, { kind: "report_resolved", eventId: id, targetId: id });
     if (input.kind === "hide") {
       const postId = target!.publicationId!;
       const [postLock] = await tx.$queryRaw<{ id: string }[]>`

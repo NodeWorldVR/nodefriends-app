@@ -1,3 +1,4 @@
+import { publishAlert } from "../notifications/repository.server";
 import type { PrismaClient } from "../generated/prisma/client";
 import { publicationId as uuid } from "../publications/audience";
 import { purgeExpiredMessengerEvidence } from "./reports.server";
@@ -57,6 +58,7 @@ export async function resolveAppeal(access: ReviewAccess, id: string, outcome: "
           ? { liftedAt: now, liftedBy: reviewer, liftReason: reason } : {}) },
     });
     if (resolved.count !== 1) return false;
+    await publishAlert(tx, report.subjectId, { kind: "moderation_appeal", eventId: id, targetId: id });
     if (outcome !== "reverse" || report.decision !== "hide" || !report.publicationId) return true;
     const publicationId = report.publicationId;
     // Rétablir seulement le masquage de cette décision : aucune audience ni appartenance n’est modifiée.

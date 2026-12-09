@@ -97,6 +97,7 @@ test("T-30.03 · recours unique, réexamen indépendant et audience préservée"
       await expect(alternate.getByRole("region", { name: "Recours du membre" })).toContainText("Mesure annulée.");
       expect((await guest.request.get(base + "/publications/" + post.id)).status()).toBe(404);
       expect((await db.nodeFriendsPublication.findUniqueOrThrow({ where: { id: post.id } })).audience).toBe("FRIENDS");
+      expect(await db.nodeFriendsNotification.count({ where: { kind: "moderation_appeal", eventId: hide.id, recipientId: regularId } })).toBe(1);
       expect((await user.request.get(base + "/publications/" + post.id)).status()).toBe(200);
       await user.goto(status);
       await expect(user.getByText("Recours accepté : mesure annulée.")).toBeVisible();

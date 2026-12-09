@@ -1,3 +1,4 @@
+import { publishAlert } from "../notifications/repository.server";
 import { publicationId as isUUID } from "./audience";
 import { canReplyToComment, canWriteComment, type CommentPolicy } from "./comments";
 import { genericAuthor, lockReadablePublication, nodeWorldPublicationIdentity, type AuthorizedPublication, type PublicationViewer } from "./repository.server";
@@ -92,13 +93,18 @@ export async function appendComment(publication: AuthorizedPublication, authorId
   return database().$transaction(async tx => {
     const existing = await lockReadablePublication(tx, publication, authorId);
     if (!existing || !canWriteComment(existing.commentPolicy, existing.audience, publication.access, existing.membership === undefined ? undefined : existing.membership !== null)) return "forbidden";
+    let parentAuthor: string | null = null;
     if (parentId) {
       const parent = await tx.nodeFriendsPublicationComment.findFirst({
-        where: { id: parentId, publicationId: publication.id, hiddenByReportId: null }, select: { parentId: true, deletedAt: true },
+        where: { id: parentId, publicationId: publication.id, hiddenByReportId: null }, select: { parentId: true, deletedAt: true, authorId: true },
       });
       if (!parent || !canReplyToComment(parent)) return "unavailable";
+      parentAuthor = parent.authorId;
     }
-    await tx.nodeFriendsPublicationComment.create({ data: { publicationId: publication.id, authorId, body, parentId } });
+    const { id } = await tx.nodeFriendsPublicationComment.create({ data: { publicationId: publication.id, authorId, body, parentId }, select: { id: true } });
+    const event = { eventId: id, targetId: publication.id, actorId: authorId };
+    await publishAlert(tx, parentAuthor, { ...event, kind: "reply" });
+    if (publication.authorId !== parentAuthor) await publishAlert(tx, publication.authorId, { ...event, kind: "comment" });
     return "saved";
   });
 }

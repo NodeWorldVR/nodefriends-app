@@ -81,10 +81,12 @@ globalThis.fetch = async (input, init) => {
     if (inverse) {
       requests.delete(inverse.id);
       friends.add(pair(me, username));
+      dmFixture?.notifyFriend(username, me, inverse.id, true);
       return json({ accepted: true });
     }
     const id = randomUUID();
     requests.set(id, { id, from: me, to: username });
+    dmFixture?.notifyFriend(username, me, id, false);
     return json({ request: { id, recipient: people[username] } });
   }
   const action = path.match(/^\/friends\/request\/([a-f0-9-]+)(?:\/(accept|reject))?$/i);
@@ -97,7 +99,10 @@ globalThis.fetch = async (input, init) => {
       return json({ success: true });
     }
     if (init.method === "POST" && command && pending.to === me) {
-      if (command === "accept") friends.add(pair(pending.from, me));
+      if (command === "accept") {
+        friends.add(pair(pending.from, me));
+        dmFixture?.notifyFriend(pending.from, me, id, true);
+      }
       requests.delete(id);
       return json({ success: true });
     }

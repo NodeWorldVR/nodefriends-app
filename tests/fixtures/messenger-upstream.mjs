@@ -28,7 +28,7 @@ export async function makeMessengerFixture(people, areFriends) {
     let thread = conversations.get(key);
     if (!thread) {
       thread = { id: randomUUID(), status: areFriends(user(from).username, user(to).username) ? "ACCEPTED" : "PENDING",
-        requesterId: from, participantIds: [from, to], messages: [] };
+        requesterId: from, participantIds: [from, to], messages: [], latestReads: new Map() };
       conversations.set(key, thread);
     } else if (thread.status !== "ACCEPTED") return reply({}, 403);
     const message = { id: randomUUID(), body: body.trim(), sender: user(from), createdAt: new Date().toISOString() };
@@ -85,9 +85,11 @@ export async function makeMessengerFixture(people, areFriends) {
       if (contact) {
         const to = contact[1];
         const thread = conversations.get(pair(id, to));
-        if (init.method === "GET") return reply({
-          thread: thread ? threadPublic(thread) : null, messages: thread?.messages ?? [], hasMore: false,
-        });
+        if (init.method === "GET") {
+          // L’API réelle marque l’historique lu sur la dernière page, même sans POST.
+          if (thread && !url.searchParams.has("before")) thread.latestReads.set(id, thread.messages.length);
+          return reply({ thread: thread ? threadPublic(thread) : null, messages: thread?.messages ?? [], hasMore: false });
+        }
         if (init.method === "POST") return submit(id, to, JSON.parse(init.body).body);
       }
       const answer = /^\/chat\/requests\/([^/]+)\/(accept|reject)$/.exec(url.pathname);
@@ -100,6 +102,12 @@ export async function makeMessengerFixture(people, areFriends) {
       }
       return invalid();
     },
+    notifyFriend(recipient, actor, requestId, accepted) {
+      signal([people[recipient].id], { type: "notification.new", notification: {
+        id: randomUUID(), entityType: "friend_request", entityId: requestId, type: "APP_ALERT",
+        title: accepted ? "Friend request accepted" : "New friend request", href: "/friends", actor: people[actor],
+      } });
+    },
     relation(from, to) { return blocked.has(pair(people[from].id, people[to].id)); },
     command(values) {
       if (values.op === "drop") { loseResult = true; return { armed: true }; }
@@ -110,9 +118,18 @@ export async function makeMessengerFixture(people, areFriends) {
         signal(ids, { type: "dm.thread.updated" });
         return { blocked: true };
       }
+      if (values.op === "repeat") {
+        const thread = conversations.get(pair(people[values.from].id, people[values.to].id));
+        if (thread?.messages.length) signal(thread.participantIds, { type: "dm.message", thread: threadPublic(thread), message: thread.messages.at(-1) });
+        return { repeated: Boolean(thread?.messages.length) };
+      }
       if (values.op === "snapshot") {
         const thread = conversations.get(pair(people[values.from].id, people[values.to].id));
-        return { messages: thread?.messages.map(item => item.body) ?? [], sockets: [...sockets.values()].reduce((acc, set) => acc + set.size, 0) };
+        const reader = people[values.to].id;
+        return { messages: thread?.messages.map(item => item.body) ?? [],
+          sockets: [...sockets.values()].reduce((acc, set) => acc + set.size, 0),
+          recipientSockets: sockets.get(reader)?.size ?? 0,
+          unread: thread?.messages.slice(thread.latestReads.get(reader) ?? 0).filter(item => item.sender.id !== reader).length ?? 0 };
       }
       return null;
     },

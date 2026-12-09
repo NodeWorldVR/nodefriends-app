@@ -55,7 +55,7 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
       const pending = once(child, "message");
       child.send({ dm: { op, from, to, body } });
       const [result] = await pending;
-      return result as { sockets?: number; messages?: string[]; status?: number; armed?: boolean };
+      return result as { sockets?: number; recipientSockets?: number; messages?: string[]; status?: number; armed?: boolean };
     }
     const guest = await browser.newContext({ ignoreHTTPSErrors: true });
     contexts.push(guest);
@@ -65,7 +65,7 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
     await waiting.goto(base + "/messages");
     await expect(waiting.getByRole("alert")).toContainText("en attente du jeu VR");
     await bob.goto(base + "/messages");
-    await expect.poll(async () => (await fixture("snapshot")).sockets).toBeGreaterThan(0);
+    await expect.poll(async () => (await fixture("snapshot")).recipientSockets).toBe(1);
     await alice.goto(base + "/messages");
     await alice.getByLabel("Nouveau message · lien du profil NodeWorld").fill("https://app.nodeworldvr.com/users/" + people.bob.id);
     await alice.getByRole("button", { name: "Ouvrir une conversation" }).click();
@@ -87,6 +87,26 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
     await expect(bob.getByLabel("Écrire un message", { exact: true })).toBeVisible();
     await expect(alice.getByLabel("Écrire un message", { exact: true })).toBeVisible();
 
+    const bobSecondTab = await bob.context().newPage();
+    await bobSecondTab.goto(base + "/messages");
+    await expect.poll(async () => (await fixture("snapshot")).recipientSockets).toBe(2);
+    const alerts = () => db.nodeFriendsNotification.findMany({ where: { recipientId: people.bob.id, kind: "messenger_message" } });
+    await expect.poll(async () => (await alerts()).length).toBe(1);
+    expect(await db.nodeFriendsNotification.count({ where: { recipientId: people.alice.id, kind: "messenger_message" } })).toBe(0);
+    for (let i = 0; i < 2; i++) expect((await fixture("external", "alice", "bob", "Deux envois identiques.")).status).toBe(200);
+    await expect.poll(async () => (await alerts()).length).toBe(3);
+    const entries = await alerts();
+    expect(new Set(entries.map(row => row.eventId)).size).toBe(3);
+    expect(JSON.stringify(entries)).not.toContain("Deux envois identiques.");
+    await bobSecondTab.goto(base + "/parametres/notifications");
+    await bobSecondTab.getByLabel("Messenger", { exact: true }).selectOption("off");
+    await bobSecondTab.getByRole("button", { name: "Enregistrer : Messenger" }).click();
+    await expect(bobSecondTab.getByRole("status")).toContainText("Préférence enregistrée : Messenger.");
+    expect((await fixture("external", "alice", "bob", "Sans nouvelle alerte.")).status).toBe(200);
+    await expect(bob.getByRole("list", { name: "Historique de la conversation" }).getByText("Sans nouvelle alerte.")).toBeVisible();
+    expect(await alerts()).toHaveLength(3);
+    await bobSecondTab.close();
+
     const external = await fixture("external", "bob", "alice", "Réponse depuis Messenger simulé.");
     expect(external.status).toBe(200);
     const history = alice.getByRole("list", { name: "Historique de la conversation" });
@@ -100,7 +120,7 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
     await alice.getByRole("button", { name: "Actualiser la conversation" }).click();
     await expect(history.getByText("Une seule copie, confirmation perdue.", { exact: true })).toHaveCount(1);
     await expect(editor).toHaveValue("Une seule copie, confirmation perdue.");
-    expect((await fixture("snapshot")).messages).toEqual(["Demande de discussion.", "Réponse depuis Messenger simulé.", "Une seule copie, confirmation perdue."]);
+    expect((await fixture("snapshot")).messages).toEqual(["Demande de discussion.", "Deux envois identiques.", "Deux envois identiques.", "Sans nouvelle alerte.", "Réponse depuis Messenger simulé.", "Une seule copie, confirmation perdue."]);
 
     await fixture("block");
     await expect(alice.getByText("Conversation en lecture seule.")).toBeVisible();
@@ -110,7 +130,7 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
       headers: { Origin: base }, form: { intent: "send", peer: people.bob.id, body: "Envoi bloqué" },
     });
     expect(attempted.status()).toBe(403);
-    expect((await fixture("snapshot")).messages).toHaveLength(3);
+    expect((await fixture("snapshot")).messages).toHaveLength(6);
 
     const admitted = once(child, "message");
     child.send("admit");

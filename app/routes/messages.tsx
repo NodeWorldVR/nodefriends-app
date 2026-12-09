@@ -1,3 +1,4 @@
+import { messengerChanged } from "../notifications/live";
 import { reportHref } from "../moderation/reports";
 import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useFetcher, useRevalidator } from "react-router";
@@ -164,16 +165,15 @@ export default function Messages({ loaderData, actionData }: Route.ComponentProp
   const connect = !error || error === "Conversation introuvable.";
   useEffect(() => {
     if (!connect) return;
-    const source = new EventSource("/messages/evenements");
     let timer: ReturnType<typeof setTimeout> | null = null;
     const onChanged = () => {
       if (timer !== null) return;
       timer = setTimeout(() => { timer = null; void refresh.current(); }, 180);
     };
-    source.addEventListener("refresh", onChanged);
+    window.addEventListener(messengerChanged, onChanged);
     return () => {
       if (timer !== null) clearTimeout(timer);
-      source.close();
+      window.removeEventListener(messengerChanged, onChanged);
     };
   }, [connect]);
 

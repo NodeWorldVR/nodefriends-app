@@ -1,3 +1,4 @@
+import { publishAlert } from "../notifications/repository.server";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
@@ -134,6 +135,8 @@ export async function changeMembership(id: string, actor: string, intent: Member
       await addGroupMember(tx, id, target);
       await tx.nodeFriendsGroupInvitation.deleteMany({ where: { groupId: id, invitedUserId: target } });
     }
+    await publishAlert(tx, target, { kind: intent === "approve" ? "group_approved" : "group_rejected",
+      eventId: randomUUID(), targetId: id });
     return true;
   });
 }

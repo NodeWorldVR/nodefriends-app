@@ -1,3 +1,6 @@
+import { parseLiveAlert } from "../notifications/events";
+import { publishAlert } from "../notifications/repository.server";
+import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { messengerHeaders, messengerSession } from "../messages/messenger.server";
 import { messengerRefreshSignal } from "../messages/messenger";
 import type { Route } from "./+types/message-events";
@@ -10,6 +13,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const session = await messengerSession(request);
   if (!session) return new Response(null, { status: 401, headers: messengerHeaders });
   const userId = session.viewer.userId;
+  const db = getNodeFriendsDb();
   if ((connections.get(userId) ?? 0) >= 4) return new Response(null, { status: 429, headers: messengerHeaders });
   const url = new URL("ws", session.auth.nodeWorldApi);
   url.protocol = "wss:";
@@ -37,6 +41,10 @@ export async function loader({ request }: Route.LoaderArgs) {
       const lease = setTimeout(() => stop(), span);
       function onMessage(event: MessageEvent) {
         if (messengerRefreshSignal(event.data)) send("event: refresh\ndata: 1\n\n");
+        const alert = db && parseLiveAlert(event.data, userId);
+        if (db && alert) void publishAlert(db, userId, alert).then(() => {
+          send("event: notifications\ndata: 1\n\n");
+        }).catch(() => { /* Une indisponibilité locale ne modifie pas Messenger. */ });
       }
       stop = () => {
         if (done) return;

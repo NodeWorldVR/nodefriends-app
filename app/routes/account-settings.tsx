@@ -44,7 +44,7 @@ export default function AccountSettings({ loaderData, actionData }: Route.Compon
     <MemberNavigation>
       <main className="member-feed">
         <h1>Paramètres</h1>
-        <nav aria-label="Paramètres"><Link to="/parametres/compte" aria-current="page">Compte</Link></nav>
+        <nav aria-label="Paramètres"><Link to="/parametres/compte" aria-current="page">Compte</Link>{" · "}<Link to="/parametres/notifications">Notifications</Link></nav>
         <p><Link to={accountStatusPath}>Décisions de modération et recours</Link></p>
         {loaderData.canReview && <p><Link to={platformReviewPath}>Modération NodeFriends</Link></p>}
         {loaderData.canManageModerators && <p><Link to={moderatorManagementPath}>Gérer les modérateurs</Link></p>}

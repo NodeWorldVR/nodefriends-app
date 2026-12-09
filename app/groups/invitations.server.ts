@@ -1,4 +1,5 @@
-import { createHash, randomBytes } from "node:crypto";
+import { publishAlert } from "../notifications/repository.server";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { publicationId as uuid } from "../publications/audience";
 import { nodeWorldPublicationIdentity } from "../publications/repository.server";
 import type { Prisma } from "../generated/prisma/client.js";
@@ -60,10 +61,9 @@ export async function sendNamedInvite(groupId: string, session: Session, profile
   return db.$transaction(async tx => {
     if (!await lockPrivate(tx, groupId) || !await isManager(tx, groupId, viewer.userId)) return false;
     if (await tx.nodeFriendsGroupMember.findUnique({ where: { groupId_userId: { groupId, userId: target } } })) return false;
-    await tx.nodeFriendsGroupInvitation.upsert({
-      where: { groupId_invitedUserId: { groupId, invitedUserId: target } },
-      create: { groupId, invitedUserId: target }, update: {},
-    });
+    const id = randomUUID();
+    const inserted = await tx.nodeFriendsGroupInvitation.createMany({ data: { id, groupId, invitedUserId: target }, skipDuplicates: true });
+    if (inserted.count) await publishAlert(tx, target, { kind: "group_invite", eventId: id, targetId: groupId, actorId: viewer.userId });
     return true;
   });
 }

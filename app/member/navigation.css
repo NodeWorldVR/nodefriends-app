@@ -52,3 +52,34 @@ a.member-nav-entry:not([aria-current]):hover { background: #ffffff10; }
   .member-mobile-shortcuts { display: flex; margin-inline-start: auto; }
   .member-mobile-settings { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
 }
+
+.member-notifications {
+  min-width: 44px;
+  min-height: 44px;
+  margin-inline-start: auto;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.member-notifications[aria-current="page"], .member-notifications:hover { background: #ffffff10; }
+.member-notifications > span {
+  position: absolute;
+  inset: 3px 0 auto auto;
+  background: #0759ed;
+  color: #fff;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+  padding-inline: 3px;
+  font-size: 11px;
+}
+.notification-list, .notification-preferences { padding: 0; list-style: none; }
+.notification-list > li, .notification-preferences > li { padding-block: 12px; border-bottom: 1px solid var(--line); }
+.notification-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.notification-list form { display: flex; flex-wrap: wrap; gap: 8px; }
+.notification-preferences form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.notification-preferences label { min-width: 9rem; }
+@media (max-width: 700px) {
+  .member-notifications + .member-mobile-shortcuts { margin-inline-start: 0; }
+}
