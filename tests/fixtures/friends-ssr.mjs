@@ -13,6 +13,8 @@ import { createRequestHandler } from "@react-router/express";
 const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user, { id: randomUUID(), username: user, profileImageUrl: null }]));
 const requests = new Map();
 const friends = new Set();
+const accountsBlocked = new Map();
+const isSharedBlock = (from, to) => Boolean(accountsBlocked.get(from)?.has(to) || accountsBlocked.get(to)?.has(from));
 let waitlisted = true;
 let adminEnabled = process.env.NODEFRIENDS_MODERATION_FIXTURE === "1";
 let acceptedWaitlistSends = 0;
@@ -29,7 +31,7 @@ process.on("message", command => {
 });
 const pair = (a, b) => [a, b].sort().join(":");
 const dmFixture = process.env.NODEFRIENDS_DM_FIXTURE === "1"
-  ? await (await import("./messenger-upstream.mjs")).makeMessengerFixture(people, (a, b) => friends.has(pair(a, b))) : null;
+  ? await (await import("./messenger-upstream.mjs")).makeMessengerFixture(people, (a, b) => friends.has(pair(a, b)), isSharedBlock) : null;
 if (dmFixture) process.on("message", command => {
   if (command && typeof command === "object" && command.dm) process.send(dmFixture.command(command.dm));
 });
@@ -48,13 +50,36 @@ globalThis.fetch = async (input, init) => {
   if (url.pathname === "/auth/session") return json({ isAdmin: adminEnabled && me === "alice" });
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
+  if (path === "/blocks") {
+    const owned = accountsBlocked.get(me) ?? new Map();
+    if (init.method === "GET") return json({ blocks: Array.from(owned, ([name, createdAt]) => ({ user: people[name], createdAt })) });
+    if (init.method === "POST") {
+      const { userId } = JSON.parse(init.body);
+      const target = Object.keys(people).find(name => people[name].id === userId);
+      if (!target || target === me) return missing();
+      if (!owned.has(target)) {
+        owned.set(target, new Date().toISOString());
+        accountsBlocked.set(me, owned);
+        friends.delete(pair(me, target));
+        for (const [id, request] of requests) if (pair(request.from, request.to) === pair(me, target)) requests.delete(id);
+        dmFixture?.notifyBlock(me, target);
+      }
+      return json({ block: { user: people[target], createdAt: owned.get(target) } }, { status: 201 });
+    }
+  }
+  if (path.startsWith("/blocks/") && init.method === "DELETE") {
+    const target = Object.keys(people).find(name => people[name].id === path.slice(8));
+    if (!target || !accountsBlocked.get(me)?.delete(target)) return missing();
+    dmFixture?.notifyBlock(me, target);
+    return json({ success: true });
+  }
   if (dmFixture && (path === "/chat" || path.startsWith("/chat/"))) return dmFixture.api(me, url, init);
   if (path === "/profiles/me") return json({ user: people[me] });
   const readerSubject = path.startsWith("/profiles/") ? Object.values(people).find(person => person.id === path.slice(10)) : null;
   if (readerSubject) {
     const target = readerSubject.username;
     if (me === "attente" && target === "alice") return missing();
-    const relation = dmFixture?.relation(me, target) || me === "alice" && target === "attente" ? "blocked"
+    const relation = isSharedBlock(me, target) || dmFixture?.relation(me, target) || me === "alice" && target === "attente" ? "blocked"
       : friends.has(pair(me, target)) ? "friends"
       : requestFor(me, target) ? "requestSent" : requestFor(target, me) ? "requestReceived" : "none";
     return json({ user: readerSubject, relation });
@@ -75,7 +100,7 @@ globalThis.fetch = async (input, init) => {
       await new Promise(resolve => setTimeout(resolve, 120));
     }
     if (username === "comptebloque") return json({ error: "You blocked this user" }, { status: 403 });
-    if (!Object.hasOwn(people, username) || me === username) return missing();
+    if (!Object.hasOwn(people, username) || me === username || isSharedBlock(me, username)) return missing();
     if (friends.has(pair(me, username)) || requestFor(me, username)) return conflict();
     const inverse = requestFor(username, me);
     if (inverse) {
@@ -93,7 +118,7 @@ globalThis.fetch = async (input, init) => {
   if (action) {
     const [, id, command] = action;
     const pending = requests.get(id);
-    if (!pending) return missing();
+    if (!pending || isSharedBlock(pending.from, pending.to)) return missing();
     if (init.method === "DELETE" && !command && pending.from === me) {
       requests.delete(id);
       return json({ success: true });

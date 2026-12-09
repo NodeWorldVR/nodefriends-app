@@ -1,3 +1,4 @@
+import { blockHref } from "../privacy/blocks";
 import { messengerChanged } from "../notifications/live";
 import { reportHref } from "../moderation/reports";
 import { useEffect, useRef, useState } from "react";
@@ -121,6 +122,7 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
   return <section className="conversation-panel" aria-label="Conversation sélectionnée">
     <Link to="/messages" className="messages-mobile-back">Retour aux conversations</Link>
     <h2>{label}</h2>
+    {state !== "readonly" && <Link to={blockHref(peer, "/messages?avec=" + peer)}>Bloquer ce compte</Link>}
     {firstId && history.hasMore && <Link to={`/messages?avec=${peer}&avant=${firstId}`}>Messages précédents</Link>}
     {!history.messages.length && <p>Aucun message dans cette conversation.</p>}
     <ol className="conversation-messages" ref={lastList} aria-label="Historique de la conversation">

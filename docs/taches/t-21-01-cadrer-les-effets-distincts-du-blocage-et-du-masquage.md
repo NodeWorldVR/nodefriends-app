@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** Socle bêta puis extensions
-- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
+- **État :** Périmètre du blocage partagé validé ; masquage personnel distinct
 - **Références :** [SPEC-21 · Blocage et masquage](../specs/spec-21-blocage-et-masquage.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -36,4 +36,4 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Livrable attendu
 
-Obtenir une règle produit écrite avec son périmètre, ou documenter le blocage. Mettre à jour les exigences concernées sans convertir une proposition en décision.
+Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée.

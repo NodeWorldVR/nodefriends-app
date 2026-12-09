@@ -1,3 +1,4 @@
+import { blockHref } from "../privacy/blocks";
 import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
 import { data, Link } from "react-router";
 import { reportHref } from "../moderation/reports";
@@ -109,7 +110,10 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
             <div className="post-avatar"><UserRound size={23} strokeWidth={1.7} aria-hidden="true" /></div>
             <div>
               <div className="post-author">{loaderData.author}</div>
-              {loaderData.kind === "personal" && loaderData.reportAuthorId && <Link to={reportHref("profile", loaderData.reportAuthorId)}>Signaler le profil</Link>}
+              {loaderData.kind === "personal" && loaderData.reportAuthorId && <>
+                <Link to={reportHref("profile", loaderData.reportAuthorId)}>Signaler le profil</Link>{" · "}
+                <Link to={blockHref(loaderData.reportAuthorId, "/publications/" + loaderData.publicationId)}>Bloquer ce compte</Link>
+              </>}
               <div className="post-meta">
                 <time dateTime={loaderData.createdAt}>{loaderData.timeLabel}</time>
                 <span aria-hidden="true">·</span>

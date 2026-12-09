@@ -20,6 +20,13 @@ Depuis le profil, sélectionne **Paramètres**. Sur ordinateur, le sous-menu se 
 
 ### Confidentialité
 
+### Bloquer ou débloquer un compte
+
+Depuis une conversation, **Amis** ou une publication, sélectionne **Bloquer** ou **Bloquer ce compte**. L’écran de confirmation te rappelle que le blocage s’applique aussi à Messenger et à NodeWorld VR. L’amitié prend fin ; les anciens messages restent lisibles. Tu peux annuler sans rien changer.
+
+Pour lever un blocage, ouvre **Paramètres → Confidentialité → Comptes bloqués**, puis sélectionne **Débloquer** et confirme. L’amitié n’est pas recréée.
+
+
 Utilise **Confidentialité** pour choisir :
 
 - qui peut voir ton profil ;

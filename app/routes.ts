@@ -19,6 +19,8 @@ export default [
   route("notifications/compteur", "routes/notification-count.ts"),
   route("notifications", "routes/notifications.tsx"),
   route("parametres/notifications", "routes/notification-settings.tsx"),
+  route("confidentialite/bloquer", "routes/block-member.tsx"),
+  route("parametres/confidentialite", "routes/privacy-settings.tsx"),
   route("parametres/compte", "routes/account-settings.tsx"),
   route("parametres/moderateurs", "routes/moderators.tsx"),
   route("groupes/invitation", "routes/group-invite-accept.tsx"),

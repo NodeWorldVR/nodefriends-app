@@ -78,6 +78,10 @@ La cloche affiche les alertes et le nombre de non lues. **Paramètres → Notifi
 
 Chaque membre peut créer 5 publications et 15 commentaires ou réponses par 10 min, ainsi que 10 invitations de groupe par heure. Seule l’action concernée est limitée. Les refus n’ajoutent ni publication ni alerte ; les brouillons restent disponibles. Pas de nouveau quota pour les signalements, les amitiés ou la messagerie. Les échéances sont calculées côté PostgreSQL et les entrées expirées sont purgées par la maintenance serveur. Le masquage personnel reste distinct.
 
+### Blocage partagé (T-21)
+
+Les actions de blocage depuis Amis, une conversation ou une publication utilisent l’API NodeWorld, après annonce de leurs effets sur NodeFriends, Messenger et NodeWorld VR. **Paramètres → Confidentialité → Comptes bloqués** présente seulement les blocages du membre et permet de les lever. L’historique de messages reste lisible et l’amitié n’est pas recréée. Les tests utilisent un NodeWorld simulé. Le masquage personnel reste hors de ce lot.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -90,7 +94,10 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 21]
+  terminees[Terminé · Réalisation ou cadrage · 24]
+    t21_01[T-21.01 · Blocage partagé validé]
+    t21_02[T-21.02 · Confirmation et gestion des blocages raccordées]
+    t21_03[T-21.03 · Déblocage, groupes et historique vérifiés]
     t31_01[T-31.01 · Seuils anti-spam approuvés et documentés]
     t31_02[T-31.02 · Limites locales et reprise raccordées]
     t31_03[T-31.03 · Concurrence, dépassement et reprise vérifiés]
@@ -169,7 +176,7 @@ kanban
     t15_01[T-15.01 · Afficher le réglage IA locale et les conditions près du bouton]
     t15_02[T-15.02 · Reproduire les vues compatible et indisponible sans badge]
     t15_03[T-15.03 · Recetter l’usage du réseau lorsque l’IA est inaccessible]
-  acces[À faire · Identité et accès · 15]
+  acces[À faire · Identité et accès · 12]
     t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
     t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
     t17_01[T-17.01 · Définir les transitions entre états du compte]
@@ -182,9 +189,6 @@ kanban
     t20_01[T-20.01 · Définir la matrice auteur, ami, autre membre, invité et groupe]
     t20_02[T-20.02 · Appliquer le droit de lecture aux contenus et aperçus sur toutes les surfaces]
     t20_03[T-20.03 · Recetter la restriction d’audience et la perte d’un droit auparavant accordé]
-    t21_01[T-21.01 · Cadrer les effets distincts du blocage et du masquage]
-    t21_02[T-21.02 · Appliquer les effets aux relations, contacts et surfaces visibles]
-    t21_03[T-21.03 · Recetter le déblocage, les groupes communs et les liens déjà reçus]
   social[À faire · Publications et échanges · 18]
     t22_01[T-22.01 · Conserver un brouillon privé et ses champs]
     t22_02[T-22.02 · Raccorder la reprise et la transition vers une publication unique]

@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 
 // Contrat Messenger simulé ; un vrai socket local transporte les notifications.
-export async function makeMessengerFixture(people, areFriends) {
+export async function makeMessengerFixture(people, areFriends, isSharedBlock = () => false) {
   const conversations = new Map(), sockets = new Map(), blocked = new Set();
   const pair = (a, b) => [a, b].sort().join(":");
   const user = id => Object.values(people).find(person => person.id === id);
@@ -23,7 +23,7 @@ export async function makeMessengerFixture(people, areFriends) {
   let loseResult = false;
   function submit(from, to, body) {
     const key = pair(from, to);
-    if (!user(to) || from === to || blocked.has(key)) return reply({ error: "Forbidden" }, 403);
+    if (!user(to) || from === to || blocked.has(key) || isSharedBlock(user(from).username, user(to).username)) return reply({ error: "Forbidden" }, 403);
     if (typeof body !== "string" || !body.trim() || body.trim().length > 2000) return reply({}, 400);
     let thread = conversations.get(key);
     if (!thread) {
@@ -101,6 +101,9 @@ export async function makeMessengerFixture(people, areFriends) {
         return reply({ success: true });
       }
       return invalid();
+    },
+    notifyBlock(from, to) {
+      signal([people[from].id, people[to].id], { type: "dm.thread.updated" });
     },
     notifyFriend(recipient, actor, requestId, accepted) {
       signal([people[recipient].id], { type: "notification.new", notification: {

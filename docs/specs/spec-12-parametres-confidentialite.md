@@ -16,6 +16,8 @@ Gérer qui peut voir le profil et interagir avec le membre.
 - **EF-12.2** — « Amis » est l’audience présélectionnée d’un nouveau post ; l’auteur choisit une autre audience, dont « Public », avant publication. Le mini-profil visible hors connexion se limite à nom affiché, pseudo et avatar.
 - **EF-12.3** — **Confirmé.** Le blocage entre comptes connectés suit SPEC-21. La présence d’un réglage de message dans une maquette ne définit pas une nouvelle politique différente de Messenger.
 
+Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée. Les autres réglages ne sont pas modifiés dans ce lot.
+
 ## Parcours principaux
 
 1. Le membre ouvre la rubrique, consulte ses choix puis modifie le réglage voulu. Il peut aussi repérer « Gérer les comptes bloqués ».

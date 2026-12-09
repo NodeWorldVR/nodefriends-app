@@ -84,7 +84,7 @@ export function getAuthRuntime() {
     read: renewable.read,
     async canRead(userId, path, idToken) {
       if (path === moderatorManagementPath) return nodeWorldAdmin(config.apiBase, idToken);
-      if (path === "/groupes/invitation" || path === "/messages" || path === "/parametres/notifications" || path === "/notifications") return true;
+      if (path === "/groupes/invitation" || path === "/messages" || path === "/parametres/notifications" || path === "/notifications" || path === "/parametres/confidentialite") return true;
       if (path === FEED_PATH || path === "/amis" || path === "/bibliotheque-medias" || path === "/publications/creer") return true;
       const match = /^\/publications\/([a-f0-9-]+)$/i.exec(path);
       if (!match) return false;

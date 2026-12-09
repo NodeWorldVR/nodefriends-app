@@ -39,7 +39,7 @@ export default function NotificationSettings({ loaderData, actionData }: Route.C
   return <MemberNavigation>
     <main className="member-feed">
       <h1>Paramètres</h1>
-      <nav aria-label="Paramètres"><Link to="/parametres/compte">Compte</Link>{" · "}<Link to={path} aria-current="page">Notifications</Link></nav>
+      <nav aria-label="Paramètres"><Link to="/parametres/compte">Compte</Link>{" · "}<Link to="/parametres/confidentialite">Confidentialité</Link>{" · "}<Link to={path} aria-current="page">Notifications</Link></nav>
       <h2>Notifications dans NodeFriends</h2>
       <p>Désactiver une catégorie empêche les nouvelles alertes sans effacer celles déjà reçues.</p>
       <ul className="notification-preferences">
