@@ -251,6 +251,8 @@ model NodeFriendsGroup {
   createdAt   DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
   members     NodeFriendsGroupMember[]
   requests    NodeFriendsGroupRequest[]
+  invitations NodeFriendsGroupInvitation[]
+  inviteLinks NodeFriendsGroupInviteLink[]
 
   @@map("nodefriends_groups")
 }
@@ -275,4 +277,30 @@ model NodeFriendsGroupRequest {
 
   @@id([groupId, userId])
   @@map("nodefriends_group_requests")
+}
+
+model NodeFriendsGroupInvitation {
+  id            String           @id @default(uuid()) @db.Uuid
+  groupId       String           @map("group_id") @db.Uuid
+  invitedUserId String           @map("invited_user_id") @db.Uuid
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  group         NodeFriendsGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, invitedUserId], map: "nodefriends_group_invitation_recipient_key")
+  @@index([invitedUserId], map: "nodefriends_group_invites_recipient_idx")
+  @@map("nodefriends_group_invitations")
+}
+
+model NodeFriendsGroupInviteLink {
+  id         String           @id @default(uuid()) @db.Uuid
+  groupId    String           @map("group_id") @db.Uuid
+  tokenHash  String           @unique @map("token_hash") @db.Char(64)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt  DateTime         @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime?        @map("revoked_at") @db.Timestamptz(3)
+  consumedAt DateTime?        @map("consumed_at") @db.Timestamptz(3)
+  group      NodeFriendsGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@map("nodefriends_group_invite_links")
 }

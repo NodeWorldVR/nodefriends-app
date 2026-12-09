@@ -11,7 +11,7 @@ import type { Prisma } from "../generated/prisma/client.js";
 
 export const groupHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 
-function database() {
+export function groupDatabase() {
   const db = getNodeFriendsDb();
   if (!db) throw new Response("Groupes indisponibles.", { status: 503, headers: groupHeaders });
   return db;
@@ -24,7 +24,7 @@ export async function groupSession(request: Request) {
 }
 
 export async function createGroup(owner: string, fields: { name: string; description: string; visibility: GroupVisibility }, photo?: NonNullable<Awaited<ReturnType<typeof inspectPhoto>>>) {
-  const db = database();
+  const db = groupDatabase();
   const id = randomUUID();
   const storage = photo && configuredMediaStorage();
   if (photo && !storage) throw new Error("Stockage non configuré.");
@@ -49,7 +49,7 @@ const baseSelect = {
 
 export async function groupDirectory(userId: string, mine: boolean, query: string, page: number) {
   const pageSize = 24;
-  const groups = await database().nodeFriendsGroup.findMany({
+  const groups = await groupDatabase().nodeFriendsGroup.findMany({
     where: {
       ready: true,
       ...(mine ? { members: { some: { userId } } } : {}),
@@ -67,7 +67,7 @@ export async function groupDirectory(userId: string, mine: boolean, query: strin
 export async function groupDetail(id: string, session: NonNullable<Awaited<ReturnType<typeof groupSession>>>) {
   if (!uuid.test(id)) return null;
   const userId = session.viewer.userId;
-  const db = database();
+  const db = groupDatabase();
   const group = await db.nodeFriendsGroup.findFirst({
     where: { id, ready: true },
     select: { ...baseSelect, members: { where: { userId }, select: { role: true } }, requests: { where: { userId }, select: { userId: true } } },
@@ -89,7 +89,7 @@ export async function groupDetail(id: string, session: NonNullable<Awaited<Retur
 
 export async function groupCoverKey(id: string) {
   if (!uuid.test(id)) return null;
-  return (await database().nodeFriendsGroup.findFirst({ where: { id, ready: true }, select: { coverKey: true } }))?.coverKey ?? null;
+  return (await groupDatabase().nodeFriendsGroup.findFirst({ where: { id, ready: true }, select: { coverKey: true } }))?.coverKey ?? null;
 }
 
 type MembershipIntent = "join" | "leave" | "cancel" | "approve" | "reject";
@@ -97,7 +97,7 @@ export function membershipIntent(value: unknown): MembershipIntent | null {
   return value === "join" || value === "leave" || value === "cancel" || value === "approve" || value === "reject" ? value : null;
 }
 
-async function addGroupMember(tx: Prisma.TransactionClient, groupId: string, userId: string) {
+export async function addGroupMember(tx: Prisma.TransactionClient, groupId: string, userId: string) {
   await tx.nodeFriendsGroupMember.upsert({
     where: { groupId_userId: { groupId, userId } }, create: { groupId, userId }, update: {},
   });
@@ -105,7 +105,7 @@ async function addGroupMember(tx: Prisma.TransactionClient, groupId: string, use
 
 export async function changeMembership(id: string, actor: string, intent: MembershipIntent, target: string | null) {
   if (!uuid.test(id)) return false;
-  return database().$transaction(async tx => {
+  return groupDatabase().$transaction(async tx => {
     const [group] = await tx.$queryRaw<{ visibility: GroupVisibility }[]>`
       SELECT visibility FROM nodefriends_groups WHERE id = ${id}::uuid AND ready FOR UPDATE
     `;
@@ -130,7 +130,10 @@ export async function changeMembership(id: string, actor: string, intent: Member
     if (member?.role !== "OWNER" || group.visibility !== "PRIVATE" || !target || !uuid.test(target)) return false;
     const removed = await tx.nodeFriendsGroupRequest.deleteMany({ where: { groupId: id, userId: target } });
     if (!removed.count) return false;
-    if (intent === "approve") await addGroupMember(tx, id, target);
+    if (intent === "approve") {
+      await addGroupMember(tx, id, target);
+      await tx.nodeFriendsGroupInvitation.deleteMany({ where: { groupId: id, invitedUserId: target } });
+    }
     return true;
   });
 }

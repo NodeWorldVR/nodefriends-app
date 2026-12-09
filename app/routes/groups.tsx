@@ -28,6 +28,7 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
   return <MemberNavigation>
     <main className="member-feed">
       <div className="group-toolbar"><h1>Groupes</h1><Link to="/groupes/creer" className="button button-primary">Créer un groupe</Link></div>
+      <p><Link to="/groupes/invitations">Invitations</Link></p>
       <nav className="group-tabs" aria-label="Vues des groupes">
         <Link to={indexHref(true)} aria-current={mine ? "page" : undefined}>Mes groupes</Link>
         <Link to={indexHref(false)} aria-current={!mine ? "page" : undefined}>Découvrir</Link>

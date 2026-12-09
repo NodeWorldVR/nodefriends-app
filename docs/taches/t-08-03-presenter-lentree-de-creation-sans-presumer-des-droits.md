@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-08 · Groupes](../fonctionnalites/f-08-groupes.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** MVP public proposé
-- **État :** Création et modes demande/adhésion vérifiés ; invitations à suivre
+- **État :** Terminé pour le périmètre validé ; recette locale
 - **Références :** [SPEC-08 · Groupes](../specs/spec-08-groupes.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -30,9 +30,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-08.2** — Les invitations sont distinguées de la liste des groupes.
+- [x] **CA-08.2** — Les invitations sont distinguées de la liste des groupes.
 
-- [ ] **Recette de l’arbitrage** — Le groupe ouvert et le groupe privé exposent des chemins d’adhésion distincts.
+- [x] **Recette de l’arbitrage** — Le groupe ouvert et le groupe privé exposent des chemins d’adhésion distincts.
 
 **Recette locale.** Sans image, l’annuaire et la fiche affichent la couverture neutre. Un fichier ajouté est normalisé sans métadonnées et servi uniquement aux membres connectés via NodeFriends. Les invités et non-propriétaires ne gagnent pas de droits de gestion.
 

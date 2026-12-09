@@ -30,7 +30,7 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
     const [ready] = await Promise.race([
       once(child, "message"), childExit.then(([exitCode]) => { throw new Error("SSR arrêté : " + exitCode); }),
     ]);
-    const { port, people } = ready as { port: number; people: Record<"alice" | "bob", { id: string }> };
+    const { port, people } = ready as { port: number; people: Record<"alice" | "bob" | "attente", { id: string }> };
     const base = `https://127.0.0.1:${port}`;
     const store = createRenewableSessionStore(db, key);
     const guest = await browser.newContext({ ignoreHTTPSErrors: true });
@@ -39,7 +39,7 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
     expect(forbidden.status()).toBe(302);
     expect(forbidden.headers().location).toBe("/?next=%2Fgroupes");
 
-    async function member(name: "alice" | "bob") {
+    async function member(name: "alice" | "bob" | "attente") {
       const { id } = people[name];
       await db.nodeFriendsBetaInvite.create({ data: { userId: id } });
       const cookie = await store.issue(id, {
@@ -125,6 +125,93 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
     await bob.goto(base + "/groupes");
     await expect(bob.getByRole("list", { name: "Mes groupes" }).getByRole("listitem")).toHaveCount(1);
     await expect(bob.getByRole("link", { name: "Ouvrir Atelier ouvert" })).toBeVisible();
+
+    await test.step("T-08.02 · invitation nominative par profil hors amis, révocation et acceptation", async () => {
+      const manage = hidden + "/invitations";
+      await alice.goto(manage);
+      const profile = "https://app.nodeworldvr.com/users/" + people.bob.id;
+      const send = async () => {
+        await alice.getByLabel("Lien du profil NodeWorld").fill(profile);
+        await alice.getByRole("button", { name: "Envoyer l’invitation" }).click();
+        await expect(alice.getByRole("status")).toContainText("Invitation disponible");
+      };
+      await send();
+      await bob.goto(base + "/groupes");
+      await bob.getByRole("link", { name: "Invitations", exact: true }).click();
+      await expect(bob.getByRole("list", { name: "Invitations reçues" })).toContainText("Cercle privé");
+      await bob.goto(hidden);
+      await expect(bob.getByText("Les publications sont réservées aux membres de ce groupe privé.")).toBeVisible();
+      const revoked = await db.nodeFriendsGroupInvitation.findFirstOrThrow({ where: { groupId: hiddenId, invitedUserId: people.bob.id } });
+      await alice.getByRole("button", { name: "Révoquer l’invitation" }).click();
+      await expect(alice.getByRole("status")).toContainText("Invitation révoquée");
+      const stale = await bob.request.post(base + "/groupes/invitations", {
+        headers: { Origin: base }, form: { intent: "accept", id: revoked.id },
+      });
+      expect(stale.status()).toBe(404);
+
+      await send();
+      await bob.goto(base + "/groupes/invitations");
+      await bob.getByRole("button", { name: "Accepter l’invitation" }).click();
+      await expect(bob).toHaveURL(hidden);
+      await expect(bob.getByRole("button", { name: "Quitter le groupe" })).toBeVisible();
+      await bob.getByRole("button", { name: "Quitter le groupe" }).click();
+      await expect(bob.getByRole("button", { name: "Demander à rejoindre" })).toBeVisible();
+    });
+
+    await test.step("Lien : confidentialité, pas de consommation à l’ouverture, durée et usage unique", async () => {
+      const waiting = await member("attente");
+      const management = hidden + "/invitations";
+      const createLink = async () => {
+        await alice.goto(management);
+        await alice.getByRole("button", { name: "Créer un lien d’invitation" }).click();
+        const link = alice.getByLabel("Lien créé");
+        await expect(link).toBeVisible();
+        const href = await link.inputValue();
+        const token = new URL(href).hash.slice(1);
+        return { href, token };
+      };
+      const entry = await createLink();
+      const guestPage = await guest.newPage();
+      await guestPage.goto(entry.href);
+      await expect(guestPage.getByRole("link", { name: "Connexion" })).toBeVisible();
+      await expect(guestPage.getByText("Cercle privé", { exact: true })).toHaveCount(0);
+      const row = await db.nodeFriendsGroupInviteLink.findFirstOrThrow({ where: { groupId: hiddenId }, orderBy: { createdAt: "desc" } });
+      expect(row.tokenHash).toMatch(/^[a-f0-9]{64}$/);
+      expect(row.tokenHash).not.toContain(entry.token);
+      expect(row.consumedAt).toBeNull();
+      expect(Math.abs(row.expiresAt.getTime() - row.createdAt.getTime() - 7 * 86400_000)).toBeLessThan(2000);
+
+      await bob.goto(entry.href);
+      await expect(bob.getByText("Cercle privé", { exact: true })).toBeVisible();
+      await expect(bob).toHaveURL(base + "/groupes/invitation");
+      expect((await db.nodeFriendsGroupInviteLink.findUniqueOrThrow({ where: { id: row.id } })).consumedAt).toBeNull();
+      await bob.getByRole("button", { name: "Accepter le lien d’invitation" }).click();
+      await expect(bob).toHaveURL(hidden);
+      await waiting.goto(entry.href);
+      await expect(waiting.getByRole("alert")).toContainText("déjà utilisé");
+      await expect(waiting.getByRole("button", { name: "Accepter le lien d’invitation" })).toHaveCount(0);
+      await bob.getByRole("button", { name: "Quitter le groupe" }).click();
+      await expect(bob.getByRole("button", { name: "Demander à rejoindre" })).toBeVisible();
+
+      const revoked = await createLink();
+      await alice.getByRole("list", { name: "Liens actifs" }).getByRole("button", { name: "Révoquer le lien" }).click();
+      await expect(alice.getByRole("status")).toContainText("Invitation révoquée");
+      await waiting.goto(revoked.href);
+      await expect(waiting.getByRole("alert")).toContainText("révoqué");
+
+      const expired = await createLink();
+      await db.nodeFriendsGroupInviteLink.updateMany({ where: { groupId: hiddenId, consumedAt: null, revokedAt: null }, data: { expiresAt: new Date(0) } });
+      await waiting.goto(expired.href);
+      await expect(waiting.getByRole("alert")).toContainText("expiré");
+
+      const simultaneous = await createLink();
+      const redeem = (page: typeof bob) => page.request.post(base + "/groupes/invitation", {
+        headers: { Origin: base }, form: { token: simultaneous.token, intent: "accept" },
+      });
+      const outcomes = await Promise.all([redeem(bob), redeem(waiting)]);
+      expect(outcomes.map(result => result.status()).sort()).toEqual([200, 404]);
+      expect(await db.nodeFriendsGroupMember.count({ where: { groupId: hiddenId, role: "MEMBER" } })).toBe(1);
+    });
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
     if (child.connected) child.disconnect();

@@ -71,6 +71,7 @@ export function getAuthRuntime() {
     issue: renewable.issue,
     read: renewable.read,
     async canRead(userId, path, idToken) {
+      if (path === "/groupes/invitation") return true;
       if (path === FEED_PATH || path === "/amis" || path === "/bibliotheque-medias" || path === "/publications/creer") return true;
       const match = /^\/publications\/([a-f0-9-]+)$/i.exec(path);
       if (!match) return false;

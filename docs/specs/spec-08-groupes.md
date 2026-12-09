@@ -19,6 +19,8 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 - **EF-08.4** — **Confirmé.** Tout membre admis à la bêta peut créer un groupe et en devient responsable. Le nom et le type Ouvert/Privé sont obligatoires. La description et la couverture sont facultatives. En l’absence de couverture, afficher l’image neutre.
 - **EF-08.5** — **Confirmé.** Les publications d’un groupe ouvert sont lisibles par tous les membres NodeFriends connectés, même sans adhésion. Un visiteur déconnecté n’y a pas accès. Il faut être membre du groupe pour y publier et retrouver ses posts dans son fil.
 
+- **EF-08.6** — **Confirmé.** Le responsable d’un groupe privé peut inviter nominativement un membre NodeFriends en collant son lien de profil NodeWorld, même hors amis. Le destinataire accepte ou refuse depuis Groupes → Invitations. Le responsable peut aussi créer et révoquer un lien d’invitation à usage unique, valable sept jours ; il ne donne accès qu’après acceptation explicite par un membre NodeFriends connecté.
+
 ## Parcours principaux
 
 1. Le membre change de vue, recherche un groupe et identifie les invitations en attente.
@@ -35,7 +37,7 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 
 ## Points à valider
 
-- Droits complémentaires des responsables, modalité des invitations et écrans complémentaires.
+- Droits complémentaires des responsables, écrans complémentaires.
 
 
 ## Références

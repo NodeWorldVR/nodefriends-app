@@ -68,7 +68,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 11]
+  terminees[Terminé · Réalisation ou cadrage · 14]
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
     t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
     t19_01[T-19.01 · Définir les états et actions d’une demande réciproque]
@@ -80,6 +80,9 @@ kanban
     t06_01[T-06.01 · Intégrer le sélecteur avec aperçu et confirmation séparés]
     t06_02[T-06.02 · Raccorder l’envoi de commentaire et les actions du détail]
     t06_03[T-06.03 · Recetter annulation de réaction et commentaire non envoyé]
+    t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
+    t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
+    t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
   recetteLocale[Raccordé · Recette réelle en attente · 1]
     t19_02[T-19.02 · Raccorder les demandes sortantes, reçues et la fin d’amitié]
   validees[Validé · Décisions · 13]
@@ -96,7 +99,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 37]
+  interfaces[À faire · Interfaces · 34]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
@@ -110,9 +113,6 @@ kanban
     t07_01[T-07.01 · Afficher et traiter les demandes reçues]
     t07_02[T-07.02 · Afficher et filtrer la liste d’amis]
     t07_03[T-07.03 · Ouvrir une conversation depuis le raccourci Message]
-    t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
-    t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
-    t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
     t09_01[T-09.01 · Afficher et filtrer les conversations et leurs aperçus]
     t09_02[T-09.02 · Ouvrir le bon historique dans la conversation sélectionnée]
     t09_03[T-09.03 · Intégrer la saisie et le retour d’envoi]

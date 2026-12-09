@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-08 · Groupes](../fonctionnalites/f-08-groupes.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** MVP public proposé
-- **État :** Listes et recherche vérifiées ; invitations à suivre
+- **État :** Terminé pour le périmètre validé ; recette locale
 - **Références :** [SPEC-08 · Groupes](../specs/spec-08-groupes.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -28,9 +28,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [x] **CA-08.1** — Les deux vues Groupes sont distinctes et ne deviennent pas des onglets du Fil d’actualité.
-- [ ] **CA-08.2** — Les invitations sont distinguées de la liste des groupes.
+- [x] **CA-08.2** — Les invitations sont distinguées de la liste des groupes.
 
-- [ ] **Recette de l’arbitrage** — Un non-membre trouve le groupe privé sans y lire de contenu.
+- [x] **Recette de l’arbitrage** — Un non-membre trouve le groupe privé sans y lire de contenu.
 
 ## Livrable attendu
 

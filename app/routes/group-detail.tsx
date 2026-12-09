@@ -48,6 +48,7 @@ export default function GroupDetail({ loaderData: { group }, actionData }: Route
       {actionData && "error" in actionData && <p role="alert">{actionData.error}</p>}
       {group.role === "OWNER" && group.visibility === "PRIVATE" && <section aria-label="Demandes d’adhésion">
         <h2>Demandes d’adhésion</h2>
+        <Link to={`/groupes/${group.id}/invitations`}>Gérer les invitations</Link>
         {!group.requests.length && <p>Aucune demande en attente.</p>}
         <ul>{group.requests.map(request => <li key={request.userId}><Form method="post" className="group-actions">
           <span>{request.label}</span>
