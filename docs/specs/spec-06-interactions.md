@@ -26,6 +26,8 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 - **EF-06.8** — **Confirmé.** Le partage transmet le lien de la publication d’origine, par copie ou via le menu natif si disponible. Un membre peut aussi repartager dans Classique tel quel ou avec un texte. Le repartage est visible de son auteur et de ses amis seulement s’ils ont déjà le droit de consulter l’original ; si ce droit disparaît, le repartage entier disparaît de leur fil. Le lien et le repartage n’élargissent jamais l’audience d’origine.
 
+- **EF-06.9** — **Confirmé.** Enregistrés est une seule liste privée au MVP, sans collections. Seul le membre qui a enregistré une publication peut retrouver ou retirer sa référence. Une publication devenue inaccessible ne figure plus dans la liste tant que son droit de lecture n’est pas rétabli. Enregistrer ne crée pas de copie et n’élargit pas son audience.
+
 ## Parcours principaux
 
 1. Le membre ouvre le sélecteur de réactions, prévisualise un choix et le confirme ou ferme le sélecteur.
@@ -43,7 +45,7 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 ## Points à valider
 
-- Fonctionnement de l’espace Enregistrés.
+- Collections après le MVP : non définies.
 
 ## Références
 

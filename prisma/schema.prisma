@@ -78,6 +78,7 @@ model NodeFriendsPublication {
   publishedMedia NodeFriendsPublishedMedia[]
   reactions      NodeFriendsPublicationReaction[]
   reposts        NodeFriendsPublicationRepost[]
+  saves          NodeFriendsSavedPublication[]
   comments       NodeFriendsPublicationComment[]
   commentPolicy  NodeFriendsCommentPolicy @default(CLOSED) @map("comment_policy")
 
@@ -216,4 +217,16 @@ model NodeFriendsPublicationRepost {
   @@index([authorId, createdAt, id], map: "nodefriends_reposts_author_created_idx")
   @@index([originalId], map: "nodefriends_reposts_original_idx")
   @@map("nodefriends_publication_reposts")
+}
+
+model NodeFriendsSavedPublication {
+  userId        String                 @map("user_id") @db.Uuid
+  publicationId String                @map("publication_id") @db.Uuid
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, publicationId])
+  @@index([userId, createdAt, publicationId], map: "nodefriends_saved_by_date_idx")
+  @@index([publicationId], map: "nodefriends_saved_by_publication_idx")
+  @@map("nodefriends_saved_publications")
 }

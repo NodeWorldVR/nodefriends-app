@@ -894,6 +894,36 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         expect(saved).toHaveLength(2);
       });
 
+      await test.step("T-06.02 · enregistrer des posts dans une liste privée et les retirer", async () => {
+        await bob.goto(friendsUrl.href);
+        await bob.getByRole("button", { name: "Enregistrer", exact: true }).click();
+        await expect(bob.getByRole("button", { name: "Retirer des enregistrés" })).toHaveAttribute("aria-pressed", "true");
+        const repeat = () => bob.request.post(friendsUrl.href + "/enregistrer", { headers: { Origin: base }, form: { choice: "save" } });
+        expect((await Promise.all([repeat(), repeat()])).every(r => r.ok())).toBe(true);
+        await bob.goto(base + "/fil");
+        const publicPost = bob.getByRole("article").filter({ hasText: publicBody });
+        await publicPost.getByRole("button", { name: "Enregistrer", exact: true }).click();
+        await expect(publicPost.getByRole("button", { name: "Retirer des enregistrés" })).toBeVisible();
+
+        await bob.getByRole("link", { name: "Enregistrés", exact: true }).click();
+        const list = bob.getByRole("list", { name: "Publications enregistrées" });
+        await expect(list.getByRole("listitem")).toHaveCount(2);
+        await expect(list.getByRole("listitem").first()).toContainText(publicBody);
+        await expect(list.getByRole("listitem").last()).toContainText(friendsBody);
+        await bob.reload();
+        await expect(list.getByRole("listitem")).toHaveCount(2);
+        await list.getByRole("listitem").filter({ hasText: publicBody }).getByRole("button", { name: "Retirer des enregistrés" }).click();
+        await expect(list.getByRole("listitem")).toHaveCount(1);
+
+        await alice.goto(base + "/fil");
+        await alice.getByRole("link", { name: "Enregistrés", exact: true }).click();
+        await expect(alice).toHaveURL(base + "/enregistres");
+        await expect(alice.getByRole("list", { name: "Publications enregistrées" }).getByRole("listitem")).toHaveCount(0);
+        const unauth = await guest.request.get(base + "/enregistres", { maxRedirects: 0 });
+        expect(unauth.status()).toBe(302);
+        expect(unauth.headers().location).toBe("/?next=%2Fenregistres");
+      });
+
       await bob.goto(base + "/amis");
       await awaitList(bob, "Mes amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Retirer cet ami" }).click();
       await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
@@ -920,6 +950,27 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         where: { authorId: people.alice.id }, select: { body: true, audience: true },
       });
       expect(rows).toEqual(expect.arrayContaining([{ body: friendsBody, audience: "FRIENDS" }, { body: publicBody, audience: "PUBLIC" }]));
+
+      await test.step("La perte d’accès masque l’enregistrement sans le supprimer", async () => {
+        const publicationId = friendsUrl.pathname.split("/").at(-1)!;
+        const denied = await bob.goto(base + "/enregistres");
+        expect(denied?.headers()["cache-control"]).toContain("no-store");
+        expect(await denied?.text()).not.toContain(friendsBody);
+        await expect(bob.getByRole("list", { name: "Publications enregistrées" }).getByRole("listitem")).toHaveCount(0);
+        expect(await db.nodeFriendsSavedPublication.findUnique({ where: {
+          userId_publicationId: { userId: people.bob.id, publicationId },
+        } })).not.toBeNull();
+        const attempt = await bob.request.post(friendsUrl.href + "/enregistrer", { headers: { Origin: base }, form: { choice: "save" } });
+        expect(attempt.status()).toBe(404);
+
+        await alice.goto(base + "/amis");
+        await send(alice, "bob");
+        await bob.goto(base + "/amis");
+        await awaitList(bob, "Demandes d’amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Accepter" }).click();
+        await expect(awaitList(bob, "Mes amis")).toContainText("@alice");
+        await bob.goto(base + "/enregistres");
+        await expect(bob.getByRole("list", { name: "Publications enregistrées" }).getByRole("listitem")).toContainText(friendsBody);
+      });
     });
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));

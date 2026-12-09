@@ -5,6 +5,8 @@ import { MemberNavigation } from "../member/navigation";
 import { canWriteComment } from "../publications/comments";
 import { readComments } from "../publications/comments.server";
 import { PublicationComments } from "../publications/comments-view";
+import { SaveButton } from "../publications/save-button";
+import { savedIds } from "../publications/saved.server";
 import { ShareActions } from "../publications/share-actions";
 import { ReactionPicker } from "../publications/reaction-picker";
 import { emptyReactionSummary } from "../publications/reactions";
@@ -39,12 +41,13 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const createdAt = post.createdAt.toISOString();
       const url = new URL(request.url);
       const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined);
-      const reaction = session
-        ? (await readReactionSummaries([params.id], session.userId)).get(params.id) ?? emptyReactionSummary
-        : null;
+      const [reaction, saved] = session ? await Promise.all([
+        readReactionSummaries([params.id], session.userId).then(reactions => reactions.get(params.id) ?? emptyReactionSummary),
+        savedIds(session.userId, [params.id]).then(ids => ids.has(params.id)),
+      ]) : [null, false] as const;
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
-        publicationId: params.id, reaction, comments,
+        publicationId: params.id, reaction, saved, comments,
         canManageComments: access === "author",
         canWriteComment: canWriteComment(post.commentPolicy, post.audience, access),
         returnToGallery: session ? galleryReturnHref(url.searchParams.get("depuis")) : null,
@@ -122,6 +125,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
             <div className="post-interactions">
               <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />
               <ShareActions id={loaderData.publicationId} restricted={loaderData.audience !== "PUBLIC"} />
+              <SaveButton id={loaderData.publicationId} saved={loaderData.saved} />
             </div>}
           {loaderData.kind === "personal" && (loaderData.connected || loaderData.comments.items.length > 0) &&
             <PublicationComments id={loaderData.publicationId} policy={loaderData.commentPolicy}

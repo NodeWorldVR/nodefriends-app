@@ -6,6 +6,8 @@ import { readShortsAutoplay } from "../feed/shorts-preferences.server";
 import { shortsEntry } from "../feed/shorts";
 import { ShortsView } from "../feed/shorts-view";
 import { MemberNavigation } from "../member/navigation";
+import { SaveButton } from "../publications/save-button";
+import { savedIds } from "../publications/saved.server";
 import { ShareActions } from "../publications/share-actions";
 import { ReactionPicker } from "../publications/reaction-picker";
 import { emptyReactionSummary } from "../publications/reactions";
@@ -40,9 +42,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
   if (mode === "galerie") return data({ mode, ...feed } as const, { headers: privateHeaders });
-  const reactions = await readReactionSummaries(feed.posts.filter(post => !post.repost).map(post => post.id), viewer.userId);
+  const ids = feed.posts.filter(post => !post.repost).map(post => post.id);
+  const [reactions, saved] = await Promise.all([readReactionSummaries(ids, viewer.userId), savedIds(viewer.userId, ids)]);
   return data({ mode, ...feed, posts: feed.posts.map(post => ({
-    ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary,
+    ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary, saved: saved.has(post.id),
   })) } as const, { headers: privateHeaders });
 }
 
@@ -108,6 +111,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
                   <ReactionPicker publicationId={post.id} summary={post.reaction} />
                   <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} />
+                  <SaveButton id={post.id} saved={post.saved} />
                   {post.body && <p>{post.body}</p>}
                   <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
                 </>}

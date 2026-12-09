@@ -1,0 +1,7 @@
+.save-publication { margin-block: 8px; }
+.save-publication button { display: inline-flex; gap: 7px; align-items: center; }
+.save-publication [role="alert"] { display: block; color: #ffd0d0; }
+.saved-list { list-style: none; padding: 0; }
+.saved-list > li { border-block-end: 1px solid var(--line); padding-block: 12px; }
+.saved-list > li p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.saved-list > li a { text-decoration: underline; }
