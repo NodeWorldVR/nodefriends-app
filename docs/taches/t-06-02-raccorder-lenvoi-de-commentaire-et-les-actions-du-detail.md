@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-06 · Réactions, commentaires et partage](../fonctionnalites/f-06-interactions.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Partiel : envoi et réglage des commentaires raccordés ; réponses, actions associées et partage à poursuivre
 - **Références :** [SPEC-06 · Réactions, commentaires et partage](../specs/spec-06-interactions.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,6 +13,8 @@ Raccorder l’envoi de commentaire et les actions du détail.
 ## Périmètre et travail
 
 - **EF-06.2** — Le détail propose aimer, commenter, partager et enregistrer. Les commentaires affichent leur auteur et les actions visibles « J’aime » et « Répondre ».
+
+- **EF-34.6** — **Confirmé.** Les nouveaux commentaires sont fermés par défaut. L’auteur peut les ouvrir à ses amis ou à tous les membres connectés autorisés à voir la publication, sans élargir l’audience du post. Les commentaires déjà publiés restent lisibles par le même public que le post, y compris sans compte pour un post Public, même après fermeture des nouveaux envois.
 
 ## Dépendances et décisions
 
@@ -24,6 +26,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [ ] **CA-06.2** — Une réponse non envoyée n’apparaît pas dans la liste ; le partage ne modifie pas l’audience du post.
+
+**Recette locale.** Fermé par défaut ; réglage réservé à l’auteur ; ami admis et non-ami refusé en mode Amis ; non-ami autorisé sur un post Public en mode Membres ; refus après fermeture sans perdre la saisie ; lecture des commentaires publics préservée pour les visiteurs. Le partage n’est pas couvert ici.
 
 ## Livrable attendu
 

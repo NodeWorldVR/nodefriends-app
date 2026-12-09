@@ -18,6 +18,8 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 - **EF-06.4** — **Confirmé.** Six réactions sont disponibles : J’adore, J’aime, Haha, Waouh, Triste, En colère. Chaque membre autorisé à voir la publication peut y appliquer une seule réaction, la remplacer ou la retirer. Prévisualiser le choix au survol ou au focus n’applique rien.
 
+- **EF-06.5** — **Confirmé.** Les nouveaux commentaires sont fermés par défaut. L’auteur peut les ouvrir à ses amis ou à tous les membres connectés autorisés à voir la publication, sans élargir l’audience du post. Les commentaires déjà publiés restent lisibles par le même public que le post, y compris sans compte pour un post Public, même après fermeture des nouveaux envois.
+
 ## Parcours principaux
 
 1. Le membre ouvre le sélecteur de réactions, prévisualise un choix et le confirme ou ferme le sélecteur.

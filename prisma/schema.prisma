@@ -77,6 +77,8 @@ model NodeFriendsPublication {
 
   publishedMedia NodeFriendsPublishedMedia[]
   reactions      NodeFriendsPublicationReaction[]
+  comments       NodeFriendsPublicationComment[]
+  commentPolicy  NodeFriendsCommentPolicy @default(CLOSED) @map("comment_policy")
 
   @@index([authorId, createdAt])
   @@map("nodefriends_publications")
@@ -164,4 +166,22 @@ model NodeFriendsPublicationReaction {
 
   @@id([publicationId, userId])
   @@map("nodefriends_publication_reactions")
+}
+
+enum NodeFriendsCommentPolicy {
+  CLOSED
+  FRIENDS
+  MEMBERS
+}
+
+model NodeFriendsPublicationComment {
+  id            String                 @id @default(uuid()) @db.Uuid
+  publicationId String                @map("publication_id") @db.Uuid
+  authorId      String                 @map("author_id") @db.Uuid
+  body          String
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@index([publicationId, createdAt, id], map: "nodefriends_comments_by_publication_idx")
+  @@map("nodefriends_publication_comments")
 }

@@ -39,14 +39,14 @@ export async function authorizedPublication(id: string, viewer: PublicationViewe
   const db = getNodeFriendsDb();
   if (!db) return null;
   const metadata = await db.nodeFriendsPublication.findUnique({
-    where: { id }, select: { id: true, audience: true, authorId: true },
+    where: { id }, select: { id: true, audience: true, authorId: true, commentPolicy: true },
   });
   if (!metadata) return null;
   const identity = !viewer
     ? { access: "guest" as const, label: genericAuthor }
     : api ? await nodeWorldPublicationIdentity(api, viewer, metadata.authorId)
     : { access: "unverified" as const, label: genericAuthor };
-  return canReadPersonalPublication(metadata.audience, identity.access) ? { ...metadata, author: identity.label } : null;
+  return canReadPersonalPublication(metadata.audience, identity.access) ? { ...metadata, author: identity.label, access: identity.access } : null;
 }
 
 export async function readPersonalPublication(id: string, viewer: PublicationViewer | null, api?: URL) {
@@ -54,7 +54,7 @@ export async function readPersonalPublication(id: string, viewer: PublicationVie
   if (!allowed) return null;
   const post = await getNodeFriendsDb()!.nodeFriendsPublication.findFirst({
     where: { id: allowed.id, authorId: allowed.authorId, audience: allowed.audience },
-    select: { body: true, audience: true, createdAt: true, publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
+    select: { body: true, audience: true, createdAt: true, commentPolicy: true, publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
   });
-  return post ? { ...post, author: allowed.author } : null;
+  return post ? { ...post, author: allowed.author, access: allowed.access } : null;
 }

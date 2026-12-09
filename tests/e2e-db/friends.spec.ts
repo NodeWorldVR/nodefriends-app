@@ -704,6 +704,63 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
           .toEqual([{ userId: people.alice.id, kind: "LIKE" }]);
       });
 
+      await test.step("T-06.02 · réglage de l’auteur, envoi autorisé et lecture après fermeture", async () => {
+        const changePolicy = async (browserPage: typeof alice, url: string, value: string) => {
+          await browserPage.goto(url);
+          await browserPage.getByText("Qui peut commenter ?", { exact: false }).click();
+          const policy = browserPage.getByLabel("Autoriser les nouveaux commentaires");
+          await policy.selectOption(value);
+          await browserPage.getByRole("button", { name: "Enregistrer le réglage" }).click();
+          await expect(browserPage.getByRole("status").filter({ hasText: "Réglage enregistré." })).toBeVisible();
+        };
+        const send = (page: typeof bob, url: string, form: Record<string, string>) =>
+          page.request.post(url + "/commentaires", { headers: { Origin: base }, form });
+        const commentBox = (page: typeof bob) => page.getByLabel("Écrire un commentaire");
+        await bob.goto(friendsUrl.href);
+        await expect(commentBox(bob)).toHaveCount(0);
+        await expect(bob.getByText("Qui peut commenter ?", { exact: false })).toHaveCount(0);
+        expect((await send(bob, friendsUrl.href, { intent: "comment", body: "Non autorisé avant activation" })).status()).toBe(403);
+        expect((await send(bob, friendsUrl.href, { intent: "policy", policy: "MEMBERS" })).status()).toBe(403);
+        await changePolicy(alice, friendsUrl.href, "FRIENDS");
+        await bob.reload();
+        await commentBox(bob).fill("Commentaire réservé aux amis.");
+        const commentsRegion = bob.getByRole("region", { name: "Commentaires", exact: true });
+        await expect(commentsRegion.locator("li")).toHaveCount(0);
+        await bob.getByRole("button", { name: "Publier le commentaire" }).click();
+        await expect(commentsRegion.locator("li")).toHaveText(/Commentaire réservé aux amis/);
+        await expect(commentBox(bob)).toHaveValue("");
+        expect((await guest.request.get(friendsUrl.href)).status()).toBe(404);
+
+        await changePolicy(waiting, reverse.href, "FRIENDS");
+        await bob.goto(reverse.href);
+        await expect(commentBox(bob)).toHaveCount(0);
+        expect((await send(bob, reverse.href, { intent: "comment", body: "Non-ami refusé" })).status()).toBe(403);
+        await changePolicy(waiting, reverse.href, "MEMBERS");
+        await bob.reload();
+        await commentBox(bob).fill("Commentaire visible publiquement.");
+        await bob.getByRole("button", { name: "Publier le commentaire" }).click();
+        await expect(commentsRegion.locator("li")).toHaveText(/Commentaire visible publiquement/);
+        await expect(commentsRegion.locator("li")).toHaveCount(1);
+
+        await commentBox(bob).fill("Texte gardé quand le réglage change.");
+        await changePolicy(waiting, reverse.href, "CLOSED");
+        await bob.getByRole("button", { name: "Publier le commentaire" }).click();
+        await expect(commentsRegion.getByRole("alert")).toContainText("Tu ne peux plus commenter");
+        await expect(commentBox(bob)).toHaveValue("Texte gardé quand le réglage change.");
+        await expect(commentsRegion.locator("li")).toHaveCount(1);
+        await bob.reload();
+        await expect(commentBox(bob)).toHaveCount(0);
+        await expect(commentsRegion.locator("li")).toHaveText(/Commentaire visible publiquement/);
+
+        await guestPage.goto(reverse.href);
+        await expect(guestPage.getByRole("region", { name: "Commentaires", exact: true })).toContainText("Commentaire visible publiquement.");
+        await expect(commentBox(guestPage)).toHaveCount(0);
+        await expect(guestPage.getByText("Membre NodeFriends", { exact: true })).toHaveCount(2);
+        expect((await guest.request.post(reverse.href + "/commentaires", {
+          headers: { Origin: base }, form: { intent: "comment", body: "Invité refusé" },
+        })).status()).toBe(401);
+      });
+
       await bob.goto(base + "/amis");
       await awaitList(bob, "Mes amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Retirer cet ami" }).click();
       await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");

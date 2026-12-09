@@ -18,6 +18,8 @@ Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; mod�
 - **EF-34.4** — **Proposition MVP.** Un commentaire est distinct du brouillon saisi. Son auteur peut le retirer ; en cas de réponse déjà présente, décider entre conserver un repère neutre et masquer le fil avant de figer les règles.
 - **EF-34.5** — **Proposition après MVP.** Mentions avec accès conditionné, fils imbriqués au-delà du premier niveau et historique de modification visible. La profondeur des réponses reste à valider.
 
+- **EF-34.6** — **Confirmé.** Les nouveaux commentaires sont fermés par défaut. L’auteur peut les ouvrir à ses amis ou à tous les membres connectés autorisés à voir la publication, sans élargir l’audience du post. Les commentaires déjà publiés restent lisibles par le même public que le post, y compris sans compte pour un post Public, même après fermeture des nouveaux envois.
+
 ## Parcours principaux
 
 1. Dans Classique, ouvrir le sélecteur sans agir, fermer, puis ouvrir et choisir explicitement une réaction.
@@ -40,7 +42,7 @@ Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; mod�
 
 ## Points à valider
 
-- Réactions aux commentaires, personnes autorisées à commenter, profondeur, édition et sort des réponses après retrait.
+- Réactions aux commentaires, profondeur, édition et sort des réponses après retrait.
 - Choix de fermeture et de sélection sur mobile et au clavier ; règles de mentions, prévention des répétitions et contraintes de contenu.
 
 ## Références

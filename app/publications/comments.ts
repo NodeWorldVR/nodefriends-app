@@ -1,0 +1,23 @@
+import { canReadPersonalPublication, type PublicationAudience, type ViewerAccess } from "./audience";
+
+export const commentPolicies = [
+  { id: "CLOSED", label: "Personne" },
+  { id: "FRIENDS", label: "Mes amis" },
+  { id: "MEMBERS", label: "Membres connectés autorisés à voir la publication" },
+] as const;
+export type CommentPolicy = typeof commentPolicies[number]["id"];
+
+export function parseCommentPolicy(value: unknown) {
+  return commentPolicies.find(policy => policy.id === value)?.id;
+}
+
+export function canWriteComment(policy: CommentPolicy, audience: PublicationAudience, viewer: ViewerAccess) {
+  if (viewer === "guest" || !canReadPersonalPublication(audience, viewer)) return false;
+  return policy === "MEMBERS" || (policy === "FRIENDS" && viewer === "friend");
+}
+
+export function parseCommentBody(value: unknown) {
+  if (typeof value !== "string") return null;
+  const body = value.trim();
+  return body && !body.includes("\u0000") ? body : null;
+}

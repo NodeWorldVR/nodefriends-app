@@ -1,0 +1,23 @@
+.publication-comments { padding: 14px 0 24px; min-width: 0; }
+.publication-comments h2 { font-size: 1.25rem; margin-block: 0 12px; }
+.publication-comments ol { list-style: none; margin: 14px 0; padding: 0; }
+.publication-comments li { border-top: 1px solid var(--line); padding-block: 10px; }
+.publication-comments li p { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.comment-byline time { font-size: .82rem; color: var(--muted, #c0c9df); }
+.comment-settings summary { cursor: pointer; min-height: 44px; padding-block: 8px; }
+.comment-settings form, .comment-composer { display: grid; justify-items: start; gap: 8px; margin-block: 12px; }
+.comment-settings select, .comment-composer textarea {
+  max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #101b3c;
+  color: #eef2ff; font: inherit;
+}
+.comment-composer textarea { width: 100%; resize: vertical; }
+.publication-comments button:disabled { opacity: .6; cursor: not-allowed; }
+@media (min-width: 701px) {
+  .public-post-with-image .publication-comments { grid-area: comments; }
+  .public-post-with-image:has(.publication-comments) {
+    grid-template-areas: "photo rule author" "photo rule body" "photo rule reactions" "photo rule comments";
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .public-post-with-image:has(.publication-comments) .publication-reactions { grid-area: reactions; }
+}

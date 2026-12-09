@@ -8,6 +8,7 @@ export default [
   route("publications/creer", "routes/publication-create.tsx"),
   route("publications/:id/media/:position", "routes/publication-photo-file.ts"),
   route("publications/:id/reaction", "routes/publication-reaction.ts"),
+  route("publications/:id/commentaires", "routes/publication-comments.ts"),
   route("publications/:id", "routes/publication-preview.tsx"),
   route("auth/start", "routes/auth-start.ts"),
   route("auth/logout", "routes/auth-logout.ts"),

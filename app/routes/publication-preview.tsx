@@ -2,6 +2,9 @@ import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
 import { data } from "react-router";
 import { galleryReturnHref } from "../feed/modes";
 import { MemberNavigation } from "../member/navigation";
+import { canWriteComment } from "../publications/comments";
+import { readComments } from "../publications/comments.server";
+import { PublicationComments } from "../publications/comments-view";
 import { ReactionPicker } from "../publications/reaction-picker";
 import { emptyReactionSummary } from "../publications/reactions";
 import { readReactionSummaries } from "../publications/reactions.server";
@@ -31,14 +34,19 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const session = auth ? await auth.readNodeWorldIdentity(request) : null;
       const post = await readPersonalPublication(params.id, session, auth ? auth.nodeWorldApi : undefined);
       if (!post) return data({ kind: "unavailable", connected: Boolean(session), signInHref } as const, { status: 404, headers: noStore });
+      const { access, ...visiblePost } = post;
       const createdAt = post.createdAt.toISOString();
+      const url = new URL(request.url);
+      const comments = await readComments(params.id, url.searchParams.get("commentaires"), session, auth ? auth.nodeWorldApi : undefined);
       const reaction = session
         ? (await readReactionSummaries([params.id], session.userId)).get(params.id) ?? emptyReactionSummary
         : null;
       return data({
-        kind: "personal", connected: Boolean(session), signInHref, ...post,
-        publicationId: params.id, reaction,
-        returnToGallery: session ? galleryReturnHref(new URL(request.url).searchParams.get("depuis")) : null,
+        kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
+        publicationId: params.id, reaction, comments,
+        canManageComments: access === "author",
+        canWriteComment: canWriteComment(post.commentPolicy, post.audience, access),
+        returnToGallery: session ? galleryReturnHref(url.searchParams.get("depuis")) : null,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(params.id, entry.position) })),
       } as const, { headers: noStore });
@@ -111,6 +119,9 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           {loaderData.body && <p className="post-body">{loaderData.body}</p>}
           {loaderData.kind === "personal" && loaderData.reaction &&
             <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />}
+          {loaderData.kind === "personal" && (loaderData.connected || loaderData.comments.items.length > 0) &&
+            <PublicationComments id={loaderData.publicationId} policy={loaderData.commentPolicy}
+              canWrite={loaderData.canWriteComment} canManage={loaderData.canManageComments} {...loaderData.comments} />}
         </article>
       ) : <p>Cette publication est inaccessible ou introuvable.</p>}
     </main>
