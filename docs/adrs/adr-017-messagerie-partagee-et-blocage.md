@@ -13,12 +13,15 @@ Réutiliser les **mêmes conversations, le même historique et les mêmes règle
 
 Le blocage met fin à l’amitié et interdit nouveaux messages et demandes. Il masque les profils et publications entre ces deux comptes connectés, même dans leurs groupes communs. L’historique existant reste **en lecture seule** et n’est pas effacé. Débloquer ne rétablit pas automatiquement l’amitié. Un post Public peut rester lisible anonymement.
 
+Le 2026-12-09, Nicolas a confirmé le partage de la liste d’amis et des règles NodeWorld, y compris l’envoi d’une demande depuis NodeFriends. Les opérations utilisent l’API `/friends` de NodeWorld sans seconde base de relations.
+
 ## Diagramme
 
 ```mermaid
 flowchart LR
   NF["NodeFriends"] --> REST["API chat NodeWorld"]
   MS["Messenger"] --> REST
+  NF --> AMIS["API amis NodeWorld"]
   REST --> DM["Conversations et historique partagés"]
   WS["WebSocket NodeWorld"] --> NF
   WS --> MS
@@ -36,11 +39,12 @@ Tester dans l’environnement de validation : même compte et même fil dans les
 
 ## Points ouverts
 
-Contrat d’authentification entre le client OIDC NodeFriends et les transports existants ; raccordement et propagation des blocages. Le choix ne décide pas d’autres partages du graphe social ni de la parité complète des interfaces.
+Contrat d’authentification entre le client OIDC NodeFriends et les transports existants ; raccordement et propagation des blocages. Vérifier l’accès aux routes `/friends` pour les comptes invités à NodeFriends mais toujours en attente VR. La parité complète des interfaces n’est pas décidée.
 
 ## Références
 
 - [Messenger](https://github.com/NodeWorldVR/Messenger)
+- [API amis](https://github.com/NodeWorldVR/nodeworldvr-api/blob/main/src/routes/friends.ts)
 - [API de chat](https://github.com/NodeWorldVR/nodeworldvr-api/blob/main/src/routes/chat.ts)
 - [Règles du service DM](https://github.com/NodeWorldVR/dm-microservice/blob/main/src/services/dms.ts)
 - [SPEC-27 · Messagerie](../specs/spec-27-messagerie-droits-et-envoi.md)

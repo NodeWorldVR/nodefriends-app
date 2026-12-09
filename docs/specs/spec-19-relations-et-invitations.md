@@ -1,6 +1,6 @@
 # SPEC-19 · Relations et invitations entre membres
 
-> Périmètre : écran « Amis » avec demandes et liste **confirmé** ; transitions détaillées **proposées pour le MVP**.
+> Périmètre : écran « Amis » avec demandes et liste **confirmé** ; relations et transitions **partagées avec NodeWorld**.
 
 ## Objectif
 
@@ -38,22 +38,22 @@ Permettre de demander une relation d’amitié, d’y répondre et de comprendre
 | En attente | Refus par le destinataire, ou annulation par le demandeur | Aucune relation active |
 | Amis | Retrait par l’un ou l’autre | Aucune relation active |
 | Demande déjà traitée ou annulée | Tentative depuis un écran ancien | Restituer l’état actuel sans nouvelle transition |
-| Deux demandes croisées avant synchronisation | Deuxième envoi | Règle à valider ; ne pas décider d’une acceptation implicite |
+| Deux demandes croisées avant synchronisation | Deuxième envoi | L’API NodeWorld tranche ; une demande inverse déjà en attente est acceptée |
 
 ## Critères d’acceptation
 
 - **CA-19.1 [EF-19.1, confirmé]** Étant donné le layout desktop connecté, quand le membre ouvre « Amis », alors il voit les demandes et la liste d’amis.
-- **CA-19.2 [EF-19.2, proposition MVP]** Étant donné qu’A et B ne sont pas amis, quand A envoie deux fois la même demande, alors B ne reçoit qu’une demande en attente.
-- **CA-19.3 [EF-19.3, proposition MVP]** Étant donné une demande reçue et active, quand B l’accepte, alors la demande disparaît de sa liste et A comme B voient l’amitié.
-- **CA-19.4 [EF-19.3, proposition MVP]** Étant donné que B a refusé la demande, quand un écran ancien tente une acceptation, alors aucune amitié n’est créée.
-- **CA-19.5 [EF-19.4, proposition MVP]** Étant donné qu’A a annulé sa demande, quand B rouvre sa liste, alors il ne peut plus l’accepter.
-- **CA-19.6 [EF-19.4, proposition MVP]** Étant donné qu’A et B sont amis, quand A retire B, alors B ne figure plus dans sa liste et A ne figure plus dans celle de B.
+- **CA-19.2 [EF-19.2, validé : comportement NodeWorld]** Étant donné qu’A et B ne sont pas amis, quand A envoie deux fois la même demande, alors B ne reçoit qu’une demande en attente.
+- **CA-19.3 [EF-19.3, validé : comportement NodeWorld]** Étant donné une demande reçue et active, quand B l’accepte, alors la demande disparaît de sa liste et A comme B voient l’amitié.
+- **CA-19.4 [EF-19.3, validé : comportement NodeWorld]** Étant donné que B a refusé la demande, quand un écran ancien tente une acceptation, alors aucune amitié n’est créée.
+- **CA-19.5 [EF-19.4, validé : comportement NodeWorld]** Étant donné qu’A a annulé sa demande, quand B rouvre sa liste, alors il ne peut plus l’accepter.
+- **CA-19.6 [EF-19.4, validé : comportement NodeWorld]** Étant donné qu’A et B sont amis, quand A retire B, alors B ne figure plus dans sa liste et A ne figure plus dans celle de B.
 - **CA-19.7 [EF-19.6, confirmé]** Étant donné deux amis, quand l’un bloque l’autre puis le débloque, alors ils ne sont plus amis et le déblocage seul ne rétablit pas la relation.
 
 ## Points à valider
 
-- Traitement d’une demande croisée, limite après refus, expiration éventuelle et retour à chaque membre.
-- Sort des demandes déjà en attente quand un blocage est appliqué. Un fil Messenger déjà accepté suit ses propres règles après retrait d’amitié ([SPEC-27](spec-27-messagerie-droits-et-envoi.md)).
+- Vérifier le contrat réel en staging, y compris si le compte est invité à NodeFriends mais attend encore l’accès VR.
+- Recetter le sort des demandes déjà en attente quand un blocage est appliqué. Un fil Messenger déjà accepté suit ses propres règles après retrait d’amitié ([SPEC-27](spec-27-messagerie-droits-et-envoi.md)).
 
 
 ## Références
