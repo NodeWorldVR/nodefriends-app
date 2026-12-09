@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** Socle bêta ; Public et défaut Amis validés, règles complémentaires ouvertes
-- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
+- **État :** Matrice des publications personnelles établie ; poursuite après décision sur les cas ouverts
 - **Références :** [SPEC-20 · Droits et audiences des contenus](../specs/spec-20-droits-et-audiences.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -27,6 +27,24 @@ Définir la matrice auteur, ami, autre membre, invité et groupe.
 - [A-07 · Comment entre-t-on dans un groupe ?](./t-00-07-faire-valider-a-07-comment-entre-t-on-dans-un-groupe.md)
 
 Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
+
+## Matrice applicable aux publications personnelles
+
+| Situation du lecteur | Audience Amis | Audience Public par lien |
+| --- | --- | --- |
+| Auteur connecté | Autorisé | Autorisé |
+| Relation d’amitié confirmée, sans blocage | Autorisé | Autorisé |
+| Non-ami ou demande encore en attente, sans blocage | Refusé | Autorisé |
+| Visiteur sans compte | Refusé | Autorisé |
+| Blocage entre auteur et lecteur connecté | Refusé | Refusé |
+
+Le détail, le fil et les médias ne donnent jamais un droit différent. Le droit d’accès n’implique ni indexation, ni aperçu externe, ni droit d’interagir. Les données d’identité restent gérées par NodeWorld et le blocage peut produire une absence indifférenciée plutôt qu’un indicateur exposant l’autre personne.
+
+### Contraintes d’intégration
+
+- Le [détail NodeWorld du profil](https://github.com/NodeWorldVR/nodeworldvr-api/blob/b9750ea3c3a413a26601107c9f8d0dd628fe6b94/src/routes/profiles.ts) requiert un compte admis à un canal NodeWorld. Il distingue les amitiés et les demandes ; un blocage sortant est marqué `blocked`, et un blocage entrant peut renvoyer 404. Un 403 ou une erreur API ne prouve pas l’absence de blocage. Ni une demande locale non transmise ni une erreur de service ne donne de droit « Amis ».
+- Ne pas passer un jeton d’auteur au visiteur ni publier le profil complet. La source publique des trois champs du mini-profil reste à confirmer ; les maquettes ne prouvent pas qu’une route existe.
+- Groupe privé : être extérieur au groupe ne donne jamais accès aux publications de ce groupe. La lecture par un non-membre d’un groupe ouvert, les audiences supplémentaires et les modifications d’audience après publication demeurent hors de cette matrice.
 
 ## Vérification
 
