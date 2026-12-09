@@ -458,3 +458,15 @@ model NodeFriendsGroupHandoff {
   @@index([ownerId])
   @@map("nodefriends_group_handoffs")
 }
+
+/// Seuls les champs propres à NodeFriends sont conservés.
+model NodeFriendsProfileDetails {
+  userId String @id @map("user_id") @db.Uuid
+  displayName String? @map("display_name")
+  bio String?
+  city String?
+  interests String[] @default([])
+  coverKey String? @map("cover_key")
+
+  @@map("nodefriends_profile_details")
+}

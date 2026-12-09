@@ -21,3 +21,5 @@
 - **Action :** Ouvrir le même profil dans les deux sessions et comparer ce qui est visible de chaque côté.
 - **Attendu :** Les contenus masqués par les réglages de visibilité ne sont pas exposés à un tiers.
 - **Résultat réel :** non exécuté.
+
+**Recette locale de T-10.01 :** `tests/e2e-db/own-profile.spec.ts` vérifie la provenance de l’âge du compte, le rendu des champs locaux et du pseudo commun, et l’absence d’accès à la couverture du titulaire pour un tiers ou un visiteur. Une indisponibilité de la fiche détaillée NodeWorld (attente VR simulée) n’empêche pas d’ouvrir son profil et n’invente pas de date. T-10.02 (onglets) et les droits des profils tiers ne sont pas couverts par ce scénario.

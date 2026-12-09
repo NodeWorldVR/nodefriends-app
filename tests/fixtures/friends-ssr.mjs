@@ -11,6 +11,9 @@ import express from "express";
 import { createRequestHandler } from "@react-router/express";
 
 const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user, { id: randomUUID(), username: user, profileImageUrl: null }]));
+const profileFixture = process.env.NODEFRIENDS_PROFILE_FIXTURE === "1";
+const profileCoverKey = profileFixture ? "nodefriends/profils/" + people.alice.id + "/" + randomUUID() + ".webp" : null;
+if (profileFixture) people.alice.profileImageUrl = "https://nodeworld.example/static/test-avatar.webp";
 const requests = new Map();
 const friends = new Set();
 const accountsBlocked = new Map();
@@ -87,6 +90,7 @@ globalThis.fetch = async (input, init) => {
     return new Response(exportPhoto, { headers: { "content-type": "image/webp", "content-length": String(exportPhoto.length) } });
   }
   if (exportFixture && /^\/chat\/[^/]+\/messages$/.test(url.pathname)) exportChecks.history++;
+  if (profileFixture && url.pathname === "/profiles/me") return json({ user: people[me], waitlisted: me === "attente" && waitlisted });
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
   if (path === "/blocks") {
@@ -126,6 +130,11 @@ globalThis.fetch = async (input, init) => {
   const readerSubject = path.startsWith("/profiles/") ? Object.values(people).find(person => person.id === path.slice(10)) : null;
   if (readerSubject) {
     const target = readerSubject.username;
+    if (profileFixture && me === target) {
+      if (me === "attente") return json({ error: "Waitlist" }, { status: 403 });
+      return json({ user: { ...readerSubject, createdAt: me === "alice" ? "2024-01-19T14:00:00.000Z" : "2025-03-19T00:00:00.000Z",
+        email: "private-profile@test.invalid" }, restricted: false, relation: "self" });
+    }
     if (me === "attente" && target === "alice") return missing();
     const relation = isSharedBlock(me, target) || dmFixture?.relation(me, target) || me === "alice" && target === "attente" ? "blocked"
       : friends.has(pair(me, target)) ? "friends"
@@ -189,8 +198,13 @@ globalThis.fetch = async (input, init) => {
 };
 
 const blobs = new Map();
+if (profileCoverKey) {
+  const { default: sharp } = await import("sharp");
+  blobs.set("/nf-fixture/" + profileCoverKey,
+    await sharp({ create: { width: 21, height: 12, channels: 3, background: "blue" } }).webp().toBuffer());
+}
 const s3 = createHttp(async (request, response) => {
-  if (!(request.url?.startsWith("/nf-fixture/nodefriends/media/") || request.url?.startsWith("/nf-fixture/nodefriends/published/photo-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/published/av-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/groupes/") || request.url?.startsWith("/nf-fixture/nodefriends/export/")) || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
+  if (!(request.url?.startsWith("/nf-fixture/nodefriends/media/") || request.url?.startsWith("/nf-fixture/nodefriends/published/photo-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/published/av-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/groupes/") || request.url?.startsWith("/nf-fixture/nodefriends/export/") || (profileFixture && request.url?.startsWith("/nf-fixture/nodefriends/profils/"))) || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
     response.writeHead(403).end();
     return;
   }
@@ -245,7 +259,7 @@ try {
 }
 await once(server, "listening");
 process.env.COGNITO_REDIRECT_URI = `https://127.0.0.1:${server.address().port}/auth/callback`;
-process.send({ port: server.address().port, people });
+process.send({ profileCoverKey, port: server.address().port, people });
 process.once("disconnect", () => {
   dmFixture?.stop();
   server.close(() => process.exit(0));

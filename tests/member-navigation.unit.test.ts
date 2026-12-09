@@ -12,14 +12,14 @@ describe("T-02.01 · navigation membre", () => {
     ));
   }
 
-  it("marque la destination active dans chaque variante sans lien vers une page non livrée", () => {
+  it("marque la destination active dans chaque variante avec un accès au profil", () => {
     const markup = render("/amis");
     expect(markup.match(/aria-current="page"/g)).toHaveLength(2);
     expect(markup.match(/href="\/amis"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/amis"/g)).toHaveLength(2);
     expect(markup).toContain('href="/groupes"');
     expect(markup).toContain('href="/messages"');
-    expect(markup).not.toContain('href="/profil"');
-    expect(markup).toContain('aria-disabled="true"');
+    expect(markup.match(/href="\/profil"/g)).toHaveLength(2);
+    expect(markup).not.toContain('aria-disabled="true"');
   });
 
   it("garde Groupes actif sur les sous-pages de groupes", () => {

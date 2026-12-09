@@ -15,13 +15,17 @@ Présenter son identité, ses publications et ses médias.
 - **EF-10.1** — Afficher couverture, avatar, nom, description et informations de profil visibles dans la maquette.
 - **EF-10.2** — Le profil distingue Publications, Médias et À propos ; l’entrée « Modifier le profil » est distincte des Paramètres.
 
+## Provenance des informations
+
+Le pseudo et l’avatar viennent du compte commun NodeWorld. « Membre depuis » correspond à sa date de création, lue dans la fiche détaillée NodeWorld ; si la date n’est pas accessible, masquer la ligne plutôt qu’afficher une date NodeFriends. Le nom d’affichage, la couverture, la bio, la ville et les centres d’intérêt sont propres à NodeFriends. Cette fiche personnelle et sa couverture ne sont accessibles qu’au titulaire connecté ; les règles de la fiche consultée par d’autres sont séparées (SPEC-18).
+
 ## Parcours principaux
 
 1. Le membre ouvre son profil, change de rubrique et repère la modification du profil.
 
 ## États et cas limites
 
-- À concevoir : pas d’avatar, pas de publication, champ facultatif absent. Le profil vu par un tiers n’est pas la même vue.
+- Le profil personnel n’affiche pas de donnée facultative inventée : image neutre en l’absence de couverture, icône en l’absence d’avatar. Le profil vu par un tiers n’est pas la même vue.
 
 ## Critères d’acceptation
 

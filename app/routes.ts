@@ -14,6 +14,8 @@ export default [
   route("publications/:id", "routes/publication-preview.tsx"),
   route("auth/start", "routes/auth-start.ts"),
   route("auth/logout", "routes/auth-logout.ts"),
+  route("profil/couverture", "routes/own-profile-cover.ts"),
+  route("profil", "routes/own-profile.tsx"),
   route("enregistres", "routes/saved-publications.tsx"),
   route("fil", "routes/feed.tsx"),
   route("notifications/compteur", "routes/notification-count.ts"),

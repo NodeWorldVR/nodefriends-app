@@ -12,11 +12,11 @@ const destinations = {
   messages: { label: "Messages", mobileLabel: "Messages", icon: MessageSquare, href: "/messages" },
   saved: { label: "Enregistrés", mobileLabel: "Enregistrés", icon: Bookmark, href: "/enregistres" },
   settings: { label: "Paramètres", mobileLabel: "Paramètres", icon: Settings, href: "/parametres/compte" },
-  profile: { label: "Profil", mobileLabel: "Profil", icon: UserRound, href: null },
+  profile: { label: "Profil", mobileLabel: "Profil", icon: UserRound, href: "/profil" },
 } as const;
 
 type Destination = keyof typeof destinations;
-const desktop: Destination[] = ["feed", "friends", "groups", "messages", "saved", "settings"];
+const desktop: Destination[] = ["feed", "friends", "groups", "messages", "saved", "profile", "settings"];
 const mobile: Destination[] = ["feed", "friends", "groups", "messages", "profile"];
 
 function Entry({ name, compact = false }: { name: Destination; compact?: boolean }) {

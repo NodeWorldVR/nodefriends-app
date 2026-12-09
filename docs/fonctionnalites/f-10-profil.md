@@ -1,7 +1,7 @@
 # F-10 — Profil personnel
 
 - **Lot indicatif :** Socle bêta
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** En-tête et informations du profil personnel raccordés ; onglets et édition en tâches séparées.
 - **Source de vérité :** [SPEC-10 · Profil personnel](../specs/spec-10-profil.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -20,6 +20,10 @@ Présenter son identité, ses publications et ses médias.
 > **Arbitrage produit validé.** Le mini-profil visible hors session est limité au nom affiché, au pseudo et à l’avatar. La bio et les autres champs nécessitent un membre autorisé ; les posts explicitement Public restent lisibles.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
+
+## Provenance et accès
+
+Le pseudo et l’avatar viennent du compte commun NodeWorld. « Membre depuis » correspond à sa date de création, lue dans la fiche détaillée NodeWorld ; si la date n’est pas accessible, masquer la ligne plutôt qu’afficher une date NodeFriends. Le nom d’affichage, la couverture, la bio, la ville et les centres d’intérêt sont propres à NodeFriends. Cette fiche personnelle et sa couverture ne sont accessibles qu’au titulaire connecté ; les règles de la fiche consultée par d’autres sont séparées (SPEC-18).
 
 ## Tâches
 
