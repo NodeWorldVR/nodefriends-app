@@ -20,6 +20,8 @@ Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; mod�
 
 - **EF-34.6** — **Confirmé.** Les nouveaux commentaires sont fermés par défaut. L’auteur peut les ouvrir à ses amis ou à tous les membres connectés autorisés à voir la publication, sans élargir l’audience du post. Les commentaires déjà publiés restent lisibles par le même public que le post, y compris sans compte pour un post Public, même après fermeture des nouveaux envois.
 
+- **EF-34.7** — **Confirmé.** Les commentaires et les réponses proposent uniquement « J’aime ». Un lecteur connecté autorisé à voir le commentaire ou la réponse peut ajouter ou retirer son J’aime, même si les nouveaux envois sont fermés. Un commentaire retiré ne reçoit plus de J’aime.
+
 ## Parcours principaux
 
 1. Dans Classique, ouvrir le sélecteur sans agir, fermer, puis ouvrir et choisir explicitement une réaction.
@@ -40,9 +42,10 @@ Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; mod�
 - [ ] **CA-34.4** — Étant donné un post devenu inaccessible, quand le membre confirme une réaction depuis un écran ancien, alors l’action ne s’applique pas (proposition).
 - [ ] **CA-34.5** — Étant donné un commentaire retiré, quand un membre ouvre son ancien lien, alors le texte retiré n’est pas montré ; les réponses restent accessibles sous « Commentaire supprimé » s’il en existe.
 
+- [ ] **CA-34.6** — Un lecteur connecté peut ajouter ou retirer un seul J’aime sur un commentaire ou une réponse. Une fermeture des nouveaux envois ne bloque pas cette action ; un invité ne peut pas aimer, et un commentaire supprimé ne peut plus être aimé.
+
 ## Points à valider
 
-- Réactions aux commentaires.
 - Choix de fermeture et de sélection sur mobile et au clavier ; règles de mentions, prévention des répétitions et contraintes de contenu.
 
 ## Références

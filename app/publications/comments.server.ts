@@ -1,5 +1,5 @@
 import { canReadPersonalPublication, publicationId as isUUID } from "./audience";
-import { canReplyToComment, canWriteComment, type CommentPolicy } from "./comments";
+import { canLikeComment, canReplyToComment, canWriteComment, type CommentPolicy } from "./comments";
 import { authorizedPublication, genericAuthor, nodeWorldPublicationIdentity, type PublicationViewer } from "./repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import type { Prisma } from "../generated/prisma/client.js";
@@ -51,12 +51,28 @@ export async function readComments(
       }));
     }
   }
+  const counts = new Map<string, number>();
+  const liked = new Set<string>();
+  if (viewer && all.length) {
+    const ids = all.map(comment => comment.id);
+    const [totals, personal] = await db.$transaction([
+      db.nodeFriendsPublicationCommentLike.groupBy({
+        by: ["commentId"], where: { commentId: { in: ids } }, _count: { _all: true },
+      }),
+      db.nodeFriendsPublicationCommentLike.findMany({
+        where: { commentId: { in: ids }, userId: viewer.userId }, select: { commentId: true },
+      }),
+    ], { isolationLevel: "RepeatableRead" });
+    for (const row of totals) counts.set(row.commentId, row._count._all);
+    for (const row of personal) liked.add(row.commentId);
+  }
   function model(row: typeof all[number]) {
     const removed = Boolean(row.deletedAt);
     return {
       id: row.id, author: removed ? null : authors.get(row.authorId) || genericAuthor,
       body: removed ? null : row.body, createdAt: row.createdAt.toISOString(),
       edited: !removed && Boolean(row.editedAt), removed, canEdit: !removed && viewer?.userId === row.authorId,
+      likes: viewer && !removed ? { count: counts.get(row.id) ?? 0, own: liked.has(row.id) } : null,
     };
   }
   return {
@@ -110,6 +126,7 @@ export async function editOrRemoveComment(publication: Allowed, authorId: string
     if (body !== null) {
       await tx.nodeFriendsPublicationComment.update({ where: { id }, data: { body, editedAt: new Date() } });
     } else if (comment._count.replies > 0) {
+      await tx.nodeFriendsPublicationCommentLike.deleteMany({ where: { commentId: id } });
       await tx.nodeFriendsPublicationComment.update({ where: { id }, data: { body: "", editedAt: null, deletedAt: new Date() } });
     } else {
       await tx.nodeFriendsPublicationComment.delete({ where: { id } });
@@ -118,6 +135,25 @@ export async function editOrRemoveComment(publication: Allowed, authorId: string
           where: { id: comment.parentId, publicationId: publication.id, deletedAt: { not: null }, replies: { none: {} } },
         });
       }
+    }
+    return true;
+  });
+}
+
+export async function writeCommentLike(publication: Allowed, userId: string, commentId: string, liked: boolean) {
+  return database().$transaction(async tx => {
+    const existing = await lockPost(tx, publication);
+    if (!existing) return false;
+    const comment = await tx.nodeFriendsPublicationComment.findFirst({
+      where: { id: commentId, publicationId: publication.id }, select: { deletedAt: true },
+    });
+    if (!comment || !canLikeComment(existing.audience, publication.access, Boolean(comment.deletedAt))) return false;
+    if (liked) {
+      await tx.nodeFriendsPublicationCommentLike.upsert({
+        where: { commentId_userId: { commentId, userId } }, create: { commentId, userId }, update: {},
+      });
+    } else {
+      await tx.nodeFriendsPublicationCommentLike.deleteMany({ where: { commentId, userId } });
     }
     return true;
   });

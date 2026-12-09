@@ -6,7 +6,7 @@ import "./comments.css";
 type Reply = { saved?: boolean; error?: string };
 type CommentItem = {
   id: string; author: string | null; body: string | null; createdAt: string;
-  removed: boolean; edited: boolean; canEdit: boolean;
+  removed: boolean; edited: boolean; canEdit: boolean; likes: { count: number; own: boolean } | null;
 };
 type CommentThread = CommentItem & { replies: CommentItem[]; olderReplies: string | null };
 const formatDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "UTC" });
@@ -68,6 +68,20 @@ function CommentComposer({ id, parentId, editing, done }: {
   );
 }
 
+function CommentLike({ id, commentId, likes }: { id: string; commentId: string; likes: NonNullable<CommentItem["likes"]> }) {
+  const fetcher = useFetcher<Reply>();
+  return (
+    <fetcher.Form method="post" action={actionFor(id)} className="comment-like">
+      <input type="hidden" name="intent" value="like" />
+      <input type="hidden" name="commentId" value={commentId} />
+      <button type="submit" name="choice" value={likes.own ? "unlike" : "like"}
+        disabled={fetcher.state !== "idle"} aria-pressed={likes.own}><span aria-hidden="true">👍</span> J’aime</button>
+      {likes.count > 0 && <span className="comment-like-count" aria-label={`${likes.count} J’aime`}>{likes.count}</span>}
+      {fetcher.state === "idle" && fetcher.data?.error && <span role="alert">{fetcher.data.error}</span>}
+    </fetcher.Form>
+  );
+}
+
 function CommentContent({ id, comment, allowReply = false }: { id: string; comment: CommentItem; allowReply?: boolean }) {
   const [panel, setPanel] = useState<"reply" | "edit" | "delete" | null>(null);
   const fetcher = useFetcher<Reply>();
@@ -79,7 +93,8 @@ function CommentContent({ id, comment, allowReply = false }: { id: string; comme
         {comment.edited && <span>Modifié</span>}
       </div>
       <p>{comment.body}</p>
-      {!panel && (allowReply || comment.canEdit) && <div className="comment-actions">
+      {!panel && (comment.likes || allowReply || comment.canEdit) && <div className="comment-actions">
+        {comment.likes && <CommentLike id={id} commentId={comment.id} likes={comment.likes} />}
         {allowReply && <button type="button" onClick={() => setPanel("reply")}>Répondre</button>}
         {comment.canEdit && <>
           <button type="button" onClick={() => setPanel("edit")}>Modifier</button>

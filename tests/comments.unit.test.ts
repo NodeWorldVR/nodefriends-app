@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canReplyToComment, canWriteComment, parseCommentBody, parseCommentPolicy } from "../app/publications/comments";
+import { canLikeComment, canReplyToComment, parseCommentLike, canWriteComment, parseCommentBody, parseCommentPolicy } from "../app/publications/comments";
 
 describe("Droits d’envoi des commentaires", () => {
   it("ferme tous les envois par défaut, même pour l’auteur", () => {
@@ -32,5 +32,22 @@ describe("Structure des réponses", () => {
     expect(canReplyToComment({ parentId: null, deletedAt: null })).toBe(true);
     expect(canReplyToComment({ parentId: "racine", deletedAt: null })).toBe(false);
     expect(canReplyToComment({ parentId: null, deletedAt: new Date() })).toBe(false);
+  });
+});
+
+describe("J’aime sur un commentaire", () => {
+  it("autorise seulement un lecteur connecté d’un commentaire encore visible", () => {
+    expect(canLikeComment("PUBLIC", "other", false)).toBe(true);
+    expect(canLikeComment("FRIENDS", "friend", false)).toBe(true);
+    expect(canLikeComment("FRIENDS", "other", false)).toBe(false);
+    expect(canLikeComment("PUBLIC", "guest", false)).toBe(false);
+    expect(canLikeComment("PUBLIC", "blocked", false)).toBe(false);
+    expect(canLikeComment("PUBLIC", "friend", true)).toBe(false);
+  });
+
+  it("distingue deux intentions idempotentes, sans accepter la palette des posts", () => {
+    expect(parseCommentLike("like")).toBe(true);
+    expect(parseCommentLike("unlike")).toBe(false);
+    expect(parseCommentLike("LOVE")).toBeUndefined();
   });
 });

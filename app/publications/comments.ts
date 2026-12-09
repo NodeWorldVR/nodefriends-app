@@ -25,3 +25,11 @@ export function parseCommentBody(value: unknown) {
 export function canReplyToComment(comment: { parentId: string | null; deletedAt: Date | null }) {
   return comment.parentId === null && comment.deletedAt === null;
 }
+
+export function parseCommentLike(value: unknown): boolean | undefined {
+  return value === "like" ? true : value === "unlike" ? false : undefined;
+}
+
+export function canLikeComment(audience: PublicationAudience, viewer: ViewerAccess, removed: boolean) {
+  return !removed && viewer !== "guest" && canReadPersonalPublication(audience, viewer);
+}

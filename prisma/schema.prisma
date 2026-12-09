@@ -186,9 +186,19 @@ model NodeFriendsPublicationComment {
   publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
   parent        NodeFriendsPublicationComment? @relation("CommentReplies", fields: [publicationId, parentId], references: [publicationId, id], onDelete: NoAction, onUpdate: NoAction, map: "nodefriends_comment_parent_same_post_fkey")
   replies       NodeFriendsPublicationComment[] @relation("CommentReplies")
+  likes         NodeFriendsPublicationCommentLike[]
 
   @@unique([publicationId, id], map: "nodefriends_comment_publication_and_id_key")
   @@index([publicationId, createdAt, id], map: "nodefriends_comments_by_publication_idx")
   @@index([publicationId, parentId, createdAt, id], map: "nodefriends_comment_thread_idx")
   @@map("nodefriends_publication_comments")
+}
+
+model NodeFriendsPublicationCommentLike {
+  commentId String                        @map("comment_id") @db.Uuid
+  userId    String                        @map("user_id") @db.Uuid
+  comment   NodeFriendsPublicationComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+  @@map("nodefriends_publication_comment_likes")
 }

@@ -22,6 +22,8 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 - **EF-06.6** — **Confirmé.** Réponses à un seul niveau. Un membre peut modifier ou retirer son propre commentaire ; un texte retiré qui a des réponses est remplacé par « Commentaire supprimé ».
 
+- **EF-06.7** — **Confirmé.** Les commentaires et les réponses proposent uniquement « J’aime ». Un lecteur connecté autorisé à voir le commentaire ou la réponse peut ajouter ou retirer son J’aime, même si les nouveaux envois sont fermés. Un commentaire retiré ne reçoit plus de J’aime.
+
 ## Parcours principaux
 
 1. Le membre ouvre le sélecteur de réactions, prévisualise un choix et le confirme ou ferme le sélecteur.
@@ -39,7 +41,7 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 ## Points à valider
 
-- Réactions aux commentaires, format de partage, options de partage et espace Enregistrés.
+- Format de partage, options de partage et espace Enregistrés.
 
 ## Références
 

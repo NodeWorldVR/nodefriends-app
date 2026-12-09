@@ -752,7 +752,25 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(commentBox(bob)).toHaveCount(0);
         await expect(commentsRegion.locator("li")).toHaveText(/Commentaire visible publiquement/);
 
+        const like = commentsRegion.getByRole("button", { name: "J’aime", exact: true });
+        await expect(like).toHaveAttribute("aria-pressed", "false");
+        await like.click();
+        await expect(like).toHaveAttribute("aria-pressed", "true");
+        const likedComment = await db.nodeFriendsPublicationComment.findFirstOrThrow({ where: { body: "Commentaire visible publiquement." } });
+        const sameLike = () => send(bob, reverse.href, { intent: "like", choice: "like", commentId: likedComment.id });
+        expect((await Promise.all([sameLike(), sameLike()])).every(r => r.ok())).toBe(true);
+        expect(await db.nodeFriendsPublicationCommentLike.count({ where: { commentId: likedComment.id } })).toBe(1);
+        await bob.reload();
+        await expect(like).toHaveAttribute("aria-pressed", "true");
+        await like.click();
+        await expect(like).toHaveAttribute("aria-pressed", "false");
+        expect(await db.nodeFriendsPublicationCommentLike.count({ where: { commentId: likedComment.id } })).toBe(0);
+
         await guestPage.goto(reverse.href);
+        await expect(guestPage.getByRole("button", { name: "J’aime", exact: true })).toHaveCount(0);
+        expect((await guest.request.post(reverse.href + "/commentaires", {
+          headers: { Origin: base }, form: { intent: "like", choice: "like", commentId: likedComment.id },
+        })).status()).toBe(401);
         await expect(guestPage.getByRole("region", { name: "Commentaires", exact: true })).toContainText("Commentaire visible publiquement.");
         await expect(commentBox(guestPage)).toHaveCount(0);
         await expect(guestPage.getByText("Membre NodeFriends", { exact: true })).toHaveCount(2);
@@ -780,6 +798,10 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(replyList).toContainText(reply);
         await expect(replyList.getByRole("button", { name: "Répondre" })).toHaveCount(0);
         const child = await db.nodeFriendsPublicationComment.findFirstOrThrow({ where: { parentId: original.id } });
+        const likeReply = replyList.getByRole("button", { name: "J’aime", exact: true });
+        await likeReply.click();
+        await expect(likeReply).toHaveAttribute("aria-pressed", "true");
+        expect((await request(waiting, { intent: "like", choice: "like", commentId: original.id })).ok()).toBe(true);
         expect((await request(waiting, { intent: "comment", parentId: child.id, body: "Imbrication refusée" })).status()).toBe(404);
         expect((await request(waiting, { intent: "edit", commentId: original.id, body: "Modification refusée" })).status()).toBe(404);
         expect((await request(waiting, { intent: "delete", commentId: original.id })).status()).toBe(404);
@@ -799,6 +821,9 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         const tombstone = await db.nodeFriendsPublicationComment.findUniqueOrThrow({ where: { id: original.id } });
         expect(tombstone.body).toBe("");
         expect(tombstone.deletedAt).not.toBeNull();
+        expect(await db.nodeFriendsPublicationCommentLike.count({ where: { commentId: original.id } })).toBe(0);
+        expect(await db.nodeFriendsPublicationCommentLike.count({ where: { commentId: child.id } })).toBe(1);
+        expect((await request(bob, { intent: "like", choice: "like", commentId: original.id })).status()).toBe(404);
 
         await guestPage.goto(reverse.href);
         await expect(ownButtons(guestPage)).toContainText("Commentaire supprimé");

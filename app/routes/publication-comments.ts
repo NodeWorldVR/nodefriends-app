@@ -1,8 +1,8 @@
 import { data } from "react-router";
 import { publicationId as isUUID } from "../publications/audience";
 import { authorizedPublication } from "../publications/repository.server";
-import { parseCommentBody, parseCommentPolicy } from "../publications/comments";
-import { appendComment, editOrRemoveComment, updateCommentPolicy } from "../publications/comments.server";
+import { parseCommentBody, parseCommentLike, parseCommentPolicy } from "../publications/comments";
+import { appendComment, editOrRemoveComment, updateCommentPolicy, writeCommentLike } from "../publications/comments.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/publication-comments";
 
@@ -27,6 +27,14 @@ export async function action({ request, params }: Route.ActionArgs) {
     const policy = parseCommentPolicy(form.get("policy"));
     if (!policy) return reject("Choix non reconnu.", 400);
     if (!await updateCommentPolicy(post, viewer.userId, policy)) return reject("Cette publication n’est plus accessible.", 404);
+    return data({ saved: true }, { headers });
+  }
+  if (intent === "like") {
+    const id = form.get("commentId");
+    const liked = parseCommentLike(form.get("choice"));
+    if (typeof id !== "string" || !isUUID.test(id)) return reject("Commentaire introuvable.", 404);
+    if (liked === undefined) return reject("Choix non reconnu.", 400);
+    if (!await writeCommentLike(post, viewer.userId, id, liked)) return reject("Ce commentaire n’est plus disponible.", 404);
     return data({ saved: true }, { headers });
   }
   if (intent === "edit" || intent === "delete") {
