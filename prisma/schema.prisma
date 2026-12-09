@@ -334,8 +334,11 @@ model NodeFriendsReport {
   privateData   String?   @map("private_data")
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   closedAt      DateTime? @map("closed_at") @db.Timestamptz(3)
+  transferredAt DateTime? @map("transferred_at") @db.Timestamptz(3)
+  transferredBy String? @map("transferred_by") @db.Uuid
 
   @@unique([reporterId, submissionId], map: "nodefriends_reports_submission_key")
   @@index([closedAt], map: "nodefriends_reports_closed_idx")
+  @@index([groupId, closedAt, transferredAt, createdAt, id], map: "nodefriends_reports_queue_group_idx")
   @@map("nodefriends_reports")
 }

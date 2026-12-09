@@ -1,4 +1,4 @@
-import { createCipheriv, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { messengerApi, MessengerFailure, messengerSession } from "../messages/messenger.server";
 import { mediaLabels } from "../publications/media";
 import { authorizedPublication, lockReadablePublication, nodeWorldPublicationIdentity } from "../publications/repository.server";
@@ -21,6 +21,20 @@ function sealReport(reportId: string, value: unknown) {
   cipher.setAAD(Buffer.from(reportId));
   const body = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   return ["v1", iv.toString("base64url"), cipher.getAuthTag().toString("base64url"), body.toString("base64url")].join(".");
+}
+
+// Accès exclusivement depuis la revue après relecture de ses habilitations.
+export function openReportData(reportId: string, value: string): { details: string; messages: EvidenceMessage[] } | null {
+  try {
+    const [version, iv, tag, body, extra] = value.split(".");
+    const nonce = Buffer.from(iv, "base64url");
+    const auth = Buffer.from(tag, "base64url");
+    if (version !== "v1" || extra !== undefined || nonce.length !== 12 || auth.length !== 16 || !body) return null;
+    const decipher = createDecipheriv("aes-256-gcm", key("storage"), nonce);
+    decipher.setAAD(Buffer.from(reportId));
+    decipher.setAuthTag(auth);
+    return JSON.parse(Buffer.concat([decipher.update(Buffer.from(body, "base64url")), decipher.final()]).toString("utf8"));
+  } catch { return null; }
 }
 
 export function previewSignature(actor: string, target: ReportTarget, draft: DraftInput, evidence: EvidenceMessage[]) {

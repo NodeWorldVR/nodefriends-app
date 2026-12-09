@@ -1,6 +1,8 @@
 import { data, Form, Link, redirect } from "react-router";
 import { readShortsAutoplay, saveShortsAutoplay } from "../feed/shorts-preferences.server";
-import { nodeWorldAdmin } from "../moderation/roles.server";
+import { platformModerationRole } from "../moderation/roles.server";
+import { platformReviewPath } from "../moderation/review";
+import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { moderatorManagementPath } from "../moderation/paths";
 import { MemberNavigation } from "../member/navigation";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
@@ -15,10 +17,11 @@ export async function loader({ request }: Route.LoaderArgs) {
   const auth = configuredAuth() && getAuthRuntime();
   const viewer = auth && await auth.readNodeWorldIdentity(request);
   if (!auth || !viewer) return redirect(signIn, { headers: noStore });
-  const [autoplay, canManageModerators] = await Promise.all([
-    readShortsAutoplay(viewer.userId), nodeWorldAdmin(auth.nodeWorldApi, viewer.idToken),
+  const db = getNodeFriendsDb();
+  const [autoplay, role] = await Promise.all([
+    readShortsAutoplay(viewer.userId), db && platformModerationRole(db, auth.nodeWorldApi, viewer),
   ]);
-  return data({ autoplay, canManageModerators }, { headers: noStore });
+  return data({ autoplay, canManageModerators: role === "nodeworld-admin", canReview: Boolean(role) }, { headers: noStore });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -41,6 +44,7 @@ export default function AccountSettings({ loaderData, actionData }: Route.Compon
       <main className="member-feed">
         <h1>Paramètres</h1>
         <nav aria-label="Paramètres"><Link to="/parametres/compte" aria-current="page">Compte</Link></nav>
+        {loaderData.canReview && <p><Link to={platformReviewPath}>Modération NodeFriends</Link></p>}
         {loaderData.canManageModerators && <p><Link to={moderatorManagementPath}>Gérer les modérateurs</Link></p>}
         <section aria-labelledby="shorts-settings">
           <h2 id="shorts-settings">Lecture des Shorts</h2>

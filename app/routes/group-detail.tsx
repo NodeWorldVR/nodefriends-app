@@ -1,3 +1,4 @@
+import { groupReviewPath } from "../moderation/review";
 import { reportHref } from "../moderation/reports";
 import { data, Form, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
@@ -43,7 +44,7 @@ export default function GroupDetail({ loaderData: { group, posts }, actionData }
       <p>{groupVisibilityLabels[group.visibility]} · {group.memberCount} {group.memberCount === 1 ? "membre" : "membres"}</p>
       <Link to={reportHref("group", group.id)}>Signaler le groupe</Link>
       {group.description && <p className="group-description">{group.description}</p>}
-      {group.role === "OWNER" ? <p>Tu es responsable de ce groupe.</p> : <Form method="post">
+      {group.role === "OWNER" ? <><p>Tu es responsable de ce groupe.</p><Link to={groupReviewPath(group.id)}>Modérer le groupe</Link></> : <Form method="post">
         {group.role === "MEMBER"
           ? <button className="button button-outline" name="intent" value="leave">Quitter le groupe</button>
           : group.requested

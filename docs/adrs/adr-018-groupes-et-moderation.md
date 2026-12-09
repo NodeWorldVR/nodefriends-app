@@ -23,6 +23,8 @@ Les admins NodeWorld VR font partie de l’équipe de modération NodeFriends. S
 
 Au MVP, tous les types de contenu peuvent être signalés. Sur Messenger, joindre uniquement le message signalé et jusqu’à cinq autres messages choisis dans la même conversation, après aperçu et confirmation par le signalant. Seule l’équipe de modération NodeFriends peut consulter les extraits. Les preuves textuelles du dossier Messenger sont chiffrées et à effacer 30 jours après clôture définitive, recours inclus ; l’historique non sélectionné ne fait pas partie du dossier.
 
+**Routage MVP confirmé.** Le responsable traite uniquement les signalements ordinaires visant une publication, un média ou un commentaire de son propre groupe. La file NodeFriends reçoit les signalements hors groupe, les groupes signalés en tant que tels, les messages privés, ainsi que tout cas marqué « Violence ou menaces », « Sexualisation d’enfants » ou « Mise en danger de mineurs ». Un responsable peut transmettre un dossier de sa file à l’équipe NodeFriends ; il sort alors de la file du groupe. Le transfert ne modifie ni le contenu ni son audience.
+
 ## Diagramme
 
 ```mermaid
@@ -32,8 +34,9 @@ flowchart LR
   O --> L["Lecture : membre NodeFriends connecté"]\n  O --> M["Publication et fil réservés aux adhérents"]
   P --> N["Invitation nominative via profil ou lien révocable à usage unique"]\n  N --> O2["Acceptation explicite du membre connecté"]\n  P --> M
   D["Messenger : message signalé et contexte choisi"] --> R{"Signalement"}
-  R -->|Groupe| H["Responsable du groupe"]
-  R -->|Hors groupe ou grave| T["Équipe NodeFriends"]
+  R -->|Contenu ordinaire du groupe| H["Responsable du groupe"]
+  H -->|Transfert manuel| T["Équipe NodeFriends"]
+  R -->|Hors groupe, groupe entier, privé ou grave| T
   T --> A["Réexamen sur recours"]
   W["Admin NodeWorld VR confirmé par l’API"] --> T
   W --> E["Écran privé de gestion des modérateurs"]
@@ -51,7 +54,7 @@ Vérifier la différence entre découverte, lecture et publication, puis le dép
 
 ## Points ouverts
 
-Droits de traitement détaillés, procédure de recours et délais, équipe de garde, critères d’escalade et règles générales de conservation hors extraits Messenger.
+Droits de traitement détaillés, procédure de recours et délais, équipe de garde et règles générales de conservation hors extraits Messenger.
 
 ## Références
 

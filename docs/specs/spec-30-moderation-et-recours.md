@@ -19,11 +19,13 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 - **EF-30.4** — **Proposition MVP :** Conserver un historique de décisions accessible aux personnes habilitées, sans exposer l’identité du déclarant ou les éléments internes au membre visé. Les informations communicables et le moment de notification restent à valider.
 - **EF-30.5** — **Confirmé.** Recours simple au MVP. Le membre visé peut contester la décision via un parcours accessible, sans que le signalant soit révélé. Les modalités précises de revue et de restitution restent à définir.
 
+**Routage MVP confirmé.** Le responsable traite uniquement les signalements ordinaires visant une publication, un média ou un commentaire de son propre groupe. La file NodeFriends reçoit les signalements hors groupe, les groupes signalés en tant que tels, les messages privés, ainsi que tout cas marqué « Violence ou menaces », « Sexualisation d’enfants » ou « Mise en danger de mineurs ». Un responsable peut transmettre un dossier de sa file à l’équipe NodeFriends ; il sort alors de la file du groupe. Le transfert ne modifie ni le contenu ni son audience.
+
 ## Parcours principaux
 
-1. Une personne habilitée ouvre un signalement reçu, examine les éléments autorisés puis choisit « Clore sans action » ou une mesure explicitement autorisée.
+1. Une personne habilitée ouvre un signalement reçu dans sa file. Elle accède aux éléments autorisés et, s’il s’agit d’un responsable du groupe, peut le transmettre à NodeFriends. Les décisions de clôture et de sanction seront raccordées dans les tickets suivants.
 2. Après la confirmation d’une mesure, le dossier affiche la décision motivée. Si les paramètres et la procédure le prévoient, la personne visée reçoit une explication distincte de l’historique interne.
-3. Après MVP si retenu : un recours est instruit, puis la mesure est maintenue ou révisée avec un résultat identifiable.
+3. Au MVP, un recours est instruit, puis la mesure est maintenue ou révisée avec un résultat identifiable. Les modalités de cette étape restent à valider.
 
 ## États et cas limites
 

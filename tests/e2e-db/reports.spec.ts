@@ -132,6 +132,14 @@ test("T-29 · cibles, confirmation, sélection privée et purge des extraits", a
       await alice.getByRole("button", { name: "Confirmer le signalement" }).click();
       await expect(alice.getByRole("status")).toHaveText("Signalement reçu.");
       const row = await db.nodeFriendsReport.findFirstOrThrow({ where: { reporterId: aliceId, targetKind: "message" } });
+      const reviewUrl = base + "/moderation?dossier=" + row.id;
+      expect((await bob.request.get(reviewUrl)).status()).toBe(404);
+      await db.nodeFriendsModerator.create({ data: { userId: people.attente.id } });
+      await waiting.goto(reviewUrl);
+      const excerpts = waiting.getByRole("region", { name: "Extraits confirmés par le signalant" });
+      await expect(excerpts).toContainText("Extrait principal synthétique.");
+      await expect(excerpts).toContainText("Contexte retenu synthétique.");
+      await expect(excerpts).not.toContainText("Contexte non sélectionné.");
       const [version, iv, tag, body] = row.privateData!.split(".");
       expect(version).toBe("v1");
       const encryptionKey = createHmac("sha256", key).update("nodefriends-report-v1:storage").digest();
