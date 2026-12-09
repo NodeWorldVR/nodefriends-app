@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-29 · Signalements](../fonctionnalites/f-29-signalements.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Bêta fermée puis MVP public proposé
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** Périmètre validé ; réalisation et recette à faire
 - **Références :** [SPEC-29 · Signalements](../specs/spec-29-signalements.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -12,9 +12,11 @@ Proposer le signalement depuis les surfaces retenues.
 
 ## Périmètre et travail
 
-- **EF-29.1** — **Proposition MVP :** Réunir au minimum les signalements de publication, commentaire et compte. Le choix des autres cibles (groupe, conversation, message privé) est un arbitrage ; ne pas afficher de commande qui ne conduit pas à un traitement prévu.
-- **EF-29.2** — **Proposition MVP :** Avant l’envoi, afficher le type d’objet visé et demander un motif. Si un commentaire est proposé, indiquer à quoi il sert. L’abandon avant envoi ne crée pas de dossier.
+- **EF-29.1** — **Confirmé pour le MVP.** Signaler tout type de contenu depuis son point d’accès autorisé : publication, média, commentaire, profil, groupe ou message Messenger. La cible affichée est l’objet sélectionné, pas automatiquement son auteur.
+- **EF-29.2** — **Confirmé pour le MVP.** Afficher la cible et demander un motif obligatoire, avec un champ de détails facultatif. Annuler avant confirmation ne transmet aucun dossier.
 - **EF-29.5** — **Proposition après MVP :** Proposer au déclarant un suivi ou une notification de mise à jour dont le contenu ne révèle pas la situation privée ou les sanctions précises concernant d’autres comptes.
+
+**Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Le choix de conservation des preuves et les droits de consultation restent à préciser.
 
 ## Dépendances et décisions
 
