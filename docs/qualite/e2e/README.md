@@ -34,3 +34,4 @@ Les parcours traversent des surfaces ou des services, plutôt que de répéter t
 | [E2E-26](e2e-26.md) | Reprendre une rédaction après expiration de session | MVP · PostgreSQL local et NodeWorld simulé |
 | [E2E-27](e2e-27.md) | Alternatives des médias, sous-titres et droits | MVP · Chromium local, S3 et NodeWorld simulés |
 | [E2E-28](e2e-28.md) | Audience par défaut et exceptions par publication | MVP · recette locale |
+| [E2E-29](e2e-29.md) | Masquage des détails du profil et accès direct | MVP · recette locale |

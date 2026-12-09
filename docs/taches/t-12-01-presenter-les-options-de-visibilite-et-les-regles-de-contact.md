@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-12 · Paramètres : Confidentialité](../fonctionnalites/f-12-parametres-confidentialite.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle bêta
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Partiel : visibilité des détails vérifiée localement ; règles de contact à présenter séparément
 - **Références :** [SPEC-12 · Paramètres : Confidentialité](../specs/spec-12-parametres-confidentialite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,6 +13,8 @@ Présenter les options de visibilité et les règles de contact.
 ## Périmètre et travail
 
 - **EF-12.1** — La page distingue visibilité du profil, audience par défaut des publications, demandes d’amis, nouveaux messages et comptes bloqués.
+
+- Décision appliquée : Mes amis par défaut, ou Moi uniquement pour les détails du profil. Le mini-profil, les droits de contact et les audiences des publications ne changent pas.
 
 - Décision appliquée : Les nouveaux messages suivent les règles de Messenger ; ne pas exposer un réglage NodeFriends qui impose silencieusement une autre politique d’envoi.
 
@@ -29,6 +31,8 @@ Présenter les options de visibilité et les règles de contact.
 Une décision liée ne bloque que la partie qui en dépend. Les règles non validées ne sont pas à implémenter par défaut.
 
 ## Vérification
+
+- [x] [E2E-29](../qualite/e2e/e2e-29.md) : depuis une session amie, vérifier la fiche, le lien À propos et le refus du fichier de couverture. Vérifier la réactivation et les droits préexistants.
 
 - [ ] **CA-12.2** — Les contrôles de visibilité s’appliquent aussi lorsque quelqu’un tente d’accéder à un contenu par lien direct.
 

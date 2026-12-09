@@ -338,6 +338,52 @@ test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browse
         await tabs.getByRole("link", { name: "Médias", exact: true }).click();
         await expect(bob.locator(".own-posts audio")).toHaveCount(1);
 
+        // La préférence appartient au titulaire et ne change ni l’amitié ni l’audience des posts.
+        const privacy = base + "/parametres/confidentialite";
+        const visibilityLabel = "Qui peut voir les détails de ton profil ?";
+        const saveVisibility = "Enregistrer la visibilité du profil";
+        const about = profile + "?onglet=a-propos";
+        await alice.goto(privacy);
+        await expect(alice.getByLabel(visibilityLabel)).toHaveValue("friends");
+        await alice.getByLabel(visibilityLabel).selectOption("private");
+        await alice.getByRole("button", { name: saveVisibility }).click();
+        await expect(alice.getByText("Visibilité du profil enregistrée.", { exact: true })).toBeVisible();
+        const hidden = await bob.goto(about);
+        expect(hidden?.status()).toBe(200);
+        expect(hidden?.headers()["cache-control"]).toContain("no-store");
+        expect(await hidden?.text()).not.toContain("Nouvelle bio locale");
+        expect(await hidden?.text()).not.toContain("Astronomie");
+        expect(await hidden?.text()).not.toContain("2024-01");
+        await expect(bob.getByRole("heading", { name: "Alice nouveau nom" })).toBeVisible();
+        await expect(bob.getByText("Vous êtes amis.", { exact: true })).toBeVisible();
+        await expect(bob.getByText("Texte non public du mini-profil")).toBeVisible();
+        await expect(bob.getByText("Texte réservé au groupe privé")).toBeVisible();
+        await expect(tabs.getByRole("link", { name: "À propos", exact: true })).toHaveCount(0);
+        await expect(bob.locator(".own-cover")).toHaveCount(0);
+        const privateCover = await bob.request.get(coverUrl);
+        expect(privateCover.status()).toBe(404);
+        expect((await privateCover.body()).length).toBe(0);
+        expect((await guest.request.get(profile)).status()).toBe(200);
+        expect((await alice.request.get(base + "/profil/couverture")).status()).toBe(200);
+        await alice.goto(base + "/profil?onglet=a-propos");
+        await expect(alice.getByRole("region", { name: "À propos" })).toContainText("Nouvelle bio locale");
+
+        const settingsForm = { intent: "save-profile-details", profileDetails: "friends" };
+        expect((await guest.request.post(privacy, { headers: { Origin: base }, form: settingsForm, maxRedirects: 0 })).status()).toBe(403);
+        expect((await alice.request.post(privacy, { headers: { Origin: base }, form: { ...settingsForm, profileDetails: "PUBLIC" } })).status()).toBe(400);
+        await bob.goto(privacy);
+        await expect(bob.getByLabel(visibilityLabel)).toHaveValue("friends");
+        await expect(bob.getByLabel("Audience par défaut des publications")).toHaveValue("FRIENDS");
+        expect((await db.nodeFriendsAccountPreference.findUnique({ where: { userId: owner } }))?.hideProfileDetails).toBe(true);
+        await alice.goto(privacy);
+        await alice.getByLabel(visibilityLabel).selectOption("friends");
+        await alice.getByRole("button", { name: saveVisibility }).click();
+        await expect(alice.getByText("Visibilité du profil enregistrée.", { exact: true })).toBeVisible();
+        await bob.goto(about);
+        await expect(bob.getByRole("region", { name: "À propos" })).toContainText("Nouvelle bio locale");
+        expect((await bob.request.get(coverUrl)).status()).toBe(200);
+        await tabs.getByRole("link", { name: "Médias", exact: true }).click();
+
         expect((await friendsAction(bob, { intent: "remove", id: owner })).ok()).toBe(true);
         await bob.reload();
         await expect(tabs.getByRole("link", { name: "À propos", exact: true })).toHaveCount(0);

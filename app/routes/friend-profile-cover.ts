@@ -1,3 +1,4 @@
+import { verifiedHideProfileDetails } from "../profiles/details-preference.server";
 import { configuredMediaStorage } from "../media/storage.server";
 import { mayReadProfileDetails, publicProfileHref, publicProfileId } from "../profiles/public-profile";
 import { localProfileCoverKey, miniProfile, profileRelationship } from "../profiles/public-profile.server";
@@ -14,8 +15,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const owner = publicProfileId(publicProfileHref(params.id));
   const auth = configuredAuth() && getAuthRuntime();
   const viewer = auth && await auth.readNodeWorldIdentity(request);
-  if (!owner || !auth || !viewer || !mayReadProfileDetails((await profileRelationship(owner, viewer, auth.nodeWorldApi)).access) ||
-      !await miniProfile(owner)) return absent();
+  if (!owner || !auth || !viewer || !await miniProfile(owner) ||
+      !mayReadProfileDetails((await profileRelationship(owner, viewer, auth.nodeWorldApi)).access, await verifiedHideProfileDetails(owner))) return absent();
   const key = await localProfileCoverKey(owner);
   const storage = configuredMediaStorage();
   if (!key || !storage) return absent();
@@ -24,8 +25,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   try {
     const current = await auth.readNodeWorldIdentity(request);
     if (current?.userId === viewer.userId &&
-        mayReadProfileDetails((await profileRelationship(owner, current, auth.nodeWorldApi)).access) &&
-        await miniProfile(owner) && await localProfileCoverKey(owner) === key)
+        await miniProfile(owner) && await localProfileCoverKey(owner) === key &&
+        mayReadProfileDetails((await profileRelationship(owner, current, auth.nodeWorldApi)).access, await verifiedHideProfileDetails(owner)))
       return new Response(file.body, { headers });
   } catch { /* En cas d’incertitude, aucun octet du fichier n'est servi. */ }
   await file.body.cancel().catch(() => {});

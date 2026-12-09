@@ -22,5 +22,5 @@ export function publicProfileView(identity: { username: string; avatarUrl: strin
   return { displayName: displayName?.trim() || identity.username, username: identity.username, avatar: publicAvatarUrl(identity.avatarUrl) };
 }
 
-export const mayReadProfileDetails = (access: ViewerAccess) => access === "friend";
+export const mayReadProfileDetails = (access: ViewerAccess, hidden: boolean | null) => access === "friend" && hidden === false;
 export const friendProfileCoverHref = (userId: string) => publicProfileHref(userId) + "/couverture";

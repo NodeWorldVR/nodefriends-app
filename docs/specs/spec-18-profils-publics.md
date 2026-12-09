@@ -1,6 +1,6 @@
 # SPEC-18 · Profils publics et profils d’autres membres
 
-> Périmètre : profil personnel et mini-profil hors connexion confirmés ; détails du profil complet d’un autre membre proposés.
+> Périmètre : profil personnel, mini-profil public et visibilité des détails du profil confirmés.
 
 ## Objectif
 
@@ -28,7 +28,7 @@ Sans session, le mini-profil dispose d’une copie minimale autorisée : pseudo 
 
 ## Détails réservés aux amis
 
-La couverture, la bio, la ville, les centres d’intérêt et « Membre depuis » ne sont affichés qu’au titulaire et à ses amis confirmés. Un membre connecté non ami conserve le mini-profil et les onglets Publications et Médias, filtrés selon les droits de lecture de chaque post. Les publications Amis exigent l’amitié ; les posts de groupe suivent les droits propres du lecteur dans le groupe. Hors connexion, la fiche reste limitée au mini-profil et aux posts personnels Publics.
+La couverture, la bio, la ville, les centres d’intérêt et « Membre depuis » sont affichés au titulaire et, par défaut, à ses amis confirmés. Le titulaire peut sélectionner **Moi uniquement** dans Confidentialité. Dans ce cas, le serveur retire les détails des réponses destinées à tout autre lecteur et refuse la couverture par lien direct, même à un ami. Les publications accessibles à cet ami et le mini-profil ne changent pas. Un membre connecté non ami conserve le mini-profil et les onglets Publications et Médias, filtrés selon les droits de lecture de chaque post. Les publications Amis exigent l’amitié ; les posts de groupe suivent les droits propres du lecteur dans le groupe. Hors connexion, la fiche reste limitée au mini-profil et aux posts personnels Publics.
 
 ## Actions et accès direct
 

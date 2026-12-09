@@ -46,7 +46,7 @@ Depuis une publication publique, le lien de l’auteur permet d’ouvrir son min
 
 ### Voir le profil détaillé d’un ami
 
-Quand l’amitié est confirmée, tu peux aussi voir sa couverture et sa rubrique **À propos**. Une demande en attente ne donne pas cet accès. Le retrait d’amitié masque ces détails et les posts réservés aux amis, sans retirer le droit de voir une publication rendue publique ou accessible dans un groupe.
+Quand l’amitié est confirmée, tu peux aussi voir sa couverture et sa rubrique **À propos**, à moins que la personne les ait masquées. Une demande en attente ne donne pas cet accès. Le retrait d’amitié masque ces détails et les posts réservés aux amis, sans retirer le droit de voir une publication rendue publique ou accessible dans un groupe.
 
 ### Agir depuis le profil d’un autre membre
 
@@ -60,6 +60,10 @@ Depuis une conversation, **Amis** ou une publication, sélectionne **Bloquer** o
 
 Pour lever un blocage, ouvre **Paramètres → Confidentialité → Comptes bloqués**, puis sélectionne **Débloquer** et confirme. L’amitié n’est pas recréée.
 
+
+### Choisir qui peut voir les détails de ton profil
+
+Dans **Paramètres → Confidentialité → Profil**, laisse **Mes amis** ou sélectionne **Moi uniquement**, puis enregistre. Tu gardes toujours accès à ta couverture, ta bio, ta ville, tes centres d’intérêt et ta date d’inscription. Si tu choisis **Moi uniquement**, même un ami ne peut plus ouvrir ta couverture depuis un lien direct. Ton nom d’affichage, ton pseudo et ton avatar restent publics, et tes publications conservent leur propre audience.
 
 ### Choisir l’audience de tes nouvelles publications
 

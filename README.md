@@ -205,7 +205,7 @@ kanban
     t11_01[T-11.01 · Afficher les informations et actions relatives au compte]
     t11_02[T-11.02 · Intégrer les points d’entrée de sécurité autorisés]
     t11_03[T-11.03 · Relier export et suppression à leurs parcours distincts]
-    t12_01[T-12.01 · Présenter les options de visibilité et les règles de contact]
+    t12_01[T-12.01 · Visibilité du profil vérifiée, règles de contact à cadrer]
     t12_03[T-12.03 · Intégrer l’accès aux comptes bloqués]
     t13_01[T-13.01 · Présenter les catégories d’alertes internes]
     t13_02[T-13.02 · Distinguer permission navigateur et préférences dans NodeFriends]

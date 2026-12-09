@@ -3,6 +3,7 @@ import { data, Link, redirect, useFetcher } from "react-router";
 import { UserRound } from "lucide-react";
 import { MemberNavigation } from "../member/navigation";
 import { nodeWorldAccountLinks } from "../nodeworld-account";
+import { verifiedHideProfileDetails } from "../profiles/details-preference.server";
 import { ProfileAbout } from "../profiles/about";
 import { ownProfilePath } from "../profiles/own-profile";
 import { ProfilePosts } from "../profiles/posts";
@@ -41,9 +42,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const section = resolveProfileSection(query.get("onglet"));
   const before = query.get("avant");
   const messageHrefPending = auth && viewer ? profileMessageHref(auth, viewer, owner) : Promise.resolve(null);
-  if (auth && viewer && mayReadProfileDetails(relation.access)) {
+  if (auth && viewer && relation.access === "friend") {
+    const hidden = await verifiedHideProfileDetails(owner);
     const [more, posts, messageHref] = await Promise.all([
-      localProfileDetails(owner),
+      mayReadProfileDetails(relation.access, hidden) ? localProfileDetails(owner) : Promise.resolve(null),
       section === "a-propos" ? Promise.resolve(null) : readConnectedProfilePosts(owner, viewer.userId, true, section === "medias", before),
       messageHrefPending,
     ]);
@@ -51,10 +53,16 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     if (current?.userId !== viewer.userId) return absent();
     const [verified, latest] = await Promise.all([profileRelationship(owner, current, auth.nodeWorldApi), miniProfile(owner)]);
     if (!latest || !canSeeMini(verified.access)) return absent();
-    if (mayReadProfileDetails(verified.access)) {
-      const memberSince = "memberSince" in verified ? verified.memberSince ?? null : null;
+    if (verified.access === "friend") {
       const actions = await profileActions(auth, current, verified, messageHref);
-      return data({ profile: latest, posts, owner, section, details: { ...more, memberSince }, actions,
+      const memberSince = "memberSince" in verified ? verified.memberSince ?? null : null;
+      const details = more && mayReadProfileDetails(verified.access, await verifiedHideProfileDetails(owner))
+        ? { ...more, memberSince } : null;
+      // Masquer la fiche ne retire ni les posts pour amis ni l’accès aux groupes.
+      const safeSection = !details && section === "a-propos" ? "publications" : section;
+      const safePosts = safeSection !== section
+        ? await readConnectedProfilePosts(owner, viewer.userId, true, false, before) : posts;
+      return data({ profile: latest, posts: safePosts, owner, section: safeSection, details, actions,
         connected: true, signIn }, { headers: privateHeaders });
     }
   }

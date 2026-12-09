@@ -16,9 +16,11 @@ describe("T-18.01 · Projection publique minimale", () => {
     }
   });
   it("ne considère qu’un ami confirmé comme lecteur du profil détaillé tiers", () => {
-    expect(mayReadProfileDetails("friend")).toBe(true);
+    expect(mayReadProfileDetails("friend", false)).toBe(true);
+    expect(mayReadProfileDetails("friend", true)).toBe(false);
+    expect(mayReadProfileDetails("friend", null)).toBe(false);
     for (const right of ["author", "guest", "other", "blocked", "unverified"] as const) {
-      expect(mayReadProfileDetails(right)).toBe(false);
+      expect(mayReadProfileDetails(right, false)).toBe(false);
     }
   });
   it("reconnaît seulement la route UUID canonique", () => {

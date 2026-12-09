@@ -8,6 +8,8 @@ import { BlocksUnavailable, nodeWorldBlocks } from "../privacy/nodeworld-blocks.
 import { audienceLabels, publicationId as uuid } from "../publications/audience";
 import { defaultAudienceInput } from "../publications/audience-preference";
 import { readDefaultAudience, saveDefaultAudience } from "../publications/audience-preference.server";
+import { verifiedHideProfileDetails, saveHideProfileDetails } from "../profiles/details-preference.server";
+import { profileDetailsInput } from "../profiles/details-preference";
 import type { Route } from "./+types/privacy-settings";
 
 export function headers() { return messengerHeaders; }
@@ -17,18 +19,22 @@ export async function loader({ request }: Route.LoaderArgs) {
   const session = await messengerSession(request);
   if (!session) throw redirect("/?next=" + encodeURIComponent(privacyPath), { headers: messengerHeaders });
   const search = new URL(request.url).searchParams;
-  const defaultAudience = await readDefaultAudience(session.viewer.userId).catch(() => null);
+  const [defaultAudience, hideProfileDetails] = await Promise.all([
+    readDefaultAudience(session.viewer.userId).catch(() => null),
+    verifiedHideProfileDetails(session.viewer.userId),
+  ]);
+  const profileSaved = search.get("resultat") === "profil";
   const audienceSaved = search.get("resultat") === "audience";
   try {
     const blocks = await nodeWorldBlocks(session.auth.nodeWorldApi, session.viewer.idToken).list();
     const id = search.get("debloquer");
     return data({
-      defaultAudience, audienceSaved, blocks, confirm: id ? blocks.find(block => block.id === id) ?? null : null, unavailable: false,
+      defaultAudience, audienceSaved, hideProfileDetails, profileSaved, blocks, confirm: id ? blocks.find(block => block.id === id) ?? null : null, unavailable: false,
       result: search.get("resultat") === "bloque" ? "Compte bloqué." :
         search.get("resultat") === "debloque" ? "Compte débloqué. L’amitié n’a pas été rétablie." : null,
     }, { headers: messengerHeaders });
   } catch {
-    return data({ defaultAudience, audienceSaved, blocks: [], confirm: null, unavailable: true, result: null }, { status: audienceSaved && defaultAudience !== null ? 200 : 503, headers: messengerHeaders });
+    return data({ defaultAudience, audienceSaved, hideProfileDetails, profileSaved, blocks: [], confirm: null, unavailable: true, result: null }, { status: (audienceSaved && defaultAudience !== null) || (profileSaved && hideProfileDetails !== null) ? 200 : 503, headers: messengerHeaders });
   }
 }
 
@@ -48,6 +54,16 @@ export async function action({ request }: Route.ActionArgs) {
       return fail("L’audience par défaut n’a pas été enregistrée. Réessaie.", 503);
     }
     return redirect(privacyPath + "?resultat=audience", { status: 303, headers: messengerHeaders });
+  }
+  if (fields.get("intent") === "save-profile-details") {
+    const hidden = profileDetailsInput(fields);
+    if (hidden === null) return fail("Choisis qui peut voir les détails de ton profil.", 400);
+    try {
+      await saveHideProfileDetails(session.viewer.userId, hidden);
+    } catch {
+      return fail("La visibilité du profil n’a pas été enregistrée. Réessaie.", 503);
+    }
+    return redirect(privacyPath + "?resultat=profil", { status: 303, headers: messengerHeaders });
   }
   const id = new URL(request.url).searchParams.get("debloquer");
   if (fields.get("intent") !== "unblock" || !id || !uuid.test(id)) return fail("Déblocage non confirmé.", 400);
@@ -73,6 +89,21 @@ export default function PrivacySettings({ loaderData, actionData }: Route.Compon
   return <MemberNavigation><main className="member-feed">
     <p>Paramètres</p>
     <h1>Confidentialité</h1>
+    <section aria-labelledby="profile-privacy-heading">
+      <h2 id="profile-privacy-heading">Profil</h2>
+      {loaderData.hideProfileDetails !== null ? <Form method="post" action={privacyPath} key={String(loaderData.hideProfileDetails)}>
+        <input type="hidden" name="intent" value="save-profile-details" />
+        <label htmlFor="profile-details-visibility">Qui peut voir les détails de ton profil ?</label>{" "}
+        <select id="profile-details-visibility" name="profileDetails"
+          defaultValue={loaderData.hideProfileDetails ? "private" : "friends"} aria-describedby="profile-details-help">
+          <option value="friends">Mes amis</option>
+          <option value="private">Moi uniquement</option>
+        </select>
+        <p id="profile-details-help">Ce réglage concerne ta couverture, ta bio, ta ville, tes centres d’intérêt et la date d’inscription. Ton nom d’affichage, ton pseudo et ton avatar restent publics. L’audience de tes publications ne change pas.</p>
+        <button type="submit" className="button button-primary" disabled={busy}>Enregistrer la visibilité du profil</button>
+        {loaderData.profileSaved && !actionData?.error && <p role="status">Visibilité du profil enregistrée.</p>}
+      </Form> : <p role="alert">Impossible de charger la visibilité du profil. <Link reloadDocument to={privacyPath}>Réessayer</Link></p>}
+    </section>
     <section aria-labelledby="publication-privacy-heading">
       <h2 id="publication-privacy-heading">Publications</h2>
       {loaderData.defaultAudience ? <Form method="post" action={privacyPath} key={loaderData.defaultAudience}>
