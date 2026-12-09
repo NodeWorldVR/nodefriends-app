@@ -44,3 +44,20 @@ model NodeFriendsBetaInvite {
 
   @@map("nodefriends_beta_invites")
 }
+
+enum PendingFriendRequestState {
+  WAITING
+  REJECTED
+  UNCONFIRMED
+}
+
+/// Demande conservée seulement après un refus explicite d’admission VR par NodeWorld.
+model NodeFriendsPendingFriendRequest {
+  userId            String   @map("user_id") @db.Uuid
+  recipientUsername String   @map("recipient_username") @db.VarChar(40)
+  state             PendingFriendRequestState @default(WAITING)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, recipientUsername])
+  @@map("nodefriends_pending_friend_requests")
+}

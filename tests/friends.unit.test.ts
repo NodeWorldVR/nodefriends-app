@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { nodeWorldFriends, parseFriendsAction } from "../app/friends/nodeworld-friends.server";
+import { nodeWorldFriends, NodeWorldFriendsError, parseFriendsAction } from "../app/friends/nodeworld-friends.server";
+
+import { replayDisposition } from "../app/friends/pending-requests.server";
 
 const api = new URL("https://nodeworld.example/api/");
 const id = "bbbbbbbb-1111-2222-3333-444444444444";
@@ -55,5 +57,24 @@ describe("T-19.02 · adaptations du contrat amis NodeWorld", () => {
     await expect(service.mutate({ kind: "send", username: "Ami_Test" })).rejects.toMatchObject({ status: 403 });
     expect(fetcher).toHaveBeenCalledOnce();
     await expect(service.read()).rejects.toMatchObject({ status: 403 });
+  });
+
+  it.each([
+    [403, "Waitlist", true],
+    [403, "You blocked this user", false],
+    [403, "", false],
+    [404, "Waitlist", false],
+  ] as const)("ne marque l’attente VR que pour la réponse NodeWorld explicite (%s, %s)", async (status, error, waitlisted) => {
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ error }, { status }));
+    await expect(nodeWorldFriends(api, "jeton", fetcher).mutate({ kind: "send", username: "Ami_Test" }))
+      .rejects.toMatchObject({ status, waitlisted });
+  });
+
+  it("distingue l’attente d’un refus et arrête la reprise automatique si l’issue est inconnue", () => {
+    expect(replayDisposition(new NodeWorldFriendsError(403, true))).toBe("wait");
+    expect(replayDisposition(new NodeWorldFriendsError(429))).toBe("wait");
+    expect(replayDisposition(new NodeWorldFriendsError(403))).toBe("reject");
+    expect(replayDisposition(new NodeWorldFriendsError(404))).toBe("reject");
+    expect(replayDisposition(new NodeWorldFriendsError(502))).toBe("unconfirmed");
   });
 });

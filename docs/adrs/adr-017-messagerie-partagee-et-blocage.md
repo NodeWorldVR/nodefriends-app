@@ -15,6 +15,8 @@ Le blocage met fin à l’amitié et interdit nouveaux messages et demandes. Il 
 
 Le 2026-12-09, Nicolas a confirmé le partage de la liste d’amis et des règles NodeWorld, y compris l’envoi d’une demande depuis NodeFriends. Les opérations utilisent l’API `/friends` de NodeWorld sans seconde base de relations.
 
+Quand l’API refuse explicitement le demandeur avec `403 Waitlist`, conserver l’intention d’envoi dans PostgreSQL NodeFriends, sans créer de relation ni indiquer que la demande a été transmise. NodeWorld n’a pas encore vérifié le destinataire à ce stade. À l’ouverture d’Amis, reprendre les demandes encore en attente si le service autorise de nouveau le demandeur, avec une seule transmission concurrente par demande locale. Un refus métier n’est pas contourné ; un résultat indéterminé n’est pas renvoyé en boucle. Aucune modification du schéma ni des droits côté NodeWorld.
+
 ## Diagramme
 
 ```mermaid
@@ -22,6 +24,8 @@ flowchart LR
   NF["NodeFriends"] --> REST["API chat NodeWorld"]
   MS["Messenger"] --> REST
   NF --> AMIS["API amis NodeWorld"]
+  AMIS -->|"Waitlist"| PENDING["Intention d’envoi locale"]
+  PENDING -->|"Ouverture d’Amis après admission"| AMIS
   REST --> DM["Conversations et historique partagés"]
   WS["WebSocket NodeWorld"] --> NF
   WS --> MS
@@ -39,7 +43,7 @@ Tester dans l’environnement de validation : même compte et même fil dans les
 
 ## Points ouverts
 
-Contrat d’authentification entre le client OIDC NodeFriends et les transports existants ; raccordement et propagation des blocages. Vérifier l’accès aux routes `/friends` pour les comptes invités à NodeFriends mais toujours en attente VR. La parité complète des interfaces n’est pas décidée.
+Contrat d’authentification entre le client OIDC NodeFriends et les transports existants ; raccordement et propagation des blocages. Vérifier le refus `Waitlist` et la reprise de bout en bout contre le service réel. La parité complète des interfaces n’est pas décidée.
 
 ## Références
 

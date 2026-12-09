@@ -10,17 +10,21 @@ export type FriendsAction =
   | { kind: "accept" | "reject" | "cancel" | "remove"; id: string };
 
 export class NodeWorldFriendsError extends Error {
-  constructor(public readonly status: number) {
+  constructor(public readonly status: number, public readonly waitlisted = false) {
     super("La réponse du service d’amitiés NodeWorld n’a pas confirmé l’opération.");
   }
+}
+
+export function friendUsername(username: FormDataEntryValue | null): string | null {
+  const value = typeof username === "string" ? username.trim() : "";
+  return value !== "" && value.length <= 40 ? value : null;
 }
 
 export function parseFriendsAction(form: FormData): FriendsAction | null {
   const kind = form.get("intent");
   if (kind === "send") {
-    const username = form.get("username");
-    const value = typeof username === "string" ? username.trim() : "";
-    return value !== "" && value.length <= 40 ? { kind, username: value } : null;
+    const username = friendUsername(form.get("username"));
+    return username ? { kind, username } : null;
   }
   const id = form.get("id");
   if ((kind === "accept" || kind === "reject" || kind === "cancel" || kind === "remove") &&
@@ -77,7 +81,10 @@ export function nodeWorldFriends(api: URL, identityToken: string, fetcher: typeo
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
-      if (!response.ok) throw new NodeWorldFriendsError(response.status);
+      if (!response.ok) {
+        const denied = response.status === 403 ? await response.json().catch(() => null) as { error?: unknown } | null : null;
+        throw new NodeWorldFriendsError(response.status, denied?.error === "Waitlist");
+      }
       return await response.json();
     } catch (error) {
       if (error instanceof NodeWorldFriendsError) throw error;

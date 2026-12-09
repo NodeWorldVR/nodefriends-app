@@ -70,7 +70,11 @@ test("T-19.02 · envoyer, annuler, accepter et retirer une amitié dans les mêm
     const awaitList = (page: typeof alice, section: string) => page.getByRole("region", { name: section });
     const send = async (page: typeof alice, username: string) => {
       await page.getByLabel("Pseudo NodeWorld").fill(username);
-      await page.getByRole("button", { name: "Envoyer la demande" }).click();
+      await Promise.all([
+        page.waitForResponse(response => response.request().method() === "POST"
+          && new URL(response.url()).pathname.startsWith("/amis")),
+        page.getByRole("button", { name: "Envoyer la demande" }).click(),
+      ]);
     };
 
     await send(alice, "bob");
@@ -117,11 +121,47 @@ test("T-19.02 · envoyer, annuler, accepter et retirer une amitié dans les mêm
     await bob.reload();
     await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
 
-    const waitlisted = await member("attente");
-    await expect(waitlisted.getByRole("status")).toContainText("Ton accès à NodeFriends ne change pas.");
-    await expect(waitlisted.getByRole("button", { name: "Envoyer la demande" })).toHaveCount(0);
-    await waitlisted.getByRole("link", { name: /Fil d’actualité/ }).click();
-    await expect(waitlisted.getByRole("heading", { name: "Fil d’actualité" })).toBeVisible();
+    await send(alice, "comptebloque");
+    await expect(alice.getByRole("alert")).toBeVisible();
+    expect(await db.nodeFriendsPendingFriendRequest.count({ where: { userId: people.alice.id } })).toBe(0);
+    await send(alice, "pseudo_inconnu");
+    await expect(alice.getByRole("alert")).toBeVisible();
+    expect(await db.nodeFriendsPendingFriendRequest.count({ where: { userId: people.alice.id } })).toBe(0);
+
+    const waiting = await member("attente");
+    const queueLabel = "Demandes conservées sur NodeFriends";
+    const queue = awaitList(waiting, queueLabel);
+    await send(waiting, "bob");
+    await expect(waiting.getByRole("status")).toContainText("n’a pas encore été envoyée");
+    await expect(queue).toContainText("@bob");
+    await expect(awaitList(waiting, "Demandes envoyées")).toHaveCount(0);
+    await waiting.reload();
+    await expect(queue).toContainText("@bob");
+    await send(waiting, "bob");
+    await expect(waiting.getByRole("alert")).toContainText("existe déjà");
+    expect(await db.nodeFriendsPendingFriendRequest.count({ where: { userId: people.attente.id } })).toBe(1);
+
+    await send(waiting, "alice");
+    await queue.getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Annuler l’envoi" }).click();
+    await expect(queue).not.toContainText("@alice");
+    await bob.reload();
+    await expect(awaitList(bob, "Demandes d’amis")).not.toContainText("@attente");
+
+    const admitted = once(child, "message");
+    child.send("admit");
+    expect(await admitted).toEqual(["admitted"]);
+    const secondTab = await waiting.context().newPage();
+    await Promise.all([waiting.reload(), secondTab.goto(base + "/amis")]);
+    await expect(awaitList(waiting, "Demandes envoyées")).toContainText("@bob");
+    await expect(queue).toHaveCount(0);
+    await bob.reload();
+    await expect(awaitList(bob, "Demandes d’amis").getByText("@attente", { exact: true })).toHaveCount(1);
+    const stats = once(child, "message");
+    child.send("stats");
+    expect(await stats).toEqual([{ acceptedWaitlistSends: 1 }]);
+    expect(await db.nodeFriendsPendingFriendRequest.count({ where: { userId: people.attente.id } })).toBe(0);
+    await waiting.getByRole("link", { name: /Fil d’actualité/ }).click();
+    await expect(waiting.getByRole("heading", { name: "Fil d’actualité" })).toBeVisible();
 
     const rejected = await alice.request.post(base + "/amis", { headers: { Origin: "https://other.example" }, form: { intent: "send", username: "bob" } });
     // React Router rejette l’origin étrangère avant l’action ; sans Origin, l’action refuse elle-même.
@@ -129,9 +169,10 @@ test("T-19.02 · envoyer, annuler, accepter et retirer une amitié dans les mêm
     const missingOrigin = await alice.request.post(base + "/amis", { form: { intent: "send", username: "bob" } });
     expect(missingOrigin.status()).toBe(403);
     await bob.reload();
-    await expect(awaitList(bob, "Demandes d’amis")).toHaveText(/Aucune demande reçue/);
+    await expect(awaitList(bob, "Demandes d’amis").getByRole("listitem")).toHaveCount(1);
+    await expect(awaitList(bob, "Demandes d’amis")).not.toContainText("@alice");
   } finally {
-    await Promise.all(contexts.map(context => context.close()));
+    await Promise.allSettled(contexts.map(context => context.close()));
     if (child.connected) child.disconnect();
     await childExit;
     await db.$disconnect();

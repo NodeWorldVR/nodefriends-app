@@ -12,6 +12,15 @@ import { createRequestHandler } from "@react-router/express";
 const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user, { id: randomUUID(), username: user, profileImageUrl: null }]));
 const requests = new Map();
 const friends = new Set();
+let waitlisted = true;
+let acceptedWaitlistSends = 0;
+process.on("message", command => {
+  if (command === "admit") {
+    waitlisted = false;
+    process.send("admitted");
+  }
+  if (command === "stats") process.send({ acceptedWaitlistSends });
+});
 const pair = (a, b) => [a, b].sort().join(":");
 const json = Response.json.bind(Response);
 const conflict = () => json({}, { status: 409 });
@@ -25,7 +34,7 @@ globalThis.fetch = async (input, init) => {
   const auth = new Headers(init.headers).get("Authorization") ?? "";
   const me = auth.replace(/^Bearer friend-fixture-/, "");
   if (!Object.hasOwn(people, me)) return json({}, { status: 401 });
-  if (me === "attente") return json({ error: "Waitlist" }, { status: 403 });
+  if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
   if (init.method === "GET") {
     if (path === "/friends") return json({ friends: Object.values(people).filter(p => friends.has(pair(me, p.username))) });
@@ -38,6 +47,11 @@ globalThis.fetch = async (input, init) => {
   }
   if (init.method === "POST" && path === "/friends/request") {
     const { username } = JSON.parse(init.body);
+    if (me === "attente") {
+      acceptedWaitlistSends++;
+      await new Promise(resolve => setTimeout(resolve, 120));
+    }
+    if (username === "comptebloque") return json({ error: "You blocked this user" }, { status: 403 });
     if (!Object.hasOwn(people, username) || me === username) return missing();
     if (friends.has(pair(me, username)) || requestFor(me, username)) return conflict();
     const inverse = requestFor(username, me);

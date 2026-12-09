@@ -33,11 +33,17 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **Recette de l’arbitrage** — Mettre fin à l’amitié, puis bloquer : l’ancien échange est d’abord inscriptible, puis en lecture seule.
 
+## Attente d’accès au jeu VR
+
+- En cas de refus explicite `Waitlist` à l’envoi, stocker seulement l’intention dans la base NodeFriends. Aucune demande n’est indiquée comme envoyée.
+- À l’ouverture de la page Amis, reprendre automatiquement les intentions toujours en attente si l’API permet de nouveau l’accès. Aucun `GET` ni préchargement ne modifie les relations.
+- Un refus métier n’ouvre pas d’intention locale. Si l’issue d’une reprise est inconnue, ne pas annoncer un succès et ne pas répéter l’envoi automatiquement.
+
 ## Résultats locaux
 
 L’écran « Amis » lit la liste et les demandes de NodeWorld. Le formulaire envoie une demande depuis NodeFriends à partir du pseudo NodeWorld. Il permet aussi d’accepter, refuser, annuler ou retirer une relation via l’API existante, sans copie des relations.
 
-Playwright a exécuté le parcours réel SSR avec deux sessions PostgreSQL et une API NodeWorld simulée : envoi, doublon refusé, annulation et refus suivis d’une tentative obsolète, acceptation manuelle et croisée, retrait. Un compte invité avec un refus simulé de l’API conserve son accès au fil. Ne pas cocher la recette réelle de Messenger, de l’admission ou des amitiés en staging.
+Playwright a exécuté le parcours réel SSR avec deux sessions PostgreSQL et une API NodeWorld simulée : envoi, doublon refusé, annulation et refus suivis d’une tentative obsolète, acceptation manuelle et croisée, retrait. Un compte invité affiche sa demande en attente sur un refus simulé d’admission VR. PostgreSQL conserve l’intention au rechargement et deux onglets lors de l’admission produisent un seul envoi au service simulé. Le compte conserve son accès au fil. Ne pas cocher la recette réelle de Messenger, de l’admission ou des amitiés en staging.
 
 ## Livrable attendu
 

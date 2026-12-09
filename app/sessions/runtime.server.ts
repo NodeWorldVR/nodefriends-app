@@ -1,3 +1,4 @@
+import { pendingFriendRequests } from "../friends/pending-requests.server";
 import type { Configuration } from "openid-client";
 import { discoverCognitoOidc, exchangeNodeWorldSession, readCognitoOidcSettings } from "../cognito-oidc.server";
 import { createBetaInviteStore, readNodeWorldApiUrl } from "./beta-access.server";
@@ -42,6 +43,7 @@ export function configuredAuth() {
 type AuthRuntime = ReturnType<typeof createAuthHandlers> & {
   readNodeWorldIdentity(request: Request): Promise<{ userId: string; idToken: string } | null>;
   nodeWorldApi: URL;
+  pendingFriends: ReturnType<typeof pendingFriendRequests>;
   sameOrigin(request: Request): boolean;
 };
 let runtime: AuthRuntime | undefined;
@@ -75,6 +77,7 @@ export function getAuthRuntime() {
       return renewable.readIdentity(await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")), oidc);
     },
     nodeWorldApi: config.apiBase,
+    pendingFriends: pendingFriendRequests(db),
     sameOrigin: request => request.headers.get("Origin") === config.oidcSettings.redirectUri.origin,
   };
 }
