@@ -3,6 +3,7 @@ import { publicationTime } from "../publication-preview-model";
 import { publicationId } from "../publications/audience";
 import { nodeWorldPublicationIdentity, type PublicationViewer } from "../publications/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
+import { publishedMediaUrl } from "../publications/media";
 import { personalFeedAuthors } from "./modes";
 
 const pageSize = 30;
@@ -26,13 +27,14 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
   const posts = await db.nodeFriendsPublication.findMany({
     where: {
       authorId: { in: authors },
+      publishedMedia: { none: { kind: "SHORT" } },
       ...(cursor ? { OR: [
         { createdAt: { lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, id: { lt: cursor.id } },
       ] } : {}),
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, authorId: true, audience: true, body: true, createdAt: true, photos: { orderBy: { position: "asc" }, select: { position: true } } },
+    select: { id: true, authorId: true, audience: true, body: true, createdAt: true, publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
     take: pageSize + 1,
   });
   const now = Date.now();
@@ -43,7 +45,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
       const createdAt = post.createdAt.toISOString();
       return {
         id: post.id, body: post.body, audience: post.audience, createdAt,
-        photoUrls: post.photos.map(photo => "/publications/" + post.id + "/media/" + photo.position),
+        media: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(post.id, entry.position) })),
         author: post.authorId === session.userId ? profile.label : labels.get(post.authorId) ?? "Membre NodeFriends",
         timeLabel: publicationTime(createdAt, now),
       };

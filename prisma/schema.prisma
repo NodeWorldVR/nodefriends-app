@@ -75,7 +75,7 @@ model NodeFriendsPublication {
   audience  PublicationAudience @default(FRIENDS)
   createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  photos    NodeFriendsPublishedPhoto[]
+  publishedMedia NodeFriendsPublishedMedia[]
 
   @@index([authorId, createdAt])
   @@map("nodefriends_publications")
@@ -100,7 +100,7 @@ model NodeFriendsMedia {
   ready       Boolean              @default(false)
   createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  publishedPhotos NodeFriendsPublishedPhoto[]
+  publishedMedia NodeFriendsPublishedMedia[]
 
   @@index([ownerId, createdAt])
   @@map("nodefriends_media")
@@ -121,17 +121,19 @@ model NodeFriendsPublicationDraft {
 
 
 /// Une copie publiable distincte de l’original ; l’audience vient de la publication.
-model NodeFriendsPublishedPhoto {
+model NodeFriendsPublishedMedia {
   publicationId String @map("publication_id") @db.Uuid
   position      Int
+  kind          NodeFriendsMediaKind @default(PHOTO)
   mediaId       String @map("media_id") @db.Uuid
   objectKey     String @map("object_key")
   mimeType      String @map("mime_type")
+  sizeBytes     Int? @map("size_bytes")
   publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
   media         NodeFriendsMedia @relation(fields: [mediaId], references: [id], onDelete: Restrict)
 
   @@id([publicationId, position])
   @@unique([publicationId, mediaId])
   @@index([mediaId])
-  @@map("nodefriends_published_photos")
+  @@map("nodefriends_published_media")
 }

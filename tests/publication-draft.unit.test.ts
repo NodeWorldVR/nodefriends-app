@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { maxDraftPhotos, parseDraftInput, reorderMedia } from "../app/publications/draft";
+import { parseDraftInput, reorderMedia } from "../app/publications/draft";
+
+import { maxAttachments, mediaSelectionError } from "../app/publications/media";
 
 const id = (n: number) => "10000000-0000-4000-8000-" + n.toString(16).padStart(12, "0");
 
@@ -16,10 +18,10 @@ describe("Brouillon privé et composition de photos", () => {
     const ids = [id(3), id(1), id(2)];
     expect(parseDraftInput(submission(ids))).toEqual({ id: null, body: "", audience: "PUBLIC", mediaIds: ids });
   });
-  it("accepte dix photos, pas onze, et refuse doublons et identifiants invalides", () => {
-    const ids = Array.from({ length: maxDraftPhotos }, (_, i) => id(i + 1));
-    expect(parseDraftInput(submission(ids))?.mediaIds).toHaveLength(10);
-    expect(parseDraftInput(submission([...ids, id(11)]))).toBeNull();
+  it("refuse plus de douze références, les doublons et les identifiants invalides", () => {
+    const ids = Array.from({ length: maxAttachments }, (_, i) => id(i + 1));
+    expect(parseDraftInput(submission(ids))?.mediaIds).toHaveLength(12);
+    expect(parseDraftInput(submission([...ids, id(13)]))).toBeNull();
     expect(parseDraftInput(submission([id(10), id(10).toUpperCase()]))).toBeNull();
     expect(parseDraftInput(submission(["x"]))).toBeNull();
   });
@@ -34,5 +36,16 @@ describe("Brouillon privé et composition de photos", () => {
     expect(reorderMedia(ids, id(1), 1)).toEqual([id(2), id(1), id(3)]);
     expect(reorderMedia(ids, id(1), -1)).toBe(ids);
     expect(ids).toEqual([id(1), id(2), id(3)]);
+  });
+
+  it("applique les plafonds distincts du mixte et garde un Short seul", () => {
+    const photos = Array.from({ length: 10 }, () => "PHOTO" as const);
+    expect(mediaSelectionError([...photos, "MUSIC", "VIDEO"])).toBeNull();
+    expect(mediaSelectionError([...photos, "PHOTO"])).toContain("10 photos");
+    expect(mediaSelectionError(["PHOTO", "MUSIC", "MUSIC"])).toContain("seule piste");
+    expect(mediaSelectionError(["VIDEO", "MUSIC", "VIDEO"])).toContain("vidéo classique");
+    expect(mediaSelectionError(["SHORT"])).toBeNull();
+    expect(mediaSelectionError(["SHORT", "PHOTO"])).toContain("seul média");
+    expect(mediaSelectionError(["SHORT", "SHORT"])).toContain("seul média");
   });
 });

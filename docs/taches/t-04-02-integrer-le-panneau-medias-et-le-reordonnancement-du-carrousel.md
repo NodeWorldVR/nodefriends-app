@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-04 · Créer une publication](../fonctionnalites/f-04-creation-publication.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** Sélection, ordre et publication des photos opérationnels en local ; import privé musique, vidéo et Shorts disponible ; raccordement de ces pièces jointes à poursuivre.
+- **État :** Sélection, ordre, brouillon et publication des médias mixtes vérifiés localement ; lecteur Shorts plein écran et Galerie à poursuivre.
 - **Références :** [SPEC-04 · Créer une publication](../specs/spec-04-creation-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -29,7 +29,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **Recette de l’arbitrage** — Vérifier l’ajout de 10 photos JPEG, PNG ou WebP, jusqu’à 10 Mo chacune, et le refus d’une 11e photo ou d’une photo au-delà de 10 Mo. Renvoyer aux [formats et limites média](../adrs/adr-020-medias-du-mvp.md).
 
-La bibliothèque privée accepte d’abord les photos JPEG/PNG/WebP. La route de lecture privée revérifie le propriétaire ; une publication pourra exposer un média via ses propres droits, sans réutiliser le lien de bibliothèque. Le compositeur permet de choisir, retirer et réordonner les photos privées. Le brouillon préserve l’ordre et l’audience. Le carrousel de la publication reprend l’ordre défini dans le compositeur. Les fichiers MP3/M4A ou MP4 validés rejoignent leur bibliothèque privée sans conversion et peuvent être lus avec recherche par plage. Leur insertion dans une publication et le lecteur Shorts restent à faire.
+La bibliothèque privée accepte d’abord les photos JPEG/PNG/WebP. La route de lecture privée revérifie le propriétaire ; une publication pourra exposer un média via ses propres droits, sans réutiliser le lien de bibliothèque. Le compositeur permet de choisir, retirer et réordonner les médias privés. Le carrousel reprend l’ordre choisi et un Short demeure seul. Les fichiers MP3/M4A ou MP4 peuvent être lus par plage, avec droits vérifiés côté serveur. Les originaux restent privés ; les copies publiées n’emportent pas les tags descriptifs, ne réencodent pas les pistes et conservent l’orientation. Le lecteur Shorts plein écran reste à faire.
 
 ## Livrable attendu
 

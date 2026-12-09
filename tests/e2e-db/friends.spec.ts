@@ -1,3 +1,6 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fork } from "node:child_process";
 import { once } from "node:events";
@@ -229,13 +232,26 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
 
     await test.step("T-04.02 · import MP3/AAC, vidéo et Short sans modifier le fichier", async () => {
       const audioFile = (codec: "libmp3lame" | "aac") => execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=700:duration=1",
-        "-c:a", codec, ...(codec === "aac" ? ["-movflags", "frag_keyframe+empty_moov"] : []), "-f", codec === "aac" ? "mp4" : "mp3", "pipe:1"]);
+        "-metadata", "title=Tag prive de test", "-c:a", codec, ...(codec === "aac" ? ["-movflags", "frag_keyframe+empty_moov"] : []), "-f", codec === "aac" ? "mp4" : "mp3", "pipe:1"]);
       const mp4 = (size: string) => execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=c=red:size=" + size + ":rate=5",
-        "-t", "1", "-threads", "1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "frag_keyframe+empty_moov", "-f", "mp4", "pipe:1"]);
+        "-t", "1", "-metadata", "title=Video privee de test", "-threads", "1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "frag_keyframe+empty_moov", "-f", "mp4", "pipe:1"]);
       const mp3 = audioFile("libmp3lame");
       const m4a = audioFile("aac");
       const wide = mp4("256x144");
-      const tall = mp4("144x256");
+      const rotateClip = (input: Buffer) => {
+        const folder = mkdtempSync(join(tmpdir(), "nf-fixture-rotate-"));
+        try {
+          const source = join(folder, "wide.mp4");
+          const result = join(folder, "vertical.mp4");
+          writeFileSync(source, input);
+          execFileSync("ffmpeg", ["-v", "error", "-display_rotation:v:0", "90", "-i", source,
+            "-c", "copy", "-movflags", "+faststart", result]);
+          return readFileSync(result);
+        } finally {
+          rmSync(folder, { force: true, recursive: true });
+        }
+      };
+      const tall = rotateClip(wide);
       await alice.goto(base + "/bibliotheque-medias");
       const files = [
         { kind: "musique", file: "synthese.mp3", mime: "audio/mpeg", bytes: mp3, stored: "MUSIC" },
@@ -337,7 +353,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       const privateMedia = privatePost + "/media/1";
       savedFriendsPhotoUrl = privateMedia;
       const chosen = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: people.alice.id, fileName: "deuxieme-privee.jpg" } });
-      const photos = await db.nodeFriendsPublishedPhoto.findMany({
+      const photos = await db.nodeFriendsPublishedMedia.findMany({
         where: { publicationId: privatePost.split("/").at(-1) }, orderBy: { position: "asc" },
       });
       expect(photos.map(photo => photo.position)).toEqual([1, 2]);
@@ -370,6 +386,71 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       expect((await waiting.request.get(fileUrl)).status()).toBe(404);
       expect((await bob.request.get(base + "/bibliotheque-medias/" + chosen.id)).status()).toBe(404);
       expect((await guest.request.get(alice.url() + "/media/2")).status()).toBe(404);
+    });
+
+    await test.step("T-04.02 · publier un mixte et un Short distinct, servir les copies sans tags", async () => {
+      const composePath = base + "/publications/creer";
+      await alice.goto(composePath);
+      await alice.getByRole("button", { name: "Ajouter synthese.mp3", exact: true }).click();
+      await expect(alice.getByRole("button", { name: "Ajouter synthese.m4a", exact: true })).toBeDisabled();
+      await alice.getByRole("button", { name: "Ajouter photo-privee.png", exact: true }).click();
+      await alice.getByRole("button", { name: "Ajouter plan-large.mp4", exact: true }).click();
+      await expect(alice.getByRole("button", { name: "Ajouter plan-vertical.mp4", exact: true })).toBeDisabled();
+      await alice.getByLabel("Texte de la publication").fill("Publication mixte.");
+      await alice.getByLabel("Audience").selectOption("PUBLIC");
+      await Promise.all([
+        alice.waitForURL(/\/publications\/[a-f0-9-]+$/),
+        alice.getByRole("button", { name: "Publier", exact: true }).click(),
+      ]);
+      const postUrl = alice.url();
+      const mixed = await db.nodeFriendsPublishedMedia.findMany({
+        where: { publicationId: postUrl.split("/").at(-1) }, orderBy: { position: "asc" },
+      });
+      expect(mixed.map(item => item.kind)).toEqual(["MUSIC", "PHOTO", "VIDEO"]);
+      const anonymous = await guest.newPage();
+      await anonymous.goto(postUrl);
+      const carousel = anonymous.getByRole("region", { name: "Médias de la publication" });
+      await expect(carousel.locator("audio")).toBeVisible();
+      await carousel.getByRole("button", { name: "Média suivant" }).click();
+      await expect(carousel.locator("img")).toBeVisible();
+      await carousel.getByRole("button", { name: "Média suivant" }).click();
+      await expect(carousel.locator("video")).toBeVisible();
+
+      for (const [position, fileName, tag, codec] of [
+        [1, "synthese.mp3", "Tag prive de test", "mp3"],
+        [3, "plan-large.mp4", "Video privee de test", "h264"],
+      ] as const) {
+        const original = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: people.alice.id, fileName } });
+        const bytes = await (await alice.request.get(base + "/bibliotheque-medias/" + original.id)).body();
+        expect(bytes.includes(tag)).toBe(true);
+        const copy = await (await guest.request.get(postUrl + "/media/" + position)).body();
+        expect(copy.includes(tag)).toBe(false);
+        const probe = (input: Buffer) => execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_name", "-of", "csv=p=0", "-i", "pipe:0"], { input }).toString().trim();
+        expect(probe(copy)).toBe(codec);
+        const hash = (input: Buffer) => execFileSync("ffmpeg", ["-v", "error", "-i", "pipe:0", "-map", "0:0", "-c", "copy", "-f", "streamhash", "pipe:1"], { input }).toString().trim();
+        expect(hash(copy)).toBe(hash(bytes));
+        const partial = await guest.request.get(postUrl + "/media/" + position, { headers: { Range: "bytes=0-4" } });
+        expect(partial.status()).toBe(206);
+        expect(await partial.body()).toEqual(copy.subarray(0, 5));
+        const denied = await waiting.request.get(postUrl + "/media/" + position, { headers: { Range: "bytes=0-4" } });
+        expect(denied.status()).toBe(404);
+        expect((await denied.body()).byteLength).toBe(0);
+      }
+
+      await alice.goto(composePath);
+      await alice.getByRole("button", { name: "Ajouter plan-vertical.mp4", exact: true }).click();
+      await expect(alice.getByRole("button", { name: "Ajouter photo-privee.png", exact: true })).toBeDisabled();
+      await Promise.all([
+        alice.waitForURL(/\/publications\/[a-f0-9-]+$/),
+        alice.getByRole("button", { name: "Publier", exact: true }).click(),
+      ]);
+      await expect(alice.getByLabel("Short 1 de la publication")).toBeVisible();
+      const shortPost = await db.nodeFriendsPublishedMedia.findMany({ where: { publicationId: alice.url().split("/").at(-1) } });
+      expect(shortPost.map(item => item.kind)).toEqual(["SHORT"]);
+      const shortCopy = await (await alice.request.get(alice.url() + "/media/1")).body();
+      const shortRotation = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream_side_data=rotation",
+        "-of", "csv=p=0", "-i", "pipe:0"], { input: shortCopy }).toString().trim();
+      expect(shortRotation).toBe("90");
     });
 
     await test.step("T-20/T-04 · texte persistant et audiences sur les vrais liens", async () => {

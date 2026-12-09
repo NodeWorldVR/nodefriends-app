@@ -12,3 +12,4 @@
 .feed-post .published-carousel-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 8px; }
 .feed-post .published-carousel-controls button { color: inherit; }
 .feed-post .published-carousel-controls button:disabled { opacity: .55; cursor: not-allowed; }
+.feed-post .published-carousel :is(video, audio) { display: block; width: 100%; max-height: 65vh; }

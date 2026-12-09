@@ -1,7 +1,8 @@
 import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
 import { data } from "react-router";
 import { MemberNavigation } from "../member/navigation";
-import { PhotoCarousel } from "../publications/carousel";
+import { PublishedMediaCarousel } from "../publications/carousel";
+import { publishedMediaUrl } from "../publications/media";
 import { audienceLabels, publicationId } from "../publications/audience";
 import { readPersonalPublication } from "../publications/repository.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
@@ -30,7 +31,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...post,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
-        photoUrls: post.photos.map(photo => "/publications/" + params.id + "/media/" + photo.position),
+        publishedMedia: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(params.id, entry.position) })),
       } as const, { headers: noStore });
     } catch {
       return data({ kind: "unavailable", connected: false, signInHref } as const, { status: 503, headers: noStore });
@@ -67,9 +68,9 @@ export function meta(_: Route.MetaArgs) {
 
 export default function PublicationPreview({ loaderData }: Route.ComponentProps) {
   const available = loaderData.kind !== "unavailable";
-  const photoUrls = loaderData.kind === "personal" ? loaderData.photoUrls : [];
+  const items = loaderData.kind === "personal" ? loaderData.publishedMedia : [];
   const fixtureImage = available && loaderData.imageKey === "lisbonne";
-  const hasImage = fixtureImage || photoUrls.length > 0;
+  const hasImage = fixtureImage || items.length > 0;
   const article = (
     <main className="post-view">
       <a className="back-link" href={loaderData.connected ? "/fil" : "/"}>
@@ -96,7 +97,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           {fixtureImage && (
             <img className="post-picture" src={lisbonPreview} alt="Un tram jaune dans une rue de Lisbonne au coucher du soleil" />
           )}
-          {!!photoUrls.length && <PhotoCarousel key={photoUrls[0]} urls={photoUrls} />}
+          {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} />}
           {loaderData.body && <p className="post-body">{loaderData.body}</p>}
         </article>
       ) : <p>Cette publication est inaccessible ou introuvable.</p>}

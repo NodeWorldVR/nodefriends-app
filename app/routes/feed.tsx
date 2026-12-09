@@ -2,7 +2,7 @@ import { data, Form, Link, redirect } from "react-router";
 import { feedModes, resolveFeedMode } from "../feed/modes";
 import { readPersonalFeed } from "../feed/personal-feed.server";
 import { MemberNavigation } from "../member/navigation";
-import { PhotoCarousel } from "../publications/carousel";
+import { PublishedMediaCarousel } from "../publications/carousel";
 import { audienceLabels } from "../publications/audience";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/feed";
@@ -52,7 +52,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   <strong>{post.author}</strong>{" · "}
                   <time dateTime={post.createdAt}>{post.timeLabel}</time>{" · "}{audienceLabels[post.audience]}
                 </header>
-                {!!post.photoUrls.length && <PhotoCarousel urls={post.photoUrls} />}
+                {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
                 {post.body && <p>{post.body}</p>}
                 <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
               </article>

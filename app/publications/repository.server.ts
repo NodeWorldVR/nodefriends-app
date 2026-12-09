@@ -54,7 +54,7 @@ export async function readPersonalPublication(id: string, viewer: PublicationVie
   if (!allowed) return null;
   const post = await getNodeFriendsDb()!.nodeFriendsPublication.findFirst({
     where: { id: allowed.id, authorId: allowed.authorId, audience: allowed.audience },
-    select: { body: true, audience: true, createdAt: true, photos: { orderBy: { position: "asc" }, select: { position: true } } },
+    select: { body: true, audience: true, createdAt: true, publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
   });
   return post ? { ...post, author: allowed.author } : null;
 }

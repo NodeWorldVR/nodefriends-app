@@ -1,16 +1,28 @@
 import { useState } from "react";
+import { mediaLabels, type PublishedMedia } from "./media";
 
-export function PhotoCarousel({ urls }: { urls: string[] }) {
+export function PublishedMediaCarousel({ items }: { items: PublishedMedia[] }) {
   const [picked, setPicked] = useState(0);
-  if (!urls.length) return null;
-  const index = Math.min(picked, urls.length - 1);
+  if (!items.length) return null;
+  const index = Math.min(picked, items.length - 1);
+  const item = items[index];
+  const photosOnly = items.every(entry => entry.kind === "PHOTO");
+  const name = mediaLabels[item.kind] + " " + (index + 1) + " de la publication";
   return (
-    <section className="published-carousel" aria-label="Photos de la publication">
-      <img className="post-picture" src={urls[index]} alt={"Photo " + (index + 1) + " de la publication"} />
-      {urls.length > 1 && <div className="published-carousel-controls">
-        <button type="button" className="button button-outline" disabled={index === 0} onClick={() => setPicked(index - 1)}>Photo précédente</button>
-        <span role="status">{index + 1}/{urls.length}</span>
-        <button type="button" className="button button-outline" disabled={index === urls.length - 1} onClick={() => setPicked(index + 1)}>Photo suivante</button>
+    <section className="published-carousel" aria-label={photosOnly ? "Photos de la publication" : "Médias de la publication"}>
+      {item.kind === "PHOTO"
+        ? <img key={item.url} className="post-picture" src={item.url} alt={name} />
+        : item.kind === "MUSIC"
+          ? <audio key={item.url} src={item.url} aria-label={name} preload="metadata" controls />
+          : <video key={item.url} src={item.url} aria-label={name} playsInline preload="metadata" controls />}
+      {items.length > 1 && <div className="published-carousel-controls">
+        <button type="button" className="button button-outline" disabled={index === 0} onClick={() => setPicked(index - 1)}>
+          {photosOnly ? "Photo précédente" : "Média précédent"}
+        </button>
+        <span role="status">{index + 1}/{items.length}</span>
+        <button type="button" className="button button-outline" disabled={index === items.length - 1} onClick={() => setPicked(index + 1)}>
+          {photosOnly ? "Photo suivante" : "Média suivant"}
+        </button>
       </div>}
     </section>
   );

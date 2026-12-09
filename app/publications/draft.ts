@@ -1,6 +1,6 @@
 import { publicationId } from "./audience";
 
-export const maxDraftPhotos = 10;
+import { maxAttachments } from "./media";
 
 export function parseDraftInput(form: FormData) {
   const draft = form.get("draftId");
@@ -9,7 +9,7 @@ export function parseDraftInput(form: FormData) {
   const selected = form.getAll("mediaId");
   if (typeof body !== "string" || (audience !== "FRIENDS" && audience !== "PUBLIC")) return null;
   if (draft !== null && (typeof draft !== "string" || !publicationId.test(draft))) return null;
-  if (selected.length > maxDraftPhotos || (body.trim() === "" && selected.length === 0)) return null;
+  if (selected.length > maxAttachments || (body.trim() === "" && selected.length === 0)) return null;
   if (!selected.every((id): id is string => typeof id === "string" && publicationId.test(id))) return null;
   const mediaIds = selected.map(id => id.toLowerCase());
   if (new Set(mediaIds).size !== mediaIds.length) return null;

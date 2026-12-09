@@ -26,6 +26,8 @@ Pour une photo, conserver l’original intact, réservé au propriétaire. Réen
 
 Le 9 décembre 2026, Nicolas a retenu **MP3 pour le conteneur MP3, AAC pour M4A, H.264 pour MP4 et AAC pour ses éventuelles pistes audio**, sans transcodage serveur. L’import privé vérifie le conteneur, les pistes, la durée et les dimensions d’affichage avec `ffprobe`, puis stocke exactement les octets reçus. La lecture privée audio/vidéo peut demander une plage d’octets, après contrôle du propriétaire.
 
+Une publication classique contient au plus **10 photos, une piste audio et une vidéo classique**, dans l’ordre choisi. Un Short est le seul média de sa publication. Pour l’audio et la vidéo, conserver l’original privé et servir une copie nettoyée des métadonnées descriptives du fichier par remuxage : pas de réencodage, conservation des pistes et de l’orientation nécessaire au lecteur. L’API NodeFriends contrôle l’audience et l’attachement avant toute réponse, y compris partielle.
+
 ## Diagramme
 
 ```mermaid
@@ -48,7 +50,7 @@ Préparer au moins un scénario par famille média et vérifier le rendu, la nav
 
 ## Points ouverts
 
-Traitement des métadonnées audio et vidéo des copies publiées, limites cumulées des publications mixtes au-delà des plafonds déjà fixés, traitement des fichiers incompatibles, sous-titres et sort des médias lors du retrait d’une publication.
+Traitement des fichiers incompatibles au-delà du refus de validation, sous-titres, rendu de Galerie et sort des médias lors du retrait d’une publication.
 
 ## Références
 
