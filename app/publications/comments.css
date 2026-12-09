@@ -19,7 +19,7 @@
     grid-template-areas: "photo rule author" "photo rule body" "photo rule reactions" "photo rule comments";
     grid-template-rows: auto auto auto 1fr;
   }
-  .public-post-with-image:has(.publication-comments) .publication-reactions { grid-area: reactions; }
+  .public-post-with-image:has(.publication-comments) .post-interactions { grid-area: reactions; }
 }
 .publication-comments .comment-replies { margin-block: 4px; padding-inline-start: clamp(10px, 2vw, 22px); border-inline-start: 1px solid var(--line); }
 .comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

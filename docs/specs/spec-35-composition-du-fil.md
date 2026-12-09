@@ -19,6 +19,8 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 - **EF-35.5** — **Confirmé.** Après collecte de données suffisantes, prévoir une mise en avant selon les contenus déjà regardés et les centres d’intérêt. Aucun post précédemment éligible ne disparaît à cause de cette mise en avant.
 - **EF-35.6** — **Confirmé.** L’opt-in du réglage IA, lorsqu’il est disponible, affine localement cette même mise en avant dans Classique, Galerie et Shorts, sans mode distinct ni repli cloud. L’IA ne filtre pas les contenus, ne change pas les droits et n’est pas nécessaire au fil.
 
+- **EF-35.7** — **Confirmé.** Le partage transmet le lien de la publication d’origine, par copie ou via le menu natif si disponible. Un membre peut aussi repartager dans Classique tel quel ou avec un texte. Le repartage est visible de son auteur et de ses amis seulement s’ils ont déjà le droit de consulter l’original ; si ce droit disparaît, le repartage entier disparaît de leur fil. Le lien et le repartage n’élargissent jamais l’audience d’origine. Les modes Galerie et Shorts ne créent pas un deuxième exemplaire des médias repartagés.
+
 Le réglage IA n’apparaît pas au lancement. Il apparaît quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
 ## Parcours principaux

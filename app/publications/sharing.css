@@ -1,0 +1,10 @@
+.share-actions { margin-block: 8px; }
+.share-actions summary { display: flex; align-items: center; gap: 7px; cursor: pointer; min-height: 44px; width: fit-content; padding: 6px 8px; }
+.share-actions summary::-webkit-details-marker { display: none; }
+.share-actions summary:hover { background: #ffffff19; border-radius: 8px; }
+.share-panel form, .share-panel label { display: grid; justify-items: start; gap: 8px; margin-block: 8px; }
+.share-panel input, .share-panel textarea {
+  width: min(100%, 30rem); color: inherit; background: #101b3c; border-radius: 6px; border: 1px solid var(--line); padding: 8px; font: inherit;
+}
+.share-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.feed-post .reposted-original { border-inline-start: 2px solid var(--line); padding-inline-start: 12px; }

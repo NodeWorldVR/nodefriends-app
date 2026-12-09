@@ -24,6 +24,8 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 - **EF-06.7** — **Confirmé.** Les commentaires et les réponses proposent uniquement « J’aime ». Un lecteur connecté autorisé à voir le commentaire ou la réponse peut ajouter ou retirer son J’aime, même si les nouveaux envois sont fermés. Un commentaire retiré ne reçoit plus de J’aime.
 
+- **EF-06.8** — **Confirmé.** Le partage transmet le lien de la publication d’origine, par copie ou via le menu natif si disponible. Un membre peut aussi repartager dans Classique tel quel ou avec un texte. Le repartage est visible de son auteur et de ses amis seulement s’ils ont déjà le droit de consulter l’original ; si ce droit disparaît, le repartage entier disparaît de leur fil. Le lien et le repartage n’élargissent jamais l’audience d’origine.
+
 ## Parcours principaux
 
 1. Le membre ouvre le sélecteur de réactions, prévisualise un choix et le confirme ou ferme le sélecteur.
@@ -41,7 +43,7 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 ## Points à valider
 
-- Format de partage, options de partage et espace Enregistrés.
+- Fonctionnement de l’espace Enregistrés.
 
 ## Références
 

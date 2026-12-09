@@ -839,6 +839,61 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         expect(await db.nodeFriendsPublicationComment.findUnique({ where: { id: original.id } })).toBeNull();
       });
 
+      await test.step("T-06.02 · partager un lien et repartager sans élargir l’accès", async () => {
+        await bob.addInitScript(() => {
+          Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+            writeText: async (value: string) => { document.documentElement.dataset.copiedUrl = value; },
+          } });
+          Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+          Object.defineProperty(navigator, "share", { configurable: true, value: async (value: { url: string }) => {
+            document.documentElement.dataset.sharedUrl = value.url;
+          } });
+        });
+        await bob.goto(base + "/fil");
+        const card = bob.getByRole("article").filter({ hasText: friendsBody });
+        await card.getByText("Partager", { exact: true }).click();
+        await card.getByRole("button", { name: "Copier le lien" }).click();
+        await expect(bob.locator("html")).toHaveAttribute("data-copied-url", friendsUrl.href);
+        await card.getByRole("button", { name: "Partager via une autre application" }).click();
+        await expect(bob.locator("html")).toHaveAttribute("data-shared-url", friendsUrl.href);
+        expect((await guest.request.get(friendsUrl.href)).status()).toBe(404);
+
+        await card.getByRole("button", { name: "Repartager dans le fil" }).click();
+        await expect(bob.getByRole("article").first()).toContainText("bob a repartagé");
+        await expect(bob.getByRole("article").first().getByRole("link", { name: "Ouvrir la publication d’origine" })).toHaveAttribute("href", friendsUrl.pathname);
+
+        const quote = "À voir, entre amis.";
+        await bob.goto(friendsUrl.href);
+        await bob.getByText("Partager", { exact: true }).click();
+        await bob.getByLabel("Texte du repartage (facultatif)").fill(quote);
+        await bob.getByRole("button", { name: "Repartager dans le fil" }).click();
+        await expect(bob.getByText("Publication repartagée dans le fil.")).toBeVisible();
+        await alice.goto(base + "/fil");
+        const reshare = alice.getByRole("article").first();
+        await expect(reshare).toContainText(quote);
+        await expect(reshare).toContainText(friendsBody);
+        await expect(reshare.getByRole("link", { name: "Ouvrir la publication d’origine" })).toHaveAttribute("href", friendsUrl.pathname);
+
+        // Bob voit le Public de ce membre ; Alice est bloquée, même si Bob le repartage.
+        const blockedQuote = "Repartage non visible en cas de blocage de l’original.";
+        await bob.goto(reverse.href);
+        await bob.getByText("Partager", { exact: true }).click();
+        await bob.getByLabel("Texte du repartage (facultatif)").fill(blockedQuote);
+        await bob.getByRole("button", { name: "Repartager dans le fil" }).click();
+        await expect(bob.getByText("Publication repartagée dans le fil.")).toBeVisible();
+        const hidden = await alice.goto(base + "/fil");
+        expect(await hidden?.text()).not.toContain(blockedQuote);
+        await expect(alice.getByText(blockedQuote, { exact: true })).toHaveCount(0);
+        await db.nodeFriendsPublicationRepost.deleteMany({ where: { authorId: people.bob.id, body: blockedQuote } });
+
+        const saved = await db.nodeFriendsPublicationRepost.findMany({
+          where: { authorId: people.bob.id, originalId: friendsUrl.pathname.split("/").at(-1) },
+          select: { body: true },
+        });
+        expect(saved).toEqual(expect.arrayContaining([{ body: "" }, { body: quote }]));
+        expect(saved).toHaveLength(2);
+      });
+
       await bob.goto(base + "/amis");
       await awaitList(bob, "Mes amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Retirer cet ami" }).click();
       await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");

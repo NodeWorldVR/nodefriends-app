@@ -6,6 +6,7 @@ import { readShortsAutoplay } from "../feed/shorts-preferences.server";
 import { shortsEntry } from "../feed/shorts";
 import { ShortsView } from "../feed/shorts-view";
 import { MemberNavigation } from "../member/navigation";
+import { ShareActions } from "../publications/share-actions";
 import { ReactionPicker } from "../publications/reaction-picker";
 import { emptyReactionSummary } from "../publications/reactions";
 import { readReactionSummaries } from "../publications/reactions.server";
@@ -39,7 +40,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
   if (mode === "galerie") return data({ mode, ...feed } as const, { headers: privateHeaders });
-  const reactions = await readReactionSummaries(feed.posts.map(post => post.id), viewer.userId);
+  const reactions = await readReactionSummaries(feed.posts.filter(post => !post.repost).map(post => post.id), viewer.userId);
   return data({ mode, ...feed, posts: feed.posts.map(post => ({
     ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary,
   })) } as const, { headers: privateHeaders });
@@ -91,13 +92,25 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
             {loaderData.posts.map(post => (
               <article className="feed-post" key={post.id}>
                 <header>
-                  <strong>{post.author}</strong>{" · "}
-                  <time dateTime={post.createdAt}>{post.timeLabel}</time>{" · "}{audienceLabels[post.audience]}
+                  <strong>{post.author}</strong>{post.repost ? " a repartagé · " : " · "}
+                  <time dateTime={post.createdAt}>{post.timeLabel}</time>
+                  {!post.repost && <>{" · "}{audienceLabels[post.audience]}</>}
                 </header>
-                {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
-                <ReactionPicker publicationId={post.id} summary={post.reaction} />
-                {post.body && <p>{post.body}</p>}
-                <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
+                {post.repost ? <>
+                  {post.body && <p className="repost-quote">{post.body}</p>}
+                  <div className="reposted-original">
+                    <strong>{post.repost.author}</strong>{" · "}{audienceLabels[post.audience]}
+                    {post.repost.body && <p>{post.repost.body}</p>}
+                    {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
+                    <p><Link to={"/publications/" + post.repost.originalId}>{post.repost.isShort ? "Ouvrir le Short d’origine" : "Ouvrir la publication d’origine"}</Link></p>
+                  </div>
+                </> : <>
+                  {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
+                  <ReactionPicker publicationId={post.id} summary={post.reaction} />
+                  <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} />
+                  {post.body && <p>{post.body}</p>}
+                  <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
+                </>}
               </article>
             ))}
             {loaderData.previousLink && <p><Link to={loaderData.previousLink}>Voir les publications précédentes</Link></p>}

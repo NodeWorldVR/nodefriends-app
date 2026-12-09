@@ -5,6 +5,7 @@ import { MemberNavigation } from "../member/navigation";
 import { canWriteComment } from "../publications/comments";
 import { readComments } from "../publications/comments.server";
 import { PublicationComments } from "../publications/comments-view";
+import { ShareActions } from "../publications/share-actions";
 import { ReactionPicker } from "../publications/reaction-picker";
 import { emptyReactionSummary } from "../publications/reactions";
 import { readReactionSummaries } from "../publications/reactions.server";
@@ -118,7 +119,10 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} />}
           {loaderData.body && <p className="post-body">{loaderData.body}</p>}
           {loaderData.kind === "personal" && loaderData.reaction &&
-            <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />}
+            <div className="post-interactions">
+              <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />
+              <ShareActions id={loaderData.publicationId} restricted={loaderData.audience !== "PUBLIC"} />
+            </div>}
           {loaderData.kind === "personal" && (loaderData.connected || loaderData.comments.items.length > 0) &&
             <PublicationComments id={loaderData.publicationId} policy={loaderData.commentPolicy}
               canWrite={loaderData.canWriteComment} canManage={loaderData.canManageComments} {...loaderData.comments} />}
