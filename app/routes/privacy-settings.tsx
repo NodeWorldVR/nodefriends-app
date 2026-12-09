@@ -1,3 +1,4 @@
+import { ContactRules } from "../privacy/contact-rules";
 import { nodeWorldVerifiedPublicationIdentity } from "../publications/repository.server";
 import { reconcilePendingBlock } from "../friends/pending-block.server";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
@@ -119,6 +120,7 @@ export default function PrivacySettings({ loaderData, actionData }: Route.Compon
         {loaderData.audienceSaved && !actionData?.error && <p role="status">Audience par défaut enregistrée.</p>}
       </Form> : <p role="alert">Impossible de charger l’audience par défaut. <Link reloadDocument to={privacyPath}>Réessayer</Link></p>}
     </section>
+    <ContactRules />
     <h2>Comptes bloqués</h2>
     <p>Cette liste est partagée avec NodeWorld VR et Messenger.</p>
     {loaderData.result && !actionData?.error && <p role="status">{loaderData.result}</p>}

@@ -8,7 +8,7 @@
 2. Dans **Demandes d’amis**, choisis **Accepter** ou **Refuser** à côté d’une demande. Si des amis en commun sont affichés, ils peuvent t’aider à reconnaître la personne.
 3. Dans **Mes amis**, utilise **Rechercher un ami** pour retrouver quelqu’un dans ta liste. Choisis **Message** à côté de son nom pour lui écrire.
 
-**Rechercher des personnes** sert à chercher en dehors de ta liste. Pour choisir qui peut te contacter, ouvre [les paramètres de confidentialité](profil-parametres.md#confidentialité).
+**Rechercher des personnes** sert à chercher en dehors de ta liste. Pour retrouver les règles de contact et les liens vers tes demandes, ouvre [les paramètres de confidentialité](profil-parametres.md#confidentialité).
 
 ## Groupes
 

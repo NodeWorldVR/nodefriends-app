@@ -72,6 +72,21 @@ test("T-12.02 · audience proposée, portée par compte et confidentialité", as
     const settingsResponse = await desktop.goto(settings);
     expect(settingsResponse?.headers()["cache-control"]).toContain("no-store");
     await expect(desktop.getByLabel(label)).toHaveValue("FRIENDS");
+    await test.step("T-12.01 · raccourcis des règles de contact sans réglage supplémentaire", async () => {
+      const rules = desktop.getByRole("region", { name: "Règles de contact" });
+      await expect(rules).toContainText("NodeWorld VR");
+      await expect(rules).toContainText("un premier échange passe par une demande Messenger");
+      await expect(rules.getByRole("button")).toHaveCount(0);
+      await expect(rules.getByRole("combobox")).toHaveCount(0);
+      await rules.getByRole("link", { name: "Voir mes demandes d’amis" }).click();
+      await expect(desktop).toHaveURL(base + "/amis");
+      await expect(desktop.getByRole("heading", { name: "Amis", exact: true })).toBeVisible();
+      await desktop.goto(settings);
+      await rules.getByRole("link", { name: "Ouvrir la messagerie" }).click();
+      await expect(desktop).toHaveURL(base + "/messages");
+      await expect(desktop.getByRole("heading", { name: "Messagerie", exact: true })).toBeVisible();
+      await desktop.goto(settings);
+    });
     await desktop.getByLabel(label).selectOption("PUBLIC");
     // Sélectionner dans le formulaire ne change pas encore le compte.
     await otherDevice.goto(compose);

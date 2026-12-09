@@ -1,7 +1,7 @@
 # F-12 — Paramètres : Confidentialité
 
 - **Lot indicatif :** Socle bêta
-- **État :** Partiel : réglages du profil et de l’audience, ainsi que l’accès aux comptes bloqués, raccordés ; la présentation des règles de contact reste à cadrer.
+- **État :** Profil, audience par défaut, rappel des règles de contact et accès aux comptes bloqués raccordés ; parcours vérifiés en local.
 - **Source de vérité :** [SPEC-12 · Paramètres : Confidentialité](../specs/spec-12-parametres-confidentialite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -17,7 +17,7 @@ Gérer qui peut voir le profil et interagir avec le membre.
 - **EF-12.1** — La page distingue visibilité du profil, audience par défaut des publications, demandes d’amis, nouveaux messages et comptes bloqués.
 - **EF-12.2** — **Confirmé.** Amis est la valeur initiale. Le membre peut enregistrer Amis ou Public pour le prochain nouveau post personnel et choisir une autre audience à la rédaction. Le mini-profil visible hors connexion comprend le nom affiché, le pseudo et l’avatar. Le titulaire peut masquer à tous les autres membres sa couverture et les détails de sa fiche.
 
-> **Arbitrages produit validés.** Audience **Amis** présélectionnée au départ ; mini-profil limité rendu public. Les droits d’envoi suivent Messenger et le blocage s’applique entre comptes connectés, même dans un groupe commun. La présence d’un réglage dans la maquette ne valide pas une règle d’envoi spécifique à NodeFriends.
+> **Arbitrages produit validés.** Audience **Amis** présélectionnée au départ ; mini-profil limité rendu public. Les droits d’envoi suivent Messenger et le blocage s’applique entre comptes connectés, même dans un groupe commun. Confidentialité présente le rappel de ces règles et pointe vers Amis et Messagerie. Aucun nouveau contrôle d’envoi.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 

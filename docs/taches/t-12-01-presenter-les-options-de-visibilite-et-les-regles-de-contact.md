@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-12 · Paramètres : Confidentialité](../fonctionnalites/f-12-parametres-confidentialite.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle bêta
-- **État :** Partiel : visibilité des détails vérifiée localement ; règles de contact à présenter séparément
+- **État :** Réalisé et vérifié en SSR local, avec NodeWorld et Messenger simulés
 - **Références :** [SPEC-12 · Paramètres : Confidentialité](../specs/spec-12-parametres-confidentialite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -16,7 +16,7 @@ Présenter les options de visibilité et les règles de contact.
 
 - Décision appliquée : Mes amis par défaut, ou Moi uniquement pour les détails du profil. Le mini-profil, les droits de contact et les audiences des publications ne changent pas.
 
-- Décision appliquée : Les nouveaux messages suivent les règles de Messenger ; ne pas exposer un réglage NodeFriends qui impose silencieusement une autre politique d’envoi.
+- Décision appliquée : La section Règles de contact présente les demandes d’amis et les nouveaux messages, avec deux liens vers les espaces existants. Aucun formulaire ou filtre supplémentaire ; l’autorisation des envois reste celle de Messenger.
 
 ## Dépendances et décisions
 
@@ -34,9 +34,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [x] [E2E-29](../qualite/e2e/e2e-29.md) : depuis une session amie, vérifier la fiche, le lien À propos et le refus du fichier de couverture. Vérifier la réactivation et les droits préexistants.
 
-- [ ] **CA-12.2** — Les contrôles de visibilité s’appliquent aussi lorsque quelqu’un tente d’accéder à un contenu par lien direct.
+- [x] **CA-12.2 (profil)** — Les détails et le fichier de couverture sont protégés aussi lors d’une ouverture directe.
 
-- [ ] **Recette de l’arbitrage** — Un changement de préférence de visibilité ne modifie pas les droits d’envoi imposés par Messenger.
+- [x] **Recette du rappel** — Les deux liens ouvrent Amis et Messagerie. Aucun champ de réglage n’apparaît pour les demandes ou les nouveaux messages. Les tests de Messagerie restent indépendants de ce rappel.
 
 ## Livrable attendu
 

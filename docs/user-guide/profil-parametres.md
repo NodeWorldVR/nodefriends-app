@@ -71,6 +71,10 @@ Dans **Paramètres → Confidentialité → Publications**, sélectionne **Amis*
 
 Tu peux choisir une audience différente au moment de publier. Les publications existantes, les brouillons enregistrés et les publications de groupe ne changent pas.
 
+### Comprendre les règles de contact
+
+Dans **Confidentialité → Règles de contact**, retrouve les règles partagées et les raccourcis **Voir mes demandes d’amis** et **Ouvrir la messagerie**. Cette section n’ajoute pas de filtre : les demandes d’amis se gèrent dans Amis et les demandes de message dans Messagerie.
+
 ### Notifications
 
 Choisis les alertes dans NodeFriends : messages privés, demandes d’amis, commentaires et mentions, activité des groupes. Les notifications du navigateur nécessitent ton autorisation. Le récapitulatif par e-mail se règle séparément, avec notamment l’option **Jamais**.
