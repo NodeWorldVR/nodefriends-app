@@ -48,3 +48,23 @@ test("l’accueil affiche la flèche NodeWorld VR et le logo GitHub en SVG", asy
   await expect(gitHub.locator("svg.github-logo")).toHaveAttribute("aria-hidden", "true");
   await expect(gitHub.locator("svg.lucide-arrow-up-right")).toHaveCount(0);
 });
+
+test.describe("T-01.03 · orientations de l’accueil aux seuils responsives", () => {
+  test.use({ isMobile: false, hasTouch: false });
+
+  for (const width of [700, 701, 820, 900, 901]) {
+    test(`les liens restent visibles à ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+
+      const siteLinks = page.getByRole("link", { name: "NodeWorld VR", exact: true });
+      await expect(siteLinks).toHaveCount(1);
+      await expect(siteLinks).toBeVisible();
+      await expect(siteLinks).toHaveAttribute("href", "https://nodeworldvr.com");
+      await expect(page.locator("main").getByRole("link", { name: "Créer un compte" })).toBeVisible();
+      await expect(page.locator("header").getByRole("link", { name: "Connexion" })).toBeVisible();
+      await expect(page.locator("footer").getByRole("link", { name: "GitHub" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Voir le code source" })).toHaveCount(0);
+    });
+  }
+});

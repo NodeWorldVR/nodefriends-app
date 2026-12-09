@@ -33,10 +33,12 @@ footer { justify-content: space-between; gap: 16px; width: min(100%, 1032px); ma
 .external-link { display: inline-flex; align-items: center; gap: 6px; }
 .external-link svg { flex: 0 0 auto; }
 .mobile-nodeworld { display: none; }
-@media (max-width: 900px) { .desktop-nav, .header-signup { display: none; } }
-@media (max-width: 700px) {
-  .desktop-wording, .desktop-footer { display: none; }
+@media (max-width: 900px) {
+  .desktop-nav, .header-signup, .desktop-footer { display: none; }
   .mobile-nodeworld { display: inline-flex; }
+}
+@media (max-width: 700px) {
+  .desktop-wording { display: none; }
   .topbar { min-height: 53px; }
   .brand svg { width: 23px; height: 23px; }
   .account-actions .button { min-height: 36px; padding-inline: 12px; font-size: 13px; }
