@@ -116,9 +116,10 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 31]
+  terminees[Terminé · Réalisation ou cadrage · 32]
     t12_01[T-12.01 · Confidentialité du profil et liens de contact vérifiés]
     t12_02[T-12.02 · Audience par défaut Amis ou Public vérifiée]
+    t12_03[T-12.03 · Comptes bloqués et confirmation du déblocage vérifiés]
     t24_01[T-24.01 · Champs, tri et droits de recherche validés]
     t42_01[T-42.01 · Édition, visibilité des commentaires et corbeille validées]
     t17_01[T-17.01 · Transitions et délai de fermeture validés]
@@ -189,7 +190,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 23]
+  interfaces[À faire · Interfaces · 22]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
@@ -206,7 +207,6 @@ kanban
     t11_01[T-11.01 · Afficher les informations et actions relatives au compte]
     t11_02[T-11.02 · Intégrer les points d’entrée de sécurité autorisés]
     t11_03[T-11.03 · Relier export et suppression à leurs parcours distincts]
-    t12_03[T-12.03 · Intégrer l’accès aux comptes bloqués]
     t13_01[T-13.01 · Présenter les catégories d’alertes internes]
     t13_02[T-13.02 · Distinguer permission navigateur et préférences dans NodeFriends]
     t13_03[T-13.03 · Présenter le récapitulatif e-mail uniquement dans le lot retenu]
