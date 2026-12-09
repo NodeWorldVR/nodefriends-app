@@ -84,17 +84,44 @@ test("T-21 · blocage partagé, groupes et historique Messenger en lecture seule
     await expect(alice.getByRole("list", { name: "Historique de la conversation" })).toContainText("Un message à conserver.");
     await alice.getByRole("link", { name: "Bloquer ce compte" }).click();
     await expect(alice.getByText(/dans NodeFriends, Messenger et NodeWorld VR/)).toBeVisible();
+    const waitingPair = [
+      { userId: aliceId, recipientUsername: "bob" }, { userId: bobId, recipientUsername: "alice" },
+    ];
+    await db.nodeFriendsPendingFriendRequest.createMany({ data: [
+      ...waitingPair, { userId: aliceId, recipientUsername: "BOB" }, { userId: aliceId, recipientUsername: "attente" },
+    ] });
+    const queued = (userId: string, recipientUsername: string) => db.nodeFriendsPendingFriendRequest.findUnique({
+      where: { userId_recipientUsername: { userId, recipientUsername } },
+    });
+    async function armBlockFailure(blockFailure: "refused" | "before" | "after") {
+      const ready = once(child, "message");
+      child.send({ blockFailure });
+      await ready;
+    }
     await alice.getByRole("link", { name: "Annuler", exact: true }).click();
+    expect((await queued(aliceId, "bob"))?.state).toBe("WAITING");
+    expect((await queued(bobId, "alice"))?.state).toBe("WAITING");
     await expect(alice).toHaveURL(toBob);
     await expect(alice.getByRole("button", { name: "Envoyer", exact: true })).toBeVisible();
     expect((await alice.request.post(block, { ...compact, form: { intent: "preview" } })).status()).toBe(400);
     expect((await alice.request.post(block, { ...compact, headers: { Origin: "https://other.invalid" }, form: { intent: "block" } })).status()).toBeGreaterThanOrEqual(400);
     expect((await alice.request.get(priv)).status()).toBe(200);
 
-    await alice.goto(base + "/amis");
-    await alice.getByRole("link", { name: "Bloquer bob" }).click();
+    // Ne pas visiter Amis avant de bloquer : son ouvreur automatique rejouerait les intentions du jeu de données.
+    await armBlockFailure("refused");
+    const refused = await alice.request.post(block, { ...compact, form: { intent: "block" } });
+    expect(refused.status()).toBe(403);
+    expect((await queued(aliceId, "bob"))?.state).toBe("WAITING");
+    expect((await queued(bobId, "alice"))?.state).toBe("WAITING");
+    await armBlockFailure("after");
+    await alice.goto(block);
     await alice.getByRole("button", { name: "Confirmer le blocage" }).click();
     await expect(alice).toHaveURL(priv + "?resultat=bloque");
+    expect(await queued(aliceId, "bob")).toBeNull();
+    expect(await queued(bobId, "alice")).toBeNull();
+    expect((await queued(aliceId, "BOB"))?.state).toBe("PAUSED_BLOCK");
+    expect((await queued(aliceId, "attente"))?.state).toBe("WAITING");
+    await db.nodeFriendsPendingFriendRequest.deleteMany({ where: { userId: aliceId, recipientUsername: "attente" } });
     await expect(alice.getByRole("list", { name: "Tes comptes bloqués" })).toContainText("bob");
     await bob.goto(priv);
     await expect(bob.getByText("Aucun compte bloqué.")).toBeVisible();
@@ -131,14 +158,32 @@ test("T-21 · blocage partagé, groupes et historique Messenger en lecture seule
     await alice.goto(base + "/amis");
     await expect(alice.getByRole("region", { name: "Mes amis" })).toContainText("Aucun ami");
     expect((await alice.request.get(base + "/publications/" + inGroup.id)).status()).toBe(200);
+    await expect(alice.getByRole("region", { name: "Demandes envoyées" })).toContainText("Aucune demande envoyée.");
+    expect((await queued(aliceId, "BOB"))?.state).toBe("PAUSED_BLOCK");
+    expect((await alice.request.post(base + "/amis", { ...compact, form: { intent: "replay-local" } })).ok()).toBe(true);
+    expect((await queued(aliceId, "BOB"))?.state).toBe("PAUSED_BLOCK");
 
     expect((await ask(bob, "alice")).ok()).toBe(true);
     await alice.reload();
     await expect(alice.getByRole("region", { name: "Demandes d’amis" })).toContainText("@bob");
     await alice.getByRole("link", { name: "Bloquer bob" }).click();
     await alice.getByRole("button", { name: "Confirmer le blocage" }).click();
+    await expect(alice).toHaveURL(priv + "?resultat=bloque");
     await bob.goto(base + "/amis");
     await expect(bob.getByRole("region", { name: "Demandes envoyées" })).toContainText("Aucune demande envoyée.");
+
+    // Une coupure avant confirmation ne doit pas provoquer un renvoi des intentions.
+    await alice.goto(priv);
+    await alice.getByRole("link", { name: "Débloquer bob" }).click();
+    await alice.getByRole("button", { name: "Confirmer le déblocage" }).click();
+    await expect(alice).toHaveURL(priv + "?resultat=debloque");
+    await db.nodeFriendsPendingFriendRequest.createMany({ data: waitingPair });
+    await armBlockFailure("before");
+    expect((await alice.request.post(block, { ...compact, form: { intent: "block" } })).status()).toBe(503);
+    expect((await queued(aliceId, "bob"))?.state).toBe("PAUSED_BLOCK");
+    expect((await queued(bobId, "alice"))?.state).toBe("PAUSED_BLOCK");
+    await alice.goto(base + "/amis");
+    await expect(alice.getByRole("region", { name: "Demandes envoyées" })).toContainText("Aucune demande envoyée.");
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
     if (child.connected) child.disconnect();

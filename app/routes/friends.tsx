@@ -158,7 +158,7 @@ export default function FriendsPage({ loaderData, actionData }: Route.ComponentP
             <h2 id="queued-friends">Demandes conservées sur NodeFriends</h2>
             <ul>{loaderData.pending.map(({ recipientUsername, state }) => <li key={recipientUsername}>
               <span><strong>@{recipientUsername}</strong>{" · "}{state === "WAITING" ? "En attente d’envoi"
-                : state === "REJECTED" ? "Reprise refusée par NodeWorld" : "Envoi non confirmé : vérifie les demandes envoyées"}</span>
+                : state === "REJECTED" ? "Reprise refusée par NodeWorld" : state === "PAUSED_BLOCK" ? "Pas de renvoi automatique : vérifie le pseudo" : "Envoi non confirmé : vérifie les demandes envoyées"}</span>
               <Form method="post">
                 <input type="hidden" name="username" value={recipientUsername} />
                 <button className="button button-outline" name="intent" value="cancel-local" type="submit" disabled={busy}>{state === "WAITING" ? "Annuler l’envoi" : "Retirer de la liste"}</button>

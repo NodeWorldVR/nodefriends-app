@@ -42,4 +42,4 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Livrable attendu
 
-La recette vérifie annulation, confirmation, visibilité des blocs pour leur seul auteur, liens directs, groupe commun, retrait d’une demande envoyée, conservation de l’historique et absence de restauration automatique de l’amitié. Les intentions d’amitié locales en attente restent à arbitrer séparément. La propagation sur NodeWorld VR réel n’est pas testée.
+La recette vérifie annulation, confirmation, visibilité des blocs pour leur seul auteur, liens directs, groupe commun, retrait d’une demande envoyée, conservation de l’historique et absence de restauration automatique de l’amitié. Les intentions d’amitié locales sont aussi vérifiées : annulation dans les deux sens, préservation d’une demande sans rapport, conservation sans renvoi pour un pseudo ambigu, refus explicite et confirmation perdue. La propagation sur NodeWorld VR réel n’est pas testée.

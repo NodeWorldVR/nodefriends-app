@@ -2,7 +2,7 @@
 
 > Périmètre : blocage entre comptes et historique conservé en lecture seule confirmés ; masquage personnel autonome proposé après le MVP.
 
-Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée.
+Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Lors d’un blocage depuis NodeFriends, les demandes locales non transmises dans les deux sens sont annulées si le pseudo exact est vérifié. Une variante de casse ambiguë est conservée sans renvoi automatique et n’est pas assimilée à un autre compte. Si NodeWorld ne confirme ni ne refuse l’opération, les demandes concernées sont mises en pause sans renvoi automatique ; un refus explicite ne modifie pas la file. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée.
 
 ## Objectif
 
@@ -54,7 +54,7 @@ Distinguer une action de protection qui modifie les interactions entre membres d
 
 ## Points à valider
 
-- Intentions d’amitié non encore transmises et conservées dans NodeFriends : décision distincte. Leur envoi reste soumis à l’API NodeWorld.
+- Un blocage puis un déblocage réalisés uniquement dans NodeWorld en dehors de NodeFriends ne fournissent pas à NodeFriends un historique de ces actions. La recette couvre les blocages lancés depuis NodeFriends.
 - La recette locale couvre le contrat simulé, l’historique en lecture seule et les groupes communs. La propagation sur les services réels n’a pas été vérifiée.
 - Masquage volontaire d’un post ou d’un membre à cadrer séparément.
 

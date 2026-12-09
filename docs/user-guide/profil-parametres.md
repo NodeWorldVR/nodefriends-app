@@ -22,7 +22,7 @@ Depuis le profil, sélectionne **Paramètres**. Sur ordinateur, le sous-menu se 
 
 ### Bloquer ou débloquer un compte
 
-Depuis une conversation, **Amis** ou une publication, sélectionne **Bloquer** ou **Bloquer ce compte**. L’écran de confirmation te rappelle que le blocage s’applique aussi à Messenger et à NodeWorld VR. L’amitié prend fin ; les anciens messages restent lisibles. Tu peux annuler sans rien changer.
+Depuis une conversation, **Amis** ou une publication, sélectionne **Bloquer** ou **Bloquer ce compte**. L’écran de confirmation te rappelle que le blocage s’applique aussi à Messenger et à NodeWorld VR. L’amitié prend fin ; les anciens messages restent lisibles. Quand tu bloques depuis NodeFriends, les demandes d’amis en attente entre ces deux comptes ne repartent pas après déblocage. Si l’identité derrière un pseudo n’est pas certaine, la demande reste affichée mais n’est pas renvoyée automatiquement. Tu peux annuler sans rien changer.
 
 Pour lever un blocage, ouvre **Paramètres → Confidentialité → Comptes bloqués**, puis sélectionne **Débloquer** et confirme. L’amitié n’est pas recréée.
 

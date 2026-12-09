@@ -49,6 +49,7 @@ enum PendingFriendRequestState {
   WAITING
   REJECTED
   UNCONFIRMED
+  PAUSED_BLOCK
 }
 
 /// Demande conservée seulement après un refus explicite d’admission VR par NodeWorld.

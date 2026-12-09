@@ -6,8 +6,8 @@ import { canReadPersonalPublication, publicationId, type PublicationAudience, ty
 export type PublicationViewer = { userId: string; idToken: string };
 export const genericAuthor = "Membre NodeFriends";
 
-type PublicIdentity = { access: ViewerAccess; label: string };
-export async function nodeWorldPublicationIdentity(
+type PublicIdentity = { access: ViewerAccess; label: string; username?: string };
+export async function nodeWorldVerifiedPublicationIdentity(
   api: URL, viewer: PublicationViewer, authorId: string, fetcher: typeof fetch = fetch,
 ): Promise<PublicIdentity> {
   const self = viewer.userId === authorId;
@@ -20,20 +20,28 @@ export async function nodeWorldPublicationIdentity(
     if (!response.ok) return unavailable; // includes block from the author, as a generic 404
     const { user, relation } = await response.json() as { user?: { id?: unknown; username?: unknown }; relation?: unknown };
     if (user?.id !== authorId) return unavailable;
-    const label = typeof user.username === "string" && user.username.trim() ? user.username : genericAuthor;
-    if (self) return { access: "author", label };
+    const username = typeof user.username === "string" && user.username.trim() ? user.username : undefined;
+    const label = username ?? genericAuthor;
+    if (self) return { access: "author", label, ...(username ? { username } : {}) };
     switch (relation) {
       case "blocked": return { access: "blocked", label: genericAuthor };
-      case "friends": return { access: "friend", label };
+      case "friends": return { access: "friend", label, ...(username ? { username } : {}) };
       case "none":
       case "requestSent":
       case "requestReceived":
-        return { access: "other", label };
+        return { access: "other", label, ...(username ? { username } : {}) };
       default: return unavailable;
     }
   } catch {
     return unavailable;
   }
+}
+
+export async function nodeWorldPublicationIdentity(
+  api: URL, viewer: PublicationViewer, authorId: string, fetcher: typeof fetch = fetch,
+) {
+  const { access, label } = await nodeWorldVerifiedPublicationIdentity(api, viewer, authorId, fetcher);
+  return { access, label };
 }
 
 export async function authorizedPublication(id: string, viewer: PublicationViewer | null, api?: URL) {

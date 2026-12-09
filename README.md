@@ -80,7 +80,7 @@ Chaque membre peut créer 5 publications et 15 commentaires ou réponses par 10 
 
 ### Blocage partagé (T-21)
 
-Les actions de blocage depuis Amis, une conversation ou une publication utilisent l’API NodeWorld, après annonce de leurs effets sur NodeFriends, Messenger et NodeWorld VR. **Paramètres → Confidentialité → Comptes bloqués** présente seulement les blocages du membre et permet de les lever. L’historique de messages reste lisible et l’amitié n’est pas recréée. Les tests utilisent un NodeWorld simulé. Le masquage personnel reste hors de ce lot.
+Les actions de blocage depuis Amis, une conversation ou une publication utilisent l’API NodeWorld, après annonce de leurs effets sur NodeFriends, Messenger et NodeWorld VR. **Paramètres → Confidentialité → Comptes bloqués** présente seulement les blocages du membre et permet de les lever. L’historique de messages reste lisible et l’amitié n’est pas recréée. Un blocage lancé depuis NodeFriends annule aussi les demandes d’amis locales identifiées entre ces comptes. Si un pseudo est ambigu, la demande est mise en pause sans renvoi automatique. Les tests utilisent un NodeWorld simulé. Le masquage personnel reste hors de ce lot.
 
 ## Lire le projet
 

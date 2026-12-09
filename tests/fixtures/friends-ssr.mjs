@@ -16,6 +16,7 @@ const friends = new Set();
 const accountsBlocked = new Map();
 const isSharedBlock = (from, to) => Boolean(accountsBlocked.get(from)?.has(to) || accountsBlocked.get(to)?.has(from));
 let waitlisted = true;
+let nextBlockFailure;
 let adminEnabled = process.env.NODEFRIENDS_MODERATION_FIXTURE === "1";
 let acceptedWaitlistSends = 0;
 process.on("message", command => {
@@ -26,6 +27,10 @@ process.on("message", command => {
   if (command === "remove-admin") {
     adminEnabled = false;
     process.send("admin-removed");
+  }
+  if (command?.blockFailure) {
+    nextBlockFailure = command.blockFailure;
+    process.send("block-failure-ready");
   }
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
@@ -57,12 +62,21 @@ globalThis.fetch = async (input, init) => {
       const { userId } = JSON.parse(init.body);
       const target = Object.keys(people).find(name => people[name].id === userId);
       if (!target || target === me) return missing();
+      if (nextBlockFailure === "refused" || nextBlockFailure === "before") {
+        const status = nextBlockFailure === "refused" ? 403 : 502;
+        nextBlockFailure = undefined;
+        return json({}, { status });
+      }
       if (!owned.has(target)) {
         owned.set(target, new Date().toISOString());
         accountsBlocked.set(me, owned);
         friends.delete(pair(me, target));
         for (const [id, request] of requests) if (pair(request.from, request.to) === pair(me, target)) requests.delete(id);
         dmFixture?.notifyBlock(me, target);
+      }
+      if (nextBlockFailure === "after") {
+        nextBlockFailure = undefined;
+        return json({}, { status: 502 });
       }
       return json({ block: { user: people[target], createdAt: owned.get(target) } }, { status: 201 });
     }

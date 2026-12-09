@@ -1,3 +1,5 @@
+import { nodeWorldVerifiedPublicationIdentity } from "../publications/repository.server";
+import { reconcilePendingBlock } from "../friends/pending-block.server";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { messengerHeaders, messengerSession } from "../messages/messenger.server";
@@ -36,7 +38,12 @@ export async function action({ request }: Route.ActionArgs) {
   if (fields.get("intent") !== "unblock" || !id || !uuid.test(id)) return fail("Déblocage non confirmé.", 400);
   const service = nodeWorldBlocks(session.auth.nodeWorldApi, session.viewer.idToken);
   try {
-    if (!(await service.list()).some(block => block.id === id)) return fail("Ce blocage n’est plus disponible.", 404);
+    const target = (await service.list()).find(block => block.id === id);
+    if (!target) return fail("Ce blocage n’est plus disponible.", 404);
+    const self = await nodeWorldVerifiedPublicationIdentity(session.auth.nodeWorldApi, session.viewer, session.viewer.userId);
+    if (!self.username) return fail("Impossible de vérifier les demandes locales. Le blocage reste en place.", 503);
+    // Fermer d’abord la reprise locale pendant que le blocage NodeWorld est encore actif.
+    await reconcilePendingBlock({ id: session.viewer.userId, username: self.username }, target, async () => true);
     await service.unblock(id);
   } catch (issue) {
     return issue instanceof BlocksUnavailable && issue.status === 404
