@@ -2,6 +2,7 @@ import type { Configuration } from "openid-client";
 import { discoverCognitoOidc, exchangeNodeWorldSession, readCognitoOidcSettings } from "../cognito-oidc.server";
 import { createBetaInviteStore, readNodeWorldApiUrl } from "./beta-access.server";
 import { readSessionKey } from "./cipher.server";
+import { nodeFriendsSessionCookie, readOpaqueCookie } from "./cookies.server";
 import { createAuthHandlers } from "./http.server";
 import { createNodeFriendsDb } from "./prisma.server";
 import { createRenewableSessionStore } from "./renewable-store.server";
@@ -21,7 +22,7 @@ function settings() {
   const database = process.env.NODEFRIENDS_DATABASE_URL?.trim();
   if (!oidcSettings || !apiBase || !database) return null;
   const path = oidcSettings.redirectUri.pathname.replace(/\/+$/, "")?.toLowerCase() || "/";
-  if (["/", FEED_PATH, "/auth/start", "/auth/logout"].includes(path)) throw new Error("URL de retour OIDC réservée.");
+  if (["/", FEED_PATH, "/amis", "/auth/start", "/auth/logout"].includes(path)) throw new Error("URL de retour OIDC réservée.");
   return {
     oidcSettings, apiBase, database,
     key: readSessionKey(process.env.NODEFRIENDS_SESSION_KEY),
@@ -38,7 +39,12 @@ export function configuredAuth() {
   }
 }
 
-let runtime: ReturnType<typeof createAuthHandlers> | undefined;
+type AuthRuntime = ReturnType<typeof createAuthHandlers> & {
+  readNodeWorldIdentity(request: Request): Promise<{ userId: string; idToken: string } | null>;
+  nodeWorldApi: URL;
+  sameOrigin(request: Request): boolean;
+};
+let runtime: AuthRuntime | undefined;
 export function getAuthRuntime() {
   if (runtime) return runtime;
   const config = settings();
@@ -50,7 +56,7 @@ export function getAuthRuntime() {
   const oidc = () => (discovery ??= discoverCognitoOidc(config.oidcSettings)
     .then(value => { value.timeout = 5; return value; })
     .catch(error => { discovery = undefined; throw error; }));
-  return runtime = createAuthHandlers({
+  const handlers = createAuthHandlers({
     redirectUri: config.oidcSettings.redirectUri,
     transactionSeconds: config.transactionSeconds,
     refreshValiditySeconds: config.refreshValiditySeconds,
@@ -61,6 +67,14 @@ export function getAuthRuntime() {
     issue: renewable.issue,
     read: renewable.read,
     // Autres routes à ajouter seulement avec leurs vérifications de droits.
-    canRead: (_userId, path) => path === FEED_PATH,
+    canRead: (_userId, path) => path === FEED_PATH || path === "/amis",
   });
+  return runtime = {
+    ...handlers,
+    async readNodeWorldIdentity(request) {
+      return renewable.readIdentity(await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")), oidc);
+    },
+    nodeWorldApi: config.apiBase,
+    sameOrigin: request => request.headers.get("Origin") === config.oidcSettings.redirectUri.origin,
+  };
 }

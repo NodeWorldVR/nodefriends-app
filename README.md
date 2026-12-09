@@ -2,7 +2,7 @@
 
 > [POC] Réseau social flat associé à nodeworld
 
-NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est présent sur la branche d’implémentation, avec recette sur un fournisseur synthétique ; la recette réelle en staging reste à faire. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
+NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est présent sur la branche d’implémentation, avec recette sur un fournisseur synthétique ; la recette réelle en staging reste à faire. L’écran « Amis » est raccordé à l’API NodeWorld pour envoyer et traiter des demandes ; les tests locaux ne prouvent pas encore cette intégration sur le service réel. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
 
 ## Sommaire
 
@@ -46,7 +46,7 @@ Utiliser une **base PostgreSQL dédiée à NodeFriends**. Ne jamais pointer les 
 
 La liste bêta `nodefriends_beta_invites` ne contient que des UUID de comptes NodeWorld. Fournir `NODEWORLD_API_URL` côté serveur pour la lecture de `GET /profiles/me`. Le catalogue de profils et l’admission VR restent chez NodeWorld. Un refus de l’API au sujet du jeton ne donne pas accès à la bêta.
 
-Pour la recette PostgreSQL, migrer une base **jetable locale** nommée `nodefriends_test_*`, définir `NODEFRIENDS_TEST_DATABASE_URL` avec son URL, puis lancer `npm run test:e2e:postgres`. Ce test utilise la base réelle mais un scénario de session synthétique ; le déploiement et le SSO de staging ne sont pas couverts.
+Pour la recette PostgreSQL, migrer une base **jetable locale** nommée `nodefriends_test_*`, définir `NODEFRIENDS_TEST_DATABASE_URL` avec son URL, puis lancer `npm run test:e2e:postgres`. Cette suite utilise une base réelle, des sessions de test et un service NodeWorld simulé. OpenSSL est requis pour créer le certificat HTTPS local éphémère du banc de test des amitiés. Ni le déploiement ni le SSO de staging ne sont couverts.
 
 La politique de renouvellement suit Cognito : pas de délai local supposé de 24 h. Les jetons serveur sont chiffrés en base ; aucun jeton Cognito n’est stocké dans un cookie. L’exécution du flux dans le staging réel reste à vérifier.
 
@@ -62,8 +62,12 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation · 1]
+  terminees[Terminé · Réalisation ou cadrage · 3]
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
+    t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
+    t19_01[T-19.01 · Définir les états et actions d’une demande réciproque]
+  recetteLocale[Raccordé · Recette réelle en attente · 1]
+    t19_02[T-19.02 · Raccorder les demandes sortantes, reçues et la fin d’amitié]
   validees[Validé · Décisions · 13]
     t00_01[T-00.01 · Faire valider A-01 : Peut-on lire une publication « Public » sans être connecté]
     t00_02[T-00.02 · Faire valider A-02 : Quels comptes servent à se connecter]
@@ -78,10 +82,9 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 45]
+  interfaces[À faire · Interfaces · 44]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
-    t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
     t02_01[T-02.01 · Poser le rail PC et la barre mobile selon la maquette]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
     t02_03[T-02.03 · Recetter les sous-pages et l’exception plein écran]
@@ -124,7 +127,7 @@ kanban
     t15_01[T-15.01 · Afficher le réglage IA locale et les conditions près du bouton]
     t15_02[T-15.02 · Reproduire les vues compatible et indisponible sans badge]
     t15_03[T-15.03 · Recetter l’usage du réseau lorsque l’IA est inaccessible]
-  acces[À faire · Identité et accès · 17]
+  acces[À faire · Identité et accès · 15]
     t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
     t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
     t17_01[T-17.01 · Définir les transitions entre états du compte]
@@ -133,8 +136,6 @@ kanban
     t18_01[T-18.01 · Distinguer vue personnelle et vue d’un autre membre]
     t18_02[T-18.02 · Appliquer la visibilité à chaque information du profil]
     t18_03[T-18.03 · Couvrir les profils absents, renommés, supprimés ou non accessibles]
-    t19_01[T-19.01 · Définir les états et actions d’une demande réciproque]
-    t19_02[T-19.02 · Raccorder les demandes sortantes, reçues et la fin d’amitié]
     t19_03[T-19.03 · Recetter conflit, doublon et changement simultané]
     t20_01[T-20.01 · Définir la matrice auteur, ami, autre membre, invité et groupe]
     t20_02[T-20.02 · Appliquer le droit de lecture aux contenus et aperçus sur toutes les surfaces]

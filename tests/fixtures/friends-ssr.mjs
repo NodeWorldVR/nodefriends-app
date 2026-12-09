@@ -1,0 +1,97 @@
+// Exécuté par Playwright uniquement : SSR réel, API NodeWorld en mémoire.
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:https";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import express from "express";
+import { createRequestHandler } from "@react-router/express";
+
+const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user, { id: randomUUID(), username: user, profileImageUrl: null }]));
+const requests = new Map();
+const friends = new Set();
+const pair = (a, b) => [a, b].sort().join(":");
+const json = Response.json.bind(Response);
+const conflict = () => json({}, { status: 409 });
+const missing = () => json({}, { status: 404 });
+const requestFor = (from, to) => [...requests.values()].find(entry => entry.from === from && entry.to === to);
+
+const externalFetch = globalThis.fetch;
+globalThis.fetch = async (input, init) => {
+  const url = new URL(input instanceof Request ? input.url : input);
+  if (url.origin !== "https://nodeworld.example") return externalFetch(input, init);
+  const auth = new Headers(init.headers).get("Authorization") ?? "";
+  const me = auth.replace(/^Bearer friend-fixture-/, "");
+  if (!Object.hasOwn(people, me)) return json({}, { status: 401 });
+  if (me === "attente") return json({ error: "Waitlist" }, { status: 403 });
+  const path = url.pathname;
+  if (init.method === "GET") {
+    if (path === "/friends") return json({ friends: Object.values(people).filter(p => friends.has(pair(me, p.username))) });
+    if (path === "/friends/requests") return json({ requests: [...requests.values()].filter(r => r.to === me).map(r => ({
+      id: r.id, requester: people[r.from],
+    })) });
+    if (path === "/friends/requests/sent") return json({ requests: [...requests.values()].filter(r => r.from === me).map(r => ({
+      id: r.id, recipient: people[r.to],
+    })) });
+  }
+  if (init.method === "POST" && path === "/friends/request") {
+    const { username } = JSON.parse(init.body);
+    if (!Object.hasOwn(people, username) || me === username) return missing();
+    if (friends.has(pair(me, username)) || requestFor(me, username)) return conflict();
+    const inverse = requestFor(username, me);
+    if (inverse) {
+      requests.delete(inverse.id);
+      friends.add(pair(me, username));
+      return json({ accepted: true });
+    }
+    const id = randomUUID();
+    requests.set(id, { id, from: me, to: username });
+    return json({ request: { id, recipient: people[username] } });
+  }
+  const action = path.match(/^\/friends\/request\/([a-f0-9-]+)(?:\/(accept|reject))?$/i);
+  if (action) {
+    const [, id, command] = action;
+    const pending = requests.get(id);
+    if (!pending) return missing();
+    if (init.method === "DELETE" && !command && pending.from === me) {
+      requests.delete(id);
+      return json({ success: true });
+    }
+    if (init.method === "POST" && command && pending.to === me) {
+      if (command === "accept") friends.add(pair(pending.from, me));
+      requests.delete(id);
+      return json({ success: true });
+    }
+  }
+  const userId = path.match(/^\/friends\/([a-f0-9-]+)$/i)?.[1];
+  if (init.method === "DELETE" && userId) {
+    const other = Object.values(people).find(person => person.id === userId);
+    if (other && friends.delete(pair(me, other.username))) return json({ success: true });
+  }
+  return missing();
+};
+
+const build = await import("../../build/server/index.js");
+const app = express();
+app.use(express.static("build/client"));
+app.all("/{*splat}", createRequestHandler({ build, mode: "production" }));
+const directory = mkdtempSync(join(tmpdir(), "nf-friends-tls-"));
+const key = join(directory, "local.key");
+const cert = join(directory, "local.crt");
+let server;
+try {
+  execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-keyout", key, "-out", cert,
+    "-days", "1", "-nodes", "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1"], { stdio: "ignore" });
+  server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, app).listen(0, "127.0.0.1");
+} finally {
+  rmSync(directory, { recursive: true, force: true });
+}
+await once(server, "listening");
+process.env.COGNITO_REDIRECT_URI = `https://127.0.0.1:${server.address().port}/auth/callback`;
+process.send({ port: server.address().port, people });
+process.once("disconnect", () => {
+  server.close(() => process.exit(0));
+  server.closeAllConnections();
+});

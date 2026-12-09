@@ -1,4 +1,4 @@
-import { Form, redirect } from "react-router";
+import { Form, Link, redirect } from "react-router";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/feed";
 
@@ -19,6 +19,7 @@ export default function FeedAccess() {
     <main>
       <h1>Fil d’actualité</h1>
       <p>Tu es connecté à NodeFriends. Le fil n’est pas encore disponible dans ce lot.</p>
+      <p><Link to="/amis">Amis</Link></p>
       <Form method="post" action="/auth/logout">
         <button type="submit">Se déconnecter</button>
       </Form>

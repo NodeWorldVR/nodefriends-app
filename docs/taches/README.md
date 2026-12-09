@@ -4,7 +4,7 @@
 
 **126 tâches de réalisation, cadrage ou recette, plus 13 fiches de décision : toutes validées (dont l’identité et le socle technique).** Chaque fichier indique le résultat attendu, les prérequis, le lot indicatif et les critères ou exigences à vérifier. Les choix de socle et les arbitrages validés sont documentés dans leurs ADR ; le Kanban à la racine indique l’état de réalisation.
 
-**Premier ticket réalisé :** [T-16.01](t-16-01-reprendre-les-reperes-visuels-dinscription-et-de-connexion-nodeworld.md), accueil SSR et liens du compte commun. Le SSO réel reste à vérifier indépendamment.
+**Premier ticket réalisé :** [T-16.01](t-16-01-reprendre-les-reperes-visuels-dinscription-et-de-connexion-nodeworld.md), accueil SSR et liens du compte commun. Le SSO réel reste à vérifier indépendamment. T-01.03 est vérifié en local et T-19.02 est raccordé à l’API d’amitiés, avec recette PostgreSQL et API simulée ; la recette réelle reste ouverte.
 
 ## Par où commencer
 

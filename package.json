@@ -14,7 +14,7 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "prisma:generate": "prisma generate",
-    "test:e2e:postgres": "prisma generate && playwright test --config playwright.postgres.config.ts"
+    "test:e2e:postgres": "npm run build && playwright test --config playwright.postgres.config.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
