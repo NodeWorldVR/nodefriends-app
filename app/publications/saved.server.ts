@@ -1,7 +1,8 @@
 import { getNodeFriendsDb } from "../sessions/prisma.server";
-import { canReadPersonalPublication, publicationId, type PublicationAudience } from "./audience";
-import { nodeWorldPublicationIdentity, type PublicationViewer, type authorizedPublication } from "./repository.server";
+import { publicationId, type PublicationAudience } from "./audience";
+import { lockReadablePublication, nodeWorldPublicationIdentity, type PublicationViewer, type AuthorizedPublication } from "./repository.server";
 import { canSeeSavedPublication } from "./saved";
+import { canReadGroupPublication } from "../groups/groups";
 import { publicationTime } from "../publication-preview-model";
 
 function database() {
@@ -22,13 +23,9 @@ export async function removeSaved(userId: string, id: string) {
   await database().nodeFriendsSavedPublication.deleteMany({ where: { userId, publicationId: id } });
 }
 
-export async function savePublication(userId: string, post: NonNullable<Awaited<ReturnType<typeof authorizedPublication>>>) {
+export async function savePublication(userId: string, post: AuthorizedPublication) {
   return database().$transaction(async tx => {
-    const [current] = await tx.$queryRaw<{ audience: PublicationAudience }[]>`
-      SELECT audience FROM nodefriends_publications
-      WHERE id = ${post.id}::uuid AND author_id = ${post.authorId}::uuid FOR UPDATE
-    `;
-    if (!current || !canReadPersonalPublication(current.audience, post.access)) return false;
+    if (!await lockReadablePublication(tx, post, userId)) return false;
     await tx.nodeFriendsSavedPublication.upsert({
       where: { userId_publicationId: { userId, publicationId: post.id } },
       create: { userId, publicationId: post.id }, update: {},
@@ -45,18 +42,21 @@ export async function readSaved(viewer: PublicationViewer, api: URL, before: str
     where: { userId_publicationId: { userId: viewer.userId, publicationId: before } }, select: cursorSelection,
   }) : null;
   const identities = new Map<string, Awaited<ReturnType<typeof nodeWorldPublicationIdentity>>>();
-  const result: { id: string; author: string; body: string; audience: PublicationAudience; savedAt: string; timeLabel: string }[] = [];
+  const result: { id: string; author: string; body: string; audience: PublicationAudience; groupName: string | null; savedAt: string; timeLabel: string }[] = [];
   const now = Date.now();
   // Le droit est recalculé ; cacher une référence ne la supprime pas de la liste.
   for (;;) {
     const limit = pageSize + 1;
     const entries = await db.nodeFriendsSavedPublication.findMany({
-      where: { userId: viewer.userId, publication: { groupId: null }, ...(cursor ? { OR: [
+      where: { userId: viewer.userId, ...(cursor ? { OR: [
         { createdAt: { lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, publicationId: { lt: cursor.publicationId } },
       ] } : {}) },
       orderBy: [{ createdAt: "desc" }, { publicationId: "desc" }], take: limit,
-      select: { ...cursorSelection, userId: true, publication: { select: { authorId: true, body: true, audience: true } } },
+      select: { ...cursorSelection, userId: true, publication: { select: { authorId: true, body: true, audience: true, groupId: true, group: { select: {
+        name: true, ready: true, visibility: true,
+        members: { where: { userId: viewer.userId }, select: { role: true } },
+      } } } } },
     });
     const authors = [...new Set(entries.map(entry => entry.publication.authorId))].filter(id => !identities.has(id));
     for (let i = 0; i < authors.length; i += 8) {
@@ -64,11 +64,14 @@ export async function readSaved(viewer: PublicationViewer, api: URL, before: str
     }
     for (const entry of entries) {
       const identity = identities.get(entry.publication.authorId)!;
-      if (!canSeeSavedPublication(entry.userId, viewer.userId, entry.publication.audience, identity.access)) continue;
+      const group = entry.publication.group;
+      if (entry.publication.groupId) {
+        if (!group?.ready || !canReadGroupPublication(group.visibility, group.members[0]?.role ?? null, identity.access)) continue;
+      } else if (!canSeeSavedPublication(entry.userId, viewer.userId, entry.publication.audience, identity.access)) continue;
       const savedAt = entry.createdAt.toISOString();
       result.push({
         id: entry.publicationId, author: identity.label, body: entry.publication.body,
-        audience: entry.publication.audience, savedAt, timeLabel: publicationTime(savedAt, now),
+        audience: entry.publication.audience, groupName: group?.name ?? null, savedAt, timeLabel: publicationTime(savedAt, now),
       });
       if (result.length > pageSize) break;
     }

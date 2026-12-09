@@ -243,6 +243,11 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
       const privateBody = "Cette photo appartient au groupe privé.";
       const openPost = await publish(alice, openId, openBody, "groupe.png");
       const privatePost = await publish(alice, hiddenId, privateBody, "groupe.png");
+      await alice.goto(openPost);
+      await alice.getByText("Qui peut commenter ?", { exact: false }).click();
+      await alice.getByLabel("Autoriser les nouveaux commentaires").selectOption("MEMBERS");
+      await alice.getByRole("button", { name: "Enregistrer le réglage" }).click();
+      await expect(alice.getByText("Réglage enregistré.")).toBeVisible();
 
       for (const url of [openPost, privatePost]) {
         expect((await guest.request.get(url)).status()).toBe(404);
@@ -252,6 +257,24 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
       await expect(bob.getByRole("region", { name: "Publications du groupe" })).toContainText(openBody);
       await expect(bob.getByRole("link", { name: "Créer une publication dans ce groupe" })).toHaveCount(0);
       expect((await bob.goto(openPost))?.status()).toBe(200);
+      await bob.getByRole("button", { name: "Réagir", exact: true }).click();
+      await bob.getByRole("group", { name: "Choisir une réaction" }).getByRole("button", { name: "J’aime" }).click();
+      await expect(bob.getByRole("button", { name: "Réagir · J’aime" })).toBeVisible();
+      await bob.getByRole("button", { name: "Enregistrer", exact: true }).click();
+      await expect(bob.getByRole("button", { name: "Retirer des enregistrés" })).toBeVisible();
+      await bob.getByText("Partager", { exact: true }).click();
+      await expect(bob.getByRole("button", { name: "Copier le lien" })).toBeVisible();
+      await expect(bob.getByRole("button", { name: "Repartager dans le fil" })).toHaveCount(0);
+      const rejectedRepost = await bob.request.post(openPost + "/repartages", {
+        headers: { Origin: base }, form: { requestId: "11c9195a-2de4-4072-b83c-fc44b7d6a5a8", body: "Interdit" },
+      });
+      expect(rejectedRepost.status()).toBe(404);
+      await expect(bob.getByLabel("Écrire un commentaire")).toHaveCount(0);
+      expect((await bob.request.post(openPost + "/commentaires", {
+        headers: { Origin: base }, form: { intent: "comment", body: "Un non-adhérent ne commente pas." },
+      })).status()).toBe(403);
+      await bob.goto(base + "/enregistres");
+      await expect(bob.getByRole("list", { name: "Publications enregistrées" })).toContainText(openBody);
       expect((await bob.request.get(openPost + "/media/1")).status()).toBe(200);
       expect((await bob.request.get(composePath(openId))).status()).toBe(403);
       const rejectedPost = await bob.request.post(composePath(openId), {
@@ -281,7 +304,13 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
       await expect(bob.getByRole("link", { name: /Cette photo appartient au groupe privé/ })).toBeVisible();
       const bobPost = await publish(bob, hiddenId, "Contribution conservée après le départ.");
       expect((await bob.request.get(privatePost + "/media/1")).status()).toBe(200);
+      await bob.goto(privatePost);
+      await bob.getByRole("button", { name: "Enregistrer", exact: true }).click();
+      await expect(bob.getByRole("button", { name: "Retirer des enregistrés" })).toBeVisible();
       await leave(bob, hidden);
+      await bob.goto(base + "/enregistres");
+      await expect(bob.getByRole("list", { name: "Publications enregistrées" })).toContainText(openBody);
+      await expect(bob.getByText(privateBody)).toHaveCount(0);
       expect((await bob.request.get(privatePost)).status()).toBe(404);
       expect((await bob.request.get(privatePost + "/media/1")).status()).toBe(404);
       expect((await bob.request.get(bobPost)).status()).toBe(404);
@@ -301,6 +330,10 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
       await expect(bob.getByRole("button", { name: "Quitter le groupe" })).toBeVisible();
       await bob.goto(base + "/fil?mode=shorts");
       await expect(bob.getByLabel("Short du groupe ouvert.")).toBeVisible();
+      await bob.goto(openPost);
+      await bob.getByLabel("Écrire un commentaire").fill("Commentaire par un adhérent.");
+      await bob.getByRole("button", { name: "Publier le commentaire" }).click();
+      await expect(bob.getByRole("region", { name: "Commentaires", exact: true })).toContainText("Commentaire par un adhérent.");
       await leave(bob, open);
       expect((await bob.request.get(shortPost)).status()).toBe(200);
       await bob.goto(base + "/fil");

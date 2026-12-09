@@ -18,6 +18,15 @@ describe("Droits d’envoi des commentaires", () => {
     }
   });
 
+  it("exige une adhésion en cours pour commenter dans un groupe", () => {
+    expect(canWriteComment("MEMBERS", "FRIENDS", "other", true)).toBe(true);
+    expect(canWriteComment("MEMBERS", "FRIENDS", "other", false)).toBe(false);
+    expect(canWriteComment("FRIENDS", "FRIENDS", "other", true)).toBe(false);
+    expect(canWriteComment("FRIENDS", "FRIENDS", "friend", true)).toBe(true);
+    expect(canWriteComment("CLOSED", "FRIENDS", "friend", true)).toBe(false);
+    expect(canWriteComment("MEMBERS", "FRIENDS", "blocked", true)).toBe(false);
+  });
+
   it("valide les trois choix et refuse les commentaires vides", () => {
     for (const choice of ["CLOSED", "FRIENDS", "MEMBERS"]) expect(parseCommentPolicy(choice)).toBe(choice);
     expect(parseCommentPolicy("PUBLIC")).toBeUndefined();

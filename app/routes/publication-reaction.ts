@@ -18,11 +18,11 @@ export async function action({ request, params }: Route.ActionArgs) {
   const viewer = await auth.readNodeWorldIdentity(request);
   if (!viewer) return reject("Connecte-toi pour réagir.", 401);
   const publication = await authorizedPublication(params.id, viewer, auth.nodeWorldApi);
-  if (!publication || publication.groupId) return reject("Cette publication n’est plus accessible.", 404);
+  if (!publication) return reject("Cette publication n’est plus accessible.", 404);
   const kind = parseReactionChoice((await request.formData()).get("reaction"));
   if (kind === undefined) return reject("Réaction non reconnue.", 400);
   try {
-    await writeReaction(publication.id, viewer.userId, kind);
+    if (!await writeReaction(publication, viewer.userId, kind)) return reject("Cette publication n’est plus accessible.", 404);
     return data({ saved: true }, { headers: noStore });
   } catch {
     return reject("La réaction n’a pas été enregistrée.", 503);

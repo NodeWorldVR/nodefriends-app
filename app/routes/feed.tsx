@@ -42,7 +42,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
   if (mode === "galerie") return data({ mode, ...feed } as const, { headers: privateHeaders });
-  const ids = feed.posts.filter(post => !post.repost && !post.group).map(post => post.id);
+  const ids = feed.posts.filter(post => !post.repost).map(post => post.id);
   const [reactions, saved] = await Promise.all([readReactionSummaries(ids, viewer.userId), savedIds(viewer.userId, ids)]);
   return data({ mode, ...feed, posts: feed.posts.map(post => ({
     ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary, saved: saved.has(post.id),
@@ -109,11 +109,9 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   </div>
                 </> : <>
                   {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
-                  {!post.group && <>
-                    <ReactionPicker publicationId={post.id} summary={post.reaction} />
-                    <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} />
-                    <SaveButton id={post.id} saved={post.saved} />
-                  </>}
+                  <ReactionPicker publicationId={post.id} summary={post.reaction} />
+                  <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} repostAllowed={!post.group} />
+                  <SaveButton id={post.id} saved={post.saved} />
                   {post.body && <p>{post.body}</p>}
                   <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
                 </>}

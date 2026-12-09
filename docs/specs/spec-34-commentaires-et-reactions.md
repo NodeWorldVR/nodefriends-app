@@ -22,6 +22,8 @@ Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; mod�
 
 - **EF-34.7** — **Confirmé.** Les commentaires et les réponses proposent uniquement « J’aime ». Un lecteur connecté autorisé à voir le commentaire ou la réponse peut ajouter ou retirer son J’aime, même si les nouveaux envois sont fermés. Un commentaire retiré ne reçoit plus de J’aime.
 
+- **EF-34.8** — **Confirmé.** Un lecteur autorisé et connecté peut réagir à un post de groupe, l’enregistrer en privé, ou partager son lien sans changer sa visibilité. Le repartage dans le fil personnel n’est pas proposé. Seuls les adhérents peuvent écrire un commentaire si l’auteur a ouvert les envois. La lecture des commentaires suit les droits du post.
+
 ## Parcours principaux
 
 1. Dans Classique, ouvrir le sélecteur sans agir, fermer, puis ouvrir et choisir explicitement une réaction.

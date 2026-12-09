@@ -11,7 +11,11 @@ export function parseCommentPolicy(value: unknown) {
   return commentPolicies.find(policy => policy.id === value)?.id;
 }
 
-export function canWriteComment(policy: CommentPolicy, audience: PublicationAudience, viewer: ViewerAccess) {
+export function canWriteComment(policy: CommentPolicy, audience: PublicationAudience, viewer: ViewerAccess, groupMember?: boolean) {
+  if (groupMember !== undefined) {
+    return groupMember && viewer !== "guest" && viewer !== "blocked" && viewer !== "unverified" &&
+      (policy === "MEMBERS" || policy === "FRIENDS" && viewer === "friend");
+  }
   if (viewer === "guest" || !canReadPersonalPublication(audience, viewer)) return false;
   return policy === "MEMBERS" || (policy === "FRIENDS" && viewer === "friend");
 }

@@ -11,7 +11,7 @@ Lecteur connecté disposant de l’accès au post ; destinataire du lien, évent
 - **EF-25.2 — Confirmé pour les posts personnels.** Enregistrer et retirer un post de sa liste personnelle ; montrer le changement sur la commande. Cette action ne republie pas le contenu.
 - **EF-25.3 — Confirmé pour les posts personnels.** L’action **Partager** permet de copier le lien vers le détail, sans modifier l’audience. L’ouverture du lien est soumise aux droits actuels du destinataire.
 - **EF-25.4 — Confirmé pour les posts personnels.** Si un post n’est plus accessible, ne pas afficher son contenu dans **Enregistrés**, ni en aperçu d’un lien. Préserver les autres enregistrements.
-- **EF-25.5 — Confirmé pour les posts personnels.** Liste privée unique au MVP, collections non incluses. Repartage dans Classique tel quel ou avec texte, sans extension des droits du post d’origine. Les actions de partage ou d’enregistrement des posts de groupe restent à valider séparément.
+- **EF-25.5 — Confirmé pour les posts personnels.** Liste privée unique au MVP, collections non incluses. Repartage dans Classique tel quel ou avec texte, sans extension des droits du post d’origine. Pour les posts de groupe, partage par lien et enregistrement privé permis aux lecteurs autorisés ; pas de repartage dans le fil personnel.
 
 ## Parcours principaux
 1. Ouvrir un post autorisé et sélectionner le marque-page.
@@ -36,7 +36,7 @@ Lecteur connecté disposant de l’accès au post ; destinataire du lien, évent
 
 ## Points à valider
 
-- Aperçu externe et actions de partage et d’enregistrement pour les posts de groupe. La lecture anonyme d’un post explicitement Public est confirmée, distinctement de ses aperçus et interactions.
+- Aperçus externes. Le lien et Enregistrés ne donnent aucun accès en plus. La lecture anonyme d’un post explicitement Public est confirmée, distinctement de ses aperçus et interactions.
 
 
 ## Références

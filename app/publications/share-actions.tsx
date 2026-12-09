@@ -4,7 +4,7 @@ import { useFetcher } from "react-router";
 import { publicationShareUrl } from "./sharing";
 import "./sharing.css";
 
-export function ShareActions({ id, restricted }: { id: string; restricted: boolean }) {
+export function ShareActions({ id, restricted, repostAllowed = true }: { id: string; restricted: boolean; repostAllowed?: boolean }) {
   const panel = useRef<HTMLDetailsElement>(null);
   const requestId = useRef<string | null>(null);
   const pending = useRef(false);
@@ -72,14 +72,15 @@ export function ShareActions({ id, restricted }: { id: string; restricted: boole
             {available && <button type="button" className="button button-outline" onClick={() => void shareLink()}>Partager via une autre application</button>}
           </div>
           {manualCopy && <label>Lien à copier <input readOnly value={url} onFocus={event => event.currentTarget.select()} /></label>}
-          <fetcher.Form method="post" action={`/publications/${id}/repartages`} onSubmit={repost}>
+          {!repostAllowed && <p>Le lien ne donne pas accès aux personnes qui ne peuvent pas déjà voir la publication du groupe.</p>}
+          {repostAllowed && <fetcher.Form method="post" action={`/publications/${id}/repartages`} onSubmit={repost}>
             <label>Texte du repartage (facultatif)
               <textarea name="body" value={body} rows={2} onChange={event => { requestId.current = null; setBody(event.target.value); }} />
             </label>
             <p>{restricted ? "Seuls tes amis qui ont accès à l’original verront ce repartage dans leur fil." : "Tes amis verront ce repartage s’ils ont accès à l’original."}</p>
             <button type="submit" className="button button-primary" disabled={fetcher.state !== "idle"}>Repartager dans le fil</button>
             {fetcher.state === "idle" && fetcher.data?.error && <p role="alert">{fetcher.data.error}</p>}
-          </fetcher.Form>
+          </fetcher.Form>}
         </div>
       </details>
       {notice && <p role="status">{notice}</p>}

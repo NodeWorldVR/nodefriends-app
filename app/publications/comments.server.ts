@@ -1,8 +1,7 @@
-import { canReadPersonalPublication, publicationId as isUUID } from "./audience";
-import { canLikeComment, canReplyToComment, canWriteComment, type CommentPolicy } from "./comments";
-import { authorizedPublication, genericAuthor, nodeWorldPublicationIdentity, type PublicationViewer } from "./repository.server";
+import { publicationId as isUUID } from "./audience";
+import { canReplyToComment, canWriteComment, type CommentPolicy } from "./comments";
+import { genericAuthor, lockReadablePublication, nodeWorldPublicationIdentity, type AuthorizedPublication, type PublicationViewer } from "./repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
-import type { Prisma } from "../generated/prisma/client.js";
 
 function database() {
   const db = getNodeFriendsDb();
@@ -10,7 +9,6 @@ function database() {
   return db;
 }
 
-type Allowed = NonNullable<Awaited<ReturnType<typeof authorizedPublication>>>;
 const pageSize = 25;
 const selectComment = { id: true, authorId: true, body: true, createdAt: true, editedAt: true, deletedAt: true } as const;
 
@@ -81,28 +79,19 @@ export async function readComments(
   };
 }
 
-export async function updateCommentPolicy(publication: Allowed, authorId: string, commentPolicy: CommentPolicy) {
-  const result = await database().nodeFriendsPublication.updateMany({
-    where: { id: publication.id, authorId }, data: { commentPolicy },
-  });
-  return result.count === 1;
-}
-
-// Sérialise envois, retraits et changements locaux de politique/audience.
-async function lockPost(tx: Prisma.TransactionClient, publication: Allowed) {
-  const [existing] = await tx.$queryRaw<{ commentPolicy: Allowed["commentPolicy"]; audience: Allowed["audience"] }[]>`
-    SELECT comment_policy AS "commentPolicy", audience
-    FROM nodefriends_publications
-    WHERE id = ${publication.id}::uuid AND author_id = ${publication.authorId}::uuid
-    FOR UPDATE
-  `;
-  return existing;
-}
-
-export async function appendComment(publication: Allowed, authorId: string, body: string, parentId: string | null) {
+export async function updateCommentPolicy(publication: AuthorizedPublication, authorId: string, commentPolicy: CommentPolicy) {
   return database().$transaction(async tx => {
-    const existing = await lockPost(tx, publication);
-    if (!existing || !canWriteComment(existing.commentPolicy, existing.audience, publication.access)) return "forbidden";
+    const readable = await lockReadablePublication(tx, publication, authorId);
+    if (!readable || publication.authorId !== authorId || readable.membership === null) return false;
+    await tx.nodeFriendsPublication.update({ where: { id: publication.id }, data: { commentPolicy } });
+    return true;
+  });
+}
+
+export async function appendComment(publication: AuthorizedPublication, authorId: string, body: string, parentId: string | null) {
+  return database().$transaction(async tx => {
+    const existing = await lockReadablePublication(tx, publication, authorId);
+    if (!existing || !canWriteComment(existing.commentPolicy, existing.audience, publication.access, existing.membership === undefined ? undefined : existing.membership !== null)) return "forbidden";
     if (parentId) {
       const parent = await tx.nodeFriendsPublicationComment.findFirst({
         where: { id: parentId, publicationId: publication.id }, select: { parentId: true, deletedAt: true },
@@ -114,10 +103,10 @@ export async function appendComment(publication: Allowed, authorId: string, body
   });
 }
 
-export async function editOrRemoveComment(publication: Allowed, authorId: string, id: string, body: string | null) {
+export async function editOrRemoveComment(publication: AuthorizedPublication, authorId: string, id: string, body: string | null) {
   return database().$transaction(async tx => {
-    const existing = await lockPost(tx, publication);
-    if (!existing || !canReadPersonalPublication(existing.audience, publication.access)) return false;
+    const existing = await lockReadablePublication(tx, publication, authorId);
+    if (!existing || (body !== null && existing.membership === null)) return false;
     const comment = await tx.nodeFriendsPublicationComment.findFirst({
       where: { id, publicationId: publication.id, authorId, deletedAt: null },
       select: { parentId: true, _count: { select: { replies: true } } },
@@ -140,14 +129,14 @@ export async function editOrRemoveComment(publication: Allowed, authorId: string
   });
 }
 
-export async function writeCommentLike(publication: Allowed, userId: string, commentId: string, liked: boolean) {
+export async function writeCommentLike(publication: AuthorizedPublication, userId: string, commentId: string, liked: boolean) {
   return database().$transaction(async tx => {
-    const existing = await lockPost(tx, publication);
+    const existing = await lockReadablePublication(tx, publication, userId);
     if (!existing) return false;
     const comment = await tx.nodeFriendsPublicationComment.findFirst({
       where: { id: commentId, publicationId: publication.id }, select: { deletedAt: true },
     });
-    if (!comment || !canLikeComment(existing.audience, publication.access, Boolean(comment.deletedAt))) return false;
+    if (!comment || comment.deletedAt) return false;
     if (liked) {
       await tx.nodeFriendsPublicationCommentLike.upsert({
         where: { commentId_userId: { commentId, userId } }, create: { commentId, userId }, update: {},

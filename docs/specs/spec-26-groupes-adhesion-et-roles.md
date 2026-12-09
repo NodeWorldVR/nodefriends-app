@@ -21,6 +21,8 @@ Membre NodeFriends connecté, invité, membre d’un groupe et personne chargée
 
 - **EF-26.10 — Confirmé.** Dans un groupe, le post reprend la visibilité du groupe et n’a pas de sélecteur Amis/Public. Seuls les adhérents peuvent publier et recevoir les contributions du groupe dans leur fil. Un membre NodeFriends connecté non adhérent peut lire le contenu d’un groupe ouvert via sa fiche ou un lien direct. Pour un groupe privé, l’adhésion actuelle est obligatoire, y compris pour un ancien auteur. Aucun visiteur sans compte ne lit une publication de groupe ; le blocage reste prioritaire.
 
+- **EF-26.11 — Confirmé.** Un lecteur autorisé et connecté peut réagir à un post de groupe, l’enregistrer en privé, ou partager son lien sans changer sa visibilité. Le repartage dans le fil personnel n’est pas proposé. Seuls les adhérents peuvent écrire un commentaire si l’auteur a ouvert les envois. La lecture des commentaires suit les droits du post.
+
 ## Parcours principaux
 1. Ouvrir **Groupes** ; choisir **Mes groupes** ou **Découvrir** et filtrer par nom.
 2. Depuis **Invitations**, consulter les invitations, puis accepter ou refuser dans le parcours proposé.

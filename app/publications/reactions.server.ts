@@ -1,3 +1,4 @@
+import { lockReadablePublication, type AuthorizedPublication } from "./repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import type { ReactionKind, ReactionSummary } from "./reactions";
 
@@ -24,15 +25,19 @@ export async function readReactionSummaries(publicationIds: string[], userId: st
   return summaries;
 }
 
-export async function writeReaction(publicationId: string, userId: string, kind: ReactionKind | null) {
-  const db = database();
-  if (!kind) {
-    await db.nodeFriendsPublicationReaction.deleteMany({ where: { publicationId, userId } });
-  } else {
-    await db.nodeFriendsPublicationReaction.upsert({
-      where: { publicationId_userId: { publicationId, userId } },
-      create: { publicationId, userId, kind },
-      update: { kind },
-    });
-  }
+export async function writeReaction(post: AuthorizedPublication, userId: string, kind: ReactionKind | null) {
+  return database().$transaction(async tx => {
+    if (!await lockReadablePublication(tx, post, userId)) return false;
+    const publicationId = post.id;
+    if (!kind) {
+      await tx.nodeFriendsPublicationReaction.deleteMany({ where: { publicationId, userId } });
+    } else {
+      await tx.nodeFriendsPublicationReaction.upsert({
+        where: { publicationId_userId: { publicationId, userId } },
+        create: { publicationId, userId, kind },
+        update: { kind },
+      });
+    }
+    return true;
+  });
 }

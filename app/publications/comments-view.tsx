@@ -12,17 +12,20 @@ type CommentThread = CommentItem & { replies: CommentItem[]; olderReplies: strin
 const formatDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "UTC" });
 const actionFor = (id: string) => `/publications/${id}/commentaires`;
 
-function CommentSettings({ id, policy }: { id: string; policy: CommentPolicy }) {
+function CommentSettings({ id, policy, group }: { id: string; policy: CommentPolicy; group: boolean }) {
   const fetcher = useFetcher<Reply>();
   const current = commentPolicies.find(option => option.id === policy)!;
+  const policyLabel = (option: typeof current) => group
+    ? option.id === "MEMBERS" ? "Membres du groupe" : option.id === "FRIENDS" ? "Mes amis membres du groupe" : option.label
+    : option.label;
   return (
     <details className="comment-settings">
-      <summary>Qui peut commenter ? <strong>{current.label}</strong></summary>
+      <summary>Qui peut commenter ? <strong>{policyLabel(current)}</strong></summary>
       <fetcher.Form method="post" action={actionFor(id)}>
         <input type="hidden" name="intent" value="policy" />
         <label htmlFor="comment-policy">Autoriser les nouveaux commentaires</label>
         <select id="comment-policy" name="policy" defaultValue={policy} key={policy}>
-          {commentPolicies.map(option => <option value={option.id} key={option.id}>{option.label}</option>)}
+          {commentPolicies.map(option => <option value={option.id} key={option.id}>{policyLabel(option)}</option>)}
         </select>
         <button type="submit" className="button button-outline" disabled={fetcher.state !== "idle"}>Enregistrer le réglage</button>
         {fetcher.state === "idle" && fetcher.data?.saved && <p role="status">Réglage enregistré.</p>}
@@ -119,8 +122,8 @@ function CommentContent({ id, comment, allowReply = false }: { id: string; comme
   );
 }
 
-export function PublicationComments({ id, policy, canWrite, canManage, items, previous }: {
-  id: string; policy: CommentPolicy; canWrite: boolean; canManage: boolean; items: CommentThread[]; previous: string | null;
+export function PublicationComments({ id, policy, canWrite, canManage, items, previous, group = false }: {
+  id: string; policy: CommentPolicy; canWrite: boolean; canManage: boolean; items: CommentThread[]; previous: string | null; group?: boolean;
 }) {
   const location = useLocation();
   function pageHref(params: Record<string, string>, anchor: string) {
@@ -133,7 +136,7 @@ export function PublicationComments({ id, policy, canWrite, canManage, items, pr
   return (
     <section className="publication-comments" id="commentaires" aria-labelledby="publication-comments-title">
       <h2 id="publication-comments-title">Commentaires</h2>
-      {canManage && <CommentSettings id={id} policy={policy} />}
+      {canManage && <CommentSettings id={id} policy={policy} group={group} />}
       {canWrite && <CommentComposer id={id} />}
       {items.length > 0
         ? <ol>{items.map(comment => <li key={comment.id} id={`commentaire-${comment.id}`}>

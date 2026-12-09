@@ -1,6 +1,7 @@
-import { canReadGroupPublication } from "../groups/groups";
+import { canReadGroupPublication, type GroupRole, type GroupVisibility } from "../groups/groups";
+import type { Prisma } from "../generated/prisma/client.js";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
-import { canReadPersonalPublication, publicationId, type ViewerAccess } from "./audience";
+import { canReadPersonalPublication, publicationId, type PublicationAudience, type ViewerAccess } from "./audience";
 
 export type PublicationViewer = { userId: string; idToken: string };
 export const genericAuthor = "Membre NodeFriends";
@@ -54,7 +55,7 @@ export async function authorizedPublication(id: string, viewer: PublicationViewe
       select: { id: true, name: true, visibility: true, members: { where: { userId: viewer.userId }, select: { role: true } } },
     });
     if (!group || !canReadGroupPublication(group.visibility, group.members[0]?.role ?? null, identity.access)) return null;
-    return { ...metadata, author: identity.label, access: identity.access, group: { id: group.id, name: group.name, visibility: group.visibility } };
+    return { ...metadata, author: identity.label, access: identity.access, group: { id: group.id, name: group.name, visibility: group.visibility, role: group.members[0]?.role ?? null } };
   }
   return canReadPersonalPublication(metadata.audience, identity.access) ? { ...metadata, author: identity.label, access: identity.access, group: null } : null;
 }
@@ -80,4 +81,32 @@ export async function readPersonalPublication(id: string, viewer: PublicationVie
     select: { body: true, audience: true, createdAt: true, commentPolicy: true, publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
   });
   return post ? { ...post, author: allowed.author, access: allowed.access, group: allowed.group } : null;
+}
+
+export type AuthorizedPublication = NonNullable<Awaited<ReturnType<typeof authorizedPublication>>>;
+
+// Les mutations suivent la même politique de lecture. En groupe, le verrou sur le
+// groupe précède le verrou sur son post, comme pour les changements d’adhésion.
+export async function lockReadablePublication(tx: Prisma.TransactionClient, post: AuthorizedPublication, viewerId: string) {
+  let membership: GroupRole | null | undefined;
+  if (post.groupId) {
+    const [group] = await tx.$queryRaw<{ visibility: GroupVisibility }[]>`
+      SELECT visibility FROM nodefriends_groups WHERE id = ${post.groupId}::uuid AND ready FOR UPDATE
+    `;
+    if (!group) return null;
+    const member = await tx.nodeFriendsGroupMember.findUnique({
+      where: { groupId_userId: { groupId: post.groupId, userId: viewerId } }, select: { role: true },
+    });
+    membership = member?.role ?? null;
+    if (!canReadGroupPublication(group.visibility, membership, post.access)) return null;
+  }
+  const [existing] = await tx.$queryRaw<{ audience: PublicationAudience; commentPolicy: AuthorizedPublication["commentPolicy"] }[]>`
+    SELECT audience, comment_policy AS "commentPolicy"
+    FROM nodefriends_publications
+    WHERE id = ${post.id}::uuid AND author_id = ${post.authorId}::uuid
+      AND group_id IS NOT DISTINCT FROM ${post.groupId}::uuid
+    FOR UPDATE
+  `;
+  if (!existing || membership === undefined && !canReadPersonalPublication(existing.audience, post.access)) return null;
+  return { ...existing, membership };
 }

@@ -19,7 +19,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const viewer = await auth.readNodeWorldIdentity(request);
   if (!viewer) return reject("Connecte-toi pour commenter.", 401);
   const post = await authorizedPublication(params.id, viewer, auth.nodeWorldApi);
-  if (!post || post.groupId) return reject("Cette publication n’est plus accessible.", 404);
+  if (!post) return reject("Cette publication n’est plus accessible.", 404);
   const form = await request.formData();
   const intent = form.get("intent");
   if (intent === "policy") {

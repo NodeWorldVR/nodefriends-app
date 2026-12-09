@@ -27,7 +27,7 @@ export default function SavedPublications({ loaderData }: Route.ComponentProps) 
         {!loaderData.items.length && <p>Aucune publication enregistrée visible pour le moment.</p>}
         <ul className="saved-list" aria-label="Publications enregistrées">
           {loaderData.items.map(item => <li key={item.id}>
-            <strong>{item.author}</strong>{" · "}{audienceLabels[item.audience]}{" · Enregistré "}
+            <strong>{item.author}</strong>{" · "}{item.groupName ?? audienceLabels[item.audience]}{" · Enregistré "}
             <time dateTime={item.savedAt}>{item.timeLabel}</time>
             {item.body && <p>{item.body}</p>}
             <Link to={`/publications/${item.id}`}>Ouvrir la publication</Link>

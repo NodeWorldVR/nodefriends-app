@@ -40,16 +40,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const { access, ...visiblePost } = post;
       const createdAt = post.createdAt.toISOString();
       const url = new URL(request.url);
-      const comments = post.group ? { items: [], previous: null } : await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined);
-      const [reaction, saved] = session && !post.group ? await Promise.all([
+      const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined);
+      const [reaction, saved] = session ? await Promise.all([
         readReactionSummaries([params.id], session.userId).then(reactions => reactions.get(params.id) ?? emptyReactionSummary),
         savedIds(session.userId, [params.id]).then(ids => ids.has(params.id)),
       ]) : [null, false] as const;
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
         publicationId: params.id, reaction, saved, comments,
-        canManageComments: !post.group && access === "author",
-        canWriteComment: !post.group && canWriteComment(post.commentPolicy, post.audience, access),
+        canManageComments: (!post.group || Boolean(post.group.role)) && access === "author",
+        canWriteComment: canWriteComment(post.commentPolicy, post.audience, access, post.group ? Boolean(post.group.role) : undefined),
         returnToGallery: session ? galleryReturnHref(url.searchParams.get("depuis")) : null,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(params.id, entry.position) })),
@@ -125,12 +125,12 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           {loaderData.kind === "personal" && loaderData.reaction &&
             <div className="post-interactions">
               <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />
-              <ShareActions id={loaderData.publicationId} restricted={loaderData.audience !== "PUBLIC"} />
+              <ShareActions id={loaderData.publicationId} restricted={loaderData.audience !== "PUBLIC"} repostAllowed={!group} />
               <SaveButton id={loaderData.publicationId} saved={loaderData.saved} />
             </div>}
-          {loaderData.kind === "personal" && !group && (loaderData.connected || loaderData.comments.items.length > 0) &&
+          {loaderData.kind === "personal" && (loaderData.connected || loaderData.comments.items.length > 0) &&
             <PublicationComments id={loaderData.publicationId} policy={loaderData.commentPolicy}
-              canWrite={loaderData.canWriteComment} canManage={loaderData.canManageComments} {...loaderData.comments} />}
+              canWrite={loaderData.canWriteComment} canManage={loaderData.canManageComments} group={Boolean(group)} {...loaderData.comments} />}
         </article>
       ) : <p>Cette publication est inaccessible ou introuvable.</p>}
     </main>
