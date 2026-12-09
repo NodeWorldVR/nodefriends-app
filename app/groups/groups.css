@@ -5,10 +5,10 @@
 .group-search, .group-form { display: grid; justify-items: start; gap: 10px; margin-block: 15px; }
 .group-form label { display: grid; gap: 6px; width: min(100%, 34rem); }
 .group-search input, .group-form :is(input, select, textarea) {
-  max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #101b3c;
-  color: #eef2ff; font: inherit;
+  max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--extra-surface);
+  color: var(--text-body); font: inherit;
 }
-.group-cover { display: block; width: 100%; aspect-ratio: 3 / 1; background: #172449; object-fit: cover; border-radius: 8px; }
+.group-cover { display: block; width: 100%; aspect-ratio: 3 / 1; background: var(--avatar-neutral); object-fit: cover; border-radius: 8px; }
 .group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 16px; list-style: none; padding: 0; }
 .group-grid li { min-width: 0; padding-block-end: 10px; border-bottom: 1px solid var(--line); }
 .group-grid h2 { font-size: 1.18rem; margin-block: 8px; }

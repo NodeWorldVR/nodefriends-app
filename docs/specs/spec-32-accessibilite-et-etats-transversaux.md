@@ -42,7 +42,7 @@ Maintenir des écrans lisibles et opérables selon le mode de navigation, la tai
 - [x] **CA-32.3** (EF-32.3) — **Étant donné** que Shorts occupe l’écran, **quand** le membre cherche à revenir au fil, **alors** il dispose d’une commande de sortie atteignable sans geste seul.
 - [ ] **CA-32.4** (EF-32.4) — **Étant donné** que le chargement échoue, **quand** la page finit de charger, **alors** une erreur est annoncée, pas un état « Aucun contenu ».
 - [ ] **CA-32.5** (EF-32.5) — **Étant donné** que une rédaction a échoué de façon récupérable, **quand** le membre réessaie sans quitter l’écran, **alors** il retrouve le texte et les choix qu’il venait de saisir.
-- [ ] **CA-32.6** (EF-32.6) — **Étant donné** que la taille du texte est augmentée dans Apparence, **quand** un membre ouvre le compositeur mobile, **alors** « Publier » et « Enregistrer le brouillon » restent identifiables et utilisables.
+- [x] **CA-32.6** (EF-32.6) — **Étant donné** que la taille du texte est augmentée dans Apparence, **quand** un membre ouvre le compositeur mobile, **alors** « Publier » et « Enregistrer le brouillon » restent identifiables et utilisables.
 
 ## Arbitrages validés le 9 décembre 2026
 
@@ -53,7 +53,7 @@ Maintenir des écrans lisibles et opérables selon le mode de navigation, la tai
 
 ## Points à valider
 
-- Valeurs initiales, options et synchronisation des préférences d’apparence. Les textes ou visuels d’erreur non couverts et les scénarios hors connexion ne sont pas validés.
+- Les [réglages d’apparence](spec-14-parametres-apparence.md) sont synchronisés par compte ; vérification Chromium locale à 320 px en Très grande. Les textes ou visuels d’erreur non couverts et les scénarios hors connexion ne sont pas validés.
 - L’import des alternatives et le rétablissement de la saisie ne sont pas livrés dans le premier lot de navigation clavier.
 
 ## Références

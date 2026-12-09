@@ -27,6 +27,7 @@ export default [
   route("fil", "routes/feed.tsx"),
   route("notifications/compteur", "routes/notification-count.ts"),
   route("notifications", "routes/notifications.tsx"),
+  route("parametres/apparence", "routes/appearance-settings.tsx"),
   route("parametres/notifications", "routes/notification-settings.tsx"),
   route("confidentialite/bloquer", "routes/block-member.tsx"),
   route("parametres/confidentialite", "routes/privacy-settings.tsx"),

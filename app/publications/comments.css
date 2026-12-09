@@ -4,12 +4,12 @@
 .publication-comments li { border-top: 1px solid var(--line); padding-block: 10px; }
 .publication-comments li p { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .comment-byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-.comment-byline time { font-size: .82rem; color: var(--muted, #c0c9df); }
+.comment-byline time { font-size: .82rem; color: var(--text-muted); }
 .comment-settings summary { cursor: pointer; min-height: 44px; padding-block: 8px; }
 .comment-settings form, .comment-composer { display: grid; justify-items: start; gap: 8px; margin-block: 12px; }
 .comment-settings select, .comment-composer textarea {
-  max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #101b3c;
-  color: #eef2ff; font: inherit;
+  max-width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--extra-surface);
+  color: var(--text-body); font: inherit;
 }
 .comment-composer textarea { width: 100%; resize: vertical; }
 .publication-comments button:disabled { opacity: .6; cursor: not-allowed; }
@@ -24,8 +24,8 @@
 .publication-comments .comment-replies { margin-block: 4px; padding-inline-start: clamp(10px, 2vw, 22px); border-inline-start: 1px solid var(--line); }
 .comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .comment-actions > button:not(.button) { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; min-height: 36px; }
-.comment-removed, .comment-byline span { color: var(--muted, #c0c9df); font-size: .88rem; }
+.comment-removed, .comment-byline span { color: var(--text-muted); font-size: .88rem; }
 .comment-like { display: inline-flex; gap: 5px; align-items: center; }
 .comment-like button { padding: 6px; min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
-.comment-like button[aria-pressed="true"] { background: #193969; font-weight: 700; }
-.comment-like-count { font-size: .88rem; color: var(--muted, #c0c9df); }
+.comment-like button[aria-pressed="true"] { background: var(--accent-panel); font-weight: 700; }
+.comment-like-count { font-size: .88rem; color: var(--text-muted); }

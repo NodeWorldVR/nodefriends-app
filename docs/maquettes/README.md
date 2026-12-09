@@ -2,7 +2,7 @@
 
 [Sommaire de la documentation](../README.md)
 
-Les 24 visuels approuvés ci-dessous servent de référence graphique. Certains n’existent qu’en PC ; Shorts montre PC et mobile dans un même fichier. Les images WebP sont des maquettes, pas des écrans d’une application en ligne. Les noms, lieux et contenus visibles sont des exemples. Avant de republier ces visuels ou de réutiliser leurs médias dans le produit, vérifier leurs conditions d’usage.
+Les 26 visuels approuvés ci-dessous servent de référence graphique. Certains n’existent qu’en PC ; Shorts montre PC et mobile dans un même fichier. Les images WebP sont des maquettes, pas des écrans d’une application en ligne. Les noms, lieux et contenus visibles sont des exemples. Avant de republier ces visuels ou de réutiliser leurs médias dans le produit, vérifier leurs conditions d’usage.
 
 1. [Accueil public PC](NodeFriends-bureau-public-medias.webp)
 2. [Accueil public mobile](NodeFriends-mobile-public-medias.webp)
@@ -33,3 +33,6 @@ Ces deux maquettes IA s’appliquent après le lancement, une fois l’affinage 
 24. [Recherche globale mobile](NodeFriends-recherche-mobile.webp)
 
 Les maquettes de recherche ont été validées le 9 décembre 2026 ; elles illustrent l’onglet Publications avec des données fictives.
+
+25. [Apparence en thème clair PC](NodeFriends-apparence-claire-PC.webp)
+26. [Apparence en thème clair mobile](NodeFriends-apparence-claire-mobile.webp)

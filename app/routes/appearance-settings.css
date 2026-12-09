@@ -1,0 +1,25 @@
+.appearance-page { width: min(100% - 44px, 800px); padding-block: 30px 35px; }
+.appearance-page h1 { margin-block: 8px 14px; }
+.appearance-section-label { margin: 0; font-size: .875rem; font-weight: 650; color: var(--text-muted); }
+.appearance-intro { color: var(--text-muted); }
+.appearance-page fieldset { margin: 20px 0; padding: 14px 0 0; min-width: 0; border: 0; border-top: 1px solid var(--line); }
+.appearance-page legend { padding: 0 9px 0 0; font-size: 1.2rem; font-weight: 750; }
+.appearance-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.appearance-choices label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 5px 12px; border: 1px solid var(--control-border); background: var(--panel); border-radius: 10px; }
+.appearance-choices label:has(input:checked) { border-color: var(--focus); background: var(--accent-panel); font-weight: 720; }
+.appearance-choices input, .appearance-motion input { accent-color: var(--primary); }
+.appearance-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(8rem, 16rem); gap: 10px; margin-block: 8px; align-items: center; }
+.appearance-field select { width: 100%; min-width: 0; border: 1px solid var(--control-border); border-radius: 9px; background: var(--panel); color: inherit; min-height: 44px; padding: 7px 10px; font: inherit; }
+.appearance-motion { display: flex; align-items: start; gap: 10px; margin-top: 16px; }
+.appearance-motion input { margin-top: .35em; }
+.appearance-motion small { display: block; color: var(--text-muted); }
+.appearance-actions { display: flex; flex-wrap: wrap-reverse; justify-content: space-between; gap: 10px; align-items: center; }
+.appearance-actions button { min-height: 44px; font: inherit; }
+.appearance-actions .appearance-reset { background: none; border: 0; padding: 8px 0; color: var(--link); text-decoration: underline; cursor: pointer; }
+.appearance-actions .button-primary { font-weight: 700; }
+@media (max-width: 700px) {
+  .appearance-page { width: calc(100% - 32px); padding-block: 18px; }
+  .appearance-section-label { display: none; }
+  .appearance-field { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .appearance-field label { overflow-wrap: anywhere; }
+}

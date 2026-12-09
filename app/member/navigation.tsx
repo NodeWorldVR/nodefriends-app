@@ -1,8 +1,9 @@
+import { appearancePath } from "../appearance/preferences";
 import { memberContentId, SkipContent } from "../accessibility/skip-content";
-import { useContext } from "react";
+import { Fragment, useContext } from "react";
 import { UnreadAlerts } from "../notifications/live";
 import { ArrowUpRight, Bell, Bookmark, Gamepad2, House, MessageSquare, Search, Settings, UserRound, Users, UsersRound } from "lucide-react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import type { ReactNode } from "react";
 import { searchPath } from "../search/search";
 import "./navigation.css";
@@ -31,8 +32,21 @@ function Entry({ name, compact = false }: { name: Destination; compact?: boolean
   );
 }
 
+const settingsPages = {
+  "/parametres/compte": "Compte",
+  "/parametres/confidentialite": "Confidentialité",
+  "/parametres/notifications": "Notifications",
+  [appearancePath]: "Apparence",
+};
+function SettingsMenu({ mobile = false }: { mobile?: boolean }) {
+  return <nav className={"member-settings-menu" + (mobile ? " member-settings-mobile" : "")} aria-label="Paramètres">
+    {Object.entries(settingsPages).map(([href, label]) => <NavLink key={href} to={href} end>{label}</NavLink>)}
+  </nav>;
+}
+
 export function MemberNavigation({ children }: { children: ReactNode }) {
   const unread = useContext(UnreadAlerts);
+  const inSettings = useLocation().pathname.startsWith("/parametres/");
   return (
     <div className="member-shell">
       <SkipContent />
@@ -61,13 +75,16 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
       </header>
       <nav className="member-rail" aria-label="Navigation principale">
         <div className="member-rail-inner">
-          {desktop.map(name => <Entry key={name} name={name} />)}
+          {desktop.map(name => <Fragment key={name}>
+            <Entry name={name} />
+            {name === "settings" && inSettings && <SettingsMenu />}
+          </Fragment>)}
           <a className="member-nav-entry member-world-link" href="https://nodeworldvr.com">
             <Gamepad2 size={20} aria-hidden="true" /><span>NodeWorld VR</span><ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
       </nav>
-      <div id={memberContentId} tabIndex={-1} className="member-content">{children}</div>
+      <div id={memberContentId} tabIndex={-1} className="member-content">{inSettings && <SettingsMenu mobile />}{children}</div>
       <nav className="member-bottom" aria-label="Navigation principale">
         {mobile.map(name => <Entry key={name} name={name} compact />)}
       </nav>

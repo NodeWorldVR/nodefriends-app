@@ -1,5 +1,5 @@
 .friends-page { width: min(100% - 32px, 1024px); margin-inline: auto; padding-block: 24px; }
-.friends-page h1 { margin-block: 12px 24px; font-size: clamp(32px, 4vw, 48px); }
+.friends-page h1 { margin-block: 12px 24px; font-size: clamp(2rem, 4vw, 3rem); }
 .friends-page h1::after { content: ""; display: block; width: 3rem; height: 3px; margin-top: 8px; background: var(--rainbow); }
 .friends-page section + section { border-top: 1px solid var(--line); margin-top: 20px; }
 .friends-page ul { list-style: none; margin: 0; padding: 0; }
@@ -7,7 +7,7 @@
 .friends-page li + li { border-top: 1px solid var(--line); }
 .friends-person, .friend-actions, .friend-add { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .friends-person img { border-radius: 50%; object-fit: cover; }
-.friend-add input { min-height: 40px; padding: 8px 12px; max-width: 100%; color: inherit; background: #0b1434; border: 1px solid var(--line); border-radius: 12px; }
+.friend-add input { min-height: 40px; padding: 8px 12px; max-width: 100%; color: inherit; background: var(--panel-control); border: 1px solid var(--line); border-radius: 12px; }
 .friends-page button { color: inherit; gap: 8px; cursor: pointer; }
 .friends-page button:disabled { opacity: .7; cursor: wait; }
 .friends-page button:focus-visible, .friends-page input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
@@ -15,4 +15,4 @@
 .friends-list-heading { justify-content: space-between; padding-top: 12px; }
 .friends-list-heading h2 { margin: 0; }
 .friends-list-heading input { width: min(100%, 16rem); }
-.friends-list-heading input::placeholder { color: #c2cbea; }
+.friends-list-heading input::placeholder { color: var(--text-muted-alt); }

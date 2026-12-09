@@ -6,7 +6,7 @@
 .feed-post a { text-decoration: underline; }
 .feed-logout { margin-block-start: 24px; }
 .feed-post .published-carousel { margin-block: 12px; }
-.feed-post .published-carousel img { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 6px; background: #111934; }
+.feed-post .published-carousel img { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 6px; background: var(--extra-shade); }
 .feed-post .published-carousel-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 8px; }
 .feed-post .published-carousel-controls button { color: inherit; }
 .feed-post .published-carousel-controls button:disabled { opacity: .55; cursor: not-allowed; }
@@ -29,7 +29,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: 6px;
-  background: #182957;
+  background: var(--extra-blue);
   color: #fff;
 }
 .feed-mosaic a:focus-visible { outline: 3px solid #fff; outline-offset: -4px; z-index: 1; }
@@ -50,7 +50,7 @@
 .shorts-header button, .shorts-navigation button, .shorts-navigation a, .shorts-notice button {
   pointer-events: auto; color: #fff; background: #0a142eea; min-height: 44px;
 }
-.shorts-header h1 { margin: 0; font-size: clamp(20px, 3vw, 32px); text-shadow: 0 1px 5px #000; }
+.shorts-header h1 { margin: 0; font-size: clamp(1.25rem, 3vw, 2rem); text-shadow: 0 1px 5px #000; }
 .shorts-viewport { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; }
 .shorts-clip { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; }
 .shorts-video-frame {
@@ -83,3 +83,7 @@
 .shorts-header button { white-space: normal; }
 .shorts-caption a { pointer-events: auto; display: inline-block; min-height: 24px; text-decoration: underline; }
 .shorts-caption a:focus-visible { outline-offset: -2px; }
+
+:root[data-feed-density="compact"] .feed-post { padding-block: 9px; }
+:root[data-feed-density="compact"] .feed-mosaic { gap: 3px; }
+.feed-shorts { color-scheme: dark; }

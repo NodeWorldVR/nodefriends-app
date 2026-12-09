@@ -1,30 +1,27 @@
 :root {
-  color-scheme: dark;
-  color: #f7f8ff;
-  background: #0c1022;
-  font: 16px/1.35 system-ui, sans-serif;
-  --line: #ffffff2b;
-  --primary: #096be2;
+  color: var(--text);
+  background: var(--bg);
+  font: 100%/1.35 system-ui, sans-serif;
   --rainbow: linear-gradient(95deg, #ffcb29, #ff6d6f 28%, #de54ce 55%, #9566ff 78%, #03bcfa);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: radial-gradient(ellipse at 50% 30%, #151a36, #0c1022 75%); }
+body { margin: 0; background: radial-gradient(ellipse at 50% 30%, var(--bg-wash), var(--bg) 75%); }
 a { color: inherit; text-decoration: none; }
-a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+a:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .public-page { max-width: 1448px; padding: 0 clamp(16px, 5vw, 67px) 25px; margin: auto; }
 .topbar, .desktop-nav, .account-actions, footer, .brand { display: flex; align-items: center; }
 .topbar { min-height: 64px; justify-content: space-between; gap: 18px; }
-.brand { gap: 8px; font-size: clamp(17px, 2vw, 26px); font-weight: 780; letter-spacing: -.025em; }
-.desktop-nav { gap: clamp(18px, 3.3vw, 51px); padding: 8px 24px; border: 1px solid #647ada2d; border-radius: 30px; background: #0b1434; white-space: nowrap; }
+.brand { gap: 8px; font-size: clamp(1.0625rem, 2vw, 1.625rem); font-weight: 780; letter-spacing: -.025em; }
+.desktop-nav { gap: clamp(18px, 3.3vw, 51px); padding: 8px 24px; border: 1px solid var(--line-accent); border-radius: 30px; background: var(--panel-control); white-space: nowrap; }
 .account-actions { gap: 12px; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 18px; border: 1px solid transparent; border-radius: 12px; white-space: nowrap; font-weight: 600; }
-.button-outline { border-color: var(--line); background: #0b0f21; }
-.button-primary { background: var(--primary); }
+.button-outline { border-color: var(--line); background: var(--outline-button); }
+.button-primary { background: var(--primary); color: #fff; }
 .hero { text-align: center; max-width: 860px; margin: auto; padding: clamp(20px, 3vw, 36px) 0 16px; }
-.eyebrow { border: 1px solid #ffffff86; border-radius: 99px; display: inline-block; margin: 0 0 15px; padding: 3px 21px; text-transform: uppercase; letter-spacing: .11em; font-size: clamp(12px, 1.3vw, 16px); }
-h1 { margin: 0; font-size: clamp(40px, 5.85vw, 85px); font-weight: 900; line-height: .96; letter-spacing: -.055em; }
+.eyebrow { border: 1px solid var(--eyebrow-line); border-radius: 99px; display: inline-block; margin: 0 0 15px; padding: 3px 21px; text-transform: uppercase; letter-spacing: .11em; font-size: clamp(0.75rem, 1.3vw, 1rem); }
+h1 { margin: 0; font-size: clamp(2.5rem, 5.85vw, 5.3125rem); font-weight: 900; line-height: .96; letter-spacing: -.055em; }
 h1 span { color: #e85fdc; background: var(--rainbow); background-clip: text; -webkit-text-fill-color: transparent; }
-.description { max-width: 740px; margin: 12px auto 20px; font-size: clamp(17px, 2vw, 24px); }
+.description { max-width: 740px; margin: 12px auto 20px; font-size: clamp(1.0625rem, 2vw, 1.5rem); }
 .hero-signup { min-width: 258px; min-height: 46px; }
 .note { margin: 12px 0 0; }
 .preview { position: relative; overflow: hidden; width: min(100%, 1032px); aspect-ratio: 1032 / 510; margin: 0 auto; border-radius: 20px; }
@@ -41,14 +38,14 @@ footer { justify-content: space-between; gap: 16px; width: min(100%, 1032px); ma
   .desktop-wording { display: none; }
   .topbar { min-height: 53px; }
   .brand svg { width: 23px; height: 23px; }
-  .account-actions .button { min-height: 36px; padding-inline: 12px; font-size: 13px; }
+  .account-actions .button { min-height: 36px; padding-inline: 12px; font-size: 0.8125rem; }
   .hero { padding: 24px 0 18px; }
-  h1 { font-size: clamp(27px, 8.6vw, 55px); }
+  h1 { font-size: clamp(1.6875rem, 8.6vw, 3.4375rem); }
   .description { margin: 13px auto 20px; }
   .hero-signup { width: 100%; min-width: 0; }
   .preview { aspect-ratio: 790 / 884; }
   .preview img { width: 107.85%; left: -4.05%; top: -86.2%; }
-  footer { justify-content: space-around; font-size: 14px; }
+  footer { justify-content: space-around; font-size: 0.875rem; }
 }
 @media (forced-colors: active) {
   h1 span { background: none; -webkit-text-fill-color: currentColor; }
@@ -65,8 +62,8 @@ footer { justify-content: space-between; gap: 16px; width: min(100%, 1032px); ma
   max-width: calc(100vw - 24px);
   padding: 8px 14px;
   border-radius: 10px;
-  background: #0c1739;
-  color: #fff;
+  background: var(--rail);
+  color: var(--text);
   text-decoration: underline;
 }
 .skip-content:not(:focus) {

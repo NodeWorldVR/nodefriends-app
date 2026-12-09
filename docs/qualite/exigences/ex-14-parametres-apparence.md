@@ -14,3 +14,5 @@ Le registre conserve les identifiants EF existants. La spécification et, le cas
 ## À préciser ou vérifier
 
 Les questions ouvertes ne sont pas des exigences de livraison. [Voir les points à valider dans la spécification](../../specs/spec-14-parametres-apparence.md#points-à-valider).
+
+La portée par compte et les valeurs par défaut figurent dans [ADR-022](../../adrs/adr-022-apparence-synchronisee.md).

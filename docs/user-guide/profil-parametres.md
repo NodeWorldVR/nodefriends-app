@@ -75,7 +75,9 @@ Choisis les alertes dans NodeFriends : messages privés, demandes d’amis, comm
 
 ### Apparence
 
-Choisis un thème **Clair**, **Sombre** ou **Système**. Ajuste la taille du texte, la densité du fil et l’option **Réduire les animations**. Le bouton **Rétablir les réglages par défaut** permet de repartir de la présentation initiale.
+Dans **Paramètres → Apparence**, choisis **Clair**, **Sombre** ou **Système**. Système suit le thème de l’appareil. Tu peux agrandir le texte, compacter le fil sans changer de mode et forcer la réduction des animations. Ton appareil peut aussi demander cette réduction.
+
+**Enregistrer** applique les réglages à ton compte NodeFriends. Retrouve-les en ouvrant ou en actualisant NodeFriends sur tes autres appareils. **Rétablir les réglages par défaut** remet le thème sombre, le texte standard, la densité confortable et le suivi de la préférence de mouvement de l’appareil. Cela ne change pas la lecture automatique des Shorts.
 
 ### Intelligence artificielle
 

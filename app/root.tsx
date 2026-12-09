@@ -1,4 +1,6 @@
-import { data, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
+import { defaultAppearance } from "./appearance/preferences";
+import { readAppearance } from "./appearance/preferences.server";
+import { data, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation, useRouteLoaderData } from "react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { messengerHeaders, messengerSession } from "./messages/messenger.server";
 import { unreadCount } from "./notifications/read.server";
@@ -6,10 +8,13 @@ import { messengerChanged, UnreadAlerts, unreadChanged } from "./notifications/l
 import { nodeFriendsSessionCookie, readOpaqueCookie } from "./sessions/cookies.server";
 import type { Route } from "./+types/root";
 import "./app.css";
+import "./appearance/palette.css";
 
 export function Layout({ children }: { children: ReactNode }) {
+  const appearance = useRouteLoaderData<typeof loader>("root")?.appearance ?? defaultAppearance;
   return (
-    <html lang="fr">
+    <html lang="fr" data-theme={appearance.appearanceTheme} data-text-size={appearance.appearanceText}
+      data-feed-density={appearance.appearanceDensity} data-motion={appearance.appearanceReduceMotion ? "reduce" : "system"}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,9 +32,11 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const hasCookie = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
-  if (!hasCookie) return { live: false, unread: 0 };
+  if (!hasCookie) return { live: false, unread: 0, appearance: defaultAppearance };
   const session = await messengerSession(request);
-  return data({ live: Boolean(session), unread: session ? await unreadCount(session.viewer.userId) : 0 }, { headers: messengerHeaders });
+  const [unread, appearance] = session ? await Promise.all([unreadCount(session.viewer.userId), readAppearance(session.viewer.userId)])
+    : [0, defaultAppearance] as const;
+  return data({ live: Boolean(session), unread, appearance }, { headers: messengerHeaders });
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {

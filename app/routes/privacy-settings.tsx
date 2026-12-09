@@ -57,8 +57,6 @@ export default function PrivacySettings({ loaderData, actionData }: Route.Compon
   const busy = useNavigation().state !== "idle";
   return <MemberNavigation><main className="member-feed">
     <h1>Paramètres</h1>
-    <nav aria-label="Paramètres"><Link to="/parametres/compte">Compte</Link>{" · "}
-      <Link to={privacyPath} aria-current="page">Confidentialité</Link>{" · "}<Link to="/parametres/notifications">Notifications</Link></nav>
     <h2>Comptes bloqués</h2>
     <p>Cette liste est partagée avec NodeWorld VR et Messenger.</p>
     {loaderData.result && !actionData?.error && <p role="status">{loaderData.result}</p>}

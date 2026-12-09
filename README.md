@@ -92,6 +92,10 @@ Le [format ZIP](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) est
 
 Disponible aux membres connectés depuis l’en-tête ou la loupe mobile. Voir le [guide](docs/user-guide/recherche.md) et les [parcours de test](docs/qualite/e2e/e2e-25.md).
 
+### Apparence (T-14)
+
+Trois thèmes, taille du texte et densité du fil dans [Paramètres → Apparence](docs/user-guide/profil-parametres.md#apparence). Les réglages sont synchronisés par compte et réinitialisables indépendamment de l’autoplay.
+
 ### Accessibilité des parcours essentiels (T-32)
 
 La cible est WCAG 2.2 AA. La première passe locale couvre le lien d’évitement, les modes du fil, la sortie de Shorts, le réordonnancement des photos au clavier et des commandes mobiles. Voir [le périmètre et les limites de la recette](docs/qualite/e2e/e2e-18.md). Elle ne vaut pas déclaration de conformité.
@@ -138,7 +142,10 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
-  recetteLocale[Raccordé · Recette réelle en attente · 23]
+  recetteLocale[Raccordé · Recette réelle en attente · 26]
+    t14_01[T-14.01 · Thèmes clair, sombre et système intégrés]
+    t14_02[T-14.02 · Lecture, mouvement et synchronisation vérifiés localement]
+    t14_03[T-14.03 · Réinitialisation de l’apparence vérifiée localement]
     t24_02[T-24.02 · Recherche globale PC et mobile raccordée]
     t24_03[T-24.03 · Panne, pagination et perte d’accès vérifiées localement]
     t10_01[T-10.01 · En-tête et informations du profil personnel vérifiés localement]
@@ -176,7 +183,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 28]
+  interfaces[À faire · Interfaces · 25]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
@@ -199,9 +206,6 @@ kanban
     t13_01[T-13.01 · Présenter les catégories d’alertes internes]
     t13_02[T-13.02 · Distinguer permission navigateur et préférences dans NodeFriends]
     t13_03[T-13.03 · Présenter le récapitulatif e-mail uniquement dans le lot retenu]
-    t14_01[T-14.01 · Intégrer les choix de thème clair, sombre et système]
-    t14_02[T-14.02 · Intégrer taille du texte, densité et réduction des animations]
-    t14_03[T-14.03 · Préparer la réinitialisation des préférences validées]
     t15_01[T-15.01 · Afficher le réglage IA locale et les conditions près du bouton]
     t15_02[T-15.02 · Reproduire les vues compatible et indisponible sans badge]
     t15_03[T-15.03 · Recetter l’usage du réseau lorsque l’IA est inaccessible]
