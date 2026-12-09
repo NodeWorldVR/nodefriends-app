@@ -226,6 +226,68 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       expect(await db.nodeFriendsMedia.count({ where: { ownerId: people.alice.id } })).toBe(1);
     });
 
+    await test.step("T-04.02/T-04.03 · photos ordonnées dans un brouillon privé", async () => {
+      const library = base + "/bibliotheque-medias";
+      const photo = await sharp({ create: { width: 9, height: 7, channels: 3, background: "green" } }).png().toBuffer();
+      await alice.goto(library);
+      const upload = async (target: typeof alice, file: string) => {
+        await target.getByLabel("Ajouter une photo").setInputFiles({ name: file, mimeType: "image/png", buffer: photo });
+        await Promise.all([
+          target.waitForResponse(response => response.request().method() === "POST"),
+          target.getByRole("button", { name: "Ajouter à ma bibliothèque" }).click(),
+        ]);
+        await expect(target.getByRole("link", { name: file, exact: true })).toBeVisible();
+      };
+      await upload(alice, "deuxieme-privee.png");
+      await bob.goto(library);
+      await upload(bob, "photo-appartenant-a-bob.png");
+      const composePath = base + "/publications/creer";
+      await alice.goto(composePath);
+      await expect(alice.getByRole("button", { name: /photo-appartenant-a-bob/ })).toHaveCount(0);
+      await alice.getByRole("button", { name: "Ajouter photo-privee.png", exact: true }).click();
+      await alice.getByRole("button", { name: "Ajouter deuxieme-privee.png", exact: true }).click();
+      await alice.getByRole("button", { name: "Monter deuxieme-privee.png", exact: true }).press("Enter");
+      const ordered = alice.getByRole("list", { name: "Photos sélectionnées" });
+      await expect(ordered.getByRole("listitem").first()).toContainText("deuxieme-privee.png");
+      await expect(ordered.getByRole("listitem").nth(1)).toContainText("photo-privee.png");
+      await expect(alice.getByRole("button", { name: "Publier", exact: true })).toBeDisabled();
+      await alice.getByLabel("Audience").selectOption("PUBLIC");
+      await alice.getByLabel("Texte de la publication").fill("Brouillon confidentiel.");
+      await Promise.all([
+        alice.waitForURL(/\?brouillon=[a-f0-9-]+$/),
+        alice.getByRole("button", { name: "Enregistrer le brouillon" }).click(),
+      ]);
+      const resume = alice.url();
+      const draftId = new URL(resume).searchParams.get("brouillon")!;
+      await alice.reload();
+      await expect(alice.getByLabel("Texte de la publication")).toHaveValue("Brouillon confidentiel.");
+      await expect(alice.getByLabel("Audience")).toHaveValue("PUBLIC");
+      await expect(ordered.getByRole("listitem").first()).toContainText("deuxieme-privee.png");
+      expect((await bob.goto(resume))?.status()).toBe(404);
+      await expect(bob.getByText("Brouillon confidentiel.")).toHaveCount(0);
+      const guestDenied = await guest.request.get(resume, { maxRedirects: 0 });
+      expect(guestDenied.status()).toBe(302);
+      expect(await guestDenied.text()).not.toContain("Brouillon confidentiel.");
+      expect((await guest.request.get(base + "/publications/" + draftId)).status()).toBe(404);
+
+      const foreign = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: people.bob.id } });
+      const forged = await alice.request.post(composePath, {
+        headers: { Origin: base }, form: { intent: "save", body: "Non autorisé", audience: "PUBLIC", mediaId: foreign.id },
+      });
+      expect(forged.status()).toBe(400);
+      expect(await db.nodeFriendsPublicationDraft.count()).toBe(1);
+
+      await alice.getByRole("button", { name: "Retirer deuxieme-privee.png", exact: true }).click();
+      await alice.getByRole("button", { name: "Retirer photo-privee.png", exact: true }).click();
+      await alice.getByLabel("Audience").selectOption("FRIENDS");
+      await Promise.all([
+        alice.waitForURL(/\/publications\/[a-f0-9-]+$/),
+        alice.getByRole("button", { name: "Publier", exact: true }).click(),
+      ]);
+      await expect(alice.getByRole("article")).toContainText("Brouillon confidentiel.");
+      expect(await db.nodeFriendsPublicationDraft.count()).toBe(0);
+    });
+
     await test.step("T-20/T-04 · texte persistant et audiences sur les vrais liens", async () => {
       const guestPage = await guest.newPage();
       const forbiddenCompose = await guest.request.get(base + "/publications/creer", { maxRedirects: 0 });

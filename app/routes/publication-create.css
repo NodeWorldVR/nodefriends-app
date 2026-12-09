@@ -4,3 +4,10 @@
 .publication-compose select, .publication-compose button { width: fit-content; }
 .publication-compose textarea { width: 100%; resize: vertical; }
 .publication-compose :is(select, textarea, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.publication-compose fieldset { border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.publication-compose legend { padding-inline: 8px; font-weight: 650; }
+.compose-library-list, .compose-selected { display: grid; gap: 8px; padding-left: 1.5rem; }
+.compose-selected li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.compose-selected img { border-radius: 6px; object-fit: cover; }
+.compose-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.publication-compose button:disabled { opacity: .6; cursor: not-allowed; }

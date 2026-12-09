@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-04 · Créer une publication](../fonctionnalites/f-04-creation-publication.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Socle bêta
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** Deux actions distinctes disponibles et testées ; publication des pièces jointes en attente
 - **Références :** [SPEC-04 · Créer une publication](../specs/spec-04-creation-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -27,6 +27,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-04.1** — Une publication texte seule est possible.
 - [ ] **CA-04.3** — Le brouillon n’apparaît pas dans le fil comme une publication.
+
+**Recette locale.** Le brouillon reste privé même avec une audience Public sélectionnée. Son auteur retrouve le texte, l’audience et les photos ordonnées au rechargement ; le destinataire d’un lien n’y a pas accès. La publication d’un brouillon texte retire le brouillon de façon atomique. Aucun accès de liste ou politique de conservation n’est décidé ici.
 
 ## Livrable attendu
 
