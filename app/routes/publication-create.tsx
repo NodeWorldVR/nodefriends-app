@@ -1,3 +1,4 @@
+import { useMediaOrderFocus } from "../accessibility/media-order-focus";
 import { refreshPublicProfile } from "../profiles/public-profile.server";
 import { ActionLimitReached } from "../abuse/limits";
 import { useState } from "react";
@@ -86,6 +87,7 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
   const { draft, library, group } = loaderData;
   const [ids, setIds] = useState(draft?.mediaIds ?? []);
   const [notice, setNotice] = useState("");
+  const mediaFocus = useMediaOrderFocus(ids);
   const assets = new Map(library.map(item => [item.id, item]));
   const kinds = ids.flatMap(id => {
     const item = assets.get(id);
@@ -95,6 +97,7 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
 
   const move = (id: string, direction: -1 | 1) => {
     const next = reorderMedia(ids, id, direction);
+    mediaFocus.restoreAfterMove(id);
     setIds(next);
     setNotice((onlyPhotos ? "Photo" : "Média") + " en position " + (next.indexOf(id) + 1) + " sur " + next.length + ".");
   };
@@ -133,7 +136,7 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
               <ol className="compose-selected" aria-label={onlyPhotos ? "Photos sélectionnées" : "Médias sélectionnés"}>{ids.map((id, index) => {
                 const item = assets.get(id);
                 const name = item?.fileName ?? "Média indisponible";
-                return <li key={id}>
+                return <li key={id} id={mediaFocus.itemId(id)} tabIndex={-1}>
                   <input type="hidden" name="mediaId" value={id} />
                   {item?.kind === "PHOTO" && <img src={"/bibliotheque-medias/" + id} alt="" width={64} height={64} />}
                   <span>{name}{item && item.kind !== "PHOTO" ? " · " + mediaLabels[item.kind] : ""}</span>

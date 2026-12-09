@@ -11,3 +11,5 @@
 .compose-selected img { border-radius: 6px; object-fit: cover; }
 .compose-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .publication-compose button:disabled { opacity: .6; cursor: not-allowed; }
+
+.compose-selected li:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

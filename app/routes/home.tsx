@@ -1,3 +1,4 @@
+import { SkipContent } from "../accessibility/skip-content";
 import { redirect } from "react-router";
 import { accountStatusPath } from "../moderation/decisions";
 import { ArrowUpRight } from "lucide-react";
@@ -42,6 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <div className="public-page">
+      <SkipContent target="decouvrir" />
       <header className="topbar">
         <Brand />
         <nav className="desktop-nav" aria-label="Découvrir NodeFriends">
@@ -55,7 +57,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
       </header>
 
-      <main id="decouvrir">
+      <main id="decouvrir" tabIndex={-1}>
         <div className="hero">
           <p className="eyebrow"><span className="desktop-wording">Réseau social </span>libre et open source</p>
           <h1>Retrouve tes amis.<br /><span>Partage à ta façon.</span></h1>

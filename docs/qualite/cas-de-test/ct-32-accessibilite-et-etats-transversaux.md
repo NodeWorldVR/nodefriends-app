@@ -2,7 +2,7 @@
 
 [Sommaire](README.md) · [Exigences](../exigences/ex-32-accessibilite-et-etats-transversaux.md) · [Critères de la spec](../../specs/spec-32-accessibilite-et-etats-transversaux.md#critères-dacceptation)
 
-**État : non exécuté.** Les propositions, conditions de staging et cas après MVP ne sont pas des feux verts implicites pour la livraison.
+**État : recette locale partielle.** Les propositions, conditions de staging et cas après MVP ne sont pas des feux verts implicites pour la livraison.
 
 ## CT-32-1
 
@@ -11,7 +11,7 @@
 - **Préconditions :** Préparer : que le clavier est le seul moyen de navigation.
 - **Action :** Exécuter : le membre ouvre les onglets du fil.
 - **Attendu :** il sait lequel est sélectionné et peut passer à un autre.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** réussi en Chromium local sur [E2E-18](../e2e/e2e-18.md) ; pas de lecteur d’écran ou d’appareil réel vérifié.
 
 ## CT-32-2
 
@@ -20,7 +20,7 @@
 - **Préconditions :** Préparer un cas où une publication contient trois images réordonnables.
 - **Action :** Exécuter : le membre ne peut pas glisser l’image du milieu.
 - **Attendu :** il peut la placer au premier rang avec une commande équivalente.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** réussi en Chromium local sur [E2E-18](../e2e/e2e-18.md) ; pas de lecteur d’écran ou d’appareil réel vérifié.
 
 ## CT-32-3
 
@@ -29,7 +29,7 @@
 - **Préconditions :** Préparer : que Shorts occupe l’écran.
 - **Action :** Exécuter : le membre cherche à revenir au fil.
 - **Attendu :** il dispose d’une commande de sortie atteignable sans geste seul.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** réussi en Chromium local sur [E2E-18](../e2e/e2e-18.md) ; pas de lecteur d’écran ou d’appareil réel vérifié.
 
 ## CT-32-4
 

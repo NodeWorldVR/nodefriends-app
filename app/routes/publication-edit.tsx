@@ -1,3 +1,4 @@
+import { useMediaOrderFocus } from "../accessibility/media-order-focus";
 import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { listLibraryMedia } from "../media/library.server";
@@ -57,11 +58,13 @@ export default function EditPublication({ loaderData, actionData }: Route.Compon
   const [revision] = useState(post.revision);
   const [ids, setIds] = useState(loaderData.mediaIds);
   const [notice, setNotice] = useState("");
+  const mediaFocus = useMediaOrderFocus(ids);
   const busy = useNavigation().state !== "idle";
   const assets = new Map(library.map(item => [item.id, item]));
   const kinds = ids.flatMap(id => assets.has(id) ? [assets.get(id)!.kind] : []);
   const changeOrder = (id: string, direction: -1 | 1) => {
     const next = reorderMedia(ids, id, direction);
+    mediaFocus.restoreAfterMove(id);
     setIds(next);
     setNotice("Média déplacé en position " + (next.indexOf(id) + 1) + ".");
   };
@@ -88,7 +91,7 @@ export default function EditPublication({ loaderData, actionData }: Route.Compon
         </li>)}</ul>
         <ol className="compose-selected" aria-label="Médias sélectionnés">{ids.map((id, index) => {
           const label = assets.get(id)?.fileName ?? "Média indisponible";
-          return <li key={id}>
+          return <li key={id} id={mediaFocus.itemId(id)} tabIndex={-1}>
             <input type="hidden" name="mediaId" value={id} />
             <span>{label}</span>
             <button type="button" className="button button-outline" aria-label={"Monter " + label}

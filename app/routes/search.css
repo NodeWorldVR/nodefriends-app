@@ -30,3 +30,5 @@
   .global-search-tabs a, .global-search-results p { font-size: 14px; }
   .global-search-results li { padding: 13px 0; }
 }
+
+.global-search-tabs a[aria-current="page"] { text-decoration: underline; text-underline-offset: .24em; }

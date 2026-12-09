@@ -76,3 +76,10 @@
   .shorts-video-frame { width: 100%; height: 100%; border-radius: 0; }
   .shorts-notice { inset-block-start: max(62px, calc(env(safe-area-inset-top) + 52px)); }
 }
+
+.feed-modes { flex-wrap: wrap; }
+.feed-modes a[aria-current="page"] { text-decoration: underline; text-underline-offset: .24em; }
+.shorts-header { flex-wrap: wrap; }
+.shorts-header button { white-space: normal; }
+.shorts-caption a { pointer-events: auto; display: inline-block; min-height: 24px; text-decoration: underline; }
+.shorts-caption a:focus-visible { outline-offset: -2px; }

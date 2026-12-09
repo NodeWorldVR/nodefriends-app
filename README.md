@@ -92,6 +92,10 @@ Le [format ZIP](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) est
 
 Disponible aux membres connectés depuis l’en-tête ou la loupe mobile. Voir le [guide](docs/user-guide/recherche.md) et les [parcours de test](docs/qualite/e2e/e2e-25.md).
 
+### Accessibilité des parcours essentiels (T-32)
+
+La cible est WCAG 2.2 AA. La première passe locale couvre le lien d’évitement, les modes du fil, la sortie de Shorts, le réordonnancement des photos au clavier et des commandes mobiles. Voir [le périmètre et les limites de la recette](docs/qualite/e2e/e2e-18.md). Elle ne vaut pas déclaration de conformité.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -225,7 +229,7 @@ kanban
     t27_02[T-27.02 · Raccorder l’envoi texte et les résultats distincts d’échec ou succès]
     t27_03[T-27.03 · Recetter le changement de droit et l’absence de doublon après relance]
   confiance[À faire · Confiance et données · 3]
-    t32_01[T-32.01 · Vérifier clavier, focus, libellés, taille et mouvement]
+    t32_01[T-32.01 · Clavier et focus vérifiés en local ; recette complète à poursuivre]
     t32_02[T-32.02 · Distinguer états vides, chargement, erreur et perte d’accès]
     t32_03[T-32.03 · Vérifier les tâches essentielles sans geste exclusif ni couleur seule]
   regles[À faire · Règles transversales · 22]

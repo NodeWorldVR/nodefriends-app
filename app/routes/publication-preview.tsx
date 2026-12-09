@@ -1,3 +1,4 @@
+import { SkipContent } from "../accessibility/skip-content";
 import { publicationEditHref, publicationRemoveHref } from "../publications/lifecycle";
 import { miniProfile } from "../profiles/public-profile.server";
 import { publicProfileHref } from "../profiles/public-profile";
@@ -106,7 +107,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
   const gallery = loaderData.kind === "personal" ? loaderData.returnToGallery : null;
   const group = loaderData.kind === "personal" ? loaderData.group : null;
   const article = (
-    <main className="post-view">
+    <main className="post-view" id="publication-contenu" tabIndex={-1}>
       <a className="back-link" href={gallery ?? (group ? "/groupes/" + group.id : loaderData.connected ? "/fil" : "/")}>
         <ArrowLeft size={17} aria-hidden="true" /> {gallery ? "Retour à la Galerie" : group ? "Retour au groupe" : loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
       </a>
@@ -162,6 +163,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
   if (loaderData.connected) return <MemberNavigation>{article}</MemberNavigation>;
   return (
     <div className="public-page post-preview-page">
+      <SkipContent target="publication-contenu" />
       <header className="topbar">
         <a className="brand" href="/" aria-label="NodeFriends, accueil">
           <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">

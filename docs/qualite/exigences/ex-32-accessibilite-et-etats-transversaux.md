@@ -18,3 +18,5 @@ Le registre conserve les identifiants EF existants. La spécification et, le cas
 ## À préciser ou vérifier
 
 Les questions ouvertes ne sont pas des exigences de livraison. [Voir les points à valider dans la spécification](../../specs/spec-32-accessibilite-et-etats-transversaux.md#points-à-valider).
+
+Cible et matrice de recette confirmées dans [SPEC-32](../../specs/spec-32-accessibilite-et-etats-transversaux.md#arbitrages-validés-le-9-décembre-2026). Preuves partielles et contrôles restant à faire : [E2E-18](../e2e/e2e-18.md).

@@ -1,7 +1,7 @@
 # F-32 — Accessibilité et états transversaux
 
 - **Lot indicatif :** Transverse dès la bêta
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Première passe de navigation clavier et commandes vérifiée localement. Pas de déclaration de conformité.
 - **Source de vérité :** [SPEC-32 · Accessibilité et états transversaux](../specs/spec-32-accessibilite-et-etats-transversaux.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -54,3 +54,5 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Index des 22 maquettes](../maquettes/README.md)
+
+Cible WCAG 2.2 AA et décisions : [SPEC-32](../specs/spec-32-accessibilite-et-etats-transversaux.md#arbitrages-validés-le-9-décembre-2026).

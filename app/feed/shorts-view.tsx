@@ -58,6 +58,10 @@ export function ShortsView({ clips, autoplay, friendsAvailable, previousLink }: 
   clips: Clip[]; autoplay: boolean; friendsAvailable: boolean; previousLink: string | null;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeButton.current?.focus({ preventScroll: true });
+  }, []);
   const [index, setIndex] = useState(0);
   const active = Math.min(index, Math.max(0, clips.length - 1));
   const location = useLocation();
@@ -80,7 +84,7 @@ export function ShortsView({ clips, autoplay, friendsAvailable, previousLink }: 
   return (
     <main className="feed-shorts" onKeyDown={event => { if (event.key === "Escape") close(); }}>
       <header className="shorts-header">
-        <button type="button" className="button button-outline" onClick={close}><ArrowLeft size={18} aria-hidden="true" /> Retour au fil</button>
+        <button ref={closeButton} type="button" className="button button-outline" onClick={close}><ArrowLeft size={18} aria-hidden="true" /> Retour au fil</button>
         <h1>Shorts</h1>
         <button type="button" className="button button-outline" onClick={close} aria-label="Fermer Shorts"><X aria-hidden="true" size={18} /></button>
       </header>

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import { Music2, Play } from "lucide-react";
 import { feedModes, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
@@ -50,6 +51,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 }
 
 export default function FeedAccess({ loaderData }: Route.ComponentProps) {
+  const shortsLink = useRef<HTMLAnchorElement>(null);
+  const formerMode = useRef(loaderData.mode);
+  useEffect(() => {
+    if (formerMode.current === "shorts" && loaderData.mode !== "shorts") {
+      shortsLink.current?.focus({ preventScroll: true });
+    }
+    formerMode.current = loaderData.mode;
+  }, [loaderData.mode]);
   if (loaderData.mode === "shorts") {
     return <ShortsView key={loaderData.before ?? "shorts"} clips={loaderData.clips} autoplay={loaderData.autoplay}
       friendsAvailable={loaderData.friendsAvailable} previousLink={loaderData.previousLink} />;
@@ -59,7 +68,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
       <main className="member-feed">
         <h1>Fil d’actualité</h1>
         <nav className="feed-modes" aria-label="Modes du fil">
-          {feedModes.map(mode => <Link key={mode.id} to={mode.href} state={mode.id === "shorts" ? shortsEntry : undefined} aria-current={loaderData.mode === mode.id ? "page" : undefined}>{mode.label}</Link>)}
+          {feedModes.map(mode => <Link key={mode.id} ref={mode.id === "shorts" ? shortsLink : undefined} to={mode.href} state={mode.id === "shorts" ? shortsEntry : undefined} aria-current={loaderData.mode === mode.id ? "page" : undefined}>{mode.label}</Link>)}
         </nav>
         {loaderData.mode === "galerie" ? (
           <section className="feed-gallery" aria-label="Galerie">
@@ -91,7 +100,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
           <section aria-label="Classique">
             <p><Link className="button button-primary" to="/publications/creer">Créer une publication</Link></p>
             {!loaderData.friendsAvailable && <p>Les publications de tes amis sont momentanément indisponibles.</p>}
-            {loaderData.posts.length === 0 && <p>Aucune publication pour le moment.</p>}
+            {loaderData.posts.length === 0 && loaderData.friendsAvailable && <p>Aucune publication pour le moment.</p>}
             {loaderData.posts.map(post => (
               <article className="feed-post" key={post.id}>
                 <header>
