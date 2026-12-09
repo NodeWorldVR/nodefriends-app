@@ -14,9 +14,9 @@ Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; mod�
 
 - **EF-34.1** — **Confirmé.** Le sélecteur Classique montre une réaction en cours (« J’adore » survolée). Ni le survol ni le déplacement du focus ne confirment un choix.
 - **EF-34.2** — **Confirmé.** La page de détail montre un champ de commentaire et des actions « J’aime » et « Répondre » sous les commentaires.
-- **EF-34.3** — **Proposition MVP.** Le membre applique, remplace ou retire sa réaction. Un nouvel essai après échec ne doit pas compter comme une seconde action réussie.
+- **EF-34.3** — **Confirmé.** Six réactions sont disponibles : J’adore, J’aime, Haha, Waouh, Triste, En colère. Chaque membre autorisé à voir la publication peut y appliquer une seule réaction, la remplacer ou la retirer. Prévisualiser le choix au survol ou au focus n’applique rien. Un nouvel essai du même choix ne crée pas une seconde réaction.
 - **EF-34.4** — **Proposition MVP.** Un commentaire est distinct du brouillon saisi. Son auteur peut le retirer ; en cas de réponse déjà présente, décider entre conserver un repère neutre et masquer le fil avant de figer les règles.
-- **EF-34.5** — **Proposition après MVP.** Mentions avec accès conditionné, fils imbriqués au-delà du premier niveau et historique de modification visible. Ni la profondeur ni la palette finale ne sont validées.
+- **EF-34.5** — **Proposition après MVP.** Mentions avec accès conditionné, fils imbriqués au-delà du premier niveau et historique de modification visible. La profondeur des réponses reste à valider.
 
 ## Parcours principaux
 
@@ -33,14 +33,14 @@ Membre autorisé à voir le post ; auteur du commentaire ; auteur du post ; mod�
 ## Critères d’acceptation
 
 - [ ] **CA-34.1** — Étant donné un post sans réaction du membre, quand celui-ci survole « J’adore » et ferme le sélecteur, alors son choix et le compteur restent inchangés.
-- [ ] **CA-34.2** — Étant donné une réaction appliquée, quand le membre la remplace, alors une seule réaction du membre est comptabilisée (proposition).
+- [ ] **CA-34.2** — Étant donné une réaction appliquée, quand le membre la remplace, alors une seule réaction du membre est comptabilisée.
 - [ ] **CA-34.3** — Étant donné un envoi refusé, quand le membre revient au champ, alors le texte non confirmé est distinct des commentaires effectivement envoyés (proposition).
 - [ ] **CA-34.4** — Étant donné un post devenu inaccessible, quand le membre confirme une réaction depuis un écran ancien, alors l’action ne s’applique pas (proposition).
 - [ ] **CA-34.5** — Étant donné un commentaire retiré, quand un membre ouvre son ancien lien, alors le texte retiré n’est pas montré (proposition).
 
 ## Points à valider
 
-- Palette et nombre de réactions par membre et par objet, personnes autorisées à commenter, profondeur, édition et sort des réponses après retrait.
+- Réactions aux commentaires, personnes autorisées à commenter, profondeur, édition et sort des réponses après retrait.
 - Choix de fermeture et de sélection sur mobile et au clavier ; règles de mentions, prévention des répétitions et contraintes de contenu.
 
 ## Références

@@ -2,6 +2,9 @@ import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
 import { data } from "react-router";
 import { galleryReturnHref } from "../feed/modes";
 import { MemberNavigation } from "../member/navigation";
+import { ReactionPicker } from "../publications/reaction-picker";
+import { emptyReactionSummary } from "../publications/reactions";
+import { readReactionSummaries } from "../publications/reactions.server";
 import { PublishedMediaCarousel } from "../publications/carousel";
 import { publishedMediaUrl } from "../publications/media";
 import { audienceLabels, publicationId } from "../publications/audience";
@@ -29,8 +32,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const post = await readPersonalPublication(params.id, session, auth ? auth.nodeWorldApi : undefined);
       if (!post) return data({ kind: "unavailable", connected: Boolean(session), signInHref } as const, { status: 404, headers: noStore });
       const createdAt = post.createdAt.toISOString();
+      const reaction = session
+        ? (await readReactionSummaries([params.id], session.userId)).get(params.id) ?? emptyReactionSummary
+        : null;
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...post,
+        publicationId: params.id, reaction,
         returnToGallery: session ? galleryReturnHref(new URL(request.url).searchParams.get("depuis")) : null,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(params.id, entry.position) })),
@@ -102,6 +109,8 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           )}
           {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} />}
           {loaderData.body && <p className="post-body">{loaderData.body}</p>}
+          {loaderData.kind === "personal" && loaderData.reaction &&
+            <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />}
         </article>
       ) : <p>Cette publication est inaccessible ou introuvable.</p>}
     </main>

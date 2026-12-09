@@ -649,10 +649,68 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(alice.locator(".member-bottom")).toHaveCount(0);
       });
 
+      await test.step("T-06.01 · prévisualiser, choisir, remplacer et retirer une réaction", async () => {
+        await bob.goto(base + "/fil");
+        const post = bob.getByRole("article").filter({ hasText: friendsBody });
+        const trigger = post.getByRole("button", { name: "Réagir", exact: true });
+        const summary = post.getByRole("status");
+        const panel = post.getByRole("group", { name: "Choisir une réaction" });
+        await expect(summary).toHaveText("0 réactions");
+        await trigger.press("Enter");
+        const love = panel.getByRole("button", { name: "J’adore", exact: true });
+        await expect(love).toBeFocused();
+        await love.hover();
+        await expect(love).toHaveAttribute("aria-pressed", "false");
+        await expect(summary).toHaveText("0 réactions");
+        await love.press("Escape");
+        await expect(panel).toHaveCount(0);
+        await expect(trigger).toBeFocused();
+        const publicationId = friendsUrl.pathname.split("/").at(-1)!;
+        const endpoint = friendsUrl.href + "/reaction";
+        expect(await db.nodeFriendsPublicationReaction.count({ where: { publicationId } })).toBe(0);
+        await trigger.click();
+        await expect(panel.getByRole("button")).toHaveCount(6);
+        await love.click();
+        await expect(summary).toHaveText("1 réaction");
+        await expect(post.getByRole("button", { name: "Réagir · J’adore" })).toBeVisible();
+
+        await bob.goto(friendsUrl.href);
+        const detail = bob.getByRole("article", { name: "Publication" });
+        await detail.getByRole("button", { name: "Réagir · J’adore" }).click();
+        const detailPanel = detail.getByRole("group", { name: "Choisir une réaction" });
+        await expect(detailPanel.getByRole("button", { name: "J’adore" })).toHaveAttribute("aria-pressed", "true");
+        await detailPanel.getByRole("button", { name: "Waouh" }).click();
+        await expect(detail.getByRole("status")).toHaveText("1 réaction");
+        await expect(detail.getByRole("button", { name: "Réagir · Waouh" })).toBeVisible();
+        const sendReaction = (reaction: string) => bob.request.post(endpoint, { headers: { Origin: base }, form: { reaction } });
+        const repeated = await Promise.all([sendReaction("WOW"), sendReaction("WOW")]);
+        expect(repeated.every(response => response.ok())).toBe(true);
+        expect((await sendReaction("INVALID")).status()).toBe(400);
+        const anonymous = await guest.request.post(publicUrl.href + "/reaction", { headers: { Origin: base }, form: { reaction: "LIKE" } });
+        expect(anonymous.status()).toBe(401);
+
+        await alice.goto(friendsUrl.href);
+        await expect(alice.getByRole("article").getByRole("status")).toHaveText("1 réaction");
+        await alice.getByRole("button", { name: "Réagir", exact: true }).tap();
+        await expect(alice.getByRole("group", { name: "Choisir une réaction" }).getByRole("button")).toHaveCount(6);
+        await alice.getByRole("button", { name: "J’aime", exact: true }).tap();
+        await expect(alice.getByRole("article").getByRole("status")).toHaveText("2 réactions");
+
+        await bob.reload();
+        await detail.getByRole("button", { name: "Réagir · Waouh" }).click();
+        await detail.getByRole("button", { name: "Retirer ma réaction" }).click();
+        await expect(detail.getByRole("status")).toHaveText("1 réaction");
+        expect(await db.nodeFriendsPublicationReaction.findMany({ where: { publicationId }, select: { userId: true, kind: true } }))
+          .toEqual([{ userId: people.alice.id, kind: "LIKE" }]);
+      });
+
       await bob.goto(base + "/amis");
       await awaitList(bob, "Mes amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Retirer cet ami" }).click();
       await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
       expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);
+      const staleReaction = await bob.request.post(friendsUrl.href + "/reaction", { headers: { Origin: base }, form: { reaction: "SAD" } });
+      expect(staleReaction.status()).toBe(404);
+      expect(await db.nodeFriendsPublicationReaction.count({ where: { userId: people.bob.id } })).toBe(0);
       await bob.goto(base + "/fil");
       await expect(bob.getByRole("article")).toHaveCount(0);
       await bob.goto(base + "/fil?mode=galerie");

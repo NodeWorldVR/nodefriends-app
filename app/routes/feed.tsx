@@ -6,6 +6,9 @@ import { readShortsAutoplay } from "../feed/shorts-preferences.server";
 import { shortsEntry } from "../feed/shorts";
 import { ShortsView } from "../feed/shorts-view";
 import { MemberNavigation } from "../member/navigation";
+import { ReactionPicker } from "../publications/reaction-picker";
+import { emptyReactionSummary } from "../publications/reactions";
+import { readReactionSummaries } from "../publications/reactions.server";
 import { PublishedMediaCarousel } from "../publications/carousel";
 import { audienceLabels } from "../publications/audience";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
@@ -34,7 +37,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     });
     return data({ mode, clips, autoplay, friendsAvailable: feed.friendsAvailable, previousLink: feed.previousLink, before } as const, { headers: privateHeaders });
   }
-  return data({ mode, ...(await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode)) } as const, { headers: privateHeaders });
+  const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
+  if (mode === "galerie") return data({ mode, ...feed } as const, { headers: privateHeaders });
+  const reactions = await readReactionSummaries(feed.posts.map(post => post.id), viewer.userId);
+  return data({ mode, ...feed, posts: feed.posts.map(post => ({
+    ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary,
+  })) } as const, { headers: privateHeaders });
 }
 
 export default function FeedAccess({ loaderData }: Route.ComponentProps) {
@@ -87,6 +95,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   <time dateTime={post.createdAt}>{post.timeLabel}</time>{" · "}{audienceLabels[post.audience]}
                 </header>
                 {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
+                <ReactionPicker publicationId={post.id} summary={post.reaction} />
                 {post.body && <p>{post.body}</p>}
                 <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
               </article>
