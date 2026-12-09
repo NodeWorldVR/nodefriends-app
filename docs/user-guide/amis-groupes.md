@@ -19,4 +19,6 @@ Ouvre **Groupes** depuis la navigation.
 - Consulte **Invitations** pour retrouver les invitations en attente.
 - Sélectionne **Créer un groupe** pour commencer à préparer le tien.
 
+Les invitations nominatives et les nouveaux liens d’invitation partagent la même limite. Si tu l’atteins, tu peux continuer à consulter tes groupes et réessayer plus tard.
+
 Voir aussi : [Messagerie](messagerie.md) · [Sommaire du guide](README.md)

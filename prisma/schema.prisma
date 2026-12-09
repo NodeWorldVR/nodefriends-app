@@ -390,3 +390,15 @@ model NodeFriendsNotificationPreference {
   @@id([userId, category])
   @@map("nodefriends_notification_preferences")
 }
+
+/// Horodatages des seules actions réussies, conservés le temps de la plus longue fenêtre.
+model NodeFriendsActionUsage {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  kind       String
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([userId, kind, occurredAt, id], map: "nodefriends_action_usage_window_idx")
+  @@index([occurredAt], map: "nodefriends_action_usage_cleanup_idx")
+  @@map("nodefriends_action_usage")
+}

@@ -388,7 +388,17 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       expect((await guest.request.get(alice.url() + "/media/2")).status()).toBe(404);
     });
 
+    async function advancePublicationWindow() {
+      // Les étapes média et texte sont des parcours distincts. Simule l’expiration dans la base jetable
+      // sans changer les dates des publications ni désactiver la limite.
+      await db.nodeFriendsActionUsage.updateMany({
+        where: { userId: people.alice.id, kind: "publication" },
+        data: { occurredAt: new Date(Date.now() - 601_000) },
+      });
+    }
+
     await test.step("T-04.02 · publier un mixte et un Short distinct, servir les copies sans tags", async () => {
+      await advancePublicationWindow();
       const composePath = base + "/publications/creer";
       await alice.goto(composePath);
       await alice.getByRole("button", { name: "Ajouter synthese.mp3", exact: true }).click();
@@ -469,6 +479,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
     });
 
     await test.step("T-20/T-04 · texte persistant et audiences sur les vrais liens", async () => {
+      await advancePublicationWindow();
       const guestPage = await guest.newPage();
       const forbiddenCompose = await guest.request.get(base + "/publications/creer", { maxRedirects: 0 });
       expect(forbiddenCompose.status()).toBe(302);

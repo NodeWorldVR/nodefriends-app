@@ -1,3 +1,4 @@
+import { checkPublicationBudget, consumeActionBudget } from "../abuse/limits.server";
 import { preparePublishedMedia, validatedMediaSelection } from "../media/published-media.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import type { Prisma } from "../generated/prisma/client.js";
@@ -56,12 +57,14 @@ export async function publishPersonal(authorId: string, input: Draft) {
   // Avant d’écrire des copies, contrôler aussi le propriétaire d’un éventuel brouillon.
   if (input.groupId && !await publishGroupForMember(authorId, input.groupId)) throw new NotGroupMember();
   if (input.id && !await getDraft(authorId, input.id, input.groupId)) throw new DraftMissing();
+  if (input.mediaIds.length) await checkPublicationBudget(db, authorId);
   const prepared = await preparePublishedMedia(authorId, input.mediaIds);
   return db.$transaction(async tx => {
     await ensureGroupMembership(tx, input.groupId, authorId);
     if (input.id && !(await tx.nodeFriendsPublicationDraft.deleteMany({
       where: { authorId, id: input.id, groupId: input.groupId },
     })).count) throw new DraftMissing();
+    await consumeActionBudget(tx, authorId, "publication");
     return (await tx.nodeFriendsPublication.create({
       data: { authorId, body: input.body, audience: input.audience, groupId: input.groupId, ...(prepared.length ? { publishedMedia: { createMany: { data: prepared } } } : {}) },
       select: { id: true },

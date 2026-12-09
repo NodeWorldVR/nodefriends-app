@@ -35,4 +35,6 @@ Ajoute tes médias et vérifie leur aperçu. Pour un carrousel, mets les images 
 - Sélectionne **Publier** une fois le texte, les médias et l’audience vérifiés.
 - Si ton post n’est pas prêt, choisis **Enregistrer le brouillon**. Enregistrer un brouillon ne publie pas son contenu.
 
+Si tu publies trop rapidement, NodeFriends te dit quand réessayer. Tu peux conserver ton texte et enregistrer un brouillon ; tu peux toujours lire le fil. Les commentaires et les réponses ont leur propre limite.
+
 Voir aussi : [Interagir avec une publication](interagir-publication.md) · [Sommaire du guide](README.md)

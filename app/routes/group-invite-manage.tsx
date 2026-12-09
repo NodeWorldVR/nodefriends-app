@@ -1,3 +1,4 @@
+import { ActionLimitReached } from "../abuse/limits";
 import { useEffect, useState } from "react";
 import { data, Link, redirect, useFetcher } from "react-router";
 import { MemberNavigation } from "../member/navigation";
@@ -12,7 +13,10 @@ const reject = (error: string, status = 400) => data({ error }, { status, header
 const formatDate = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "UTC" });
 type Result = { error?: string; notice?: string; token?: string };
 
-export function headers() { return headersPrivate; }
+export function headers({ actionHeaders }: { actionHeaders: Headers }) {
+  const wait = actionHeaders.get("Retry-After");
+  return wait ? { ...headersPrivate, "Retry-After": wait } : headersPrivate;
+}
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const session = await groupSession(request);
@@ -28,23 +32,28 @@ export async function action({ request, params }: Route.ActionArgs) {
   const form = await request.formData();
   const intent = form.get("intent");
   const userId = session.viewer.userId;
-  if (intent === "named") {
-    const link = form.get("profile");
-    if (!nodeWorldProfileId(link)) return reject("Colle un lien de profil NodeWorld valide.");
-    return await sendNamedInvite(params.id, session, link)
-      ? data({ notice: "Invitation disponible dans Groupes pour le destinataire." }, { headers: headersPrivate })
-      : reject("Cette invitation ne peut pas être créée.", 403);
+  try {
+    if (intent === "named") {
+      const link = form.get("profile");
+      if (!nodeWorldProfileId(link)) return reject("Colle un lien de profil NodeWorld valide.");
+      return await sendNamedInvite(params.id, session, link)
+        ? data({ notice: "Invitation disponible dans Groupes pour le destinataire." }, { headers: headersPrivate })
+        : reject("Cette invitation ne peut pas être créée.", 403);
+    }
+    if (intent === "link") {
+      const link = await createInviteLink(params.id, userId);
+      return link ? data({ token: link.token }, { headers: headersPrivate }) : reject("Lien non autorisé.", 403);
+    }
+    if (intent === "revoke-link" || intent === "revoke-named") {
+      return await revokeGroupInvite(params.id, userId, form.get("id"), intent === "revoke-link")
+        ? data({ notice: "Invitation révoquée." }, { headers: headersPrivate })
+        : reject("Cette invitation ne peut plus être révoquée.", 403);
+    }
+    return reject("Action inconnue.");
+  } catch (issue) {
+    if (issue instanceof ActionLimitReached) return data({ error: issue.message }, { status: 429, headers: { ...headersPrivate, "Retry-After": String(issue.retryAfter) } });
+    throw issue;
   }
-  if (intent === "link") {
-    const link = await createInviteLink(params.id, userId);
-    return link ? data({ token: link.token }, { headers: headersPrivate }) : reject("Lien non autorisé.", 403);
-  }
-  if (intent === "revoke-link" || intent === "revoke-named") {
-    return await revokeGroupInvite(params.id, userId, form.get("id"), intent === "revoke-link")
-      ? data({ notice: "Invitation révoquée." }, { headers: headersPrivate })
-      : reject("Cette invitation ne peut plus être révoquée.", 403);
-  }
-  return reject("Action inconnue.");
 }
 
 export default function GroupInviteManage({ loaderData }: Route.ComponentProps) {

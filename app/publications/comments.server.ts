@@ -1,3 +1,4 @@
+import { consumeActionBudget } from "../abuse/limits.server";
 import { publishAlert } from "../notifications/repository.server";
 import { publicationId as isUUID } from "./audience";
 import { canReplyToComment, canWriteComment, type CommentPolicy } from "./comments";
@@ -101,6 +102,7 @@ export async function appendComment(publication: AuthorizedPublication, authorId
       if (!parent || !canReplyToComment(parent)) return "unavailable";
       parentAuthor = parent.authorId;
     }
+    await consumeActionBudget(tx, authorId, "comment");
     const { id } = await tx.nodeFriendsPublicationComment.create({ data: { publicationId: publication.id, authorId, body, parentId }, select: { id: true } });
     const event = { eventId: id, targetId: publication.id, actorId: authorId };
     await publishAlert(tx, parentAuthor, { ...event, kind: "reply" });

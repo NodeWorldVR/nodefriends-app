@@ -1,3 +1,4 @@
+import { consumeActionBudget } from "../abuse/limits.server";
 import { publishAlert } from "../notifications/repository.server";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { publicationId as uuid } from "../publications/audience";
@@ -63,7 +64,10 @@ export async function sendNamedInvite(groupId: string, session: Session, profile
     if (await tx.nodeFriendsGroupMember.findUnique({ where: { groupId_userId: { groupId, userId: target } } })) return false;
     const id = randomUUID();
     const inserted = await tx.nodeFriendsGroupInvitation.createMany({ data: { id, groupId, invitedUserId: target }, skipDuplicates: true });
-    if (inserted.count) await publishAlert(tx, target, { kind: "group_invite", eventId: id, targetId: groupId, actorId: viewer.userId });
+    if (inserted.count) {
+      await consumeActionBudget(tx, viewer.userId, "group_invite");
+      await publishAlert(tx, target, { kind: "group_invite", eventId: id, targetId: groupId, actorId: viewer.userId });
+    }
     return true;
   });
 }
@@ -72,6 +76,7 @@ export async function createInviteLink(groupId: string, userId: string) {
   const token = randomBytes(32).toString("base64url");
   return groupDatabase().$transaction(async tx => {
     if (!await lockPrivate(tx, groupId) || !await isManager(tx, groupId, userId)) return null;
+    await consumeActionBudget(tx, userId, "group_invite");
     const { id } = await tx.nodeFriendsGroupInviteLink.create({
       data: { groupId, tokenHash: hash(token), expiresAt: inviteExpiresAt() }, select: { id: true },
     });

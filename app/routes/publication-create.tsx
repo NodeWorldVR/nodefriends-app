@@ -1,3 +1,4 @@
+import { ActionLimitReached } from "../abuse/limits";
 import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { MemberNavigation } from "../member/navigation";
@@ -17,7 +18,10 @@ const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "
 const createPath = "/publications/creer";
 
 export function meta() { return [{ title: "Créer une publication · NodeFriends" }]; }
-export function headers() { return privateHeaders; }
+export function headers({ actionHeaders }: { actionHeaders: Headers }) {
+  const wait = actionHeaders.get("Retry-After");
+  return wait ? { ...privateHeaders, "Retry-After": wait } : privateHeaders;
+}
 
 async function author(request: Request) {
   const runtime = configuredAuth() && getAuthRuntime();
@@ -66,6 +70,7 @@ export async function action({ request }: Route.ActionArgs) {
     const post = await publishPersonal(session.userId, input);
     return redirect("/publications/" + post, { status: 303, headers: privateHeaders });
   } catch (issue) {
+    if (issue instanceof ActionLimitReached) return data({ error: issue.message }, { status: 429, headers: { ...privateHeaders, "Retry-After": String(issue.retryAfter) } });
     if (issue instanceof NotGroupMember) return error("Il faut être membre de ce groupe pour y publier.", 403);
     if (issue instanceof DraftMissing) return error("Brouillon introuvable.", 404);
     if (issue instanceof MediaSelectionInvalid) return error(issue.message, 400);

@@ -1,3 +1,4 @@
+import { ActionLimitReached } from "../abuse/limits";
 import { data } from "react-router";
 import { publicationId as isUUID } from "../publications/audience";
 import { authorizedPublication } from "../publications/repository.server";
@@ -50,7 +51,12 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (!body) return reject("Écris un commentaire avant de l’envoyer.", 400);
   const parent = form.get("parentId");
   if (parent !== null && (typeof parent !== "string" || !isUUID.test(parent))) return reject("Commentaire d’origine introuvable.", 404);
-  const result = await appendComment(post, viewer.userId, body, parent);
+  let result;
+  try { result = await appendComment(post, viewer.userId, body, parent); }
+  catch (issue) {
+    if (issue instanceof ActionLimitReached) return data({ error: issue.message }, { status: 429, headers: { ...headers, "Retry-After": String(issue.retryAfter) } });
+    throw issue;
+  }
   if (result === "forbidden") return reject("Tu ne peux plus commenter cette publication.", 403);
   if (result === "unavailable") return reject("Ce commentaire n’accepte pas de réponse.", 404);
   return data({ saved: true }, { headers });
