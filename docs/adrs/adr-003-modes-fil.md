@@ -13,6 +13,8 @@ Afficher trois entrées principales : « Classique » pour le fil de publication
 
 Arbitrage du 9 décembre : la Galerie affiche une tuile par publication, avec le premier média dans l’ordre de publication. Les posts sans média et les Shorts n’y figurent pas.
 
+Le lecteur Shorts occupe la fenêtre. Fermer ramène à l’onglet et à la position d’origine, ou à Classique depuis un lien direct. Par défaut, NodeFriends tente de lire vidéo et son. Un réglage de compte désactive leur démarrage automatique. Si le navigateur bloque le démarrage avec le son, la vidéo démarre en muet et une notification explique le refus.
+
 ## Diagramme
 
 ```mermaid
@@ -21,6 +23,11 @@ flowchart TD
   A --> C["Galerie : une tuile par publication · premier média"]
   A --> D["Shorts : vidéos verticales"]
   C --> E["Détail d’une publication"]
+  D --> F{"Lecture automatique activée"}
+  F -->|Non| G["Lecture manuelle"]
+  F -->|Oui| H["Tenter le démarrage avec son"]
+  H -->|Refus du navigateur| I["Démarrer en muet et expliquer le refus"]
+  D --> J["Quitter : restaurer le fil d’origine ou ouvrir Classique"]
 ```
 
 ## Alternatives étudiées
@@ -33,7 +40,7 @@ Comparer les trois modes sur PC et mobile. Vérifier l’absence de sous-onglets
 
 ## Points ouverts
 
-Le classement des publications, la pagination et le mécanisme de plein écran ne sont pas décidés.
+Le classement personnalisé et la reprise après interruption ne sont pas décidés.
 
 ## Références
 

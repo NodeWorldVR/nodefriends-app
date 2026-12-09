@@ -459,6 +459,13 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       const shortRotation = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream_side_data=rotation",
         "-of", "csv=p=0", "-i", "pipe:0"], { input: shortCopy }).toString().trim();
       expect(shortRotation).toBe("90");
+      await alice.goto(composePath);
+      await alice.getByRole("button", { name: "Ajouter plan-vertical.mp4", exact: true }).click();
+      await alice.getByLabel("Texte de la publication").fill("Deuxième Short pour le lecteur.");
+      await Promise.all([
+        alice.waitForURL(/\/publications\/[a-f0-9-]+$/),
+        alice.getByRole("button", { name: "Publier", exact: true }).click(),
+      ]);
     });
 
     await test.step("T-20/T-04 · texte persistant et audiences sur les vrais liens", async () => {
@@ -566,13 +573,79 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await modes.getByRole("link", { name: "Shorts" }).click();
         await expect(bob.getByRole("heading", { name: "Shorts" })).toBeVisible();
         await expect(bob.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(0);
-        await bob.getByRole("link", { name: "Retour au fil" }).click();
-        await expect(posts.first()).toContainText(publicBody);
+        await bob.getByRole("button", { name: "Retour au fil" }).click();
+        await expect(bob).toHaveURL(base + "/fil?mode=galerie");
+        await expect(tiles).toHaveCount(4);
 
         await alice.goto(base + "/fil");
         await expect(alice.getByRole("navigation", { name: "Modes du fil" }).getByRole("link")).toHaveCount(3);
         await expect(alice.getByRole("article").first()).toContainText(publicBody);
         await alice.getByRole("navigation", { name: "Modes du fil" }).getByRole("link", { name: "Shorts" }).click();
+        await expect(alice.locator(".member-bottom")).toHaveCount(0);
+      });
+
+      let firstShortMedia = "";
+      await test.step("T-36.02/T-36.03 · lecture verticale, son bloqué et préférence de compte", async () => {
+        await bob.addInitScript(() => {
+          Object.defineProperty(HTMLMediaElement.prototype, "play", { configurable: true, value: function (this: HTMLVideoElement) {
+            if (!this.closest(".feed-shorts")) return Promise.resolve();
+            this.dataset.attempts = (this.dataset.attempts ?? "") + (this.muted ? "muet;" : "son;");
+            if (!this.muted && this.dataset.allowSound !== "true") return Promise.reject(new DOMException("Refus simulé", "NotAllowedError"));
+            this.dataset.playing = "true";
+            return Promise.resolve();
+          } });
+          Object.defineProperty(HTMLMediaElement.prototype, "pause", { configurable: true, value: function (this: HTMLVideoElement) {
+            if (this.closest(".feed-shorts")) this.dataset.playing = "false";
+          } });
+        });
+        await bob.goto(base + "/fil?mode=shorts");
+        const reader = bob.getByRole("region", { name: "Lecteur vertical des Shorts" });
+        await expect(reader.getByRole("article")).toHaveCount(1);
+        await expect(reader.locator("article")).toHaveCount(2);
+        await expect(reader.getByLabel("Deuxième Short pour le lecteur.")).toHaveAttribute("data-attempts", "son;muet;");
+        await expect(bob.getByRole("status")).toContainText("Le navigateur bloque la lecture automatique avec le son");
+        const first = reader.locator("video").nth(0);
+        const second = reader.locator("video").nth(1);
+        firstShortMedia = base + (await first.getAttribute("src"));
+        const allowed = await bob.request.get(firstShortMedia, { headers: { Range: "bytes=0-4" } });
+        expect(allowed.status()).toBe(206);
+
+        await reader.press("ArrowDown");
+        await expect(first).toHaveAttribute("data-playing", "false");
+        await expect(second).toHaveAttribute("data-attempts", "son;muet;");
+        await expect(reader.locator('video[data-playing="true"]')).toHaveCount(1);
+        await second.evaluate(node => { node.dataset.allowSound = "true"; });
+        await bob.getByRole("button", { name: "Lire avec le son" }).click();
+        await expect(second).toHaveAttribute("data-attempts", "son;muet;son;");
+        await expect(bob.getByRole("status")).toHaveCount(0);
+
+        await bob.getByRole("button", { name: "Fermer Shorts" }).click();
+        await expect(bob).toHaveURL(base + "/fil");
+        await bob.evaluate(() => window.scrollTo(0, 250));
+        const position = await bob.evaluate(() => window.scrollY);
+        expect(position).toBeGreaterThan(0);
+        await bob.getByRole("link", { name: "Shorts", exact: true }).evaluate(link => (link as HTMLAnchorElement).click());
+        await expect(reader).toBeVisible();
+        await bob.getByRole("button", { name: "Fermer Shorts" }).click();
+        await expect(bob).toHaveURL(base + "/fil");
+        await expect.poll(() => bob.evaluate(() => window.scrollY)).toBe(position);
+        await bob.getByRole("link", { name: "Paramètres" }).click();
+        const preference = bob.getByLabel("Lecture automatique des Shorts");
+        await expect(preference).toHaveValue("on");
+        await preference.selectOption("off");
+        await bob.getByRole("button", { name: "Enregistrer" }).click();
+        await expect(bob.getByRole("status")).toHaveText("Préférence enregistrée.");
+        await bob.reload();
+        await expect(preference).toHaveValue("off");
+        await bob.goto(base + "/fil?mode=shorts");
+        await expect(reader.locator("video[data-attempts]")).toHaveCount(0);
+        await expect(reader.locator("video[controls]")).toHaveCount(1);
+        await expect(bob.getByRole("status")).toHaveCount(0);
+
+        await alice.goto(base + "/parametres/compte");
+        await expect(alice.getByLabel("Lecture automatique des Shorts")).toHaveValue("on");
+        await alice.goto(base + "/fil?mode=shorts");
+        await expect(alice.getByRole("region", { name: "Lecteur vertical des Shorts" })).toBeVisible();
         await expect(alice.locator(".member-bottom")).toHaveCount(0);
       });
 
@@ -585,6 +658,11 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       await bob.goto(base + "/fil?mode=galerie");
       await expect(bob.getByRole("region", { name: "Galerie" }).getByRole("listitem")).toHaveCount(0);
       await expect(bob.getByText("Aucune publication avec des médias pour le moment.")).toBeVisible();
+      await bob.goto(base + "/fil?mode=shorts");
+      await expect(bob.getByText("Aucun Short pour le moment.")).toBeVisible();
+      const deniedShort = await bob.request.get(firstShortMedia, { headers: { Range: "bytes=0-4" } });
+      expect(deniedShort.status()).toBe(404);
+      expect((await deniedShort.body()).byteLength).toBe(0);
       const oldPhotoLink = await bob.request.get(savedFriendsPhotoUrl);
       expect(oldPhotoLink.status()).toBe(404);
       expect((await oldPhotoLink.body()).byteLength).toBe(0);

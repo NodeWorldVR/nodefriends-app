@@ -2,6 +2,9 @@ import { data, Form, Link, redirect } from "react-router";
 import { Music2, Play } from "lucide-react";
 import { feedModes, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
 import { readPersonalFeed } from "../feed/personal-feed.server";
+import { readShortsAutoplay } from "../feed/shorts-preferences.server";
+import { shortsEntry } from "../feed/shorts";
+import { ShortsView } from "../feed/shorts-view";
 import { MemberNavigation } from "../member/navigation";
 import { PublishedMediaCarousel } from "../publications/carousel";
 import { audienceLabels } from "../publications/audience";
@@ -19,26 +22,32 @@ export async function loader({ request }: Route.LoaderArgs) {
   const viewer = await auth.readNodeWorldIdentity(request);
   if (!viewer) return redirect("/?next=" + encodeURIComponent(url.pathname + url.search), { headers: privateHeaders });
   const mode = resolveFeedMode(url.searchParams.get("mode"));
-  if (mode === "shorts") return data({ mode }, { headers: privateHeaders });
-  return data({ mode, ...(await readPersonalFeed(viewer, auth.nodeWorldApi, url.searchParams.get("avant"), mode)) } as const, { headers: privateHeaders });
+  const before = url.searchParams.get("avant");
+  if (mode === "shorts") {
+    const [feed, autoplay] = await Promise.all([
+      readPersonalFeed(viewer, auth.nodeWorldApi, before, mode),
+      readShortsAutoplay(viewer.userId),
+    ]);
+    const clips = feed.posts.flatMap(post => {
+      const media = post.media.find(item => item.kind === "SHORT");
+      return media ? [{ id: post.id, author: post.author, body: post.body, url: media.url }] : [];
+    });
+    return data({ mode, clips, autoplay, friendsAvailable: feed.friendsAvailable, previousLink: feed.previousLink, before } as const, { headers: privateHeaders });
+  }
+  return data({ mode, ...(await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode)) } as const, { headers: privateHeaders });
 }
 
 export default function FeedAccess({ loaderData }: Route.ComponentProps) {
   if (loaderData.mode === "shorts") {
-    return (
-      <main className="feed-shorts">
-        <Link className="button button-outline" to="/fil">Retour au fil</Link>
-        <h1>Shorts</h1>
-        <p>Les vidéos courtes ne sont pas encore raccordées.</p>
-      </main>
-    );
+    return <ShortsView key={loaderData.before ?? "shorts"} clips={loaderData.clips} autoplay={loaderData.autoplay}
+      friendsAvailable={loaderData.friendsAvailable} previousLink={loaderData.previousLink} />;
   }
   return (
     <MemberNavigation>
       <main className="member-feed">
         <h1>Fil d’actualité</h1>
         <nav className="feed-modes" aria-label="Modes du fil">
-          {feedModes.map(mode => <Link key={mode.id} to={mode.href} aria-current={loaderData.mode === mode.id ? "page" : undefined}>{mode.label}</Link>)}
+          {feedModes.map(mode => <Link key={mode.id} to={mode.href} state={mode.id === "shorts" ? shortsEntry : undefined} aria-current={loaderData.mode === mode.id ? "page" : undefined}>{mode.label}</Link>)}
         </nav>
         {loaderData.mode === "galerie" ? (
           <section className="feed-gallery" aria-label="Galerie">

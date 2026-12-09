@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-36 · Shorts : lecture, éligibilité et retour](../fonctionnalites/f-36-shorts-lecture-et-publication.md)
 - **Type :** Recette
 - **Lot indicatif :** MVP public proposé ; lot à confirmer
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Recette locale partielle : changement, préférence et retrait d’accès vérifiés ; recette complète des formats à poursuivre
 - **Références :** [SPEC-36 · Shorts : lecture, éligibilité et retour](../specs/spec-36-shorts-lecture-et-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -32,7 +32,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [ ] **CA-36.2** — Quand le membre avance verticalement, alors un seul Short est au premier plan, sans chevauchement audio (proposition pour l’audio).
-- [ ] **CA-36.3** — Quand le membre quitte le lecteur, alors il retrouve le Fil d’actualité ; la destination exacte et la position restent à préciser.
+- [ ] **CA-36.3** — Quand le membre quitte le lecteur, alors il revient à l’onglet et à la position d’origine ; si Shorts a été ouvert par lien direct, il revient à Classique.
 - [ ] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
 - [ ] **CA-36.5** — Étant donné une vidéo devenue inaccessible, quand le membre revient dessus dans le lecteur, alors le média n’est plus lisible (proposition).
 

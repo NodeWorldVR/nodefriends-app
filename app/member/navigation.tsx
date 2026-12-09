@@ -9,7 +9,7 @@ const destinations = {
   groups: { label: "Groupes", mobileLabel: "Groupes", icon: Users, href: null },
   messages: { label: "Messages", mobileLabel: "Messages", icon: MessageSquare, href: null },
   saved: { label: "Enregistrés", mobileLabel: "Enregistrés", icon: Bookmark, href: null },
-  settings: { label: "Paramètres", mobileLabel: "Paramètres", icon: Settings, href: null },
+  settings: { label: "Paramètres", mobileLabel: "Paramètres", icon: Settings, href: "/parametres/compte" },
   profile: { label: "Profil", mobileLabel: "Profil", icon: UserRound, href: null },
 } as const;
 
@@ -38,6 +38,7 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
           </svg>
           <span>NodeFriends</span>
         </Link>
+        <Link className="member-mobile-settings" aria-label="Paramètres" to="/parametres/compte"><Settings size={19} aria-hidden="true" /></Link>
       </header>
       <nav className="member-rail" aria-label="Navigation principale">
         <div className="member-rail-inner">

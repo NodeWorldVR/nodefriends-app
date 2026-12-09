@@ -137,3 +137,11 @@ model NodeFriendsPublishedMedia {
   @@index([mediaId])
   @@map("nodefriends_published_media")
 }
+
+/// Préférences propres à NodeFriends ; le compte lui-même reste géré par NodeWorld.
+model NodeFriendsAccountPreference {
+  userId         String  @id @map("user_id") @db.Uuid
+  shortsAutoplay Boolean @default(true) @map("shorts_autoplay")
+
+  @@map("nodefriends_account_preferences")
+}

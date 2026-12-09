@@ -15,6 +15,8 @@ Rassembler les informations et actions relatives au compte.
 - **EF-11.1** — La maquette montre l’adresse e-mail, le nom d’utilisateur, le mot de passe, l’authentification à deux facteurs et les sessions actives.
 - **EF-11.2** — Le téléchargement des données et la fermeture du compte apparaissent dans une section distincte. L’export des données NodeFriends est possible avant fermeture. La fermeture est annulable pendant 30 jours et n’affecte ni le compte NodeWorld VR ni l’historique partagé Messenger.
 
+- **EF-11.3** — **Confirmé.** Un réglage NodeFriends de lecture automatique vidéo et son pour les Shorts est proposé dans Compte, activé par défaut. Voir [SPEC-36](spec-36-shorts-lecture-et-publication.md).
+
 ## Parcours principaux
 
 1. Le membre ouvre Paramètres puis Compte et repère l’action voulue, sans modifier les données en parcourant la page.

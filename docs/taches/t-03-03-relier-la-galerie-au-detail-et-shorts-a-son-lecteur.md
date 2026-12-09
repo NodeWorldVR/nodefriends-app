@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-03 · Fil d’actualité](../fonctionnalites/f-03-fil-actualite.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Bêta puis MVP proposé
-- **État :** Aller-retour Galerie ↔ détail vérifié en local ; lecteur Shorts à faire
+- **État :** Raccordement Galerie et lecteur Shorts vérifié en local
 - **Références :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -25,7 +25,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-03.2** — Aucun sous-onglet recréant les modes ; dans Shorts, la vidéo et la navigation verticale restent l’expérience centrale.
+- [x] **CA-03.2** — Aucun sous-onglet recréant les modes ; dans Shorts, la vidéo et la navigation verticale restent l’expérience centrale.
 
 ## Livrable attendu
 

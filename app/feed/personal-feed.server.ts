@@ -4,11 +4,11 @@ import { publicationId } from "../publications/audience";
 import { nodeWorldPublicationIdentity, type PublicationViewer } from "../publications/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { publishedMediaUrl } from "../publications/media";
-import { feedPageHref, personalFeedAuthors } from "./modes";
+import { feedPageHref, personalFeedAuthors, type FeedMode } from "./modes";
 
 const pageSize = 30;
 
-export async function readPersonalFeed(session: PublicationViewer, api: URL, before: string | null, mode: "classique" | "galerie") {
+export async function readPersonalFeed(session: PublicationViewer, api: URL, before: string | null, mode: FeedMode) {
   const db = getNodeFriendsDb();
   if (!db) throw new Error("Base indisponible.");
   const [friendList, profile] = await Promise.all([
@@ -27,7 +27,8 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
   const posts = await db.nodeFriendsPublication.findMany({
     where: {
       authorId: { in: authors },
-      publishedMedia: { none: { kind: "SHORT" }, ...(mode === "galerie" ? { some: {} } : {}) },
+      publishedMedia: mode === "shorts" ? { some: { kind: "SHORT" } }
+        : { none: { kind: "SHORT" }, ...(mode === "galerie" ? { some: {} } : {}) },
       ...(cursor ? { OR: [
         { createdAt: { lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, id: { lt: cursor.id } },

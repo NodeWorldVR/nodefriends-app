@@ -13,8 +13,8 @@ export function personalFeedAuthors(userId: string, confirmedFriends: readonly {
   return [...new Set([userId, ...confirmedFriends.map(friend => friend.id)])];
 }
 
-export function feedPageHref(mode: "classique" | "galerie", before: string) {
-  const params = new URLSearchParams(mode === "galerie" ? { mode } : {});
+export function feedPageHref(mode: FeedMode, before: string) {
+  const params = new URLSearchParams(mode === "classique" ? {} : { mode });
   params.set("avant", before);
   return "/fil?" + params;
 }

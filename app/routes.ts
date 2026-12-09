@@ -11,6 +11,7 @@ export default [
   route("auth/start", "routes/auth-start.ts"),
   route("auth/logout", "routes/auth-logout.ts"),
   route("fil", "routes/feed.tsx"),
+  route("parametres/compte", "routes/account-settings.tsx"),
   route("amis", "routes/friends.tsx"),
   route("*", "routes/oidc-callback.ts"),
 ] satisfies RouteConfig;
