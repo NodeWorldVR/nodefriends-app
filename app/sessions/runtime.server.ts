@@ -1,3 +1,4 @@
+import { startExportWorker } from "../exports/worker.server";
 import { startModerationMaintenance } from "../moderation/maintenance.server";
 import { activeSuspensions, nodeFriendsAccessSuspended } from "../moderation/account-restriction.server";
 import { accountStatusPath } from "../moderation/decisions";
@@ -84,7 +85,7 @@ export function getAuthRuntime() {
     read: renewable.read,
     async canRead(userId, path, idToken) {
       if (path === moderatorManagementPath) return nodeWorldAdmin(config.apiBase, idToken);
-      if (path === "/groupes/invitation" || path === "/messages" || path === "/parametres/notifications" || path === "/notifications" || path === "/parametres/confidentialite") return true;
+      if (path === "/groupes/invitation" || path === "/messages" || path === "/parametres/notifications" || path === "/notifications" || path === "/parametres/confidentialite" || path === "/parametres/compte") return true;
       if (path === FEED_PATH || path === "/amis" || path === "/bibliotheque-medias" || path === "/publications/creer") return true;
       const match = /^\/publications\/([a-f0-9-]+)$/i.exec(path);
       if (!match) return false;
@@ -95,7 +96,7 @@ export function getAuthRuntime() {
       }
     },
   });
-  return runtime = {
+  runtime = {
     ...handlers,
     async readNodeWorldIdentity(request) {
       const current = await identity(request);
@@ -112,4 +113,13 @@ export function getAuthRuntime() {
     pendingFriends: pendingFriendRequests(db),
     sameOrigin: request => request.headers.get("Origin") === config.oidcSettings.redirectUri.origin,
   };
+  startExportWorker(db, config.apiBase, async (owner, tokenHash) =>
+    await nodeFriendsAccessSuspended(db, owner) ? null : renewable.readExportIdentity(tokenHash, owner, oidc),
+  );
+  return runtime;
 }
+
+if (process.env.NODE_ENV === "production") {
+  setImmediate(() => { if (configuredAuth()) getAuthRuntime(); }).unref();
+}
+

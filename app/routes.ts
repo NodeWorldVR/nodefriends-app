@@ -21,6 +21,7 @@ export default [
   route("parametres/notifications", "routes/notification-settings.tsx"),
   route("confidentialite/bloquer", "routes/block-member.tsx"),
   route("parametres/confidentialite", "routes/privacy-settings.tsx"),
+  route("parametres/compte/export/:id", "routes/account-export-download.ts"),
   route("parametres/compte", "routes/account-settings.tsx"),
   route("parametres/moderateurs", "routes/moderators.tsx"),
   route("groupes/invitation", "routes/group-invite-accept.tsx"),

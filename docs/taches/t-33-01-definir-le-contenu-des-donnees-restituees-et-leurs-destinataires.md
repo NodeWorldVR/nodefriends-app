@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-33 · Données personnelles et portabilité](../fonctionnalites/f-33-donnees-et-portabilite.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** MVP public proposé ; modalités à arbitrer
-- **État :** Contenu, bénéficiaire et variante sans Messenger validés ; mode de préparation à trancher dans T-33.02
+- **État :** Périmètre du ZIP et disponibilité privée pendant 24 h validés
 - **Références :** [SPEC-33 · Données personnelles et portabilité](../specs/spec-33-donnees-et-portabilite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif

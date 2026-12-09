@@ -403,3 +403,31 @@ model NodeFriendsActionUsage {
   @@index([occurredAt], map: "nodefriends_action_usage_cleanup_idx")
   @@map("nodefriends_action_usage")
 }
+
+enum NodeFriendsExportState {
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+  EXPIRED
+}
+
+/// Métadonnées de la dernière archive d’un membre. Aucun jeton ni contenu exporté dans cette table.
+model NodeFriendsExport {
+  id          String                 @id @default(uuid()) @db.Uuid
+  userId      String                 @unique @map("user_id") @db.Uuid
+  sessionHash String?                @map("session_hash") @db.Char(64)
+  state       NodeFriendsExportState @default(QUEUED)
+  requestedAt DateTime               @default(now()) @map("requested_at") @db.Timestamptz(3)
+  leaseId     String?                @map("lease_id") @db.Uuid
+  leaseUntil  DateTime?              @map("lease_until") @db.Timestamptz(3)
+  readyAt     DateTime?              @map("ready_at") @db.Timestamptz(3)
+  expiresAt   DateTime?              @map("expires_at") @db.Timestamptz(3)
+  objectKey   String?                @map("object_key")
+  sizeBytes   BigInt?                @map("size_bytes")
+  messengerReason String?            @map("messenger_reason")
+
+  @@index([state, requestedAt], map: "nodefriends_exports_queue_idx")
+  @@index([state, expiresAt], map: "nodefriends_exports_expiry_idx")
+  @@map("nodefriends_exports")
+}

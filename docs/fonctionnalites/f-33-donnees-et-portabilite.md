@@ -1,7 +1,7 @@
 # F-33 — Données personnelles et portabilité
 
 - **Lot indicatif :** MVP : export avant fermeture et annulation pendant 30 jours
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Export raccordé et vérifié en local ; fermeture et annulation restent à implémenter.
 - **Source de vérité :** [SPEC-33 · Données personnelles et portabilité](../specs/spec-33-donnees-et-portabilite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -29,6 +29,8 @@ Permettre au membre de comprendre la portée et l’état de son export ainsi qu
 > **Arbitrage produit validé.** Export des données NodeFriends avant fermeture. Dès fermeture, l’accès NodeFriends est coupé et profil, posts et commentaires retirés de l’affichage ; fenêtre de 30 jours pour annuler avant fermeture définitive. Compte NodeWorld VR et historique partagé Messenger inchangés. Retrait de l’affichage ne signifie pas effacement physique immédiat.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
+
+Depuis **Paramètres → Compte → Télécharger mes données**, la préparation se poursuit en arrière-plan, même si le membre ferme la page. Le ZIP prêt est disponible **24 heures après sa préparation** dans un espace privé et la session du titulaire est vérifiée à chaque téléchargement. Le fichier expire puis est supprimé par la maintenance ; une indisponibilité du stockage est retentée, sans réactiver le lien.
 
 ## Tâches
 

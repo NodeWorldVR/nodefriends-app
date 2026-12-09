@@ -19,6 +19,10 @@ Ouvrir d’abord une bêta sur invitation. Un compte invité peut entrer même s
 flowchart LR
   K["Compte commun"] --> I{"Invitation NodeFriends"}
   I -->|Oui| A["Bêta NodeFriends"]
+  A --> E["Préparer un ZIP privé en arrière-plan"]
+  E --> M{"Volet Messenger complet ?"}
+  M -->|Oui| Z["ZIP complet : 24 h"]
+  M -->|Non| P["ZIP NodeFriends avec avertissement : 24 h"]
   A --> F["Fermeture du profil NodeFriends"]
   F --> R{"Annulation sous 30 jours"}
   R -->|Oui| A
@@ -35,7 +39,7 @@ La fermeture définitive sans possibilité d’annuler, la bêta réservée aux 
 
 **Messenger indisponible : règle validée.** Proposer explicitement un ZIP NodeFriends seul, avec un avertissement qui indique que les messages et photos Messenger n’y figurent pas. Une absence réelle de messages, un refus d’accès (ex. attente VR) et un échec en cours de récupération sont des états distincts. Aucune récupération de conversation par la route qui marque la dernière page comme lue, ni contournement de la liste d’attente.
 
-La voie de récupération Messenger est préparée dans des commits candidats isolés, non fusionnés ni déployés. Aucune durée de conservation de ZIP ou d’effacement physique n’est fixée par cette décision.
+La voie de récupération Messenger est préparée dans des commits candidats isolés, non fusionnés ni déployés. Depuis **Paramètres → Compte → Télécharger mes données**, la préparation se poursuit en arrière-plan, même si le membre ferme la page. Le ZIP prêt est disponible **24 heures après sa préparation** dans un espace privé et la session du titulaire est vérifiée à chaque téléchargement. Le fichier expire puis est supprimé par la maintenance ; une indisponibilité du stockage est retentée, sans réactiver le lien. Cette durée ne concerne pas la conservation des données du compte ou leurs sauvegardes. Les tâches sont conservées dans PostgreSQL NodeFriends, sans copie du jeton ; l’archive est privée dans le stockage S3-compatible déjà retenu. Aucune nouvelle infrastructure n’est ajoutée.
 
 ## Conséquences et validation
 
@@ -43,7 +47,7 @@ Tester un compte invité en liste d’attente VR, puis un compte non invité. Re
 
 ## Points ouverts
 
-Format et contenu de l’export, modalité pratique pour annuler, rétention et sauvegardes, règles de passation des groupes détenus, nombre d’invités et canal d’assistance précis.
+Modalité pratique pour annuler la fermeture, rétention et sauvegardes, règles de passation des groupes détenus, nombre d’invités et canal d’assistance précis.
 
 ## Références
 

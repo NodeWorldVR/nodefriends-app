@@ -45,6 +45,19 @@ const conflict = () => json({}, { status: 409 });
 const missing = () => json({}, { status: 404 });
 const requestFor = (from, to) => [...requests.values()].find(entry => entry.from === from && entry.to === to);
 
+const exportFixture = process.env.NODEFRIENDS_EXPORT_FIXTURE === "1";
+const exportIds = { newest: randomUUID(), older: randomUUID(), thread: randomUUID() };
+const exportPhoto = Buffer.from([82, 73, 70, 70, 0, 255, 1, 5]);
+const exportChecks = { deleted: 0, pages: 0, history: 0 };
+let pauseFirstExport, releaseExport;
+if (exportFixture) process.on("message", cmd => {
+  if (cmd === "export-stats") process.send(exportChecks);
+  if (cmd === "export-pause") {
+    pauseFirstExport = new Promise(resolve => { releaseExport = resolve; });
+    process.send("export-paused");
+  }
+  if (cmd === "export-release") { releaseExport?.(); process.send("export-released"); }
+});
 const externalFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
@@ -53,6 +66,27 @@ globalThis.fetch = async (input, init) => {
   const me = auth.replace(/^Bearer friend-fixture-/, "");
   if (!Object.hasOwn(people, me)) return json({}, { status: 401 });
   if (url.pathname === "/auth/session") return json({ isAdmin: adminEnabled && me === "alice" });
+  if (exportFixture && url.pathname === "/chat/account-export") {
+    exportChecks.pages++;
+    if (me === "alice" && !url.searchParams.has("before")) await pauseFirstExport;
+    if (me === "attente") return json({ error: "Waitlist" }, { status: 403 });
+    if (url.searchParams.has("before")) {
+      if (me === "bob") return json({ error: "Fixture interrupted" }, { status: 503 });
+      return json({ before: null, messages: [{
+        id: exportIds.older, conversationId: exportIds.thread, contact: "bob", direction: "sent",
+        text: "Texte envoyé", createdAt: "2026-12-08T15:00:00.000Z", hasImage: false,
+      }] });
+    }
+    const newest = "2026-12-08T16:00:00.000Z";
+    return json({ before: newest + "~" + exportIds.newest, messages: [{
+      id: exportIds.newest, conversationId: exportIds.thread, contact: "bob", direction: "received",
+      text: "Texte reçu", createdAt: newest, hasImage: true,
+    }] });
+  }
+  if (exportFixture && url.pathname === "/chat/account-export/images/" + exportIds.newest) {
+    return new Response(exportPhoto, { headers: { "content-type": "image/webp", "content-length": String(exportPhoto.length) } });
+  }
+  if (exportFixture && /^\/chat\/[^/]+\/messages$/.test(url.pathname)) exportChecks.history++;
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
   if (path === "/blocks") {
@@ -156,7 +190,7 @@ globalThis.fetch = async (input, init) => {
 
 const blobs = new Map();
 const s3 = createHttp(async (request, response) => {
-  if (!(request.url?.startsWith("/nf-fixture/nodefriends/media/") || request.url?.startsWith("/nf-fixture/nodefriends/published/photo-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/published/av-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/groupes/")) || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
+  if (!(request.url?.startsWith("/nf-fixture/nodefriends/media/") || request.url?.startsWith("/nf-fixture/nodefriends/published/photo-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/published/av-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/groupes/") || request.url?.startsWith("/nf-fixture/nodefriends/export/")) || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
     response.writeHead(403).end();
     return;
   }
@@ -166,6 +200,11 @@ const s3 = createHttp(async (request, response) => {
     for await (const chunk of request) parts.push(chunk);
     blobs.set(key, Buffer.concat(parts));
     response.writeHead(200).end();
+    return;
+  }
+  if (request.method === "DELETE" && key.startsWith("/nf-fixture/nodefriends/export/")) {
+    if (blobs.delete(key)) exportChecks.deleted++;
+    response.writeHead(204).end();
     return;
   }
   if (request.method === "GET" && blobs.has(key)) {

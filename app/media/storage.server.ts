@@ -1,3 +1,5 @@
+import { createReadStream } from "node:fs";
+import { exportUploadThreshold, purgeExportObject, uploadLargeExport } from "../exports/storage.server";
 import type { Readable } from "node:stream";
 import { GetObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 
@@ -40,9 +42,20 @@ export function mediaStorage(settings: Settings, client = new S3Client({
         ...(length !== undefined ? { ContentLength: length } : {}),
       }));
     },
-    async read(key: string, range?: string) {
+    async putExport(key: string, path: string, size: number, signal: AbortSignal) {
+      if (size >= exportUploadThreshold) return uploadLargeExport(client, settings.bucket, key, path, size, signal);
+      const body = createReadStream(path, { signal });
       try {
-        const object = await client.send(new GetObjectCommand({ Bucket: settings.bucket, Key: key, ...(range ? { Range: range } : {}) }));
+        await client.send(new PutObjectCommand({
+          Bucket: settings.bucket, Key: key, Body: body, ContentType: "application/zip",
+          CacheControl: "private, no-store", ContentLength: size,
+        }), { abortSignal: signal });
+      } finally { body.destroy(); }
+    },
+    deleteExport(key: string) { return purgeExportObject(client, settings.bucket, key); },
+    async read(key: string, range?: string, signal?: AbortSignal) {
+      try {
+        const object = await client.send(new GetObjectCommand({ Bucket: settings.bucket, Key: key, ...(range ? { Range: range } : {}) }), { abortSignal: signal });
         return object.Body ? { body: object.Body.transformToWebStream(), length: object.ContentLength, contentRange: object.ContentRange } : null;
       } catch (error) {
         if (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 404) return null;

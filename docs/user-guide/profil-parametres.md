@@ -18,7 +18,11 @@ Depuis le profil, sélectionne **Paramètres**. Sur ordinateur, le sous-menu se 
 
 **Compte** rassemble l’adresse e-mail, le nom d’utilisateur, le mot de passe, l’authentification à deux facteurs et les sessions actives. Les choix **Télécharger mes données** et **Supprimer le compte** se trouvent sous **Données et compte**. Tu pourras exporter tes données avant de fermer ton profil NodeFriends et annuler la fermeture pendant 30 jours. Fermer NodeFriends ne supprime ni ton compte NodeWorld VR ni l’historique de Messenger.
 
-### Confidentialité
+#### Télécharger mes données
+
+Dans **Paramètres → Compte**, choisis **Préparer mon ZIP**. Tu peux fermer la page et revenir plus tard ; l’archive prête reste privée et téléchargeable pendant 24 heures. Elle contient tes données NodeFriends et les fichiers originaux de ta bibliothèque. Quand Messenger est disponible, elle contient aussi les messages envoyés et reçus que tu peux encore consulter, ainsi que leurs photos visibles. Si Messenger manque, un avertissement est affiché avant le téléchargement et le manifeste dans le ZIP l’indique.
+
+## Confidentialité
 
 ### Bloquer ou débloquer un compte
 

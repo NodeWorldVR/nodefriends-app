@@ -82,6 +82,12 @@ Chaque membre peut créer 5 publications et 15 commentaires ou réponses par 10 
 
 Les actions de blocage depuis Amis, une conversation ou une publication utilisent l’API NodeWorld, après annonce de leurs effets sur NodeFriends, Messenger et NodeWorld VR. **Paramètres → Confidentialité → Comptes bloqués** présente seulement les blocages du membre et permet de les lever. L’historique de messages reste lisible et l’amitié n’est pas recréée. Un blocage lancé depuis NodeFriends annule aussi les demandes d’amis locales identifiées entre ces comptes. Si un pseudo est ambigu, la demande est mise en pause sans renvoi automatique. Les tests utilisent un NodeWorld simulé. Le masquage personnel reste hors de ce lot.
 
+### Télécharger ses données (T-33)
+
+Dans **Paramètres → Compte**, le titulaire peut préparer son archive en arrière-plan. Le ZIP reste téléchargeable 24 h après préparation ; le lien est privé et revérifié à chaque téléchargement. Le stockage S3-compatible privé existant doit autoriser Get, Put, Delete dans le préfixe `nodefriends/export/` et les opérations multipart pour les grosses archives. Avec la gestion des versions, autoriser aussi la liste des versions et leur suppression. Configurer la purge des chargements multipart incomplets pour les arrêts brutaux du serveur. L’archive expirée ne peut plus être téléchargée ; la maintenance rejoue les suppressions après une panne. Les originaux ne sont ni recodés ni modifiés.
+
+Le [format ZIP](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) est produit avec les primitives de Node.js 24 et testé par un lecteur indépendant. Les tests ZIP utilisent Python 3. Le volet Messenger ne consulte jamais l’historique qui marque lu ; si l’API dédiée n’est pas accessible, le ZIP NodeFriends reste disponible avec un avertissement. Les routes Messenger sont vérifiées dans un banc simulé, pas en production. La fermeture de compte n’est pas incluse dans ce lot.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -94,7 +100,9 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 24]
+  terminees[Terminé · Réalisation ou cadrage · 26]
+    t33_01[T-33.01 · Périmètre et accès privé de l’export validés]
+    t33_02[T-33.02 · ZIP privé 24 h, repli et expiration vérifiés localement]
     t21_01[T-21.01 · Blocage partagé validé]
     t21_02[T-21.02 · Confirmation et gestion des blocages raccordées]
     t21_03[T-21.03 · Déblocage, groupes et historique vérifiés]
@@ -208,12 +216,10 @@ kanban
     t27_01[T-27.01 · Définir l’autorisation d’ouvrir et de contacter un destinataire]
     t27_02[T-27.02 · Raccorder l’envoi texte et les résultats distincts d’échec ou succès]
     t27_03[T-27.03 · Recetter le changement de droit et l’absence de doublon après relance]
-  confiance[À faire · Confiance et données · 6]
+  confiance[À faire · Confiance et données · 4]
     t32_01[T-32.01 · Vérifier clavier, focus, libellés, taille et mouvement]
     t32_02[T-32.02 · Distinguer états vides, chargement, erreur et perte d’accès]
     t32_03[T-32.03 · Vérifier les tâches essentielles sans geste exclusif ni couleur seule]
-    t33_01[T-33.01 · Définir le contenu des données restituées et leurs destinataires]
-    t33_02[T-33.02 · Raccorder demande, disponibilité, téléchargement et échec]
     t33_03[T-33.03 · Recetter séparation des comptes et devenir des demandes après fermeture]
   regles[À faire · Règles transversales · 25]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
