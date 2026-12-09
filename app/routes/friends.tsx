@@ -2,6 +2,7 @@ import { CircleUserRound, UserPlus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect, useFetcher, useNavigation } from "react-router";
 import { nodeWorldFriends, NodeWorldFriendsError, friendUsername, parseFriendsAction, type Friend } from "../friends/nodeworld-friends.server";
+import { MemberNavigation } from "../member/navigation";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/friends";
 import "./friends.css";
@@ -121,79 +122,81 @@ export default function FriendsPage({ loaderData, actionData }: Route.ComponentP
   }, [canReplay, replay]);
   const busy = useNavigation().state !== "idle" || replay.state !== "idle";
   return (
-    <main className="friends-page">
-      <Link to="/fil">‹ Fil d’actualité</Link>
-      <h1>Amis</h1>
-      {actionData?.message && <p role={actionData.ok ? "status" : "alert"}>{actionData.message}</p>}
-      {replay.data?.message && <p role={replay.data.ok ? "status" : "alert"}>{replay.data.message}</p>}
-      {(loaderData.state === "forbidden" || loaderData.state === "unavailable") && (
-        <p role="status">{loaderData.state === "forbidden"
-          ? "NodeWorld n’autorise pas les amitiés pour ce compte. Ton accès à NodeFriends ne change pas."
-          : "Impossible de charger les amitiés NodeWorld pour le moment."}</p>
-      )}
-      {loaderData.state === "waitlisted" && (
-        <p>Les demandes que tu saisis restent en attente dans NodeFriends tant que NodeWorld refuse l’accès aux amitiés.</p>
-      )}
-      {(loaderData.state === "ready" || loaderData.state === "waitlisted") && (
-          <section aria-labelledby="add-friend">
-            <h2 id="add-friend">Ajouter un ami</h2>
-            <Form method="post" className="friend-add">
-              <input type="hidden" name="intent" value="send" />
-              <label htmlFor="friend-username">Pseudo NodeWorld</label>
-              <input id="friend-username" name="username" required maxLength={40} autoComplete="off" />
-              <button type="submit" className="button button-primary" disabled={busy}>
-                <UserPlus aria-hidden="true" size={18} /> Envoyer la demande
-              </button>
-            </Form>
+    <MemberNavigation>
+      <main className="friends-page">
+        <Link to="/fil">‹ Fil d’actualité</Link>
+        <h1>Amis</h1>
+        {actionData?.message && <p role={actionData.ok ? "status" : "alert"}>{actionData.message}</p>}
+        {replay.data?.message && <p role={replay.data.ok ? "status" : "alert"}>{replay.data.message}</p>}
+        {(loaderData.state === "forbidden" || loaderData.state === "unavailable") && (
+          <p role="status">{loaderData.state === "forbidden"
+            ? "NodeWorld n’autorise pas les amitiés pour ce compte. Ton accès à NodeFriends ne change pas."
+            : "Impossible de charger les amitiés NodeWorld pour le moment."}</p>
+        )}
+        {loaderData.state === "waitlisted" && (
+          <p>Les demandes que tu saisis restent en attente dans NodeFriends tant que NodeWorld refuse l’accès aux amitiés.</p>
+        )}
+        {(loaderData.state === "ready" || loaderData.state === "waitlisted") && (
+            <section aria-labelledby="add-friend">
+              <h2 id="add-friend">Ajouter un ami</h2>
+              <Form method="post" className="friend-add">
+                <input type="hidden" name="intent" value="send" />
+                <label htmlFor="friend-username">Pseudo NodeWorld</label>
+                <input id="friend-username" name="username" required maxLength={40} autoComplete="off" />
+                <button type="submit" className="button button-primary" disabled={busy}>
+                  <UserPlus aria-hidden="true" size={18} /> Envoyer la demande
+                </button>
+              </Form>
+            </section>
+        )}
+        {loaderData.pending.length > 0 && (
+          <section aria-labelledby="queued-friends">
+            <h2 id="queued-friends">Demandes conservées sur NodeFriends</h2>
+            <ul>{loaderData.pending.map(({ recipientUsername, state }) => <li key={recipientUsername}>
+              <span><strong>@{recipientUsername}</strong>{" · "}{state === "WAITING" ? "En attente d’envoi"
+                : state === "REJECTED" ? "Reprise refusée par NodeWorld" : "Envoi non confirmé : vérifie les demandes envoyées"}</span>
+              <Form method="post">
+                <input type="hidden" name="username" value={recipientUsername} />
+                <button className="button button-outline" name="intent" value="cancel-local" type="submit" disabled={busy}>{state === "WAITING" ? "Annuler l’envoi" : "Retirer de la liste"}</button>
+              </Form>
+            </li>)}</ul>
           </section>
-      )}
-      {loaderData.pending.length > 0 && (
-        <section aria-labelledby="queued-friends">
-          <h2 id="queued-friends">Demandes conservées sur NodeFriends</h2>
-          <ul>{loaderData.pending.map(({ recipientUsername, state }) => <li key={recipientUsername}>
-            <span><strong>@{recipientUsername}</strong>{" · "}{state === "WAITING" ? "En attente d’envoi"
-              : state === "REJECTED" ? "Reprise refusée par NodeWorld" : "Envoi non confirmé : vérifie les demandes envoyées"}</span>
-            <Form method="post">
-              <input type="hidden" name="username" value={recipientUsername} />
-              <button className="button button-outline" name="intent" value="cancel-local" type="submit" disabled={busy}>{state === "WAITING" ? "Annuler l’envoi" : "Retirer de la liste"}</button>
-            </Form>
-          </li>)}</ul>
-        </section>
-      )}
-      {loaderData.state === "ready" && (
-        <>
-          <section aria-labelledby="received-friends">
-            <h2 id="received-friends">Demandes d’amis</h2>
-            {loaderData.received.length === 0 ? <p>Aucune demande reçue.</p> : (
-              <ul>{loaderData.received.map(({ id, person }) => <li key={id}>
-                <Person person={person} />
-                <div className="friend-actions">
-                  <Update id={id} label="Accepter" intent="accept" disabled={busy} />
-                  <Update id={id} label="Refuser" intent="reject" disabled={busy} />
-                </div>
-              </li>)}</ul>
-            )}
-          </section>
-          <section aria-labelledby="sent-friends">
-            <h2 id="sent-friends">Demandes envoyées</h2>
-            {loaderData.sent.length === 0 ? <p>Aucune demande envoyée.</p> : (
-              <ul>{loaderData.sent.map(({ id, person }) => <li key={id}>
-                <Person person={person} />
-                <Update id={id} label="Annuler la demande" intent="cancel" disabled={busy} />
-              </li>)}</ul>
-            )}
-          </section>
-          <section aria-labelledby="my-friends">
-            <h2 id="my-friends">Mes amis</h2>
-            {loaderData.friends.length === 0 ? <p>Aucun ami pour le moment.</p> : (
-              <ul>{loaderData.friends.map(person => <li key={person.id}>
-                <Person person={person} />
-                <Update id={person.id} label="Retirer cet ami" intent="remove" disabled={busy} />
-              </li>)}</ul>
-            )}
-          </section>
-        </>
-      )}
-    </main>
+        )}
+        {loaderData.state === "ready" && (
+          <>
+            <section aria-labelledby="received-friends">
+              <h2 id="received-friends">Demandes d’amis</h2>
+              {loaderData.received.length === 0 ? <p>Aucune demande reçue.</p> : (
+                <ul>{loaderData.received.map(({ id, person }) => <li key={id}>
+                  <Person person={person} />
+                  <div className="friend-actions">
+                    <Update id={id} label="Accepter" intent="accept" disabled={busy} />
+                    <Update id={id} label="Refuser" intent="reject" disabled={busy} />
+                  </div>
+                </li>)}</ul>
+              )}
+            </section>
+            <section aria-labelledby="sent-friends">
+              <h2 id="sent-friends">Demandes envoyées</h2>
+              {loaderData.sent.length === 0 ? <p>Aucune demande envoyée.</p> : (
+                <ul>{loaderData.sent.map(({ id, person }) => <li key={id}>
+                  <Person person={person} />
+                  <Update id={id} label="Annuler la demande" intent="cancel" disabled={busy} />
+                </li>)}</ul>
+              )}
+            </section>
+            <section aria-labelledby="my-friends">
+              <h2 id="my-friends">Mes amis</h2>
+              {loaderData.friends.length === 0 ? <p>Aucun ami pour le moment.</p> : (
+                <ul>{loaderData.friends.map(person => <li key={person.id}>
+                  <Person person={person} />
+                  <Update id={person.id} label="Retirer cet ami" intent="remove" disabled={busy} />
+                </li>)}</ul>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+    </MemberNavigation>
   );
 }

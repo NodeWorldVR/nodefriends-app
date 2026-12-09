@@ -62,10 +62,11 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 3]
+  terminees[Terminé · Réalisation ou cadrage · 4]
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
     t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
     t19_01[T-19.01 · Définir les états et actions d’une demande réciproque]
+    t02_01[T-02.01 · Poser le rail PC et la barre mobile selon la maquette]
   recetteLocale[Raccordé · Recette réelle en attente · 1]
     t19_02[T-19.02 · Raccorder les demandes sortantes, reçues et la fin d’amitié]
   validees[Validé · Décisions · 13]
@@ -82,10 +83,9 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 44]
+  interfaces[À faire · Interfaces · 43]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
-    t02_01[T-02.01 · Poser le rail PC et la barre mobile selon la maquette]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
     t02_03[T-02.03 · Recetter les sous-pages et l’exception plein écran]
     t03_01[T-03.01 · Créer les trois onglets principaux du fil]

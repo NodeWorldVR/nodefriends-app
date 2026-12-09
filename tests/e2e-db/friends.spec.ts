@@ -52,7 +52,10 @@ test("T-19.02 · envoyer, annuler, accepter et retirer une amitié dans les mêm
         idTokenExpiresAt: new Date(Date.now() + 120_000),
       }, new Date(Date.now() + 180_000));
       // Le certificat éphémère ne concerne que le serveur HTTPS de recette sur loopback.
-      const context = await browser.newContext({ ignoreHTTPSErrors: true });
+      const context = await browser.newContext({
+        ignoreHTTPSErrors: true,
+        ...(name === "alice" ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true } : {}),
+      });
       contexts.push(context);
       const header = await nodeFriendsSessionCookie.serialize(cookie);
       const value = header.split(";", 1)[0].slice(nodeFriendsSessionCookie.name.length + 1);
@@ -66,6 +69,20 @@ test("T-19.02 · envoyer, annuler, accepter et retirer une amitié dans les mêm
     }
     const alice = await member("alice");
     const bob = await member("bob");
+
+    // T-02.01 : la navigation réellement visible dépend de la largeur.
+    const navigation = (page: typeof alice) => page.getByRole("navigation", { name: "Navigation principale" });
+    await expect(navigation(alice)).toHaveCount(1);
+    await expect(alice.locator(".member-rail")).toBeHidden();
+    await expect(alice.locator(".member-bottom")).toBeVisible();
+    await expect(navigation(alice).getByRole("link", { name: "Amis" })).toHaveAttribute("aria-current", "page");
+    const bottom = (await alice.locator(".member-bottom").boundingBox())!;
+    expect(bottom.y + bottom.height).toBeCloseTo(alice.viewportSize()!.height, 0);
+    expect(await alice.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(alice.viewportSize()!.width);
+    await expect(navigation(bob)).toHaveCount(1);
+    await expect(bob.locator(".member-bottom")).toBeHidden();
+    const rail = (await bob.locator(".member-rail").boundingBox())!;
+    expect(rail.y + rail.height).toBeCloseTo(bob.viewportSize()!.height, 0);
 
     const awaitList = (page: typeof alice, section: string) => page.getByRole("region", { name: section });
     const send = async (page: typeof alice, username: string) => {
@@ -160,8 +177,9 @@ test("T-19.02 · envoyer, annuler, accepter et retirer une amitié dans les mêm
     child.send("stats");
     expect(await stats).toEqual([{ acceptedWaitlistSends: 1 }]);
     expect(await db.nodeFriendsPendingFriendRequest.count({ where: { userId: people.attente.id } })).toBe(0);
-    await waiting.getByRole("link", { name: /Fil d’actualité/ }).click();
+    await navigation(waiting).getByRole("link", { name: "Fil d’actualité", exact: true }).click();
     await expect(waiting.getByRole("heading", { name: "Fil d’actualité" })).toBeVisible();
+    await expect(navigation(waiting).getByRole("link", { name: "Fil d’actualité", exact: true })).toHaveAttribute("aria-current", "page");
 
     const rejected = await alice.request.post(base + "/amis", { headers: { Origin: "https://other.example" }, form: { intent: "send", username: "bob" } });
     // React Router rejette l’origin étrangère avant l’action ; sans Origin, l’action refuse elle-même.

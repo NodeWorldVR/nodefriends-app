@@ -1,4 +1,5 @@
-import { Form, Link, redirect } from "react-router";
+import { Form, redirect } from "react-router";
+import { MemberNavigation } from "../member/navigation";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/feed";
 
@@ -16,13 +17,14 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function FeedAccess() {
   return (
-    <main>
-      <h1>Fil d’actualité</h1>
-      <p>Tu es connecté à NodeFriends. Le fil n’est pas encore disponible dans ce lot.</p>
-      <p><Link to="/amis">Amis</Link></p>
-      <Form method="post" action="/auth/logout">
-        <button type="submit">Se déconnecter</button>
-      </Form>
-    </main>
+    <MemberNavigation>
+      <main className="member-feed">
+        <h1>Fil d’actualité</h1>
+        <p>Tu es connecté à NodeFriends. Le fil n’est pas encore disponible dans ce lot.</p>
+        <Form method="post" action="/auth/logout">
+          <button type="submit" className="button button-outline">Se déconnecter</button>
+        </Form>
+      </main>
+    </MemberNavigation>
   );
 }

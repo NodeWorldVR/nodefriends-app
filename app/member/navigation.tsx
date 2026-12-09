@@ -1,0 +1,56 @@
+import { ArrowUpRight, Bookmark, Gamepad2, House, MessageSquare, Settings, UserRound, Users, UsersRound } from "lucide-react";
+import { Link, NavLink } from "react-router";
+import type { ReactNode } from "react";
+import "./navigation.css";
+
+const destinations = {
+  feed: { label: "Fil d’actualité", mobileLabel: "Fil", icon: House, href: "/fil" },
+  friends: { label: "Amis", mobileLabel: "Amis", icon: UsersRound, href: "/amis" },
+  groups: { label: "Groupes", mobileLabel: "Groupes", icon: Users, href: null },
+  messages: { label: "Messages", mobileLabel: "Messages", icon: MessageSquare, href: null },
+  saved: { label: "Enregistrés", mobileLabel: "Enregistrés", icon: Bookmark, href: null },
+  settings: { label: "Paramètres", mobileLabel: "Paramètres", icon: Settings, href: null },
+  profile: { label: "Profil", mobileLabel: "Profil", icon: UserRound, href: null },
+} as const;
+
+type Destination = keyof typeof destinations;
+const desktop: Destination[] = ["feed", "friends", "groups", "messages", "saved", "settings"];
+const mobile: Destination[] = ["feed", "friends", "groups", "messages", "profile"];
+
+function Entry({ name, compact = false }: { name: Destination; compact?: boolean }) {
+  const { label, mobileLabel, href, icon: Icon } = destinations[name];
+  const content = <><Icon size={20} aria-hidden="true" /><span>{compact ? mobileLabel : label}</span></>;
+  return href ? (
+    <NavLink to={href} end className="member-nav-entry">{content}</NavLink>
+  ) : (
+    <span className="member-nav-entry member-nav-unavailable" aria-disabled="true">{content}</span>
+  );
+}
+
+export function MemberNavigation({ children }: { children: ReactNode }) {
+  return (
+    <div className="member-shell">
+      <header className="member-header">
+        <Link className="brand" to="/fil" aria-label="NodeFriends, fil d’actualité">
+          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
+            <path d="M8 23 14 9m4 0 6 13M12 25l9-1" />
+            <circle cx="16" cy="6" r="3.3" /><circle cx="8" cy="25" r="3.3" /><circle cx="25" cy="24" r="3.3" />
+          </svg>
+          <span>NodeFriends</span>
+        </Link>
+      </header>
+      <nav className="member-rail" aria-label="Navigation principale">
+        <div className="member-rail-inner">
+          {desktop.map(name => <Entry key={name} name={name} />)}
+          <a className="member-nav-entry member-world-link" href="https://nodeworldvr.com">
+            <Gamepad2 size={20} aria-hidden="true" /><span>NodeWorld VR</span><ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </div>
+      </nav>
+      <div className="member-content">{children}</div>
+      <nav className="member-bottom" aria-label="Navigation principale">
+        {mobile.map(name => <Entry key={name} name={name} compact />)}
+      </nav>
+    </div>
+  );
+}

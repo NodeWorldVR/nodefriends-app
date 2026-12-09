@@ -1,0 +1,30 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MemoryRouter } from "react-router";
+import { describe, expect, it } from "vitest";
+import { MemberNavigation } from "../app/member/navigation";
+
+describe("T-02.01 · navigation membre", () => {
+  function render(path: string) {
+    return renderToStaticMarkup(createElement(
+      MemoryRouter, { initialEntries: [path] },
+      createElement(MemberNavigation, { children: createElement("main", null, "Contenu") }),
+    ));
+  }
+
+  it("marque la destination active dans chaque variante sans lien vers une page non livrée", () => {
+    const markup = render("/amis");
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(2);
+    expect(markup.match(/href="\/amis"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/amis"/g)).toHaveLength(2);
+    expect(markup).not.toContain('href="/groupes"');
+    expect(markup).not.toContain('href="/messages"');
+    expect(markup).toContain('aria-disabled="true"');
+  });
+
+  it("garde un seul contenu principal et deux variantes de navigation nommées", () => {
+    const markup = render("/fil");
+    expect(markup.match(/<main>/g)).toHaveLength(1);
+    expect(markup.match(/aria-label="Navigation principale"/g)).toHaveLength(2);
+    expect(markup).toContain('href="https://nodeworldvr.com"');
+  });
+});
