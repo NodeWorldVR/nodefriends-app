@@ -1,3 +1,4 @@
+import type { Readable } from "node:stream";
 import { GetObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 
 export function mediaStorageSettings(env: NodeJS.ProcessEnv = process.env) {
@@ -33,15 +34,16 @@ export function mediaStorage(settings: Settings, client = new S3Client({
   responseChecksumValidation: "WHEN_REQUIRED",
 })) {
   return {
-    put(key: string, body: Buffer, contentType: string) {
+    put(key: string, body: Buffer | Readable, contentType: string, length?: number) {
       return client.send(new PutObjectCommand({
         Bucket: settings.bucket, Key: key, Body: body, ContentType: contentType, CacheControl: "private, no-store",
+        ...(length !== undefined ? { ContentLength: length } : {}),
       }));
     },
-    async read(key: string) {
+    async read(key: string, range?: string) {
       try {
-        const object = await client.send(new GetObjectCommand({ Bucket: settings.bucket, Key: key }));
-        return object.Body ? { body: object.Body.transformToWebStream(), length: object.ContentLength } : null;
+        const object = await client.send(new GetObjectCommand({ Bucket: settings.bucket, Key: key, ...(range ? { Range: range } : {}) }));
+        return object.Body ? { body: object.Body.transformToWebStream(), length: object.ContentLength, contentRange: object.ContentRange } : null;
       } catch (error) {
         if (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 404) return null;
         throw error;

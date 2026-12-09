@@ -1,3 +1,5 @@
+import { createReadStream } from "node:fs";
+import { uploadKinds, type UploadKind } from "./audio-video";
 import { randomUUID } from "node:crypto";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
@@ -44,5 +46,28 @@ export async function saveLibraryPhoto(ownerId: string, photo: {
   });
   // Un transfert non confirmé n’est ni listé ni lisible ; l’intention reste traçable.
   await storage.put(objectKey, photo.body, photo.mimeType);
+  return db.nodeFriendsMedia.update({ where: { id }, data: { ready: true }, select: { id: true } });
+}
+
+
+export async function saveLibraryAudioVideo(ownerId: string, upload: UploadKind, input: {
+  path: string; mimeType: string; sizeBytes: number; fileName: string;
+}) {
+  const storage = configuredMediaStorage();
+  const db = getNodeFriendsDb();
+  if (!storage || !db) throw new Error("Bibliothèque non configurée.");
+  const id = randomUUID();
+  const objectKey = `nodefriends/media/${id}`;
+  await db.nodeFriendsMedia.create({ data: {
+    id, ownerId, objectKey, kind: uploadKinds[upload].kind, fileName: input.fileName,
+    mimeType: input.mimeType, sizeBytes: input.sizeBytes,
+  }, select: { id: true } });
+  // Aucun transcodage : les octets validés sont copiés tels quels dans la bibliothèque.
+  const source = createReadStream(input.path);
+  try {
+    await storage.put(objectKey, source, input.mimeType, input.sizeBytes);
+  } finally {
+    source.destroy();
+  }
   return db.nodeFriendsMedia.update({ where: { id }, data: { ready: true }, select: { id: true } });
 }

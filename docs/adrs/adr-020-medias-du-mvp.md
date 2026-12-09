@@ -24,6 +24,8 @@ Le 2026-12-09, Nicolas a confirmé que **photos, musique et vidéos classiques p
 
 Pour une photo, conserver l’original intact, réservé au propriétaire. Réencoder une copie affichable correctement orientée, sans EXIF/GPS, et servir uniquement cette copie dans la publication. Le classement chronologique ou en dossiers de la bibliothèque avec l’IA locale est une piste pour plus tard ; aucune analyse distante ni activation au MVP.
 
+Le 9 décembre 2026, Nicolas a retenu **MP3 pour le conteneur MP3, AAC pour M4A, H.264 pour MP4 et AAC pour ses éventuelles pistes audio**, sans transcodage serveur. L’import privé vérifie le conteneur, les pistes, la durée et les dimensions d’affichage avec `ffprobe`, puis stocke exactement les octets reçus. La lecture privée audio/vidéo peut demander une plage d’octets, après contrôle du propriétaire.
+
 ## Diagramme
 
 ```mermaid
@@ -46,7 +48,7 @@ Préparer au moins un scénario par famille média et vérifier le rendu, la nav
 
 ## Points ouverts
 
-Codecs, transcodage, limites cumulées des publications mixtes au-delà des plafonds déjà fixés, traitement des fichiers incompatibles, sous-titres et sort des médias lors du retrait d’une publication.
+Traitement des métadonnées audio et vidéo des copies publiées, limites cumulées des publications mixtes au-delà des plafonds déjà fixés, traitement des fichiers incompatibles, sous-titres et sort des médias lors du retrait d’une publication.
 
 ## Références
 

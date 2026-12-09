@@ -50,9 +50,9 @@ Pour la recette PostgreSQL, migrer une base **jetable locale** nommée `nodefrie
 
 La politique de renouvellement suit Cognito : pas de délai local supposé de 24 h. Les jetons serveur sont chiffrés en base ; aucun jeton Cognito n’est stocké dans un cookie. L’exécution du flux dans le staging réel reste à vérifier.
 
-### Bibliothèque privée de médias (T-04.02, première étape)
+### Bibliothèque privée de médias (T-04.02)
 
-La bibliothèque affiche d’abord les photos JPEG/PNG/WebP déjà importées par le propriétaire connecté. Un lien de bibliothèque ne fonctionne pas pour un autre membre ni sans compte. Les photos publiées sont diffusées dans Classique et dans le détail par NodeFriends, qui vérifie les droits à chaque lecture. L’original privé reste intact et la copie publique n’emporte pas les métadonnées. Galerie, musique, vidéo et Shorts restent à implémenter.
+La bibliothèque contient les photos JPEG/PNG/WebP, la musique et les fichiers vidéo classiques ou Shorts importés par leur propriétaire. Pour l’audio et la vidéo, installer `ffprobe` dans le PATH du serveur. Aucun transcodage ; les profils et limites validés se trouvent dans [ADR-020](docs/adrs/adr-020-medias-du-mvp.md). Les tests Playwright avec PostgreSQL utilisent aussi `ffmpeg` uniquement pour créer leurs fichiers synthétiques. Un lien de bibliothèque ne fonctionne pas pour un autre membre ni sans compte. Les photos publiées sont diffusées dans Classique et dans le détail par NodeFriends, qui vérifie les droits à chaque lecture. L’original privé reste intact et la copie publique n’emporte pas les métadonnées. La publication de musique ou vidéo, la Galerie et le lecteur Shorts restent à implémenter.
 
 Appliquer les migrations dans la base dédiée NodeFriends et utiliser un bucket **privé** séparé. Renseigner `NODEFRIENDS_MEDIA_S3_ENDPOINT`, `NODEFRIENDS_MEDIA_S3_BUCKET`, `NODEFRIENDS_MEDIA_S3_REGION` ainsi que `NODEFRIENDS_MEDIA_S3_ACCESS_KEY_ID` et `NODEFRIENDS_MEDIA_S3_SECRET_ACCESS_KEY` côté serveur. Les identifiants ne sont pas versionnés et aucun bucket NodeWorld ne sert de repli. La recette locale utilise un faux service S3 sur boucle locale ; elle ne vaut pas validation d’un fournisseur réel.
 

@@ -3,6 +3,7 @@ import { index, route, type RouteConfig } from "@react-router/dev/routes";
 export default [
   index("routes/home.tsx"),
   route("bibliotheque-medias", "routes/media-library.tsx"),
+  route("bibliotheque-medias/import-audio-video", "routes/media-library-av.ts"),
   route("bibliotheque-medias/:id", "routes/media-library-file.ts"),
   route("publications/creer", "routes/publication-create.tsx"),
   route("publications/:id/media/:position", "routes/publication-photo-file.ts"),

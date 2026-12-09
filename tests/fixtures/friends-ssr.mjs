@@ -114,6 +114,13 @@ const s3 = createHttp(async (request, response) => {
   }
   if (request.method === "GET" && blobs.has(key)) {
     const object = blobs.get(key);
+    const range = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? "");
+    if (range) {
+      const start = Number(range[1]);
+      const end = Number(range[2]);
+      response.writeHead(206, { "Content-Length": end - start + 1, "Content-Range": `bytes ${start}-${end}/${object.length}` }).end(object.subarray(start, end + 1));
+      return;
+    }
     response.writeHead(200, { "Content-Length": object.length }).end(object);
     return;
   }

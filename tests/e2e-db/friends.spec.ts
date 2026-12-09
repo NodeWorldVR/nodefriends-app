@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { fork } from "node:child_process";
 import { once } from "node:events";
 import { expect, test } from "@playwright/test";
@@ -224,6 +225,51 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       await alice.getByRole("button", { name: "Ajouter à ma bibliothèque" }).click();
       await expect(alice.getByRole("alert")).toContainText("photo JPEG, PNG ou WebP valide");
       expect(await db.nodeFriendsMedia.count({ where: { ownerId: people.alice.id } })).toBe(1);
+    });
+
+    await test.step("T-04.02 · import MP3/AAC, vidéo et Short sans modifier le fichier", async () => {
+      const audioFile = (codec: "libmp3lame" | "aac") => execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "sine=frequency=700:duration=1",
+        "-c:a", codec, ...(codec === "aac" ? ["-movflags", "frag_keyframe+empty_moov"] : []), "-f", codec === "aac" ? "mp4" : "mp3", "pipe:1"]);
+      const mp4 = (size: string) => execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=c=red:size=" + size + ":rate=5",
+        "-t", "1", "-threads", "1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "frag_keyframe+empty_moov", "-f", "mp4", "pipe:1"]);
+      const mp3 = audioFile("libmp3lame");
+      const m4a = audioFile("aac");
+      const wide = mp4("256x144");
+      const tall = mp4("144x256");
+      await alice.goto(base + "/bibliotheque-medias");
+      const files = [
+        { kind: "musique", file: "synthese.mp3", mime: "audio/mpeg", bytes: mp3, stored: "MUSIC" },
+        { kind: "musique", file: "synthese.m4a", mime: "audio/mp4", bytes: m4a, stored: "MUSIC" },
+        { kind: "video", file: "plan-large.mp4", mime: "video/mp4", bytes: wide, stored: "VIDEO" },
+        { kind: "short", file: "plan-vertical.mp4", mime: "video/mp4", bytes: tall, stored: "SHORT" },
+      ] as const;
+      for (const sample of files) {
+        await alice.getByLabel("Type de média").selectOption(sample.kind);
+        await alice.getByLabel("Fichier audio ou vidéo").setInputFiles({ name: sample.file, mimeType: sample.mime, buffer: sample.bytes });
+        await Promise.all([
+          alice.waitForResponse(response => response.request().method() === "POST"),
+          alice.getByRole("button", { name: "Importer ce média" }).click(),
+        ]);
+        await expect(alice.getByRole("link", { name: sample.file, exact: true })).toBeVisible();
+        const asset = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: people.alice.id, fileName: sample.file } });
+        expect(asset).toMatchObject({ kind: sample.stored, mimeType: sample.mime, sizeBytes: sample.bytes.byteLength, ready: true });
+        const assetUrl = base + "/bibliotheque-medias/" + asset.id;
+        const read = await alice.request.get(assetUrl);
+        expect(await read.body()).toEqual(sample.bytes);
+        expect(read.headers()["content-type"]).toBe(sample.mime);
+        const part = await alice.request.get(assetUrl, { headers: { Range: "bytes=4-9" } });
+        expect(part.status()).toBe(206);
+        expect(part.headers()["content-range"]).toBe("bytes 4-9/" + sample.bytes.byteLength);
+        expect(await part.body()).toEqual(sample.bytes.subarray(4, 10));
+        expect((await bob.request.get(assetUrl, { headers: { Range: "bytes=4-9" } })).status()).toBe(404);
+        expect((await guest.request.get(assetUrl)).status()).toBe(404);
+      }
+
+      await alice.getByLabel("Type de média").selectOption("short");
+      await alice.getByLabel("Fichier audio ou vidéo").setInputFiles({ name: "large-en-short.mp4", mimeType: "video/mp4", buffer: wide });
+      await alice.getByRole("button", { name: "Importer ce média" }).click();
+      await expect(alice.getByRole("alert")).toContainText("vertical 9:16");
+      expect(await db.nodeFriendsMedia.count({ where: { ownerId: people.alice.id, fileName: "large-en-short.mp4" } })).toBe(0);
     });
 
     let savedFriendsPhotoUrl = "";
