@@ -19,6 +19,8 @@ Permettre au membre d’identifier une activité qui le concerne, de l’ouvrir 
 - **EF-28.4** — **Proposition MVP :** Une alerte interne ne constitue pas un message privé et ne modifie pas son état de lecture. Les préférences concernent chaque catégorie ; les messages et demandes restent consultables dans leurs espaces respectifs.
 - **EF-28.5** — **Proposition après MVP :** Activer des alertes navigateur ou des récapitulatifs e-mail séparément des alertes internes, uniquement si les règles de consentement et de contenu sont arrêtées. L’emplacement des réglages dans la maquette ne fixe pas leur disponibilité au MVP.
 
+**Périmètre MVP confirmé.** La cloche affiche des alertes internes à NodeFriends pour les demandes d’amis et acceptations, les nouveaux commentaires et réponses, les invitations et décisions d’adhésion aux groupes, les décisions de modération et recours, et les nouveaux messages reçus dans Messenger. Un message reçu donne une alerte distincte, sans extrait du message. La lecture de cette alerte ne change jamais l’état de lecture dans Messenger. Aucun canal e-mail ou navigateur n’est activé dans ce lot.
+
 ## Parcours principaux
 
 1. La personne ouvre la cloche, repère une demande non lue et ouvre les demandes d’amis. Elle peut ensuite revenir au centre.
@@ -44,7 +46,7 @@ Permettre au membre d’identifier une activité qui le concerne, de l’ouvrir 
 
 ## Points à valider
 
-- Bloqué par arbitrage : liste des événements MVP, regroupement des réactions, stratégie de compteur et moment où une alerte est considérée lue.
+- À valider : état initial du centre, stratégie de compteur, moment où une alerte est considérée lue et effet des préférences sur l’historique.
 - Bloqué par arbitrage : les préférences affectent-elles l’historique, uniquement les alertes futures, ou les deux ?
 - Confirmer quels canaux externes, quels aperçus et quelle conservation des alertes.
 
