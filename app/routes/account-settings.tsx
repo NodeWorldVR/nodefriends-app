@@ -1,3 +1,4 @@
+import { accountStatusPath } from "../moderation/decisions";
 import { data, Form, Link, redirect } from "react-router";
 import { readShortsAutoplay, saveShortsAutoplay } from "../feed/shorts-preferences.server";
 import { platformModerationRole } from "../moderation/roles.server";
@@ -44,6 +45,7 @@ export default function AccountSettings({ loaderData, actionData }: Route.Compon
       <main className="member-feed">
         <h1>Paramètres</h1>
         <nav aria-label="Paramètres"><Link to="/parametres/compte" aria-current="page">Compte</Link></nav>
+        <p><Link to={accountStatusPath}>Décisions de modération et recours</Link></p>
         {loaderData.canReview && <p><Link to={platformReviewPath}>Modération NodeFriends</Link></p>}
         {loaderData.canManageModerators && <p><Link to={moderatorManagementPath}>Gérer les modérateurs</Link></p>}
         <section aria-labelledby="shorts-settings">

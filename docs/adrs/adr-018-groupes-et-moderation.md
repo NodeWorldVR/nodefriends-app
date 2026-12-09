@@ -27,6 +27,10 @@ Au MVP, tous les types de contenu peuvent être signalés. Sur Messenger, joindr
 
 **Mesures MVP confirmées.** Une décision motivée et confirmée peut classer sans suite, masquer de façon réversible uniquement la publication, le média ou le commentaire visé, ou suspendre localement le compte identifié. Les responsables ne masquent que dans leur groupe ; l’équipe NodeFriends seule peut suspendre et lever une suspension. Une suspension est temporaire (durée choisie) ou sans échéance, jusqu’à levée manuelle. Ni l’accès VR, ni le compte NodeWorld, ni les autres contenus ne sont modifiés par extension.
 
+**Recours MVP confirmé.** Le membre visé dispose de 30 jours à compter de la décision pour déposer un seul recours dans NodeFriends, depuis l’état du compte. L’équipe NodeFriends le réexamine : une autre personne que l’auteur de la décision initiale, distincte du membre visé, motive le maintien ou l’annulation. Le recours ne suspend pas la mesure ; une suspension temporaire peut expirer entre-temps. Un rétablissement enlève seulement le masquage de cette décision, sans modifier l’audience d’origine ni les autres mesures.
+
+Les extraits Messenger restent disponibles à l’équipe habilitée au plus 30 jours après clôture définitive, puis la maintenance les purge. Les dossiers sans recours sont clôturés à l’échéance de contestation, et les dossiers contestés au prononcé du réexamen.
+
 ## Diagramme
 
 ```mermaid
@@ -40,7 +44,8 @@ flowchart LR
   H -->|Transfert manuel| T["Équipe NodeFriends"]
   R -->|Hors groupe, groupe entier, privé ou grave| T
   T --> S["Suspension NodeFriends temporaire ou jusqu’à levée"]
-  T --> A["Réexamen sur recours"]
+  T --> A["Recours unique sous 30 jours ; autre modérateur"]
+  A --> Z["Clôture définitive ; purge des extraits Messenger à J+30"]
   W["Admin NodeWorld VR confirmé par l’API"] --> T
   W --> E["Écran privé de gestion des modérateurs"]
   E --> B["Registre local NodeFriends"]
@@ -57,7 +62,7 @@ Vérifier la différence entre découverte, lecture et publication, puis le dép
 
 ## Points ouverts
 
-Droits de traitement détaillés, procédure de recours et délais, équipe de garde et règles générales de conservation hors extraits Messenger.
+Droits de traitement détaillés, équipe de garde et règles générales de conservation hors extraits Messenger.
 
 ## Références
 

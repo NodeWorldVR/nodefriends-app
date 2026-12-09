@@ -1,7 +1,7 @@
 # F-30 — Modération et recours
 
 - **Lot indicatif :** Modération humaine et recours simple au MVP
-- **État :** Files, transfert et décisions raccordés ; recours à réaliser.
+- **État :** Files, décisions, recours et maintenance de clôture raccordés et vérifiés localement.
 - **Source de vérité :** [SPEC-30 · Modération et recours](../specs/spec-30-moderation-et-recours.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -19,7 +19,7 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 - **EF-30.2** — **Proposition MVP :** Distinguer correctement dossier reçu, dossier en examen et dossier statué. Une personne habilitée peut clore sans action, ou appliquer une mesure prévue par la politique produit avec un motif compréhensible.
 - **EF-30.3** — **Proposition MVP :** Une décision précise sa cible et sa portée avant confirmation. La mesure concernant une publication n’étend pas silencieusement ses effets au compte ni aux autres publications.
 - **EF-30.4** — **Proposition MVP :** Conserver un historique de décisions accessible aux personnes habilitées, sans exposer l’identité du déclarant ou les éléments internes au membre visé. Les informations communicables et le moment de notification restent à valider.
-- **EF-30.5** — **Confirmé au MVP.** Un recours simple lié à une décision est possible, sans révéler le signalant. La procédure, les délais et le détail du rétablissement restent à préciser.
+- **EF-30.5** — **Confirmé au MVP.** Un recours simple lié à une décision est possible, sans révéler le signalant. Le délai est de 30 jours, le réexamen est indépendant et le rétablissement conserve les droits initiaux.
 
 > **Arbitrage produit validé.** Modération humaine et recours simple au MVP sans révéler le signalant. Les responsables retirent des contenus dans leur groupe ; l’équipe NodeFriends traite le hors-groupe ou le grave, et seule peut suspendre l’accès **NodeFriends**, sans suspendre le compte NodeWorld VR.
 
@@ -28,6 +28,8 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 **Routage MVP confirmé.** Le responsable traite uniquement les signalements ordinaires visant une publication, un média ou un commentaire de son propre groupe. La file NodeFriends reçoit les signalements hors groupe, les groupes signalés en tant que tels, les messages privés, ainsi que tout cas marqué « Violence ou menaces », « Sexualisation d’enfants » ou « Mise en danger de mineurs ». Un responsable peut transmettre un dossier de sa file à l’équipe NodeFriends ; il sort alors de la file du groupe. Le transfert ne modifie ni le contenu ni son audience.
 
 **Mesures MVP confirmées.** Une décision motivée et confirmée peut classer sans suite, masquer de façon réversible uniquement la publication, le média ou le commentaire visé, ou suspendre localement le compte identifié. Les responsables ne masquent que dans leur groupe ; l’équipe NodeFriends seule peut suspendre et lever une suspension. Une suspension est temporaire (durée choisie) ou sans échéance, jusqu’à levée manuelle. Ni l’accès VR, ni le compte NodeWorld, ni les autres contenus ne sont modifiés par extension.
+
+**Recours MVP confirmé.** Le membre visé dispose de 30 jours à compter de la décision pour déposer un seul recours dans NodeFriends, depuis l’état du compte. L’équipe NodeFriends le réexamine : une autre personne que l’auteur de la décision initiale, distincte du membre visé, motive le maintien ou l’annulation. Le recours ne suspend pas la mesure ; une suspension temporaire peut expirer entre-temps. Un rétablissement enlève seulement le masquage de cette décision, sans modifier l’audience d’origine ni les autres mesures.
 
 ## Tâches
 

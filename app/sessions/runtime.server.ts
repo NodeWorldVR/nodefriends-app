@@ -1,3 +1,4 @@
+import { startModerationMaintenance } from "../moderation/maintenance.server";
 import { activeSuspensions, nodeFriendsAccessSuspended } from "../moderation/account-restriction.server";
 import { accountStatusPath } from "../moderation/decisions";
 import { nodeWorldAdmin } from "../moderation/roles.server";
@@ -47,6 +48,7 @@ export function configuredAuth() {
 
 type AuthRuntime = ReturnType<typeof createAuthHandlers> & {
   readNodeWorldIdentity(request: Request): Promise<{ userId: string; idToken: string } | null>;
+  readModerationSubject(request: Request): Promise<string | null>;
   readSuspensions(request: Request): Promise<Awaited<ReturnType<typeof activeSuspensions>>>;
   nodeWorldApi: URL;
   pendingFriends: ReturnType<typeof pendingFriendRequests>;
@@ -59,6 +61,7 @@ export function getAuthRuntime() {
   if (!config) return null;
   const db = getNodeFriendsDb();
   if (!db) return null;
+  startModerationMaintenance();
   const transactionStore = createNodeFriendsSessionStore(db);
   const renewable = createRenewableSessionStore(db, config.key);
   let discovery: Promise<Configuration> | undefined;
@@ -97,6 +100,9 @@ export function getAuthRuntime() {
     async readNodeWorldIdentity(request) {
       const current = await identity(request);
       return current && !await nodeFriendsAccessSuspended(db, current.userId) ? current : null;
+    },
+    async readModerationSubject(request) {
+      return (await identity(request))?.userId ?? null;
     },
     async readSuspensions(request) {
       const current = await identity(request);

@@ -1,3 +1,5 @@
+import { resolveAppeal } from "../moderation/appeals.server";
+import { appealText } from "../moderation/appeals";
 import { data, Form, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { applyReportDecision, reviewAccess, reviewPage, transferGroupReport } from "../moderation/review.server";
@@ -21,9 +23,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!access) throw notFound();
   const url = new URL(request.url);
   const processed = url.searchParams.get("file") === "decisions";
-  const page = await reviewPage(access, url.searchParams.get("avant"), url.searchParams.get("dossier"), processed);
+  const appeals = url.searchParams.get("file") === "recours";
+  const page = await reviewPage(access, url.searchParams.get("avant"), url.searchParams.get("dossier"), processed, appeals);
   if (!page) throw notFound();
-  return data({ ...page, processed, group: access.group, transferred: url.searchParams.get("transmis") === "1" },
+  return data({ ...page, processed, appeals, group: access.group, transferred: url.searchParams.get("transmis") === "1" },
     { headers: reportHeaders });
 }
 
@@ -41,6 +44,17 @@ export async function action({ request, params }: Route.ActionArgs) {
   const id = url.searchParams.get("dossier");
   if (!id) throw notFound();
   const form = await request.formData().catch(() => null);
+  if (url.searchParams.get("file") === "recours") {
+    const outcome = form?.get("intent");
+    const reason = appealText(form?.get("motif"));
+    if ((outcome !== "maintain" && outcome !== "reverse") || !reason || form?.get("confirmer") !== "oui") {
+      return data({ error: "Renseigne le motif et confirme le réexamen." }, { status: 400, headers: reportHeaders });
+    }
+    if (!await resolveAppeal(access, id, outcome, reason)) return data({
+      error: "Ce recours ne peut pas être traité par ce compte.",
+    }, { status: 409, headers: reportHeaders });
+    return redirect(path + "?file=recours&dossier=" + id, { status: 303, headers: reportHeaders });
+  }
   const input = form && parseDecision(form);
   if (!input || form?.get("confirmer") !== "oui") return data({
     error: "Renseigne le motif, la durée si nécessaire, et confirme ta décision.",
@@ -52,10 +66,10 @@ export async function action({ request, params }: Route.ActionArgs) {
 }
 
 export default function Moderation({ loaderData, actionData }: Route.ComponentProps) {
-  const { items, selected, before, group, transferred, processed } = loaderData;
+  const { items, selected, before, group, transferred, processed, appeals } = loaderData;
   const path = group ? groupReviewPath(group.id) : platformReviewPath;
-  const queuePath = processed ? path + "?file=decisions" : path;
-  const href = (key: string, value: string) => queuePath + (processed ? "&" : "?") + key + "=" + value;
+  const queuePath = appeals ? path + "?file=recours" : processed ? path + "?file=decisions" : path;
+  const href = (key: string, value: string) => queuePath + (processed || appeals ? "&" : "?") + key + "=" + value;
   const link = selected?.publicationId ? "/publications/" + selected.publicationId :
     selected?.targetKind === "group" ? "/groupes/" + selected.targetId : null;
   return <MemberNavigation>
@@ -63,8 +77,8 @@ export default function Moderation({ loaderData, actionData }: Route.ComponentPr
       <Link to={group ? "/groupes/" + group.id : "/parametres/compte"}>{group ? "Retour au groupe" : "Retour aux paramètres"}</Link>
       <h1>{group ? "Modération du groupe" : "Modération NodeFriends"}</h1>
       {group && <p>{group.name}</p>}
-      <nav aria-label="Files de modération"><Link to={path} aria-current={processed ? undefined : "page"}>À revoir</Link>{" · "}
-        <Link to={path + "?file=decisions"} aria-current={processed ? "page" : undefined}>Décisions</Link></nav>
+      <nav aria-label="Files de modération"><Link to={path} aria-current={processed || appeals ? undefined : "page"}>À revoir</Link>{" · "}
+        <Link to={path + "?file=decisions"} aria-current={processed ? "page" : undefined}>Décisions</Link>{!group && <>{" · "}<Link to={path + "?file=recours"} aria-current={appeals ? "page" : undefined}>Recours</Link></>}</nav>
       {actionData?.error && <p role="alert">{actionData.error}</p>}
       {transferred && <p role="status">Dossier transmis à l’équipe NodeFriends.</p>}
       {selected ? <section aria-label="Dossier sélectionné">
@@ -93,7 +107,7 @@ export default function Moderation({ loaderData, actionData }: Route.ComponentPr
           {selected.decision === "suspend" && !selected.liftedAt && <p>{
             selected.suspendedUntil ? "Fin prévue : " + new Date(selected.suspendedUntil).toISOString() : "Jusqu’à levée manuelle"
           }</p>}
-          {!group && selected.decision === "suspend" && !selected.liftedAt &&
+          {!appeals && !group && selected.decision === "suspend" && !selected.liftedAt &&
             (!selected.suspendedUntil || new Date(selected.suspendedUntil).getTime() > Date.now()) &&
             <Form method="post" className="group-form" action={href("dossier", selected.id)}>
               <label>Motif de la levée <textarea name="motif" maxLength={2000} required /></label>
@@ -118,8 +132,22 @@ export default function Moderation({ loaderData, actionData }: Route.ComponentPr
           {selected.canHide && <button type="submit" className="button button-outline" name="intent" value="hide">Masquer le contenu ciblé</button>}
           {!group && selected.canSuspend && <button type="submit" className="button button-outline" name="intent" value="suspend">Suspendre l’accès à NodeFriends</button>}
         </Form>}
-      </section> : <section aria-label={processed ? "Dossiers traités" : "Dossiers à revoir"}>
-        <h2>{processed ? "Dossiers traités" : "Dossiers à revoir"}</h2>
+        {appeals && selected.appealRequestedAt && <section aria-label="Recours du membre">
+          <h3>Recours du membre</h3>
+          <p>{selected.appealBody}</p>
+          {selected.appealOutcome ? <p>{
+            selected.appealOutcome === "reverse" ? "Mesure annulée." : "Décision maintenue."
+          } Motif : {selected.appealReason}</p> :
+            selected.canResolveAppeal ? <Form method="post" className="group-form" action={href("dossier", selected.id)}>
+              <label>Motif du réexamen <textarea name="motif" maxLength={2000} required /></label>
+              <p>Le motif sera visible par le membre concerné. N’y indique aucune donnée du signalant.</p>
+              <label><input type="checkbox" name="confirmer" value="oui" required /> Confirmer le réexamen</label>
+              <button type="submit" className="button button-outline" name="intent" value="maintain">Maintenir la décision</button>
+              <button type="submit" className="button button-outline" name="intent" value="reverse">Annuler la mesure</button>
+            </Form> : <p>Un autre membre de l’équipe NodeFriends doit examiner ce recours.</p>}
+        </section>}
+      </section> : <section aria-label={appeals ? "Recours à examiner" : processed ? "Dossiers traités" : "Dossiers à revoir"}>
+        <h2>{appeals ? "Recours à examiner" : processed ? "Dossiers traités" : "Dossiers à revoir"}</h2>
         {!items.length && <p>Aucun dossier dans cette file.</p>}
         <ul>{items.map(row => <li key={row.id}><Link to={href("dossier", row.id)}>
           {kindName(row.targetKind)} · {reasonName(row.reason)}

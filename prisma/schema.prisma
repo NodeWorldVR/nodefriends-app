@@ -348,11 +348,19 @@ model NodeFriendsReport {
   liftedAt       DateTime? @map("lifted_at") @db.Timestamptz(3)
   liftedBy       String?   @map("lifted_by") @db.Uuid
   liftReason     String?   @map("lift_reason")
+  appealRequestedAt DateTime? @map("appeal_requested_at") @db.Timestamptz(3)
+  appealBody        String?   @map("appeal_body")
+  appealResolvedAt  DateTime? @map("appeal_resolved_at") @db.Timestamptz(3)
+  appealResolvedBy  String?   @map("appeal_resolved_by") @db.Uuid
+  appealOutcome     String?   @map("appeal_outcome")
+  appealReason      String?   @map("appeal_reason")
+
 
 
   @@unique([reporterId, submissionId], map: "nodefriends_reports_submission_key")
   @@index([closedAt], map: "nodefriends_reports_closed_idx")
   @@index([groupId, closedAt, transferredAt, createdAt, id], map: "nodefriends_reports_queue_group_idx")
   @@index([subjectId, decision, liftedAt, suspendedUntil], map: "nodefriends_reports_active_suspensions_idx")
+  @@index([appealResolvedAt, appealRequestedAt, id], map: "nodefriends_reports_appeals_idx")
   @@map("nodefriends_reports")
 }

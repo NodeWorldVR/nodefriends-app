@@ -129,7 +129,7 @@ test("T-30.02 · portée des mesures, expiration et levée locale", async ({ bro
       expect(new URL(oldAccess.url()).pathname).toBe("/etat-du-compte");
       await ordinary.goto(base + "/fil");
       await expect(ordinary.getByRole("heading", { name: "Ton accès à NodeFriends est suspendu" })).toBeVisible();
-      await expect(ordinary.getByText("Motif de test explicite", { exact: false })).toBeVisible();
+      await expect(ordinary.getByRole("listitem").filter({ has: ordinary.getByRole("heading", { name: "Suspension NodeFriends" }) }).getByText("Motif : Motif de test explicite", { exact: true })).toBeVisible();
       expect(await ordinary.content()).not.toContain(adminId);
       await db.nodeFriendsReport.update({ where: { id: first.id }, data: { suspendedUntil: new Date(Date.now() - 1_000) } });
       await ordinary.goto(base + "/fil");

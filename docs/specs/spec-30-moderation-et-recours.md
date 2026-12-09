@@ -23,11 +23,13 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 
 **Mesures MVP confirmées.** Une décision motivée et confirmée peut classer sans suite, masquer de façon réversible uniquement la publication, le média ou le commentaire visé, ou suspendre localement le compte identifié. Les responsables ne masquent que dans leur groupe ; l’équipe NodeFriends seule peut suspendre et lever une suspension. Une suspension est temporaire (durée choisie) ou sans échéance, jusqu’à levée manuelle. Ni l’accès VR, ni le compte NodeWorld, ni les autres contenus ne sont modifiés par extension.
 
+**Recours MVP confirmé.** Le membre visé dispose de 30 jours à compter de la décision pour déposer un seul recours dans NodeFriends, depuis l’état du compte. L’équipe NodeFriends le réexamine : une autre personne que l’auteur de la décision initiale, distincte du membre visé, motive le maintien ou l’annulation. Le recours ne suspend pas la mesure ; une suspension temporaire peut expirer entre-temps. Un rétablissement enlève seulement le masquage de cette décision, sans modifier l’audience d’origine ni les autres mesures.
+
 ## Parcours principaux
 
 1. Une personne habilitée ouvre un dossier, vérifie la cible et applique une mesure motivée, ou transmet le dossier si son rôle le permet. Le suivi des recours reste à raccorder.
 2. Après la confirmation d’une mesure, le dossier affiche la décision motivée. Si les paramètres et la procédure le prévoient, la personne visée reçoit une explication distincte de l’historique interne.
-3. Au MVP, un recours est instruit, puis la mesure est maintenue ou révisée avec un résultat identifiable. Les modalités de cette étape restent à valider.
+3. Dans l’onglet Recours de la file NodeFriends, un autre modérateur confirme ou annule la mesure. La décision et son motif sont visibles du seul membre concerné. Sans recours, clôture à l’échéance ; sinon, clôture au prononcé du réexamen.
 
 ## États et cas limites
 
@@ -52,8 +54,8 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 
 ## Points à valider
 
-- Règles du service, détails du réexamen et notifications hors écran d’état du compte.
-- Détails du recours, délai, contenu des notifications, instances de réexamen et conservation des dossiers.
+- Règles du service et alertes hors écran d’état du compte.
+- Rétention générale des dossiers hors extraits Messenger. Les extraits Messenger sont effacés 30 jours après clôture définitive.
 
 
 ## Références

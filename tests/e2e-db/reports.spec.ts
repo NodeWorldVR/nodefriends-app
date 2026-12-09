@@ -79,8 +79,20 @@ test("T-29 · cibles, confirmation, sélection privée et purge des extraits", a
       await alice.goto(detail);
       await alice.getByRole("link", { name: "Signaler la publication" }).click();
       await expect(alice.getByRole("heading", { name: "Signaler : Publication" })).toBeVisible();
+      await alice.getByLabel("Motif du signalement").selectOption("spam");
       await alice.getByRole("link", { name: "Annuler" }).click();
       expect(await db.nodeFriendsReport.count({ where: { reporterId: aliceId } })).toBe(0);
+    });
+
+    await test.step("un droit perdu entre l’ouverture et l’envoi bloque le signalement", async () => {
+      const changed = await db.nodeFriendsPublication.create({ data: { authorId: bobId, body: "Cible de test", audience: "PUBLIC" } });
+      await alice.goto(base + reportHref("publication", changed.id));
+      await expect(alice.getByRole("heading", { name: "Signaler : Publication" })).toBeVisible();
+      await alice.getByLabel("Motif du signalement").selectOption("spam");
+      await db.nodeFriendsPublication.update({ where: { id: changed.id }, data: { audience: "FRIENDS" } });
+      await alice.getByRole("button", { name: "Envoyer le signalement" }).click();
+      await expect(alice.getByRole("alert")).toHaveText("Ce contenu n’est plus disponible.");
+      expect(await db.nodeFriendsReport.count({ where: { reporterId: aliceId, targetId: changed.id } })).toBe(0);
     });
 
     await test.step("publications, médias, commentaires, profils et groupes", async () => {

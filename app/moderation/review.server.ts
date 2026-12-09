@@ -1,3 +1,4 @@
+import { appealDeadline } from "./appeals";
 import type { Prisma } from "../generated/prisma/client";
 import { messengerSession } from "../messages/messenger.server";
 import { publicationId as uuid } from "../publications/audience";
@@ -43,18 +44,22 @@ export async function reviewAccess(request: Request, groupId: string | undefined
   return group ? { session, db, group, role: null, filter: groupReviewFilter(group.id) } : null;
 }
 
-type ReviewAccess = NonNullable<Awaited<ReturnType<typeof reviewAccess>>>;
+export type ReviewAccess = NonNullable<Awaited<ReturnType<typeof reviewAccess>>>;
 
 const summary = { id: true, targetKind: true, reason: true, createdAt: true, transferredAt: true } as const;
 
-export async function reviewPage(access: ReviewAccess, before: string | null, caseId: string | null, processed = false) {
+export async function reviewPage(access: ReviewAccess, before: string | null, caseId: string | null, processed = false, appeals = false) {
   return access.db.$transaction(async tx => {
     // Réévaluer le propriétaire dans le même instantané que les dossiers, pas seulement la navigation.
     if (access.group && !await tx.nodeFriendsGroup.findFirst({
       where: { id: access.group.id, ready: true, members: { some: { userId: access.session.viewer.userId, role: "OWNER" } } },
       select: { id: true },
     })) return null;
-    const queue = { ...access.filter, ...(processed ? { decidedAt: { not: null } } : { decidedAt: null, closedAt: null }) };
+    if (appeals && access.group) return null;
+    const detailScope = appeals ? { appealRequestedAt: { not: null } } : access.filter;
+    const queue = appeals ? { appealRequestedAt: { not: null }, appealResolvedAt: null } :
+      { ...access.filter, ...(processed ? { decidedAt: { not: null } } : { decidedAt: null, closedAt: null }) };
+
     const cursor = before && uuid.test(before) ? await tx.nodeFriendsReport.findFirst({
       where: { ...queue, id: before }, select: { createdAt: true, id: true },
     }) : null;
@@ -69,16 +74,25 @@ export async function reviewPage(access: ReviewAccess, before: string | null, ca
     if (caseId) {
       if (!uuid.test(caseId)) return null;
       const row = await tx.nodeFriendsReport.findFirst({
-        where: { ...access.filter, id: caseId },
+        where: { ...detailScope, id: caseId },
         select: { ...summary, targetId: true, publicationId: true, groupId: true, mediaPosition: true, privateData: true, decision: true, decisionReason: true,
-          suspendedUntil: true, liftedAt: true, decidedAt: true, liftReason: true, closedAt: true },
+          suspendedUntil: true, liftedAt: true, decidedAt: true, liftReason: true, closedAt: true,
+          appealOutcome: true, appealReason: true, appealRequestedAt: true, appealResolvedAt: true, appealBody: true,
+          decidedBy: true, subjectId: true },
       });
       if (!row) return null;
-      const { privateData, ...safe } = row;
-      const proof = privateData && !(row.targetKind === "message" && row.closedAt && Date.now() >= row.closedAt.getTime() + evidenceRetentionMs)
+      const { privateData, appealBody, appealReason, appealOutcome, appealRequestedAt, appealResolvedAt, decidedBy, subjectId, ...safe } = row;
+      const finalClosure = row.closedAt ?? (!appealRequestedAt && row.decidedAt &&
+        (row.decision === "hide" || row.decision === "suspend") ? appealDeadline(row.decidedAt) : null);
+      const proof = privateData && !(row.targetKind === "message" && finalClosure && Date.now() >= finalClosure.getTime() + evidenceRetentionMs)
         ? openReportData(row.id, privateData) : null;
       const target = await decisionTarget(tx, row, proof?.messages[0]?.senderId);
-      selected = { ...safe, details: proof?.details ?? "", canHide: Boolean(target?.publicationId && row.targetKind !== "profile"),
+      const canReadAppeal = appeals && decidedBy !== access.session.viewer.userId && subjectId !== access.session.viewer.userId;
+      selected = { ...safe, details: proof?.details ?? "",
+        appealBody: canReadAppeal ? appealBody : null, appealReason: appeals ? appealReason : null,
+        appealOutcome: appeals ? appealOutcome : null, appealRequestedAt: appeals ? appealRequestedAt : null,
+        canResolveAppeal: canReadAppeal && !appealResolvedAt,
+        canHide: Boolean(target?.publicationId && row.targetKind !== "profile"),
         canSuspend: !access.group && Boolean(target?.subject && target.subject !== access.session.viewer.userId),
         messages: !access.group && row.targetKind === "message"
           ? (proof?.messages ?? []).map(({ senderId: _, ...message }) => message) : [] };
