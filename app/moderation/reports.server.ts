@@ -39,8 +39,8 @@ export function openReportData(reportId: string, value: string): { details: stri
   } catch { return null; }
 }
 
-export function previewSignature(actor: string, target: ReportTarget, draft: DraftInput, evidence: EvidenceMessage[]) {
-  return createHmac("sha256", key("preview")).update(JSON.stringify([actor, target, draft, evidence])).digest("base64url");
+export function previewSignature(actor: string, target: ReportTarget, draft: DraftInput, evidence: EvidenceMessage[], sessionBinding: string) {
+  return createHmac("sha256", key("preview")).update(JSON.stringify([actor, target, draft, evidence, sessionBinding])).digest("base64url");
 }
 
 export function matchesPreview(actual: unknown, expected: string) {

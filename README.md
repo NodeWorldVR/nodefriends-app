@@ -100,6 +100,8 @@ Trois thèmes, taille du texte et densité du fil dans [Paramètres → Apparenc
 
 La cible est WCAG 2.2 AA. La première passe locale couvre le lien d’évitement, les modes du fil, la sortie de Shorts, le réordonnancement des photos au clavier et des commandes mobiles. Voir [le périmètre et les limites de la recette](docs/qualite/e2e/e2e-18.md). Elle ne vaut pas déclaration de conformité.
 
+La [reprise après expiration](docs/qualite/e2e/e2e-26.md) conserve la saisie en mémoire de l’onglet, pour le même compte uniquement. Elle ne renvoie rien automatiquement.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -234,7 +236,7 @@ kanban
     t27_03[T-27.03 · Recetter le changement de droit et l’absence de doublon après relance]
   confiance[À faire · Confiance et données · 3]
     t32_01[T-32.01 · Clavier et focus vérifiés en local ; recette complète à poursuivre]
-    t32_02[T-32.02 · Distinguer états vides, chargement, erreur et perte d’accès]
+    t32_02[T-32.02 · Reprise après expiration vérifiée localement ; autres états à recetter]
     t32_03[T-32.03 · Vérifier les tâches essentielles sans geste exclusif ni couleur seule]
   regles[À faire · Règles transversales · 22]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]

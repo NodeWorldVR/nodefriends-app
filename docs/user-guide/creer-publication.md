@@ -44,3 +44,10 @@ Voir aussi : [Interagir avec une publication](interagir-publication.md) · [Somm
 Depuis une de tes publications, choisis **Modifier la publication** pour corriger le texte, changer les médias ou ajuster l’audience d’un post personnel. Les interactions ne sont pas remises à zéro. Les commentaires écrits entre amis ne deviennent pas publics si tu élargis l’audience.
 
 **Retirer la publication** la masque après confirmation. Va dans **Profil → Corbeille des publications** pour la restaurer pendant 30 jours. Tes fichiers originaux restent dans ta bibliothèque.
+
+
+## Reprendre si ta session a expiré
+
+Ouvre **Se reconnecter (nouvel onglet)**, reconnecte-toi au même compte, puis reviens dans l’onglet de rédaction et choisis **Reprendre ma rédaction**. Le texte et les choix disponibles sont repris sans envoi automatique. Fermer cet onglet ou choisir un autre compte efface la saisie non enregistrée. Un brouillon déjà enregistré n’est pas effacé.
+
+Cela fonctionne aussi pour les commentaires, Messenger et les signalements. Pour un signalement Messenger, seuls les messages encore accessibles restent sélectionnés, et tu dois vérifier puis confirmer le nouvel aperçu.

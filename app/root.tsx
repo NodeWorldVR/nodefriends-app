@@ -1,3 +1,4 @@
+import { DraftBoundary } from "./recovery/draft-boundary";
 import { defaultAppearance } from "./appearance/preferences";
 import { readAppearance } from "./appearance/preferences.server";
 import { data, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation, useRouteLoaderData } from "react-router";
@@ -32,15 +33,15 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const hasCookie = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
-  if (!hasCookie) return { live: false, unread: 0, appearance: defaultAppearance };
+  if (!hasCookie) return { live: false, unread: 0, actor: null, appearance: defaultAppearance };
   const session = await messengerSession(request);
   const [unread, appearance] = session ? await Promise.all([unreadCount(session.viewer.userId), readAppearance(session.viewer.userId)])
     : [0, defaultAppearance] as const;
-  return data({ live: Boolean(session), unread, appearance }, { headers: messengerHeaders });
+  return data({ live: Boolean(session), unread, actor: session?.viewer.userId ?? null, appearance }, { headers: messengerHeaders });
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
-  const { live, unread } = loaderData;
+  const { live, unread, actor } = loaderData;
   const [observed, setObserved] = useState<number | null>(null);
   const refresh = useRef<(() => void) | null>(null);
   const last = useRef(unread);
@@ -94,5 +95,5 @@ export default function App({ loaderData }: Route.ComponentProps) {
   }, [live]);
   useEffect(() => { refresh.current?.(); }, [live, key, unread]);
 
-  return <UnreadAlerts.Provider value={live ? observed ?? unread : 0}><Outlet /></UnreadAlerts.Provider>;
+  return <UnreadAlerts.Provider value={live ? observed ?? unread : 0}><DraftBoundary actor={actor}><Outlet /></DraftBoundary></UnreadAlerts.Provider>;
 }

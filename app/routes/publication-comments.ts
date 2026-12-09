@@ -1,3 +1,4 @@
+import { draftActorMatches } from "../recovery/drafts";
 import { ActionLimitReached } from "../abuse/limits";
 import { data } from "react-router";
 import { publicationId as isUUID } from "../publications/audience";
@@ -22,6 +23,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const post = await authorizedPublication(params.id, viewer, auth.nodeWorldApi);
   if (!post) return reject("Cette publication n’est plus accessible.", 404);
   const form = await request.formData();
+  if (!draftActorMatches(form, viewer.userId)) return reject("Ce compte ne correspond pas à la rédaction.", 403);
   const intent = form.get("intent");
   if (intent === "policy") {
     if (post.access !== "author") return reject("Seul l’auteur peut modifier ce réglage.", 403);

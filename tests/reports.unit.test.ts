@@ -33,7 +33,7 @@ describe("signalements", () => {
     expect(parseReportInput(form("spam", ids.slice(0, 1)), asTarget(reportHref("profile", peer)))).toBeNull();
   });
 
-  it("associe la confirmation au compte, à la sélection et à l’aperçu exact", () => {
+  it("associe la confirmation au compte, à la session, à la sélection et à l’aperçu exact", () => {
     vi.stubEnv("NODEFRIENDS_SESSION_KEY", Buffer.alloc(32, 7).toString("base64url"));
     try {
       const first = randomUUID(), omitted = randomUUID();
@@ -42,10 +42,11 @@ describe("signalements", () => {
       const evidence = selectedEvidence(message, input.context, items)!;
       expect(evidence.map(x => x.id)).toEqual([id, first]);
       expect(selectedEvidence(message, [randomUUID()], items)).toBeNull();
-      const signature = previewSignature(actor, message, input, evidence);
-      expect(matchesPreview(signature, previewSignature(actor, message, input, evidence))).toBe(true);
-      expect(matchesPreview(signature, previewSignature(actor, message, input, [{ ...evidence[0], body: "modifié" }, evidence[1]]))).toBe(false);
-      expect(matchesPreview(signature, previewSignature(peer, message, input, evidence))).toBe(false);
+      const signature = previewSignature(actor, message, input, evidence, "session-a");
+      expect(matchesPreview(signature, previewSignature(actor, message, input, evidence, "session-a"))).toBe(true);
+      expect(matchesPreview(signature, previewSignature(actor, message, input, [{ ...evidence[0], body: "modifié" }, evidence[1]], "session-a"))).toBe(false);
+      expect(matchesPreview(signature, previewSignature(actor, message, input, evidence, "session-b"))).toBe(false);
+      expect(matchesPreview(signature, previewSignature(peer, message, input, evidence, "session-a"))).toBe(false);
     } finally { vi.unstubAllEnvs(); }
   });
 

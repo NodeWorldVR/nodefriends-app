@@ -1,3 +1,5 @@
+import { commentDraftKey } from "../recovery/drafts";
+import { useClearDraft, useRestoredDraft } from "../recovery/draft-boundary";
 import { reportHref } from "../moderation/reports";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
@@ -41,20 +43,24 @@ function CommentComposer({ id, parentId, editing, done }: {
 }) {
   const fetcher = useFetcher<Reply>();
   const inputId = useId();
-  const [value, setValue] = useState(editing?.body ?? "");
+  const draftKey = commentDraftKey(id, parentId, editing?.id);
+  const restored = useRestoredDraft(draftKey);
+  const clearDraft = useClearDraft();
+  const [value, setValue] = useState(restored?.body ?? editing?.body ?? "");
   const started = useRef(false);
   useEffect(() => {
     if (started.current && fetcher.state === "idle") {
       started.current = false;
       if (fetcher.data?.saved) {
+        clearDraft(draftKey);
         setValue("");
         done?.();
       }
     }
-  }, [fetcher.state, fetcher.data, done]);
+  }, [fetcher.state, fetcher.data, done, clearDraft, draftKey]);
 
   return (
-    <fetcher.Form method="post" action={actionFor(id)} className="comment-composer" onSubmit={() => { started.current = true; }}>
+    <fetcher.Form data-draft-kind="comment" data-draft-key={draftKey} method="post" action={actionFor(id)} className="comment-composer" onSubmit={() => { started.current = true; }}>
       <input type="hidden" name="intent" value={editing ? "edit" : "comment"} />
       {editing && <input type="hidden" name="commentId" value={editing.id} />}
       {parentId && <input type="hidden" name="parentId" value={parentId} />}
@@ -65,7 +71,7 @@ function CommentComposer({ id, parentId, editing, done }: {
         <button type="submit" className="button button-primary" disabled={fetcher.state !== "idle" || !value.trim()}>
           {editing ? "Enregistrer la modification" : parentId ? "Publier la réponse" : "Publier le commentaire"}
         </button>
-        {done && <button type="button" className="button button-outline" onClick={done}>Annuler</button>}
+        {done && <button type="button" className="button button-outline" onClick={() => { clearDraft(draftKey); done(); }}>Annuler</button>}
       </div>
       {fetcher.state === "idle" && fetcher.data?.error && <p role="alert">{fetcher.data.error}</p>}
     </fetcher.Form>
@@ -87,7 +93,11 @@ function CommentLike({ id, commentId, likes }: { id: string; commentId: string; 
 }
 
 function CommentContent({ id, comment, allowReply = false }: { id: string; comment: CommentItem; allowReply?: boolean }) {
-  const [panel, setPanel] = useState<"reply" | "edit" | "delete" | null>(null);
+  const reply = useRestoredDraft(commentDraftKey(id, comment.id));
+  const edit = useRestoredDraft(commentDraftKey(id, undefined, comment.id));
+  const [panel, setPanel] = useState<"reply" | "edit" | "delete" | null>(
+    edit && comment.canEdit ? "edit" : reply && allowReply ? "reply" : null,
+  );
   const fetcher = useFetcher<Reply>();
   if (comment.removed) return <p className="comment-removed">Commentaire supprimé</p>;
   return (

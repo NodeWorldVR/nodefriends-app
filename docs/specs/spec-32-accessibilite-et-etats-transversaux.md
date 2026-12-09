@@ -41,20 +41,20 @@ Maintenir des écrans lisibles et opérables selon le mode de navigation, la tai
 - [x] **CA-32.2** (EF-32.3) — **Étant donné** que une publication contient trois images réordonnables, **quand** le membre ne peut pas glisser l’image du milieu, **alors** il peut la placer au premier rang avec une commande équivalente.
 - [x] **CA-32.3** (EF-32.3) — **Étant donné** que Shorts occupe l’écran, **quand** le membre cherche à revenir au fil, **alors** il dispose d’une commande de sortie atteignable sans geste seul.
 - [ ] **CA-32.4** (EF-32.4) — **Étant donné** que le chargement échoue, **quand** la page finit de charger, **alors** une erreur est annoncée, pas un état « Aucun contenu ».
-- [ ] **CA-32.5** (EF-32.5) — **Étant donné** que une rédaction a échoué de façon récupérable, **quand** le membre réessaie sans quitter l’écran, **alors** il retrouve le texte et les choix qu’il venait de saisir.
+- [x] **CA-32.5** (EF-32.5) — **Étant donné** que une rédaction a échoué de façon récupérable, **quand** le membre réessaie sans quitter l’écran, **alors** il retrouve le texte et les choix qu’il venait de saisir.
 - [x] **CA-32.6** (EF-32.6) — **Étant donné** que la taille du texte est augmentée dans Apparence, **quand** un membre ouvre le compositeur mobile, **alors** « Publier » et « Enregistrer le brouillon » restent identifiables et utilisables.
 
 ## Arbitrages validés le 9 décembre 2026
 
 - **Cible :** WCAG 2.2 AA sur les parcours essentiels, sans déclaration de conformité globale.
 - **Recette :** Chrome et Firefox sur ordinateur (clavier et lecteur d’écran), Chrome Android et Safari iPhone (tactile et texte agrandi). Parcours : accueil, connexion, navigation et recherche, publications et interactions, amis, groupes, messagerie et signalement. Distinguer les tests locaux, les émulations et les appareils réels.
-- **Perte de session pendant la rédaction :** conserver la saisie non enregistrée en mémoire de l’onglet sans stockage sur l’appareil. Après reconnexion au même compte, proposer de reprendre sans envoi automatique. Si l’utilisateur revient avec un autre compte ou ferme l’onglet, ne pas restituer la saisie. Ce choix ne change pas les brouillons déjà enregistrés.
+- **Perte de session pendant la rédaction :** conserver la saisie non enregistrée en mémoire de l’onglet sans stockage sur l’appareil. Après reconnexion au même compte, proposer de reprendre sans envoi automatique. Si l’utilisateur revient avec un autre compte ou ferme l’onglet, ne pas restituer la saisie. Ce choix ne change pas les brouillons déjà enregistrés. La reprise couvre création et édition d’une publication, commentaires et réponses, Messenger et signalements. Pour un signalement Messenger, conserver le motif et la saisie, mais rétablir seulement les sélections encore autorisées et présenter un nouvel aperçu à confirmer.
 - **Alternatives des médias :** texte alternatif par photo et transcription audio saisis dans l’éditeur ; sous-titres WebVTT (.vtt) importés pour les vidéos et Shorts. Alternatives facultatives, rappel avant publication, aucune génération automatique ; ces ajouts ne changent pas les originaux de la bibliothèque.
 
 ## Points à valider
 
 - Les [réglages d’apparence](spec-14-parametres-apparence.md) sont synchronisés par compte ; vérification Chromium locale à 320 px en Très grande. Les textes ou visuels d’erreur non couverts et les scénarios hors connexion ne sont pas validés.
-- L’import des alternatives et le rétablissement de la saisie ne sont pas livrés dans le premier lot de navigation clavier.
+- L’import des alternatives médias reste à livrer ; [la reprise de saisie](../adrs/adr-023-reprise-de-redaction-apres-expiration.md) est vérifiée en local.
 
 ## Références
 

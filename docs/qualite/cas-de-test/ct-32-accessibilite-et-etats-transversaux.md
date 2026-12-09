@@ -47,7 +47,7 @@
 - **Préconditions :** Préparer un cas où une rédaction a échoué de façon récupérable.
 - **Action :** Exécuter : le membre réessaie sans quitter l’écran.
 - **Attendu :** il retrouve le texte et les choix qu’il venait de saisir.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** [E2E-26](../e2e/e2e-26.md) réussie avec une nouvelle session simulée ; connexion réelle non exercée.
 
 ## CT-32-6
 

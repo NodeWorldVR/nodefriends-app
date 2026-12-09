@@ -1,3 +1,5 @@
+import { useRestoredDraft } from "../recovery/draft-boundary";
+import { draftActorMatches, retainedSelection } from "../recovery/drafts";
 import { useMediaOrderFocus } from "../accessibility/media-order-focus";
 import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
@@ -37,6 +39,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const post = await ownEditablePublication(params.id, viewer.userId);
   if (!post) return fail("Cette publication n’est plus modifiable.", 404);
   const form = await request.formData();
+  if (!draftActorMatches(form, viewer.userId)) return fail("Ce compte ne correspond pas à la rédaction.", 403);
   const revision = form.get("revision");
   const input = parseDraftInput(form, post.groupId);
   if (!input || input.id || typeof revision !== "string" || !/^\d{1,10}$/.test(revision) ||
@@ -55,8 +58,10 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 export default function EditPublication({ loaderData, actionData }: Route.ComponentProps) {
   const { publication: post, library } = loaderData;
-  const [revision] = useState(post.revision);
-  const [ids, setIds] = useState(loaderData.mediaIds);
+  const draftKey = "publication:edit:" + post.id;
+  const resumed = useRestoredDraft(draftKey);
+  const [revision] = useState(resumed?.revision ?? post.revision);
+  const [ids, setIds] = useState(resumed?.media ? retainedSelection(resumed.media, library.map(item => item.id)) : loaderData.mediaIds);
   const [notice, setNotice] = useState("");
   const mediaFocus = useMediaOrderFocus(ids);
   const busy = useNavigation().state !== "idle";
@@ -71,17 +76,17 @@ export default function EditPublication({ loaderData, actionData }: Route.Compon
   return <MemberNavigation><main className="member-feed publication-compose">
     <Link to={"/publications/" + post.id}>Retour à la publication</Link>
     <h1>Modifier la publication</h1>
-    <Form method="post">
+    <Form data-draft-kind="publication" data-draft-key={draftKey} method="post">
       <input type="hidden" name="revision" value={revision} />
       {post.group ? <p>Cette publication garde la visibilité du groupe {post.group.name}.</p> : <>
         <label htmlFor="edit-audience">Audience</label>
-        <select id="edit-audience" name="audience" defaultValue={post.audience satisfies PublicationAudience}>
+        <select id="edit-audience" name="audience" defaultValue={resumed?.audience ?? (post.audience satisfies PublicationAudience)}>
           <option value="FRIENDS">{audienceLabels.FRIENDS}</option>
           <option value="PUBLIC">{audienceLabels.PUBLIC}</option>
         </select>
       </>}
       <label htmlFor="edit-body">Texte de la publication</label>
-      <textarea id="edit-body" name="body" rows={8} defaultValue={post.body} />
+      <textarea id="edit-body" name="body" rows={8} defaultValue={resumed?.body ?? post.body} />
       <fieldset>
         <legend>Médias</legend>
         <p>Choisis dans ta bibliothèque. Un Short reste seul ; les originaux ne sont pas modifiés.</p>

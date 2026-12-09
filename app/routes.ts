@@ -15,6 +15,7 @@ export default [
   route("publications/:id/repartages", "routes/publication-repost.ts"),
   route("publications/:id/commentaires", "routes/publication-comments.ts"),
   route("publications/:id", "routes/publication-preview.tsx"),
+  route("session/redaction", "routes/draft-session.ts"),
   route("auth/start", "routes/auth-start.ts"),
   route("auth/logout", "routes/auth-logout.ts"),
   route("profils/:id/couverture", "routes/friend-profile-cover.ts"),

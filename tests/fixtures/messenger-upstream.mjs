@@ -121,6 +121,13 @@ export async function makeMessengerFixture(people, areFriends, isSharedBlock = (
         signal(ids, { type: "dm.thread.updated" });
         return { blocked: true };
       }
+      if (values.op === "remove-fixture-message") {
+        const thread = conversations.get(pair(people[values.from].id, people[values.to].id));
+        if (!thread) return { removed: false };
+        const before = thread.messages.length;
+        thread.messages = thread.messages.filter(message => message.body !== values.body);
+        return { removed: thread.messages.length < before };
+      }
       if (values.op === "repeat") {
         const thread = conversations.get(pair(people[values.from].id, people[values.to].id));
         if (thread?.messages.length) signal(thread.participantIds, { type: "dm.message", thread: threadPublic(thread), message: thread.messages.at(-1) });

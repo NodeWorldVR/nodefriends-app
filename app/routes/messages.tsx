@@ -1,3 +1,5 @@
+import { useRestoredDraft, useClearDraft, useMarkUncertainDraft } from "../recovery/draft-boundary";
+import { draftActorMatches } from "../recovery/drafts";
 import { blockHref } from "../privacy/blocks";
 import { messengerChanged } from "../notifications/live";
 import { reportHref } from "../moderation/reports";
@@ -58,6 +60,7 @@ export async function action({ request }: Route.ActionArgs) {
   const form = await request.formData();
   const intent = form.get("intent");
   const actor = session.viewer.userId;
+  if (!draftActorMatches(form, actor)) return result({ state: "refused", message: "Ce compte ne correspond pas à la rédaction." }, 403);
   if (intent === "open") {
     const peer = nodeWorldProfileId(form.get("profile"));
     return peer && actor !== peer ? redirect("/messages?avec=" + peer, { headers: messengerHeaders })
@@ -104,15 +107,20 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
   const revalidator = useRevalidator();
   const lastList = useRef<HTMLOListElement>(null);
   const submitting = useRef(false);
-  const [body, setBody] = useState("");
-  const [uncertain, setUncertain] = useState(false);
+  const draftKey = "message:" + peer;
+  const resumed = useRestoredDraft(draftKey);
+  const clearDraft = useClearDraft();
+  const [body, setBody] = useState(resumed?.body ?? "");
+  const markUncertainDraft = useMarkUncertainDraft();
+  const [uncertain, setUncertain] = useState(resumed?.uncertain ?? false);
   const busy = composer.state !== "idle";
   useEffect(() => {
     if (!submitting.current || busy) return;
     submitting.current = false;
-    if (composer.data?.state === "sent") setBody("");
+    if (composer.data?.state === "sent") { clearDraft(draftKey); setBody(""); }
     if (composer.data?.state === "uncertain") setUncertain(true);
-  }, [busy, composer.data]);
+    else if (composer.data?.state === "refused") markUncertainDraft(draftKey, false);
+  }, [busy, composer.data, clearDraft, draftKey, markUncertainDraft]);
   useEffect(() => {
     if (lastList.current) lastList.current.scrollTop = lastList.current.scrollHeight;
   }, [history.messages.length, history.messages.at(-1)?.id]);
@@ -140,7 +148,7 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
       <button name="intent" value="reject" className="button button-outline">Refuser la demande</button>
     </response.Form>}
     {response.data?.message && <p role={response.data.state === "refused" ? "alert" : "status"}>{response.data.message}</p>}
-    {(canSend || body || uncertain) && <composer.Form method="post" className="message-form" onSubmit={() => { submitting.current = true; }}>
+    {(canSend || body || uncertain) && <composer.Form data-draft-kind="message" data-draft-key={draftKey} method="post" className="message-form" onSubmit={() => { submitting.current = true; }}>
       <input type="hidden" name="peer" value={peer} />
       <input type="hidden" name="intent" value="send" />
       {state === "request" && <p>Le premier message sera une demande de conversation.</p>}
@@ -153,7 +161,7 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
       {uncertain ? <div>
         <p role="status">Envoi non confirmé. Le texte est conservé. Vérifie la conversation avant un nouvel envoi.</p>
         <button type="button" className="button button-outline" onClick={() => revalidator.revalidate()}>Actualiser la conversation</button>{" "}
-        <button type="button" className="button button-outline" onClick={() => setUncertain(false)}>Reprendre la saisie</button>
+        <button type="button" className="button button-outline" onClick={() => { markUncertainDraft(draftKey, false); setUncertain(false); }}>Reprendre la saisie</button>
       </div> : !busy && composer.data?.state === "refused" && <p role="alert">{composer.data.message}</p>}
     </composer.Form>}
   </section>;

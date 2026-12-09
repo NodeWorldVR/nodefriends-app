@@ -28,5 +28,6 @@ Ce registre consigne uniquement des décisions explicites. Une validation d’in
 | ADR-020 | [Médias du MVP](adr-020-medias-du-mvp.md) | Familles, formats et limites validés |
 | ADR-021 | [Recherche globale et contrôle des accès](adr-021-recherche-globale.md) | Validé pour le MVP |
 | ADR-022 | [Préférences d’apparence synchronisées](adr-022-apparence-synchronisee.md) | Validé pour le MVP |
+| ADR-023 | [Reprise de rédaction après expiration](adr-023-reprise-de-redaction-apres-expiration.md) | Validé pour le MVP |
 
 Le fournisseur S3, l’hébergeur, les versions exactes des dépendances autres que la majeure React Router, la licence précise et les arbitrages produit non traités restent ouverts.

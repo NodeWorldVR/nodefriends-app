@@ -31,3 +31,4 @@ Les parcours traversent des surfaces ou des services, plutôt que de répéter t
 | [E2E-23](e2e-23.md) | Premier fil sans amis, groupes ou publications | Proposition MVP · état vide |
 | [E2E-24](e2e-24.md) | Amis : refus, puis acceptation indépendante | MVP · maquette ; persistance à recetter |
 | [E2E-25](e2e-25.md) | Recherche globale, accès révoqué et reprise | MVP · PC et mobile, NodeWorld simulé |
+| [E2E-26](e2e-26.md) | Reprendre une rédaction après expiration de session | MVP · PostgreSQL local et NodeWorld simulé |

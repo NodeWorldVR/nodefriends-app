@@ -1,3 +1,5 @@
+import { useRestoredDraft } from "../recovery/draft-boundary";
+import { draftActorMatches, retainedSelection } from "../recovery/drafts";
 import { useMediaOrderFocus } from "../accessibility/media-order-focus";
 import { refreshPublicProfile } from "../profiles/public-profile.server";
 import { ActionLimitReached } from "../abuse/limits";
@@ -55,6 +57,7 @@ export async function action({ request }: Route.ActionArgs) {
   const error = (message: string, status: number) => data({ error: message }, { status, headers: privateHeaders });
   if (request.method !== "POST" || !runtime.sameOrigin(request)) return error("Action non autorisée.", 403);
   const form = await request.formData();
+  if (!draftActorMatches(form, session.userId)) return error("Ce compte ne correspond pas à la rédaction.", 403);
   const intent = form.get("intent");
   const groupId = new URL(request.url).searchParams.get("groupe");
   if (groupId !== null && !await publishGroupForMember(session.userId, groupId)) {
@@ -85,7 +88,9 @@ export async function action({ request }: Route.ActionArgs) {
 function Composer({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
   const { draft, library, group } = loaderData;
-  const [ids, setIds] = useState(draft?.mediaIds ?? []);
+  const draftKey = "publication:create:" + (group?.id ?? "") + ":" + (draft?.id ?? "");
+  const resumed = useRestoredDraft(draftKey);
+  const [ids, setIds] = useState(resumed?.media ? retainedSelection(resumed.media, library.map(item => item.id)) : draft?.mediaIds ?? []);
   const [notice, setNotice] = useState("");
   const mediaFocus = useMediaOrderFocus(ids);
   const assets = new Map(library.map(item => [item.id, item]));
@@ -110,16 +115,16 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
         <p>{loaderData.author}</p>
         <p><Link to="/bibliotheque-medias">Ma bibliothèque de médias</Link></p>
         {draft && <p>Brouillon privé enregistré. Tu peux reprendre les modifications ici.</p>}
-        <Form method="post" action={group ? createPath + "?groupe=" + group.id : createPath}>
+        <Form data-draft-kind="publication" data-draft-key={draftKey} method="post" action={group ? createPath + "?groupe=" + group.id : createPath}>
           {draft && <input type="hidden" name="draftId" value={draft.id} />}
           {group ? <p>Dans {group.name} · {group.visibility === "OPEN" ? "Visible par les membres NodeFriends connectés" : "Visible par les membres du groupe"}</p> : <>
           <label htmlFor="publication-audience">Audience</label>
-          <select id="publication-audience" name="audience" defaultValue={draft?.audience ?? defaultPublicationAudience}>
+          <select id="publication-audience" name="audience" defaultValue={resumed?.audience ?? draft?.audience ?? defaultPublicationAudience}>
             <option value="FRIENDS">{audienceLabels.FRIENDS}</option>
             <option value="PUBLIC">{audienceLabels.PUBLIC}</option>
           </select></>}
           <label htmlFor="publication-body">Texte de la publication</label>
-          <textarea id="publication-body" name="body" rows={8} defaultValue={draft?.body} />
+          <textarea id="publication-body" name="body" rows={8} defaultValue={resumed?.body ?? draft?.body} />
           <fieldset>
             <legend>Médias</legend>
             <p>Jusqu’à 10 photos, une musique et une vidéo classique. Un Short reste seul.</p>
