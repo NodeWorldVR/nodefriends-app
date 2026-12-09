@@ -4,7 +4,7 @@ import { publicationTime } from "../publication-preview-model";
 import { publicationId } from "../publications/audience";
 import { genericAuthor, nodeWorldPublicationIdentity, type PublicationViewer } from "../publications/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
-import { publishedMediaUrl } from "../publications/media";
+import { mediaPresentationSelection, presentedMedia, type PublishedMedia } from "../publications/media";
 import { canSeeRepost, newestFirst } from "../publications/sharing";
 import { canReadGroupPublication } from "../groups/groups";
 import { feedPageHref, personalFeedAuthors, type FeedMode } from "./modes";
@@ -13,7 +13,7 @@ const pageSize = 30;
 const selection = {
   id: true, authorId: true, audience: true, body: true, createdAt: true, editedAt: true,
   group: { select: { id: true, visibility: true, name: true, closureOwnerId: true } },
-  publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" as const }, select: { position: true, kind: true } },
+  publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" as const }, select: mediaPresentationSelection },
 } as const;
 const orderBy = [{ createdAt: "desc" as const }, { id: "desc" as const }];
 type Cursor = { id: string; createdAt: Date };
@@ -51,7 +51,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
     : { none: { kind: "SHORT" as const }, ...(mode === "galerie" ? { some: { hiddenByReportId: null } } : {}) };
   type Entry = {
     id: string; author: string; body: string; audience: "PUBLIC" | "FRIENDS"; createdAt: string; timeLabel: string; modified: boolean;
-    media: Array<{ position: number; kind: "PHOTO" | "MUSIC" | "VIDEO" | "SHORT"; url: string }>;
+    media: PublishedMedia[];
     repost: { originalId: string; author: string; body: string; isShort: boolean } | null;
     group: { id: string; name: string; visibility: "OPEN" | "PRIVATE"; readOnly: boolean } | null;
   };
@@ -106,7 +106,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
         const isShort = original.publishedMedia.some(media => media.kind === "SHORT");
         posts.push({
           ...entry, audience: original.audience, group: null,
-          media: isShort ? [] : original.publishedMedia.map(media => ({ ...media, url: publishedMediaUrl(original.id, media.position) })),
+          media: isShort ? [] : original.publishedMedia.map(media => presentedMedia(original.id, media)),
           repost: { originalId: original.id, author: identity?.label ?? authorLabel(original.authorId), body: original.body, isShort },
         });
       } else {
@@ -116,7 +116,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
           if (!canReadGroupPublication(row.group.visibility, "MEMBER", access)) continue;
         }
         posts.push({ ...entry, author: identity?.label ?? entry.author, audience: row.audience, group: row.group ? { id: row.group.id, name: row.group.name, visibility: row.group.visibility, readOnly: Boolean(row.group.closureOwnerId) } : null, repost: null,
-          media: row.publishedMedia.map(media => ({ ...media, url: publishedMediaUrl(row.id, media.position) })) });
+          media: row.publishedMedia.map(media => presentedMedia(row.id, media)) });
       }
       if (posts.length > pageSize) break;
     }

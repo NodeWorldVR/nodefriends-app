@@ -1,3 +1,4 @@
+import { alternativeColumns, storedAlternatives, validateAlternativeKinds, type Alternatives } from "./alternatives";
 import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { checkPublicationBudget, consumeActionBudget } from "../abuse/limits.server";
 import { preparePublishedMedia, validatedMediaSelection } from "../media/published-media.server";
@@ -6,8 +7,8 @@ import type { Prisma } from "../generated/prisma/client.js";
 import { publicationId } from "./audience";
 import type { parseDraftInput } from "./draft";
 
-const selection = { id: true, body: true, audience: true, mediaIds: true } as const;
-type Draft = NonNullable<ReturnType<typeof parseDraftInput>>;
+const selection = { id: true, body: true, audience: true, mediaIds: true, mediaAlternatives: true } as const;
+type Draft = NonNullable<ReturnType<typeof parseDraftInput>> & { alternatives?: Alternatives };
 export class DraftMissing extends Error {}
 export class NotGroupMember extends Error {}
 
@@ -41,8 +42,9 @@ export async function saveDraft(authorId: string, input: Draft) {
   if (!db) throw new Error("Base indisponible.");
   return db.$transaction(async tx => {
     await ensureGroupMembership(tx, input.groupId, authorId);
-    await validatedMediaSelection(tx.nodeFriendsMedia, authorId, input.mediaIds);
-    const fields = { body: input.body, audience: input.audience, mediaIds: [...input.mediaIds] };
+    const owned = await validatedMediaSelection(tx.nodeFriendsMedia, authorId, input.mediaIds);
+    validateAlternativeKinds(owned, input.alternatives);
+    const fields = { body: input.body, audience: input.audience, mediaIds: [...input.mediaIds], ...(input.alternatives ? { mediaAlternatives: input.alternatives } : {}) };
     if (!input.id) {
       return (await tx.nodeFriendsPublicationDraft.create({
         data: { authorId, groupId: input.groupId, ...fields }, select: { id: true },
@@ -59,9 +61,11 @@ export async function publishPersonal(authorId: string, input: Draft) {
   if (!db) throw new Error("Base indisponible.");
   // Avant d’écrire des copies, contrôler aussi le propriétaire d’un éventuel brouillon.
   if (input.groupId && !await publishGroupForMember(authorId, input.groupId)) throw new NotGroupMember();
-  if (input.id && !await getDraft(authorId, input.id, input.groupId)) throw new DraftMissing();
+  const draft = input.id ? await getDraft(authorId, input.id, input.groupId) : null;
+  if (input.id && !draft) throw new DraftMissing();
+  const alternatives = input.alternatives ?? storedAlternatives(draft?.mediaAlternatives);
   if (input.mediaIds.length) await checkPublicationBudget(db, authorId);
-  const prepared = await preparePublishedMedia(authorId, input.mediaIds);
+  const prepared = (await preparePublishedMedia(authorId, input.mediaIds, alternatives)).map(item => ({ ...item, ...alternativeColumns(alternatives[item.mediaId]) }));
   return db.$transaction(async tx => {
     await ensureGroupMembership(tx, input.groupId, authorId);
     if (input.id && !(await tx.nodeFriendsPublicationDraft.deleteMany({

@@ -49,12 +49,12 @@ Maintenir des écrans lisibles et opérables selon le mode de navigation, la tai
 - **Cible :** WCAG 2.2 AA sur les parcours essentiels, sans déclaration de conformité globale.
 - **Recette :** Chrome et Firefox sur ordinateur (clavier et lecteur d’écran), Chrome Android et Safari iPhone (tactile et texte agrandi). Parcours : accueil, connexion, navigation et recherche, publications et interactions, amis, groupes, messagerie et signalement. Distinguer les tests locaux, les émulations et les appareils réels.
 - **Perte de session pendant la rédaction :** conserver la saisie non enregistrée en mémoire de l’onglet sans stockage sur l’appareil. Après reconnexion au même compte, proposer de reprendre sans envoi automatique. Si l’utilisateur revient avec un autre compte ou ferme l’onglet, ne pas restituer la saisie. Ce choix ne change pas les brouillons déjà enregistrés. La reprise couvre création et édition d’une publication, commentaires et réponses, Messenger et signalements. Pour un signalement Messenger, conserver le motif et la saisie, mais rétablir seulement les sélections encore autorisées et présenter un nouvel aperçu à confirmer.
-- **Alternatives des médias :** texte alternatif par photo et transcription audio saisis dans l’éditeur ; sous-titres WebVTT (.vtt) importés pour les vidéos et Shorts. Alternatives facultatives, rappel avant publication, aucune génération automatique ; ces ajouts ne changent pas les originaux de la bibliothèque.
+- **Alternatives des médias :** texte alternatif par photo et transcription audio saisis dans l’éditeur ; sous-titres WebVTT (.vtt) importés pour les vidéos et Shorts. Alternatives facultatives, rappel avant publication et aucune génération automatique. Une piste par langue, jusqu’à cinq, activables dans le lecteur ; ces ajouts ne changent pas les originaux de la bibliothèque.
 
 ## Points à valider
 
 - Les [réglages d’apparence](spec-14-parametres-apparence.md) sont synchronisés par compte ; vérification Chromium locale à 320 px en Très grande. Les textes ou visuels d’erreur non couverts et les scénarios hors connexion ne sont pas validés.
-- L’import des alternatives médias reste à livrer ; [la reprise de saisie](../adrs/adr-023-reprise-de-redaction-apres-expiration.md) est vérifiée en local.
+- [L’import des alternatives médias](../qualite/e2e/e2e-27.md) et [la reprise de saisie](../adrs/adr-023-reprise-de-redaction-apres-expiration.md) sont vérifiés en local.
 
 ## Références
 

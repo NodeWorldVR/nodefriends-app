@@ -49,7 +49,7 @@ export async function assembleArchive(folder: string, { db, owner, storage, mess
     where: { authorId: owner, ...recent, ...next(after) }, ...page, select: {
       id: true, audience: true, body: true, createdAt: true, groupId: true, commentPolicy: true,
       publishedMedia: { where: { media: { ownerId: owner, ready: true, ...recent } },
-        orderBy: { position: "asc" }, select: { mediaId: true, position: true } },
+        orderBy: { position: "asc" }, select: { mediaId: true, position: true, altText: true, audioTranscript: true, captionTracks: true } },
     },
   }), signal);
   const comments = () => paginate(after => db.nodeFriendsPublicationComment.findMany({

@@ -1,7 +1,7 @@
 import { closedProfiles } from "../closure/repository.server";
 import { publicationTime } from "../publication-preview-model";
 import { publicationId } from "../publications/audience";
-import { publishedMediaUrl } from "../publications/media";
+import { mediaPresentationSelection, presentedMedia } from "../publications/media";
 import { nodeWorldPublicationIdentity } from "../publications/repository.server";
 import { canReadGroupPublication, type GroupRole, type GroupVisibility } from "./groups";
 import { groupDatabase, type groupSession } from "./groups.server";
@@ -25,7 +25,7 @@ export async function listGroupPosts(group: { id: string; visibility: GroupVisib
       ] } : {}) },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: pageSize + 1,
       select: { id: true, body: true, authorId: true, createdAt: true, editedAt: true,
-        publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: { position: true, kind: true } } },
+        publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: mediaPresentationSelection } },
     });
     const closed = await closedProfiles(rows.map(row => row.authorId), db);
     const authors = [...new Set(rows.map(row => row.authorId))].filter(id => !identities.has(id));
@@ -42,7 +42,7 @@ export async function listGroupPosts(group: { id: string; visibility: GroupVisib
       items.push({
         id: row.id, body: row.body, author: identity.label, timeLabel: publicationTime(row.createdAt.toISOString(), now),
         createdAt: row.createdAt.toISOString(), isShort, modified: Boolean(row.editedAt),
-        media: isShort ? [] : row.publishedMedia.map(media => ({ ...media, url: publishedMediaUrl(row.id, media.position) })),
+        media: isShort ? [] : row.publishedMedia.map(media => presentedMedia(row.id, media)),
       });
       if (items.length > pageSize) break;
     }

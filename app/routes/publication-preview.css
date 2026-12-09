@@ -47,3 +47,5 @@
 .published-carousel :is(video, audio) { display: block; width: 100%; max-height: 65vh; }
 .published-carousel video { background: var(--canvas); }
 .post-owner-actions { display: flex; flex-wrap: wrap; gap: .35rem .85rem; margin-top: .55rem; }
+
+.published-transcript p { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -51,3 +51,10 @@ Depuis une de tes publications, choisis **Modifier la publication** pour corrige
 Ouvre **Se reconnecter (nouvel onglet)**, reconnecte-toi au même compte, puis reviens dans l’onglet de rédaction et choisis **Reprendre ma rédaction**. Le texte et les choix disponibles sont repris sans envoi automatique. Fermer cet onglet ou choisir un autre compte efface la saisie non enregistrée. Un brouillon déjà enregistré n’est pas effacé.
 
 Cela fonctionne aussi pour les commentaires, Messenger et les signalements. Pour un signalement Messenger, seuls les messages encore accessibles restent sélectionnés, et tu dois vérifier puis confirmer le nouvel aperçu.
+
+
+## Ajouter des alternatives aux médias
+
+Après avoir sélectionné un média, tu peux écrire une description pour la photo, une transcription pour la piste audio, ou importer un fichier **.vtt** pour une vidéo ou un Short. Indique la langue de chaque piste, par exemple `fr` ou `en`. Tu peux ajouter jusqu’à cinq pistes, une par langue.
+
+Ces informations restent propres à la publication. Le fichier original n’est pas modifié. Tu peux enregistrer un brouillon et y revenir, ou continuer sans alternative. À la lecture, les sous-titres sont accessibles depuis les commandes vidéo et la transcription s’ouvre sous le lecteur audio.

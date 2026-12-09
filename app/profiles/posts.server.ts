@@ -1,7 +1,7 @@
 import type { Prisma } from "../generated/prisma/client.js";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { publicationId } from "../publications/audience";
-import { publishedMediaUrl } from "../publications/media";
+import { mediaPresentationSelection, presentedMedia } from "../publications/media";
 import { publicationTime } from "../publication-preview-model";
 
 const size = 25;
@@ -32,13 +32,13 @@ async function readProfilePostPage(owner: string, mediaOnly: boolean, before: st
     select: {
       id: true, body: true, audience: true, createdAt: true, editedAt: true,
       group: { select: { id: true, name: true, visibility: true } },
-      publishedMedia: { where: visibleMedia, orderBy: { position: "asc" }, select: { position: true, kind: true } },
+      publishedMedia: { where: visibleMedia, orderBy: { position: "asc" }, select: mediaPresentationSelection },
     },
   });
   const now = Date.now();
   const items = rows.slice(0, size).map(({ publishedMedia, editedAt, ...row }) => ({
     ...row, modified: Boolean(editedAt), createdAt: row.createdAt.toISOString(), timeLabel: publicationTime(row.createdAt.toISOString(), now),
-    media: publishedMedia.map(part => ({ ...part, url: publishedMediaUrl(row.id, part.position) })),
+    media: publishedMedia.map(part => presentedMedia(row.id, part)),
   }));
   return { items, previous: rows.length > size ? items[size - 1].id : null };
 }

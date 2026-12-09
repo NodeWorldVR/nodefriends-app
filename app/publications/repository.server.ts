@@ -1,3 +1,4 @@
+import { mediaPresentationSelection } from "./media";
 import { parseMembershipDate } from "../profiles/own-profile";
 import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { canReadGroupPublication, type GroupRole, type GroupVisibility } from "../groups/groups";
@@ -99,7 +100,7 @@ export async function readPersonalPublication(id: string, viewer: PublicationVie
   if (!allowed) return null;
   const post = await getNodeFriendsDb()!.nodeFriendsPublication.findFirst({
     where: authorizedPublicationScope(allowed, viewer),
-    select: { body: true, audience: true, createdAt: true, editedAt: true, revision: true, commentPolicy: true, publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: { position: true, kind: true } } },
+    select: { body: true, audience: true, createdAt: true, editedAt: true, revision: true, commentPolicy: true, publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: mediaPresentationSelection } },
   });
   return post && !(await closedProfiles([allowed.authorId])).size ? { ...post, author: allowed.author, authorId: allowed.authorId, access: allowed.access, group: allowed.group } : null;
 }

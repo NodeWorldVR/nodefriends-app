@@ -37,7 +37,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     ]);
     const clips = feed.posts.flatMap(post => {
       const media = post.media.find(item => item.kind === "SHORT");
-      return media ? [{ id: post.id, author: post.author, body: post.body, url: media.url }] : [];
+      return media ? [{ id: post.id, author: post.author, body: post.body, url: media.url, tracks: media.tracks }] : [];
     });
     return data({ mode, clips, autoplay, friendsAvailable: feed.friendsAvailable, previousLink: feed.previousLink, before } as const, { headers: privateHeaders });
   }
@@ -82,7 +82,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                 const caption = post.body.trim();
                 return (
                   <li key={post.id}>
-                    <Link to={galleryPublicationHref(post.id)} aria-label={`Ouvrir la publication de ${post.author} · ${format}${caption ? " · " + caption : ""}`}>
+                    <Link to={galleryPublicationHref(post.id)} aria-label={`Ouvrir la publication de ${post.author} · ${format}${first.alt ? " · " + first.alt : ""}${caption ? " · " + caption : ""}`}>
                       {first.kind === "PHOTO" && <img src={first.url} alt="" loading="lazy" decoding="async" />}
                       {first.kind === "VIDEO" && <>
                         <video src={first.url} preload="metadata" playsInline muted aria-hidden="true" />

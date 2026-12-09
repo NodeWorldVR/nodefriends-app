@@ -53,9 +53,15 @@ Auteur connecté dans le formulaire ; lecteur autorisé à voir la publication ;
 - **CA-23.8 —** Une publication mixte accepte des médias classiques ordonnés ; un Short ne se mélange pas au même post.
 - **CA-23.9 —** Après import, l’auteur connecté retrouve le média. Un invité et un deuxième membre n’obtiennent ni l’élément dans la liste ni ses octets en recopiant le lien privé.
 
+- **CA-23.10 —** Enregistrer puis reprendre un brouillon avec photo, audio et vidéo ; une fois publié, chaque alternative est accessible depuis le bon média. Un raccourci direct de sous-titres n’ouvre pas un média devenu privé ou masqué.
+
+## Alternatives validées pour le MVP
+
+Texte alternatif par photo, transcription audio et import WebVTT pour les vidéos et Shorts, tous facultatifs, avec rappel avant publication. Au plus cinq langues distinctes par vidéo, une piste par langue. Le lecteur laisse le public activer les sous-titres et choisir la langue. Les alternatives appartiennent à la publication, sans modifier l’original. [ADR-024](../adrs/adr-024-alternatives-des-medias.md) et [E2E-27](../qualite/e2e/e2e-27.md).
+
 ## Points à valider
 
-Codecs, transcodage, limites cumulées des publications mixtes, traitement des fichiers incompatibles, sous-titres importés et libellé de la description d’image.
+Codecs, transcodage, limites cumulées des publications mixtes, traitement des fichiers incompatibles en dehors des décisions déjà validées. La génération automatique d’alternatives reste hors du MVP.
 
 
 ## Références

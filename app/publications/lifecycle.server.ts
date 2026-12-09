@@ -1,3 +1,4 @@
+import { alternativeColumns, storedTracks, validateAlternativeKinds, type Alternatives } from "./alternatives";
 import type { Prisma } from "../generated/prisma/client";
 import { publicationId, type PublicationAudience } from "./audience";
 import { isRestorable, restorationWindowMs } from "./lifecycle";
@@ -32,6 +33,7 @@ export async function ownEditablePublication(id: string, userId: string) {
       group: { select: { id: true, name: true, visibility: true } },
       publishedMedia: { orderBy: { position: "asc" }, select: {
         position: true, mediaId: true, kind: true, mimeType: true, objectKey: true, sizeBytes: true, hiddenByReportId: true,
+        altText: true, audioTranscript: true, captionTracks: true, captionLanguages: true,
       } },
     },
   });
@@ -50,19 +52,26 @@ async function lockOwnerPost(tx: Tx, viewer: Viewer, id: string, groupId: string
   return row ?? null;
 }
 
-type EditInput = { body: string; audience: PublicationAudience; mediaIds: string[]; revision: number };
+type EditInput = { body: string; audience: PublicationAudience; mediaIds: string[]; revision: number; alternatives?: Alternatives };
 export async function editPublication(viewer: Viewer, id: string, input: EditInput) {
   const current = await ownEditablePublication(id, viewer.userId);
   if (!current) return "absent";
   if (input.revision !== current.revision) return "conflict";
   const audience = current.groupId ? current.audience : input.audience;
+  const sameAlternative = (item: typeof current.publishedMedia[number]) => {
+    if (!input.alternatives) return true;
+    const next = alternativeColumns(input.alternatives[item.mediaId]);
+    return next.altText === item.altText && next.audioTranscript === item.audioTranscript &&
+      JSON.stringify(next.captionTracks) === JSON.stringify(storedTracks(item.captionTracks).map(({ language, vtt }) => ({ language, vtt })));
+  };
   const unchanged = current.body === input.body && current.audience === audience &&
     current.publishedMedia.length === input.mediaIds.length &&
-    current.publishedMedia.every((item, index) => item.mediaId === input.mediaIds[index]);
+    current.publishedMedia.every((item, index) => item.mediaId === input.mediaIds[index] && sameAlternative(item));
   if (unchanged) return "saved";
 
   const existing = new Map(current.publishedMedia.map(item => [item.mediaId, item]));
-  await validatedMediaSelection(db().nodeFriendsMedia, viewer.userId, input.mediaIds);
+  const owned = await validatedMediaSelection(db().nodeFriendsMedia, viewer.userId, input.mediaIds);
+  validateAlternativeKinds(owned, input.alternatives);
   const added = new Map((await preparePublishedMedia(viewer.userId, input.mediaIds.filter(media => !existing.has(media))))
     .map(item => [item.mediaId, item]));
 
@@ -85,7 +94,11 @@ export async function editPublication(viewer: Viewer, id: string, input: EditInp
     const attachments = input.mediaIds.map((mediaId, index) => {
       const old = existing.get(mediaId), next = old ?? added.get(mediaId)!;
       return { mediaId, position: index + 1, kind: next.kind, objectKey: next.objectKey,
-        mimeType: next.mimeType, sizeBytes: next.sizeBytes, hiddenByReportId: stillHidden.get(mediaId) ?? null };
+        mimeType: next.mimeType, sizeBytes: next.sizeBytes, hiddenByReportId: stillHidden.get(mediaId) ?? null,
+        ...(input.alternatives || !old ? alternativeColumns(input.alternatives?.[mediaId]) : {
+          altText: old.altText, audioTranscript: old.audioTranscript, captionLanguages: old.captionLanguages,
+          captionTracks: storedTracks(old.captionTracks).map(({ language, vtt }) => ({ language, vtt })),
+        }) };
     });
     await tx.nodeFriendsPublishedMedia.deleteMany({ where: { publicationId: id } });
     if (attachments.length) await tx.nodeFriendsPublishedMedia.createMany({ data: attachments.map(item => ({ ...item, publicationId: id })) });

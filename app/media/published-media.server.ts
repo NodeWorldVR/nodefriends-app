@@ -1,3 +1,4 @@
+import { validateAlternativeKinds, type Alternatives } from "../publications/alternatives";
 import { execFile } from "node:child_process";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdtemp, rm, stat } from "node:fs/promises";
@@ -81,12 +82,13 @@ async function makeAvCopy(storage: Storage, input: ReadableStream<Uint8Array>, i
   }
 }
 
-export async function preparePublishedMedia(ownerId: string, ids: readonly string[]) {
+export async function preparePublishedMedia(ownerId: string, ids: readonly string[], alternatives?: Alternatives) {
   if (!ids.length) return [];
   const db = getNodeFriendsDb();
   const storage = configuredMediaStorage();
   if (!db || !storage) throw new Error("Stockage indisponible.");
   const ordered = await validatedMediaSelection(db.nodeFriendsMedia, ownerId, ids);
+  validateAlternativeKinds(ordered, alternatives);
   const prepared = [];
   for (const [index, item] of ordered.entries()) {
     if (!acceptsPublishedMime(item.kind, item.mimeType)) throw new PhotoUnavailable();

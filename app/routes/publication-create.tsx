@@ -1,3 +1,5 @@
+import { AlternativeEditor, needsAlternative } from "../publications/alternatives-editor";
+import { InvalidAlternative, parseAlternatives, storedAlternatives, type Alternatives } from "../publications/alternatives";
 import { useRestoredDraft } from "../recovery/draft-boundary";
 import { draftActorMatches, retainedSelection } from "../recovery/drafts";
 import { useMediaOrderFocus } from "../accessibility/media-order-focus";
@@ -66,19 +68,21 @@ export async function action({ request }: Route.ActionArgs) {
   const input = parseDraftInput(form, groupId);
   if (!input || (intent !== "save" && intent !== "publish")) return error("Ajoute du texte ou un média et choisis une audience valide.", 400);
   try {
+    const alternatives = parseAlternatives(form, input.mediaIds);
     if (intent === "save") {
-      const id = await saveDraft(session.userId, input);
+      const id = await saveDraft(session.userId, { ...input, alternatives });
       const params = new URLSearchParams({ brouillon: id });
       if (groupId) params.set("groupe", groupId);
       return redirect(createPath + "?" + params, { status: 303, headers: privateHeaders });
     }
-    const post = await publishPersonal(session.userId, input);
+    const post = await publishPersonal(session.userId, { ...input, alternatives });
     if (!input.groupId && input.audience === "PUBLIC") await refreshPublicProfile(session, runtime.nodeWorldApi).catch(() => {});
     return redirect("/publications/" + post, { status: 303, headers: privateHeaders });
   } catch (issue) {
     if (issue instanceof ActionLimitReached) return data({ error: issue.message }, { status: 429, headers: { ...privateHeaders, "Retry-After": String(issue.retryAfter) } });
     if (issue instanceof NotGroupMember) return error("Il faut être membre de ce groupe pour y publier.", 403);
     if (issue instanceof DraftMissing) return error("Brouillon introuvable.", 404);
+    if (issue instanceof InvalidAlternative) return error(issue.message, 400);
     if (issue instanceof MediaSelectionInvalid) return error(issue.message, 400);
     if (issue instanceof PhotoUnavailable) return error("Un média sélectionné n’est pas disponible dans ta bibliothèque.", 400);
     return error("L’enregistrement n’a pas pu être confirmé.", 503);
@@ -91,6 +95,7 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
   const draftKey = "publication:create:" + (group?.id ?? "") + ":" + (draft?.id ?? "");
   const resumed = useRestoredDraft(draftKey);
   const [ids, setIds] = useState(resumed?.media ? retainedSelection(resumed.media, library.map(item => item.id)) : draft?.mediaIds ?? []);
+  const [alternatives, setAlternatives] = useState<Alternatives>(() => storedAlternatives(resumed?.alternatives ?? draft?.mediaAlternatives));
   const [notice, setNotice] = useState("");
   const mediaFocus = useMediaOrderFocus(ids);
   const assets = new Map(library.map(item => [item.id, item]));
@@ -116,6 +121,7 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
         <p><Link to="/bibliotheque-medias">Ma bibliothèque de médias</Link></p>
         {draft && <p>Brouillon privé enregistré. Tu peux reprendre les modifications ici.</p>}
         <Form data-draft-kind="publication" data-draft-key={draftKey} method="post" action={group ? createPath + "?groupe=" + group.id : createPath}>
+          <input type="hidden" name="mediaAlternatives" value={JSON.stringify(Object.fromEntries(ids.flatMap(id => alternatives[id] ? [[id, alternatives[id]]] : [])))} />
           {draft && <input type="hidden" name="draftId" value={draft.id} />}
           {group ? <p>Dans {group.name} · {group.visibility === "OPEN" ? "Visible par les membres NodeFriends connectés" : "Visible par les membres du groupe"}</p> : <>
           <label htmlFor="publication-audience">Audience</label>
@@ -148,12 +154,14 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
                   <button type="button" className="button button-outline" disabled={index === 0} onClick={() => move(id, -1)} aria-label={"Monter " + name}>Monter</button>
                   <button type="button" className="button button-outline" disabled={index === ids.length - 1} onClick={() => move(id, 1)} aria-label={"Descendre " + name}>Descendre</button>
                   <button type="button" className="button button-outline" onClick={() => { setIds(ids.filter(item => item !== id)); setNotice("Média retiré."); }} aria-label={"Retirer " + name}>Retirer</button>
+                  {item && <AlternativeEditor key={id} asset={item} value={alternatives[id]} change={update => setAlternatives(current => ({ ...current, [id]: update(current[id] ?? {}) }))} />}
                 </li>;
               })}</ol>
             </>}
             <p role="status">{notice}</p>
           </fieldset>
           {actionData?.error && <p role="alert">{actionData.error}</p>}
+          {ids.some(id => { const part = assets.get(id); return part && needsAlternative(part.kind, alternatives[id]); }) && <p className="media-alternative-reminder">Certains médias n’ont pas encore de texte alternatif, de transcription ou de sous-titres. Tu peux les ajouter avant de publier, ou continuer sans.</p>}
           <div className="compose-actions">
             <button type="submit" name="intent" value="publish" className="button button-primary" disabled={busy}>Publier</button>
             <button type="submit" name="intent" value="save" className="button button-outline" disabled={busy}>Enregistrer le brouillon</button>

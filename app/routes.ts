@@ -9,6 +9,7 @@ export default [
   route("publications/:id/modifier", "routes/publication-edit.tsx"),
   route("publications/:id/retirer", "routes/publication-remove.tsx"),
   route("publications/creer", "routes/publication-create.tsx"),
+  route("publications/:id/media/:position/sous-titres/:media/:language", "routes/publication-captions.ts"),
   route("publications/:id/media/:position", "routes/publication-photo-file.ts"),
   route("publications/:id/enregistrer", "routes/publication-save.ts"),
   route("publications/:id/reaction", "routes/publication-reaction.ts"),

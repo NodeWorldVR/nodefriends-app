@@ -1,3 +1,5 @@
+import { AlternativeEditor, needsAlternative } from "../publications/alternatives-editor";
+import { InvalidAlternative, parseAlternatives, storedAlternatives, storedTracks, type Alternatives } from "../publications/alternatives";
 import { useRestoredDraft } from "../recovery/draft-boundary";
 import { draftActorMatches, retainedSelection } from "../recovery/drafts";
 import { useMediaOrderFocus } from "../accessibility/media-order-focus";
@@ -27,7 +29,10 @@ async function load(request: Request, id: string) {
   if (!post) throw new Response("Publication introuvable.", { status: 404, headers: privateHeaders });
   const library = await listLibraryMedia(viewer.userId);
   const { publishedMedia, ...publication } = post;
-  return data({ publication, library, mediaIds: publishedMedia.map(part => part.mediaId) }, { headers: privateHeaders });
+  const mediaAlternatives = Object.fromEntries(publishedMedia.map(part => [part.mediaId, {
+    alt: part.altText ?? undefined, transcript: part.audioTranscript ?? undefined, tracks: storedTracks(part.captionTracks),
+  }]));
+  return data({ publication, library, mediaIds: publishedMedia.map(part => part.mediaId), mediaAlternatives }, { headers: privateHeaders });
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -45,11 +50,13 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (!input || input.id || typeof revision !== "string" || !/^\d{1,10}$/.test(revision) ||
       !Number.isSafeInteger(Number(revision))) return fail("Ajoute du texte ou un média et choisis une audience valide.");
   try {
-    const status = await editPublication(viewer, post.id, { ...input, revision: Number(revision) });
+    const alternatives = parseAlternatives(form, input.mediaIds);
+    const status = await editPublication(viewer, post.id, { ...input, revision: Number(revision), alternatives });
     if (status === "conflict") return fail("La publication a changé dans un autre onglet. Rouvre la dernière version pour éviter d’écraser la modification.", 409);
     if (status !== "saved") return fail("Cette publication n’est plus modifiable.", 404);
     return redirect("/publications/" + post.id, { status: 303, headers: privateHeaders });
   } catch (issue) {
+    if (issue instanceof InvalidAlternative) return fail(issue.message);
     if (issue instanceof MediaSelectionInvalid) return fail(issue.message);
     if (issue instanceof PhotoUnavailable) return fail("Un média sélectionné n’est plus disponible.", 409);
     return fail("La modification n’a pas pu être confirmée. La version publiée reste inchangée.", 503);
@@ -62,6 +69,7 @@ export default function EditPublication({ loaderData, actionData }: Route.Compon
   const resumed = useRestoredDraft(draftKey);
   const [revision] = useState(resumed?.revision ?? post.revision);
   const [ids, setIds] = useState(resumed?.media ? retainedSelection(resumed.media, library.map(item => item.id)) : loaderData.mediaIds);
+  const [alternatives, setAlternatives] = useState<Alternatives>(() => storedAlternatives(resumed?.alternatives ?? loaderData.mediaAlternatives));
   const [notice, setNotice] = useState("");
   const mediaFocus = useMediaOrderFocus(ids);
   const busy = useNavigation().state !== "idle";
@@ -77,6 +85,7 @@ export default function EditPublication({ loaderData, actionData }: Route.Compon
     <Link to={"/publications/" + post.id}>Retour à la publication</Link>
     <h1>Modifier la publication</h1>
     <Form data-draft-kind="publication" data-draft-key={draftKey} method="post">
+      <input type="hidden" name="mediaAlternatives" value={JSON.stringify(Object.fromEntries(ids.flatMap(id => alternatives[id] ? [[id, alternatives[id]]] : [])))} />
       <input type="hidden" name="revision" value={revision} />
       {post.group ? <p>Cette publication garde la visibilité du groupe {post.group.name}.</p> : <>
         <label htmlFor="edit-audience">Audience</label>
@@ -95,7 +104,8 @@ export default function EditPublication({ loaderData, actionData }: Route.Compon
             onClick={() => { setIds([...ids, item.id]); setNotice(mediaLabels[item.kind] + " ajouté."); }}>Ajouter {item.fileName}</button>
         </li>)}</ul>
         <ol className="compose-selected" aria-label="Médias sélectionnés">{ids.map((id, index) => {
-          const label = assets.get(id)?.fileName ?? "Média indisponible";
+          const item = assets.get(id);
+          const label = item?.fileName ?? "Média indisponible";
           return <li key={id} id={mediaFocus.itemId(id)} tabIndex={-1}>
             <input type="hidden" name="mediaId" value={id} />
             <span>{label}</span>
@@ -105,11 +115,13 @@ export default function EditPublication({ loaderData, actionData }: Route.Compon
               disabled={index >= ids.length - 1} onClick={() => changeOrder(id, 1)}>Descendre</button>
             <button type="button" className="button button-outline" aria-label={"Retirer " + label}
               onClick={() => { setIds(ids.filter(item => item !== id)); setNotice("Média retiré."); }}>Retirer</button>
+            {item && <AlternativeEditor key={id} asset={item} value={alternatives[id]} change={update => setAlternatives(current => ({ ...current, [id]: update(current[id] ?? {}) }))} />}
           </li>;
         })}</ol>
         <p role="status">{notice}</p>
       </fieldset>
       {actionData?.error && <p role="alert">{actionData.error}</p>}
+      {ids.some(id => { const part = assets.get(id); return part && needsAlternative(part.kind, alternatives[id]); }) && <p className="media-alternative-reminder">Certains médias n’ont pas encore d’alternative. Tu peux en ajouter avant d’enregistrer, ou continuer sans.</p>}
       <div className="compose-actions">
         <button type="submit" className="button button-primary" disabled={busy}>Enregistrer la modification</button>
         <Link className="button button-outline" to={"/publications/" + post.id}>Annuler</Link>

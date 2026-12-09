@@ -129,6 +129,7 @@ model NodeFriendsPublicationDraft {
   body      String
   audience  PublicationAudience @default(FRIENDS)
   mediaIds  String[]            @map("media_ids") @db.Uuid
+  mediaAlternatives Json @default("{}") @map("media_alternatives")
   updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   groupId   String? @map("group_id") @db.Uuid
@@ -150,6 +151,10 @@ model NodeFriendsPublishedMedia {
   objectKey     String @map("object_key")
   mimeType      String @map("mime_type")
   sizeBytes     Int? @map("size_bytes")
+  altText        String? @map("alt_text")
+  audioTranscript String? @map("audio_transcript")
+  captionLanguages String[] @default([]) @map("caption_languages")
+  captionTracks Json @default("[]") @map("caption_tracks")
   publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
   media         NodeFriendsMedia @relation(fields: [mediaId], references: [id], onDelete: Restrict)
 

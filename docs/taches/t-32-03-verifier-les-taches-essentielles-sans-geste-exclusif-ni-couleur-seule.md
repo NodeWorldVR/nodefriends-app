@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-32 · Accessibilité et états transversaux](../fonctionnalites/f-32-accessibilite-et-etats-transversaux.md)
 - **Type :** Recette
 - **Lot indicatif :** Transverse dès la bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Parcours clavier et alternatives vérifiés sur les cas locaux documentés ; recette d’accessibilité plus large à poursuivre.
 - **Références :** [SPEC-32 · Accessibilité et états transversaux](../specs/spec-32-accessibilite-et-etats-transversaux.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -39,3 +39,5 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Livrable attendu
 
 Consigner les scénarios exécutés, les résultats observés et tout écart ; ne pas fermer une exigence proposée sans validation du comportement.
+
+[Recette E2E-27](../qualite/e2e/e2e-27.md) · [Vitest](../../tests/media-alternatives.unit.test.ts) · [Playwright](../../tests/e2e-db/media-alternatives.spec.ts).

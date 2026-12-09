@@ -102,6 +102,8 @@ La cible est WCAG 2.2 AA. La première passe locale couvre le lien d’évitemen
 
 La [reprise après expiration](docs/qualite/e2e/e2e-26.md) conserve la saisie en mémoire de l’onglet, pour le même compte uniquement. Elle ne renvoie rien automatiquement.
 
+Les [alternatives des médias](docs/qualite/e2e/e2e-27.md) comprennent le texte alternatif, la transcription audio et jusqu’à cinq pistes WebVTT facultatives par vidéo.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -223,7 +225,7 @@ kanban
     t22_02[T-22.02 · Raccorder la reprise et la transition vers une publication unique]
     t22_03[T-22.03 · Couvrir la saisie invalide, le renvoi et l’échec sans perte de texte]
     t23_01[T-23.01 · Cadrer les formats admis et les états d’ajout ou de refus]
-    t23_02[T-23.02 · Rendre les médias lisibles avec les alternatives prévues]
+    t23_02[T-23.02 · Alternatives et pistes WebVTT vérifiées localement]
     t23_03[T-23.03 · Couvrir la réorganisation accessible et le média devenu indisponible]
     t25_01[T-25.01 · Raccorder Enregistrer et retirer un enregistrement]
     t25_02[T-25.02 · Préparer le partage qui conserve l’audience de l’original]
@@ -237,7 +239,7 @@ kanban
   confiance[À faire · Confiance et données · 3]
     t32_01[T-32.01 · Clavier et focus vérifiés en local ; recette complète à poursuivre]
     t32_02[T-32.02 · Reprise après expiration vérifiée localement ; autres états à recetter]
-    t32_03[T-32.03 · Vérifier les tâches essentielles sans geste exclusif ni couleur seule]
+    t32_03[T-32.03 · Alternatives médias intégrées ; recette élargie à poursuivre]
   regles[À faire · Règles transversales · 22]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
     t34_02[T-34.02 · Définir envoi et retrait d’un commentaire et sort de ses réponses]

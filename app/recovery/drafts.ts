@@ -1,7 +1,8 @@
+import { maxAlternativesField, storedAlternatives, type Alternatives } from "../publications/alternatives";
 export const draftSessionPath = "/session/redaction";
 export const draftActorField = "_draftActor";
 export type DraftKind = "publication" | "comment" | "message" | "report";
-export type DraftValues = { body?: string; audience?: "FRIENDS" | "PUBLIC"; media?: string[]; revision?: string; uncertain?: boolean; submission?: string; reason?: string; details?: string; context?: string[] };
+export type DraftValues = { body?: string; audience?: "FRIENDS" | "PUBLIC"; media?: string[]; alternatives?: Alternatives; revision?: string; uncertain?: boolean; submission?: string; reason?: string; details?: string; context?: string[] };
 export type Draft = { actor: string; path: string; key: string; values: DraftValues };
 
 const id = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
@@ -19,7 +20,12 @@ export function draftValues(kind: DraftKind, form: FormData): DraftValues {
   if (kind === "report") return { submission: ids(form, "submission", 1)[0], reason: string(form, "reason"), details: string(form, "details"), context: ids(form, "context", 5) };
   if (kind !== "publication") return { body: string(form, "body") };
   const audience = string(form, "audience");
-  return { body: string(form, "body"), revision: string(form, "revision"), ...(audience === "FRIENDS" || audience === "PUBLIC" ? { audience } : {}), media: ids(form, "mediaId", 12) };
+  const rawAlternatives = string(form, "mediaAlternatives");
+  let alternatives: Alternatives | undefined;
+  if (rawAlternatives && rawAlternatives.length <= maxAlternativesField) {
+    try { alternatives = storedAlternatives(JSON.parse(rawAlternatives)); } catch { /* Rien à restaurer. */ }
+  }
+  return { body: string(form, "body"), revision: string(form, "revision"), alternatives, ...(audience === "FRIENDS" || audience === "PUBLIC" ? { audience } : {}), media: ids(form, "mediaId", 12) };
 }
 export function retainedSelection(ids: readonly string[], permitted: readonly string[]) {
   const allowed = new Set(permitted);

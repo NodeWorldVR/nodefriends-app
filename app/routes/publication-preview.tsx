@@ -19,7 +19,7 @@ import { ReactionPicker } from "../publications/reaction-picker";
 import { emptyReactionSummary } from "../publications/reactions";
 import { readReactionSummaries } from "../publications/reactions.server";
 import { PublishedMediaCarousel } from "../publications/carousel";
-import { publishedMediaUrl } from "../publications/media";
+import { presentedMedia } from "../publications/media";
 import { audienceLabels, publicationId } from "../publications/audience";
 import { readPersonalPublication } from "../publications/repository.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
@@ -64,7 +64,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         canWriteComment: !post.group?.readOnly && canWriteComment(post.commentPolicy, post.audience, access, post.group ? Boolean(post.group.role) : undefined),
         returnToGallery: session ? galleryReturnHref(url.searchParams.get("depuis")) : null,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
-        publishedMedia: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(params.id, entry.position) })),
+        publishedMedia: post.publishedMedia.map(entry => presentedMedia(params.id, entry)),
       } as const, { headers: noStore });
     } catch {
       return data({ kind: "unavailable", connected: false, signInHref } as const, { status: 503, headers: noStore });

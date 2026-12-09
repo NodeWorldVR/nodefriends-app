@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-23 · Médias et accessibilité](../fonctionnalites/f-23-medias-et-accessibilite.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Bêta photo ; musique et vidéo au MVP proposé
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** Alternatives des médias raccordées et vérifiées en Chromium local ; lecteurs réels à recetter.
 - **Références :** [SPEC-23 · Médias et accessibilité](../specs/spec-23-medias-et-accessibilite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -33,3 +33,5 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Livrable attendu
 
 Le comportement ciblé est observable sur les surfaces concernées ; les variantes non approuvées restent hors du livrable.
+
+[Recette E2E-27](../qualite/e2e/e2e-27.md) · [Vitest](../../tests/media-alternatives.unit.test.ts) · [Playwright](../../tests/e2e-db/media-alternatives.spec.ts).
