@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-33 · Données personnelles et portabilité](../fonctionnalites/f-33-donnees-et-portabilite.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** MVP public proposé ; modalités à arbitrer
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Périmètre validé ; parcours de préparation et raccordement ZIP non livrés
 - **Références :** [SPEC-33 · Données personnelles et portabilité](../specs/spec-33-donnees-et-portabilite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -17,6 +17,8 @@ Raccorder demande, disponibilité, téléchargement et échec.
 - **EF-33.6** — **Proposition après MVP :** Étudier la réutilisation des contenus exportés, par exemple un import ou une migration volontaire ; l’existence d’un export ne valide aucun format ni compatibilité externe.
 
 - Décision appliquée : Permettre l’export NodeFriends avant fermeture ; distinguer la disponibilité réelle de l’archive de la demande d’export. Le format reste ouvert.
+
+**Messenger indisponible : règle validée.** Proposer explicitement un ZIP NodeFriends seul, avec un avertissement qui indique que les messages et photos Messenger n’y figurent pas. Une absence réelle de messages, un refus d’accès (ex. attente VR) et un échec en cours de récupération sont des états distincts. Aucune récupération de conversation par la route qui marque la dernière page comme lue, ni contournement de la liste d’attente.
 
 ## Dépendances et décisions
 
