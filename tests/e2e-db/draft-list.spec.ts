@@ -182,6 +182,43 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
       expect(await db.nodeFriendsPublication.count({ where: { authorId: aliceId } })).toBe(0);
       expect(await db.nodeFriendsPublicationDraft.count({ where: { authorId: aliceId, updatedAt: new Date(0) } })).toBe(1);
     });
+
+    await test.step("T-22.03 · dépasser une page de brouillons et corriger une publication refusée", async () => {
+      expect(await db.nodeFriendsPublicationDraft.count({ where: { authorId: aliceId } })).toBeGreaterThanOrEqual(20);
+      await alice.goto(compose);
+      const publish = () => alice.getByRole("button", { name: "Publier", exact: true });
+      const body = alice.getByLabel("Texte de la publication");
+      await publish().click();
+      await expect(alice.getByRole("alert")).toContainText("Ajoute du texte ou un média");
+      expect(await db.nodeFriendsPublication.count({ where: { authorId: aliceId } })).toBe(0);
+
+      const saved = "Texte enregistré après le premier écran de brouillons";
+      await body.fill(saved);
+      await alice.getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
+      await expect(alice).toHaveURL(/brouillon=/);
+      const id = new URL(alice.url()).searchParams.get("brouillon")!;
+      const visible = await db.nodeFriendsPublicationDraft.findUniqueOrThrow({ where: { id } });
+      expect(visible.body).toBe(saved);
+      expect(await db.nodeFriendsPublicationDraft.count({ where: { authorId: aliceId } })).toBeGreaterThan(20);
+
+      const draftText = "Texte à conserver même après un refus";
+      await body.fill(draftText);
+      const name = "photo-brouillon-1.jpg";
+      await alice.getByRole("button", { name: "Ajouter " + name, exact: true }).click();
+      await db.nodeFriendsMedia.updateMany({ where: { ownerId: aliceId, fileName: name }, data: { ready: false } });
+      await publish().click();
+      await expect(alice.getByRole("alert")).toContainText("Un média sélectionné n’est pas disponible");
+      await expect(body).toHaveValue(draftText);
+      expect(await db.nodeFriendsPublicationDraft.count({ where: { id } })).toBe(1);
+      expect(await db.nodeFriendsPublication.count({ where: { authorId: aliceId } })).toBe(0);
+
+      await alice.getByRole("button", { name: "Retirer " + name, exact: true }).click();
+      await publish().click();
+      await expect(alice).toHaveURL(/\/publications\/[a-f0-9-]{36}$/);
+      await expect(alice.getByRole("article")).toContainText(draftText);
+      expect(await db.nodeFriendsPublication.count({ where: { authorId: aliceId, body: draftText } })).toBe(1);
+      expect(await db.nodeFriendsPublicationDraft.count({ where: { id } })).toBe(0);
+    });
   } finally {
     for (const context of contexts) await context.close();
     child.kill();
@@ -189,6 +226,7 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
     try {
       if (groupId) await db.nodeFriendsGroup.delete({ where: { id: groupId } });
       await db.nodeFriendsPublicationDraft.deleteMany({ where: { authorId: { in: users } } });
+      await db.nodeFriendsPublication.deleteMany({ where: { authorId: { in: users } } });
       await db.nodeFriendsMedia.deleteMany({ where: { ownerId: { in: users } } });
     } finally { await db.$disconnect(); }
   }

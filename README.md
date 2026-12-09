@@ -116,9 +116,10 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 34]
+  terminees[Terminé · Réalisation ou cadrage · 35]
     t22_01[T-22.01 · Mes brouillons privés accessibles depuis Actions]
     t22_02[T-22.02 · Relance de publication sans doublon vérifiée]
+    t22_03[T-22.03 · Refus, correction et conservation du brouillon vérifiés]
     t12_01[T-12.01 · Confidentialité du profil et liens de contact vérifiés]
     t12_02[T-12.02 · Audience par défaut Amis ou Public vérifiée]
     t12_03[T-12.03 · Comptes bloqués et confirmation du déblocage vérifiés]
@@ -222,8 +223,7 @@ kanban
     t20_01[T-20.01 · Définir la matrice auteur, ami, autre membre, invité et groupe]
     t20_02[T-20.02 · Appliquer le droit de lecture aux contenus et aperçus sur toutes les surfaces]
     t20_03[T-20.03 · Recetter la restriction d’audience et la perte d’un droit auparavant accordé]
-  social[À faire · Publications et échanges · 13]
-    t22_03[T-22.03 · Relance et suppression vérifiées ; recette des échecs à élargir]
+  social[À faire · Publications et échanges · 12]
     t23_01[T-23.01 · Cadrer les formats admis et les états d’ajout ou de refus]
     t23_02[T-23.02 · Alternatives et pistes WebVTT vérifiées localement]
     t23_03[T-23.03 · Couvrir la réorganisation accessible et le média devenu indisponible]

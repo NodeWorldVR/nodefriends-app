@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-22 · Brouillons et cycle de publication](../fonctionnalites/f-22-brouillons-et-cycle-publication.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Socle bêta
-- **État :** Consolidation vérifiée en local pour la coupure de publication et le retrait manuel d’un brouillon
+- **État :** Vérifié en SSR local : saisie invalide, média indisponible, reprise et retrait
 - **Références :** [SPEC-22 · Brouillons et cycle de publication](../specs/spec-22-brouillons-et-cycle-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,9 +13,9 @@ Couvrir la saisie invalide, le renvoi et l’échec sans perte de texte.
 ## Périmètre et travail
 
 - **EF-22.3 — Confirmé.** La relance explicite sans doublon ouvre le post existant ou publie la même tentative une seule fois.
-- **EF-22.4** — Proposition MVP.** Si l’envoi échoue ou si un média sélectionné n’est pas prêt, conserver la saisie et permettre de corriger ou de réessayer.
+- **EF-22.4 — Recette locale.** Si l’envoi échoue ou si un média sélectionné n’est pas prêt, conserver la saisie et permettre de corriger ou de réessayer.
 
-- Aucun délai d’expiration des brouillons au MVP. Dans **Mes brouillons**, l’auteur peut en supprimer un après confirmation. La bibliothèque et les publications sont inchangées.
+- Aucun délai d’expiration ni plafond de brouillons au MVP. La pagination ne limite pas la création. Dans **Mes brouillons**, l’auteur peut en supprimer un après confirmation. La bibliothèque et les publications sont inchangées.
 
 ## Dépendances et décisions
 
@@ -27,9 +27,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [x] **CA-22.4** — Étant donné une publication en traitement, quand l’auteur répète l’action, alors un seul post et aucun brouillon résiduel sont visibles après succès.
-- [ ] **CA-22.5** — Étant donné un échec d’envoi, quand l’auteur revient au formulaire, alors il retrouve le contenu et peut corriger ou réessayer.
+- [x] **CA-22.5** — Étant donné un échec d’envoi, quand l’auteur revient au formulaire, alors il retrouve le contenu et peut corriger ou réessayer.
 
-- [x] [E2E-31](../qualite/e2e/e2e-31.md) : annulation et refus sans droit, version modifiée, confirmation et conservation des fichiers.
+- [x] [E2E-31](../qualite/e2e/e2e-31.md) : annulation et refus sans droit, version modifiée, confirmation, conservation des fichiers, création au-delà d’une page et correction d’un média refusé.
 - [E2E-30](../qualite/e2e/e2e-30.md) : pertes de réponse avant et après écriture.
 
 ## Livrable attendu
