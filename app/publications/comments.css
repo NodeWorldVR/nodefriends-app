@@ -21,3 +21,7 @@
   }
   .public-post-with-image:has(.publication-comments) .publication-reactions { grid-area: reactions; }
 }
+.publication-comments .comment-replies { margin-block: 4px; padding-inline-start: clamp(10px, 2vw, 22px); border-inline-start: 1px solid var(--line); }
+.comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.comment-actions > button:not(.button) { border: 0; background: transparent; color: inherit; text-decoration: underline; cursor: pointer; min-height: 36px; }
+.comment-removed, .comment-byline span { color: var(--muted, #c0c9df); font-size: .88rem; }

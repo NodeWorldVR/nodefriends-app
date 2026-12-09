@@ -761,6 +761,59 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         })).status()).toBe(401);
       });
 
+      await test.step("T-06.02 · réponse à un seul niveau, édition et suppression sans perdre le fil", async () => {
+        const endpoint = reverse.href + "/commentaires";
+        const request = (page: typeof bob, form: Record<string, string>) =>
+          page.request.post(endpoint, { headers: { Origin: base }, form });
+        expect((await request(waiting, { intent: "policy", policy: "MEMBERS" })).ok()).toBe(true);
+        await waiting.goto(reverse.href);
+        const initial = "Commentaire visible publiquement.";
+        const edited = "Commentaire modifié par son auteur.";
+        const reply = "Réponse conservée après retrait.";
+        const original = await db.nodeFriendsPublicationComment.findFirstOrThrow({ where: { body: initial } });
+        const ownButtons = (page: typeof bob) => page.locator("#commentaire-" + original.id);
+
+        await ownButtons(waiting).getByRole("button", { name: "Répondre" }).click();
+        await waiting.getByLabel("Écrire une réponse").fill(reply);
+        await waiting.getByRole("button", { name: "Publier la réponse" }).click();
+        const replyList = ownButtons(waiting).getByRole("list", { name: "Réponses" });
+        await expect(replyList).toContainText(reply);
+        await expect(replyList.getByRole("button", { name: "Répondre" })).toHaveCount(0);
+        const child = await db.nodeFriendsPublicationComment.findFirstOrThrow({ where: { parentId: original.id } });
+        expect((await request(waiting, { intent: "comment", parentId: child.id, body: "Imbrication refusée" })).status()).toBe(404);
+        expect((await request(waiting, { intent: "edit", commentId: original.id, body: "Modification refusée" })).status()).toBe(404);
+        expect((await request(waiting, { intent: "delete", commentId: original.id })).status()).toBe(404);
+
+        await bob.goto(reverse.href);
+        await ownButtons(bob).getByRole("button", { name: "Modifier", exact: true }).click();
+        await bob.getByLabel("Modifier le texte du commentaire").fill(edited);
+        await bob.getByRole("button", { name: "Enregistrer la modification" }).click();
+        await expect(ownButtons(bob)).toContainText(edited);
+        await expect(ownButtons(bob)).toContainText("Modifié");
+        await expect(ownButtons(bob)).toContainText(reply);
+        await ownButtons(bob).getByRole("button", { name: "Supprimer", exact: true }).click();
+        await bob.getByRole("button", { name: "Confirmer la suppression" }).click();
+        await expect(ownButtons(bob)).toContainText("Commentaire supprimé");
+        await expect(ownButtons(bob)).not.toContainText(edited);
+        await expect(ownButtons(bob)).toContainText(reply);
+        const tombstone = await db.nodeFriendsPublicationComment.findUniqueOrThrow({ where: { id: original.id } });
+        expect(tombstone.body).toBe("");
+        expect(tombstone.deletedAt).not.toBeNull();
+
+        await guestPage.goto(reverse.href);
+        await expect(ownButtons(guestPage)).toContainText("Commentaire supprimé");
+        await expect(ownButtons(guestPage)).toContainText(reply);
+        await expect(guestPage.getByText(edited, { exact: true })).toHaveCount(0);
+        expect((await request(bob, { intent: "comment", parentId: original.id, body: "Réponse à un commentaire retiré" })).status()).toBe(404);
+
+        await waiting.reload();
+        const ownReply = waiting.locator("#commentaire-" + child.id);
+        await ownReply.getByRole("button", { name: "Supprimer", exact: true }).click();
+        await ownReply.getByRole("button", { name: "Confirmer la suppression" }).click();
+        await expect(ownButtons(waiting)).toHaveCount(0);
+        expect(await db.nodeFriendsPublicationComment.findUnique({ where: { id: original.id } })).toBeNull();
+      });
+
       await bob.goto(base + "/amis");
       await awaitList(bob, "Mes amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Retirer cet ami" }).click();
       await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");

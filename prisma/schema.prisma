@@ -180,8 +180,15 @@ model NodeFriendsPublicationComment {
   authorId      String                 @map("author_id") @db.Uuid
   body          String
   createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  editedAt      DateTime?              @map("edited_at") @db.Timestamptz(3)
+  deletedAt     DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  parentId      String?                @map("parent_id") @db.Uuid
   publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  parent        NodeFriendsPublicationComment? @relation("CommentReplies", fields: [publicationId, parentId], references: [publicationId, id], onDelete: NoAction, onUpdate: NoAction, map: "nodefriends_comment_parent_same_post_fkey")
+  replies       NodeFriendsPublicationComment[] @relation("CommentReplies")
 
+  @@unique([publicationId, id], map: "nodefriends_comment_publication_and_id_key")
   @@index([publicationId, createdAt, id], map: "nodefriends_comments_by_publication_idx")
+  @@index([publicationId, parentId, createdAt, id], map: "nodefriends_comment_thread_idx")
   @@map("nodefriends_publication_comments")
 }

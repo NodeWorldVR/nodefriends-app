@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-06 · Réactions, commentaires et partage](../fonctionnalites/f-06-interactions.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** Partiel : envoi et réglage des commentaires raccordés ; réponses, actions associées et partage à poursuivre
+- **État :** Partiel : envoi, réglage, réponses, édition et retrait raccordés ; J’aime des commentaires et partage à poursuivre
 - **Références :** [SPEC-06 · Réactions, commentaires et partage](../specs/spec-06-interactions.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -27,7 +27,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-06.2** — Une réponse non envoyée n’apparaît pas dans la liste ; le partage ne modifie pas l’audience du post.
 
-**Recette locale.** Fermé par défaut ; réglage réservé à l’auteur ; ami admis et non-ami refusé en mode Amis ; non-ami autorisé sur un post Public en mode Membres ; refus après fermeture sans perdre la saisie ; lecture des commentaires publics préservée pour les visiteurs. Le partage n’est pas couvert ici.
+**Recette locale.** Fermé par défaut ; réglage réservé à l’auteur ; ami admis et non-ami refusé en mode Amis ; non-ami autorisé sur un post Public en mode Membres ; refus après fermeture sans perdre la saisie ; lecture des commentaires publics préservée pour les visiteurs. Playwright vérifie une réponse à un seul niveau, l’édition et le retrait réservés à l’auteur, le remplacement du texte retiré par un repère et la conservation des réponses, y compris sans compte pour un post Public. Le partage n’est pas couvert ici.
 
 ## Livrable attendu
 

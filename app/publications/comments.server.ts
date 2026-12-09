@@ -1,7 +1,8 @@
-import { publicationId as isUUID } from "./audience";
-import { canWriteComment, type CommentPolicy } from "./comments";
+import { canReadPersonalPublication, publicationId as isUUID } from "./audience";
+import { canReplyToComment, canWriteComment, type CommentPolicy } from "./comments";
 import { authorizedPublication, genericAuthor, nodeWorldPublicationIdentity, type PublicationViewer } from "./repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
+import type { Prisma } from "../generated/prisma/client.js";
 
 function database() {
   const db = getNodeFriendsDb();
@@ -11,29 +12,56 @@ function database() {
 
 type Allowed = NonNullable<Awaited<ReturnType<typeof authorizedPublication>>>;
 const pageSize = 25;
+const selectComment = { id: true, authorId: true, body: true, createdAt: true, editedAt: true, deletedAt: true } as const;
 
-export async function readComments(id: string, before: string | null, viewer: PublicationViewer | null, api?: URL) {
+export async function readComments(
+  id: string, search: URLSearchParams, viewer: PublicationViewer | null, api?: URL,
+) {
   const db = database();
-  const cursor = before && isUUID.test(before) ? await db.nodeFriendsPublicationComment.findFirst({
-    where: { id: before, publicationId: id }, select: { id: true, createdAt: true },
-  }) : null;
-  const rows = await db.nodeFriendsPublicationComment.findMany({
-    where: { publicationId: id, ...(cursor ? { OR: [
-      { createdAt: { lt: cursor.createdAt } },
-      { createdAt: cursor.createdAt, id: { lt: cursor.id } },
-    ] } : {}) },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, authorId: true, body: true, createdAt: true }, take: pageSize + 1,
-  });
-  const page = rows.slice(0, pageSize);
-  const authors = viewer && api ? new Map(await Promise.all(
-    [...new Set(page.map(row => row.authorId))].map(async authorId =>
-      [authorId, (await nodeWorldPublicationIdentity(api, viewer, authorId)).label] as const),
-  )) : new Map<string, string>();
+  async function page(parentId: string | null, before: string | null) {
+    const cursor = before && isUUID.test(before) ? await db.nodeFriendsPublicationComment.findFirst({
+      where: { id: before, publicationId: id, parentId }, select: { id: true, createdAt: true },
+    }) : null;
+    const rows = await db.nodeFriendsPublicationComment.findMany({
+      where: { publicationId: id, parentId, ...(cursor ? { OR: [
+        { createdAt: { lt: cursor.createdAt } },
+        { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+      ] } : {}) },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: selectComment, take: pageSize + 1,
+    });
+    const items = rows.slice(0, pageSize);
+    return { items, previous: rows.length > pageSize ? items[items.length - 1].id : null };
+  }
+  const roots = await page(null, search.get("commentaires"));
+  const repliesFor = search.get("reponses");
+  const threadPages = await Promise.all(roots.items.map(root =>
+    page(root.id, repliesFor === root.id ? search.get("avant-reponse") : null)));
+  const all = [...roots.items, ...threadPages.flatMap(thread => thread.items)].filter(row => !row.deletedAt);
+  const authors = new Map<string, string>();
+  if (viewer && api) {
+    const ids = [...new Set(all.map(row => row.authorId))];
+    const budget = AbortSignal.timeout(5_000);
+    const boundedFetch: typeof fetch = (input, init) => fetch(input, {
+      ...init, signal: init?.signal ? AbortSignal.any([budget, init.signal]) : budget,
+    });
+    for (let start = 0; start < ids.length && !budget.aborted; start += 10) {
+      await Promise.all(ids.slice(start, start + 10).map(async authorId => {
+        authors.set(authorId, (await nodeWorldPublicationIdentity(api, viewer, authorId, boundedFetch)).label);
+      }));
+    }
+  }
+  function model(row: typeof all[number]) {
+    const removed = Boolean(row.deletedAt);
+    return {
+      id: row.id, author: removed ? null : authors.get(row.authorId) || genericAuthor,
+      body: removed ? null : row.body, createdAt: row.createdAt.toISOString(),
+      edited: !removed && Boolean(row.editedAt), removed, canEdit: !removed && viewer?.userId === row.authorId,
+    };
+  }
   return {
-    items: page.map(row => ({ id: row.id, author: authors.get(row.authorId) || genericAuthor,
-      body: row.body, createdAt: row.createdAt.toISOString() })),
-    previous: rows.length > pageSize ? page[page.length - 1].id : null,
+    items: roots.items.map((row, i) => ({ ...model(row), replies: threadPages[i].items.map(model), olderReplies: threadPages[i].previous })),
+    previous: roots.previous,
   };
 }
 
@@ -44,17 +72,53 @@ export async function updateCommentPolicy(publication: Allowed, authorId: string
   return result.count === 1;
 }
 
-export async function appendComment(publication: Allowed, authorId: string, body: string) {
+// Sérialise envois, retraits et changements locaux de politique/audience.
+async function lockPost(tx: Prisma.TransactionClient, publication: Allowed) {
+  const [existing] = await tx.$queryRaw<{ commentPolicy: Allowed["commentPolicy"]; audience: Allowed["audience"] }[]>`
+    SELECT comment_policy AS "commentPolicy", audience
+    FROM nodefriends_publications
+    WHERE id = ${publication.id}::uuid AND author_id = ${publication.authorId}::uuid
+    FOR UPDATE
+  `;
+  return existing;
+}
+
+export async function appendComment(publication: Allowed, authorId: string, body: string, parentId: string | null) {
   return database().$transaction(async tx => {
-    // Sérialise l’envoi et les changements de politique/audience de la publication.
-    const [existing] = await tx.$queryRaw<{ commentPolicy: Allowed["commentPolicy"]; audience: Allowed["audience"] }[]>`
-      SELECT comment_policy AS "commentPolicy", audience
-      FROM nodefriends_publications
-      WHERE id = ${publication.id}::uuid AND author_id = ${publication.authorId}::uuid
-      FOR UPDATE
-    `;
-    if (!existing || !canWriteComment(existing.commentPolicy, existing.audience, publication.access)) return false;
-    await tx.nodeFriendsPublicationComment.create({ data: { publicationId: publication.id, authorId, body } });
+    const existing = await lockPost(tx, publication);
+    if (!existing || !canWriteComment(existing.commentPolicy, existing.audience, publication.access)) return "forbidden";
+    if (parentId) {
+      const parent = await tx.nodeFriendsPublicationComment.findFirst({
+        where: { id: parentId, publicationId: publication.id }, select: { parentId: true, deletedAt: true },
+      });
+      if (!parent || !canReplyToComment(parent)) return "unavailable";
+    }
+    await tx.nodeFriendsPublicationComment.create({ data: { publicationId: publication.id, authorId, body, parentId } });
+    return "saved";
+  });
+}
+
+export async function editOrRemoveComment(publication: Allowed, authorId: string, id: string, body: string | null) {
+  return database().$transaction(async tx => {
+    const existing = await lockPost(tx, publication);
+    if (!existing || !canReadPersonalPublication(existing.audience, publication.access)) return false;
+    const comment = await tx.nodeFriendsPublicationComment.findFirst({
+      where: { id, publicationId: publication.id, authorId, deletedAt: null },
+      select: { parentId: true, _count: { select: { replies: true } } },
+    });
+    if (!comment) return false;
+    if (body !== null) {
+      await tx.nodeFriendsPublicationComment.update({ where: { id }, data: { body, editedAt: new Date() } });
+    } else if (comment._count.replies > 0) {
+      await tx.nodeFriendsPublicationComment.update({ where: { id }, data: { body: "", editedAt: null, deletedAt: new Date() } });
+    } else {
+      await tx.nodeFriendsPublicationComment.delete({ where: { id } });
+      if (comment.parentId) {
+        await tx.nodeFriendsPublicationComment.deleteMany({
+          where: { id: comment.parentId, publicationId: publication.id, deletedAt: { not: null }, replies: { none: {} } },
+        });
+      }
+    }
     return true;
   });
 }

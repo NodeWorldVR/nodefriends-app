@@ -21,3 +21,7 @@ export function parseCommentBody(value: unknown) {
   const body = value.trim();
   return body && !body.includes("\u0000") ? body : null;
 }
+
+export function canReplyToComment(comment: { parentId: string | null; deletedAt: Date | null }) {
+  return comment.parentId === null && comment.deletedAt === null;
+}

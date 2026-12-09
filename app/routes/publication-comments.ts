@@ -1,7 +1,8 @@
 import { data } from "react-router";
+import { publicationId as isUUID } from "../publications/audience";
 import { authorizedPublication } from "../publications/repository.server";
 import { parseCommentBody, parseCommentPolicy } from "../publications/comments";
-import { appendComment, updateCommentPolicy } from "../publications/comments.server";
+import { appendComment, editOrRemoveComment, updateCommentPolicy } from "../publications/comments.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/publication-comments";
 
@@ -28,9 +29,21 @@ export async function action({ request, params }: Route.ActionArgs) {
     if (!await updateCommentPolicy(post, viewer.userId, policy)) return reject("Cette publication n’est plus accessible.", 404);
     return data({ saved: true }, { headers });
   }
+  if (intent === "edit" || intent === "delete") {
+    const id = form.get("commentId");
+    if (typeof id !== "string" || !isUUID.test(id)) return reject("Commentaire introuvable.", 404);
+    const body = intent === "edit" ? parseCommentBody(form.get("body")) : null;
+    if (intent === "edit" && body === null) return reject("Écris un commentaire avant de l’envoyer.", 400);
+    if (!await editOrRemoveComment(post, viewer.userId, id, body)) return reject("Ce commentaire ne peut plus être modifié ou retiré.", 404);
+    return data({ saved: true }, { headers });
+  }
   if (intent !== "comment") return reject("Action inconnue.", 400);
   const body = parseCommentBody(form.get("body"));
   if (!body) return reject("Écris un commentaire avant de l’envoyer.", 400);
-  if (!await appendComment(post, viewer.userId, body)) return reject("Tu ne peux plus commenter cette publication.", 403);
+  const parent = form.get("parentId");
+  if (parent !== null && (typeof parent !== "string" || !isUUID.test(parent))) return reject("Commentaire d’origine introuvable.", 404);
+  const result = await appendComment(post, viewer.userId, body, parent);
+  if (result === "forbidden") return reject("Tu ne peux plus commenter cette publication.", 403);
+  if (result === "unavailable") return reject("Ce commentaire n’accepte pas de réponse.", 404);
   return data({ saved: true }, { headers });
 }

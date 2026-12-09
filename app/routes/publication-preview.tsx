@@ -37,7 +37,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const { access, ...visiblePost } = post;
       const createdAt = post.createdAt.toISOString();
       const url = new URL(request.url);
-      const comments = await readComments(params.id, url.searchParams.get("commentaires"), session, auth ? auth.nodeWorldApi : undefined);
+      const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined);
       const reaction = session
         ? (await readReactionSummaries([params.id], session.userId)).get(params.id) ?? emptyReactionSummary
         : null;

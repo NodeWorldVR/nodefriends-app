@@ -20,6 +20,8 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 - **EF-06.5** — **Confirmé.** Les nouveaux commentaires sont fermés par défaut. L’auteur peut les ouvrir à ses amis ou à tous les membres connectés autorisés à voir la publication, sans élargir l’audience du post. Les commentaires déjà publiés restent lisibles par le même public que le post, y compris sans compte pour un post Public, même après fermeture des nouveaux envois.
 
+- **EF-06.6** — **Confirmé.** Réponses à un seul niveau. Un membre peut modifier ou retirer son propre commentaire ; un texte retiré qui a des réponses est remplacé par « Commentaire supprimé ».
+
 ## Parcours principaux
 
 1. Le membre ouvre le sélecteur de réactions, prévisualise un choix et le confirme ou ferme le sélecteur.
@@ -37,7 +39,7 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 ## Points à valider
 
-- Modification et suppression des commentaires, profondeur des réponses, options de partage et espace Enregistrés.
+- Réactions aux commentaires, format de partage, options de partage et espace Enregistrés.
 
 ## Références
 

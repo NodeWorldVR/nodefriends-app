@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canWriteComment, parseCommentBody, parseCommentPolicy } from "../app/publications/comments";
+import { canReplyToComment, canWriteComment, parseCommentBody, parseCommentPolicy } from "../app/publications/comments";
 
 describe("Droits d’envoi des commentaires", () => {
   it("ferme tous les envois par défaut, même pour l’auteur", () => {
@@ -24,5 +24,13 @@ describe("Droits d’envoi des commentaires", () => {
     expect(parseCommentBody(" \n ")).toBeNull();
     expect(parseCommentBody("  Texte\nmultiligne  ")).toBe("Texte\nmultiligne");
     expect(parseCommentBody("a\u0000")).toBeNull();
+  });
+});
+
+describe("Structure des réponses", () => {
+  it("autorise seulement une réponse à un commentaire d’origine non retiré", () => {
+    expect(canReplyToComment({ parentId: null, deletedAt: null })).toBe(true);
+    expect(canReplyToComment({ parentId: "racine", deletedAt: null })).toBe(false);
+    expect(canReplyToComment({ parentId: null, deletedAt: new Date() })).toBe(false);
   });
 });
