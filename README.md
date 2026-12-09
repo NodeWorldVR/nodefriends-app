@@ -2,7 +2,7 @@
 
 > [POC] Réseau social flat associé à nodeworld
 
-NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est présent sur la branche d’implémentation, avec recette sur un fournisseur synthétique ; la recette réelle en staging reste à faire. L’écran « Amis » utilise l’API NodeWorld. Pendant l’attente VR, les demandes sont conservées dans PostgreSQL NodeFriends, puis reprises à l’ouverture d’Amis dès que NodeWorld autorise l’envoi. Cette intégration reste à vérifier sur le service réel. Les publications personnelles texte sont stockées dans PostgreSQL NodeFriends ; Amis est proposé par défaut, et un post explicitement Public est lisible sans compte. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
+NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est présent sur la branche d’implémentation, avec recette sur un fournisseur synthétique ; la recette réelle en staging reste à faire. L’écran « Amis » utilise l’API NodeWorld. Pendant l’attente VR, les demandes sont conservées dans PostgreSQL NodeFriends, puis reprises à l’ouverture d’Amis dès que NodeWorld autorise l’envoi. Cette intégration reste à vérifier sur le service réel. Les publications personnelles texte et leurs références de photos sont stockées dans PostgreSQL NodeFriends ; Amis est proposé par défaut, et un post explicitement Public est lisible sans compte. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
 
 ## Sommaire
 
@@ -52,7 +52,7 @@ La politique de renouvellement suit Cognito : pas de délai local supposé de 24
 
 ### Bibliothèque privée de médias (T-04.02, première étape)
 
-La bibliothèque affiche d’abord les photos JPEG/PNG/WebP déjà importées par le propriétaire connecté. Un lien de bibliothèque ne fonctionne pas pour un autre membre ni sans compte. L’insertion et la lecture d’un média dans une publication sont des parcours distincts ; musique, vidéo et Shorts restent à implémenter.
+La bibliothèque affiche d’abord les photos JPEG/PNG/WebP déjà importées par le propriétaire connecté. Un lien de bibliothèque ne fonctionne pas pour un autre membre ni sans compte. Les photos publiées sont diffusées dans Classique et dans le détail par NodeFriends, qui vérifie les droits à chaque lecture. L’original privé reste intact et la copie publique n’emporte pas les métadonnées. Galerie, musique, vidéo et Shorts restent à implémenter.
 
 Appliquer les migrations dans la base dédiée NodeFriends et utiliser un bucket **privé** séparé. Renseigner `NODEFRIENDS_MEDIA_S3_ENDPOINT`, `NODEFRIENDS_MEDIA_S3_BUCKET`, `NODEFRIENDS_MEDIA_S3_REGION` ainsi que `NODEFRIENDS_MEDIA_S3_ACCESS_KEY_ID` et `NODEFRIENDS_MEDIA_S3_SECRET_ACCESS_KEY` côté serveur. Les identifiants ne sont pas versionnés et aucun bucket NodeWorld ne sert de repli. La recette locale utilise un faux service S3 sur boucle locale ; elle ne vaut pas validation d’un fournisseur réel.
 

@@ -7,3 +7,8 @@
 .feed-logout { margin-block-start: 24px; }
 .feed-shorts { min-height: 100dvh; padding: 18px; background: #070d29; }
 .feed-shorts h1 { margin-block-start: 25px; font-size: clamp(30px, 4vw, 54px); }
+.feed-post .published-carousel { margin-block: 12px; }
+.feed-post .published-carousel img { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 6px; background: #111934; }
+.feed-post .published-carousel-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 8px; }
+.feed-post .published-carousel-controls button { color: inherit; }
+.feed-post .published-carousel-controls button:disabled { opacity: .55; cursor: not-allowed; }

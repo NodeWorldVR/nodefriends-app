@@ -32,7 +32,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
       ] } : {}),
     },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: { id: true, authorId: true, audience: true, body: true, createdAt: true },
+    select: { id: true, authorId: true, audience: true, body: true, createdAt: true, photos: { orderBy: { position: "asc" }, select: { position: true } } },
     take: pageSize + 1,
   });
   const now = Date.now();
@@ -43,6 +43,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
       const createdAt = post.createdAt.toISOString();
       return {
         id: post.id, body: post.body, audience: post.audience, createdAt,
+        photoUrls: post.photos.map(photo => "/publications/" + post.id + "/media/" + photo.position),
         author: post.authorId === session.userId ? profile.label : labels.get(post.authorId) ?? "Membre NodeFriends",
         timeLabel: publicationTime(createdAt, now),
       };

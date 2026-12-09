@@ -226,6 +226,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       expect(await db.nodeFriendsMedia.count({ where: { ownerId: people.alice.id } })).toBe(1);
     });
 
+    let savedFriendsPhotoUrl = "";
     await test.step("T-04.02/T-04.03 · photos ordonnées dans un brouillon privé", async () => {
       const library = base + "/bibliotheque-medias";
       const photo = await sharp({ create: { width: 9, height: 7, channels: 3, background: "green" } }).jpeg()
@@ -288,6 +289,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       expect(await db.nodeFriendsPublicationDraft.count()).toBe(0);
       const privatePost = alice.url();
       const privateMedia = privatePost + "/media/1";
+      savedFriendsPhotoUrl = privateMedia;
       const chosen = await db.nodeFriendsMedia.findFirstOrThrow({ where: { ownerId: people.alice.id, fileName: "deuxieme-privee.jpg" } });
       const photos = await db.nodeFriendsPublishedPhoto.findMany({
         where: { publicationId: privatePost.split("/").at(-1) }, orderBy: { position: "asc" },
@@ -387,6 +389,12 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         const posts = bob.getByRole("article");
         await expect(posts.first()).toContainText(publicBody);
         await expect(posts.nth(1)).toContainText(friendsBody);
+        expect((await bob.request.get(savedFriendsPhotoUrl)).status()).toBe(200);
+        const photoPost = posts.filter({ hasText: "Brouillon confidentiel." });
+        await expect(photoPost.getByRole("img", { name: "Photo 1 de la publication" })).toBeVisible();
+        await photoPost.getByRole("button", { name: "Photo suivante" }).press("Enter");
+        await expect(photoPost.getByRole("img", { name: "Photo 2 de la publication" })).toBeVisible();
+        await expect(posts.first().locator("img")).toHaveCount(0);
         await expect(bob.getByText("Autre publication publique.", { exact: true })).toHaveCount(0);
         const modes = bob.getByRole("navigation", { name: "Modes du fil" });
         await expect(modes.getByRole("link")).toHaveCount(3);
@@ -413,6 +421,9 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);
       await bob.goto(base + "/fil");
       await expect(bob.getByRole("article")).toHaveCount(0);
+      const oldPhotoLink = await bob.request.get(savedFriendsPhotoUrl);
+      expect(oldPhotoLink.status()).toBe(404);
+      expect((await oldPhotoLink.body()).byteLength).toBe(0);
       expect((await bob.goto(publicUrl.href))?.status()).toBe(200);
 
       const rows = await db.nodeFriendsPublication.findMany({
