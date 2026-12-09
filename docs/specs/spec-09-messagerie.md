@@ -16,6 +16,8 @@ Retrouver une conversation et écrire un message.
 - **EF-09.2** — Distinguer une rédaction d’un message envoyé. Appliquer les règles existantes de Messenger décrites dans SPEC-27 ; NodeFriends n’ajoute pas de filtre de contact propre à son interface.
 - **EF-09.3** — **Confirmé.** NodeFriends ouvre le même échange que NodeWorld VR Messenger via son API REST et son WebSocket existants. L’historique est partagé, sans second stockage des messages.
 
+- **EF-09.4** — **Confirmé.** En cas de confirmation d’envoi perdue, garder le texte et afficher « Envoi non confirmé ». Actualiser relit seulement l’historique ; aucun nouvel envoi automatique ni réessai garanti sans doublon. Le service Messenger reste l’unique source d’historique.
+
 ## Parcours principaux
 
 1. Le membre recherche un contact ou sélectionne une conversation existante, consulte l’historique puis envoie un message.

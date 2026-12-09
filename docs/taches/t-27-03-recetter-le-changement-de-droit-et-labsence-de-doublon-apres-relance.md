@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-27 · Messagerie, droits et envoi](../fonctionnalites/f-27-messagerie-droits-et-envoi.md)
 - **Type :** Recette
 - **Lot indicatif :** MVP public proposé
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Raccordé et vérifié en local avec Messenger simulé ; recette réelle en attente
 - **Références :** [SPEC-27 · Messagerie, droits et envoi](../specs/spec-27-messagerie-droits-et-envoi.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -38,6 +38,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-27.5** — Étant donné un envoi dont le résultat est perdu, quand l’expéditeur utilise la reprise, alors un seul exemplaire est présent après confirmation.
 
 - [ ] **Recette de l’arbitrage** — Vérifier que le blocage intervenu pendant la rédaction empêche l’envoi, et qu’une coupure du WebSocket n’affiche pas un faux succès lors de la reprise.
+
+**Recette locale.** Le fil et les intentions sont vérifiés via Playwright et PostgreSQL avec une API Messenger simulée et un WebSocket de test. L’envoi non confirmé conserve le texte et ne déclenche pas de second envoi à l’actualisation. Voir [E2E-12](../qualite/e2e/e2e-12.md). La recette réelle reste ouverte.
 
 ## Livrable attendu
 

@@ -17,6 +17,8 @@ Le 2026-12-09, Nicolas a confirmé le partage de la liste d’amis et des règle
 
 Quand l’API refuse explicitement le demandeur avec `403 Waitlist`, conserver l’intention d’envoi dans PostgreSQL NodeFriends, sans créer de relation ni indiquer que la demande a été transmise. NodeWorld n’a pas encore vérifié le destinataire à ce stade. À l’ouverture d’Amis, reprendre les demandes encore en attente si le service autorise de nouveau le demandeur, avec une seule transmission concurrente par demande locale. Un refus métier n’est pas contourné ; un résultat indéterminé n’est pas renvoyé en boucle. Aucune modification du schéma ni des droits côté NodeWorld.
 
+**Reprise d’un envoi incertain.** **Confirmé.** En cas de confirmation d’envoi perdue, garder le texte et afficher « Envoi non confirmé ». Actualiser relit seulement l’historique ; aucun nouvel envoi automatique ni réessai garanti sans doublon. Le service Messenger reste l’unique source d’historique. Dans NodeFriends, le serveur ouvre le WebSocket NodeWorld (authentification par en-tête) et transmet au navigateur uniquement un signal de rafraîchissement. Les opérations et le contenu du fil restent obtenus via l’API chat côté serveur, sans exposer de jeton au navigateur.
+
 ## Diagramme
 
 ```mermaid
@@ -27,7 +29,7 @@ flowchart LR
   AMIS -->|"Waitlist"| PENDING["Intention d’envoi locale"]
   PENDING -->|"Ouverture d’Amis après admission"| AMIS
   REST --> DM["Conversations et historique partagés"]
-  WS["WebSocket NodeWorld"] --> NF
+  WS["WebSocket NodeWorld"] -->|"Signal de rafraîchissement"| NF
   WS --> MS
   B["Blocage"] --> R["Pas de nouveaux messages ni demandes"]
   B --> H["Historique en lecture seule"]

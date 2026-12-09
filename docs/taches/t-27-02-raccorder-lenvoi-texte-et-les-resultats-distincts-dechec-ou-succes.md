@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-27 · Messagerie, droits et envoi](../fonctionnalites/f-27-messagerie-droits-et-envoi.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** MVP public proposé
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Raccordé et vérifié en local avec Messenger simulé ; recette réelle en attente
 - **Références :** [SPEC-27 · Messagerie, droits et envoi](../specs/spec-27-messagerie-droits-et-envoi.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -35,6 +35,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-27.4** — Étant donné un texte vide ou seulement composé d’espaces, quand la personne tente d’envoyer, alors aucun message n’est ajouté.
 
 - [ ] **Recette de l’arbitrage** — Envoyer depuis NodeFriends ; dans Messenger, constater un seul message dans la même conversation.
+
+**Recette locale.** Le fil et les intentions sont vérifiés via Playwright et PostgreSQL avec une API Messenger simulée et un WebSocket de test. L’envoi non confirmé conserve le texte et ne déclenche pas de second envoi à l’actualisation. Voir [E2E-12](../qualite/e2e/e2e-12.md). La recette réelle reste ouverte.
 
 ## Livrable attendu
 

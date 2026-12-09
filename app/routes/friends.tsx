@@ -190,6 +190,7 @@ export default function FriendsPage({ loaderData, actionData }: Route.ComponentP
               {loaderData.friends.length === 0 ? <p>Aucun ami pour le moment.</p> : (
                 <ul>{loaderData.friends.map(person => <li key={person.id}>
                   <Person person={person} />
+                  <Link className="button button-outline" to={"/messages?avec=" + person.id}>Message</Link>
                   <Update id={person.id} label="Retirer cet ami" intent="remove" disabled={busy} />
                 </li>)}</ul>
               )}

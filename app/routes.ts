@@ -24,6 +24,8 @@ export default [
   route("groupes/:id/couverture", "routes/group-cover-file.ts"),
   route("groupes/:id", "routes/group-detail.tsx"),
   route("groupes", "routes/groups.tsx"),
+  route("messages/evenements", "routes/message-events.ts"),
+  route("messages", "routes/messages.tsx"),
   route("amis", "routes/friends.tsx"),
   route("*", "routes/oidc-callback.ts"),
 ] satisfies RouteConfig;

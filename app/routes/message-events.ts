@@ -1,0 +1,66 @@
+import { messengerHeaders, messengerSession } from "../messages/messenger.server";
+import { messengerRefreshSignal } from "../messages/messenger";
+import type { Route } from "./+types/message-events";
+
+const connections = new Map<string, number>();
+const encoder = new TextEncoder();
+const span = 55_000;
+
+export async function loader({ request }: Route.LoaderArgs) {
+  const session = await messengerSession(request);
+  if (!session) return new Response(null, { status: 401, headers: messengerHeaders });
+  const userId = session.viewer.userId;
+  if ((connections.get(userId) ?? 0) >= 4) return new Response(null, { status: 429, headers: messengerHeaders });
+  const url = new URL("ws", session.auth.nodeWorldApi);
+  url.protocol = "wss:";
+  // Extension WebSocket de Node 24 (Undici), uniquement sur le serveur.
+  // Une authentification par en-tête évite de placer le jeton dans l’URL.
+  const ServerWebSocket = WebSocket as unknown as new (target: URL, init: { headers: Record<string, string> }) => WebSocket;
+  let socket: WebSocket;
+  try {
+    socket = new ServerWebSocket(url, { headers: {
+      Authorization: `Bearer ${session.viewer.idToken}`,
+      Origin: new URL(request.url).origin,
+    } });
+  }
+  catch { return new Response(null, { status: 503, headers: messengerHeaders }); }
+  connections.set(userId, (connections.get(userId) ?? 0) + 1);
+  let stop = () => {};
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      let done = false;
+      const send = (payload: string) => {
+        if (done || controller.desiredSize === null || controller.desiredSize <= 0) return;
+        try { controller.enqueue(encoder.encode(payload)); } catch { stop(); }
+      };
+      const ping = setInterval(() => send(": heartbeat\n\n"), 15_000);
+      const lease = setTimeout(() => stop(), span);
+      function onMessage(event: MessageEvent) {
+        if (messengerRefreshSignal(event.data)) send("event: refresh\ndata: 1\n\n");
+      }
+      stop = () => {
+        if (done) return;
+        done = true;
+        clearInterval(ping);
+        clearTimeout(lease);
+        request.signal.removeEventListener("abort", stop);
+        socket.removeEventListener("message", onMessage);
+        try { socket.close(); } catch { /* Socket déjà terminé. */ }
+        const remaining = (connections.get(userId) ?? 1) - 1;
+        if (remaining > 0) connections.set(userId, remaining);
+        else connections.delete(userId);
+        try { controller.close(); } catch { /* Navigateur déconnecté. */ }
+      };
+      socket.addEventListener("message", onMessage);
+      socket.addEventListener("error", stop, { once: true });
+      socket.addEventListener("close", stop, { once: true });
+      if (request.signal.aborted) { stop(); return; }
+      request.signal.addEventListener("abort", stop, { once: true });
+      send("retry: 6000\n\n");
+    },
+    cancel() { stop(); },
+  });
+  return new Response(stream, { headers: {
+    ...messengerHeaders, "Content-Type": "text/event-stream; charset=utf-8", "X-Accel-Buffering": "no",
+  } });
+}

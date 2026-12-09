@@ -7,7 +7,7 @@ const destinations = {
   feed: { label: "Fil d’actualité", mobileLabel: "Fil", icon: House, href: "/fil" },
   friends: { label: "Amis", mobileLabel: "Amis", icon: UsersRound, href: "/amis" },
   groups: { label: "Groupes", mobileLabel: "Groupes", icon: Users, href: "/groupes" },
-  messages: { label: "Messages", mobileLabel: "Messages", icon: MessageSquare, href: null },
+  messages: { label: "Messages", mobileLabel: "Messages", icon: MessageSquare, href: "/messages" },
   saved: { label: "Enregistrés", mobileLabel: "Enregistrés", icon: Bookmark, href: "/enregistres" },
   settings: { label: "Paramètres", mobileLabel: "Paramètres", icon: Settings, href: "/parametres/compte" },
   profile: { label: "Profil", mobileLabel: "Profil", icon: UserRound, href: null },

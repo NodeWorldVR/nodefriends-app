@@ -11,7 +11,7 @@ Expéditeur, destinataire et participant à une conversation ; personnes connect
 - **EF-27.2 — Confirmé (interface).** Depuis **Mes amis**, **Message** permet d’accéder à un échange. Le contrôle de message est illustré dans **Confidentialité** ; il ne valide pas une règle d’accès divergente de Messenger.
 - **EF-27.3** — **Confirmé.** NodeFriends réutilise les conversations et règles de NodeWorld VR Messenger via l’API REST et le WebSocket existants. Un participant autorisé retrouve l’historique partagé ; aucun nouveau stockage de messages.
 - **EF-27.4 — Proposition MVP.** Ne pas envoyer un texte vide. Distinguer « en cours », « envoyé » et « échec ». Un statut « envoyé » n’est pas une preuve de lecture par le destinataire.
-- **EF-27.5 — Proposition MVP.** En cas d’échec, conserver le texte et permettre de réessayer sans duplication du même message ; si le contact est interdit, informer sans révéler un réglage privé.
+- **EF-27.5** — **Confirmé.** En cas de confirmation d’envoi perdue, garder le texte et afficher « Envoi non confirmé ». Actualiser relit seulement l’historique ; aucun nouvel envoi automatique ni réessai garanti sans doublon. Le service Messenger reste l’unique source d’historique.
 - **EF-27.6 — Après MVP.** Pièces jointes, messages de groupe, accusés de lecture et appels à cadrer séparément.
 - **EF-27.7** — **Confirmé.** Un ami confirmé peut initier un échange direct ; entre non-amis, une nouvelle conversation passe par une demande. Après acceptation du fil, la fin de l’amitié seule ne bloque pas l’envoi.
 - **EF-27.8** — **Confirmé.** Un blocage interdit les nouveaux envois dans les deux sens et conserve l’historique en lecture seule. La cohérence entre les deux applications doit être vérifiée en staging.
@@ -29,7 +29,7 @@ Expéditeur, destinataire et participant à une conversation ; personnes connect
 | Destinataire joignable | Composition et envoi possibles |
 | Contact refusé ou devenu indisponible | Pas de livraison, message neutre, texte non perdu |
 | Envoi en cours | Indication distincte de la réussite |
-| Échec récupérable | Action de reprise, sans envoi dupliqué |
+| Confirmation perdue | Texte conservé, historique actualisable sans renvoi |
 | Tiers ouvre une conversation par lien | Pas de participants, de texte ni d’extrait révélés |
 
 ## Critères d’acceptation
@@ -37,7 +37,7 @@ Expéditeur, destinataire et participant à une conversation ; personnes connect
 - **CA-27.2 (EF-27.3)** Étant donné un compte tiers, quand il tente d’ouvrir l’échange, alors aucun contenu ni participant ne lui est révélé.
 - [ ] **CA-27.3** — Étant donné un blocage pendant une rédaction, quand l’expéditeur tente d’envoyer, alors le message n’est pas livré ; la conservation du brouillon reste une proposition.
 - **CA-27.4 (EF-27.4)** Étant donné un texte vide ou seulement composé d’espaces, quand la personne tente d’envoyer, alors aucun message n’est ajouté.
-- **CA-27.5 (EF-27.4/EF-27.5)** Étant donné un envoi dont le résultat est perdu, quand l’expéditeur utilise la reprise, alors un seul exemplaire est présent après confirmation.
+- **CA-27.5 (EF-27.4/EF-27.5)** Étant donné un envoi dont le résultat est perdu, quand l’expéditeur actualise la conversation, alors aucune seconde écriture n’est effectuée et seul l’historique du service est affiché.
 - [ ] **CA-27.6** — Étant donné la même paire de comptes avec une conversation Messenger, quand un message est envoyé depuis NodeFriends et un autre depuis Messenger, alors ils se retrouvent dans le même fil et le même historique dans les deux applications, après reconnexion également (recette staging à exécuter).
 - [ ] **CA-27.7** — Étant donné deux non-amis sans fil accepté, quand l’un commence un échange, alors une demande de message remplace l’ouverture directe ; après acceptation, une fin d’amitié n’empêche pas l’envoi dans le fil accepté, sauf blocage.
 - [ ] **CA-27.8** — Étant donné un fil accepté avec historique, quand un blocage est appliqué, alors les deux applications empêchent un nouvel envoi dans les deux sens sans effacer l’historique (recette staging à exécuter).
@@ -45,7 +45,7 @@ Expéditeur, destinataire et participant à une conversation ; personnes connect
 ## Points à valider
 
 - Recetter en staging les sessions et jetons, l’identité commune, la synchronisation/correspondance des fils par les transports existants et la propagation des blocages dans les deux applications. Aucune validation live n’est présumée.
-- Présentation mobile, états non lus, accusés, pièces jointes, comportement de reprise et garanties non prévues par les décisions.
+- Présentation mobile, états non lus, accusés, pièces jointes, rejeu garanti sans doublon, hors MVP sans contrat correspondant côté Messenger.
 
 
 ## Références

@@ -1,7 +1,7 @@
 # F-09 — Messagerie
 
 - **Lot indicatif :** MVP : conversations Messenger partagées
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Raccordé par API et WebSocket ; recette Playwright locale avec service simulé. Le test entre services réels reste à effectuer.
 - **Source de vérité :** [SPEC-09 · Messagerie](../specs/spec-09-messagerie.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur

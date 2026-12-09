@@ -23,6 +23,11 @@ process.on("message", command => {
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
 const pair = (a, b) => [a, b].sort().join(":");
+const dmFixture = process.env.NODEFRIENDS_DM_FIXTURE === "1"
+  ? await (await import("./messenger-upstream.mjs")).makeMessengerFixture(people, (a, b) => friends.has(pair(a, b))) : null;
+if (dmFixture) process.on("message", command => {
+  if (command && typeof command === "object" && command.dm) process.send(dmFixture.command(command.dm));
+});
 const json = Response.json.bind(Response);
 const conflict = () => json({}, { status: 409 });
 const missing = () => json({}, { status: 404 });
@@ -37,12 +42,13 @@ globalThis.fetch = async (input, init) => {
   if (!Object.hasOwn(people, me)) return json({}, { status: 401 });
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
+  if (dmFixture && (path === "/chat" || path.startsWith("/chat/"))) return dmFixture.api(me, url, init);
   if (path === "/profiles/me") return json({ user: people[me] });
   const readerSubject = path.startsWith("/profiles/") ? Object.values(people).find(person => person.id === path.slice(10)) : null;
   if (readerSubject) {
     const target = readerSubject.username;
     if (me === "attente" && target === "alice") return missing();
-    const relation = me === "alice" && target === "attente" ? "blocked"
+    const relation = dmFixture?.relation(me, target) || me === "alice" && target === "attente" ? "blocked"
       : friends.has(pair(me, target)) ? "friends"
       : requestFor(me, target) ? "requestSent" : requestFor(target, me) ? "requestReceived" : "none";
     return json({ user: readerSubject, relation });
@@ -152,6 +158,7 @@ await once(server, "listening");
 process.env.COGNITO_REDIRECT_URI = `https://127.0.0.1:${server.address().port}/auth/callback`;
 process.send({ port: server.address().port, people });
 process.once("disconnect", () => {
+  dmFixture?.stop();
   server.close(() => process.exit(0));
   server.closeAllConnections();
   s3.close();

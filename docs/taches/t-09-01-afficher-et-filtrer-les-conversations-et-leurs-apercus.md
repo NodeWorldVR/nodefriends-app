@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-09 · Messagerie](../fonctionnalites/f-09-messagerie.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** MVP public proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Raccordé et vérifié en local avec Messenger simulé ; recette réelle en attente
 - **Références :** [SPEC-09 · Messagerie](../specs/spec-09-messagerie.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -30,6 +30,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-09.1** — La colonne de droite montre uniquement la conversation sélectionnée.
 
 - [ ] **Recette de l’arbitrage** — Comparer les conversations du même compte dans les deux applications en staging, puis confirmer qu’un événement reçu concerne la conversation attendue.
+
+**Recette locale.** Le fil et les intentions sont vérifiés via Playwright et PostgreSQL avec une API Messenger simulée et un WebSocket de test. L’envoi non confirmé conserve le texte et ne déclenche pas de second envoi à l’actualisation. Voir [E2E-12](../qualite/e2e/e2e-12.md). La recette réelle reste ouverte.
 
 ## Livrable attendu
 
