@@ -60,6 +60,10 @@ Après avoir sélectionné un média, tu peux écrire une description pour la ph
 Ces informations restent propres à la publication. Le fichier original n’est pas modifié. Tu peux enregistrer un brouillon et y revenir, ou continuer sans alternative. À la lecture, les sous-titres sont accessibles depuis les commandes vidéo et la transcription s’ouvre sous le lecteur audio.
 
 
+## Retrouver tes brouillons
+
+Ouvre **Actions → Mes brouillons** dans l’en-tête, sur ordinateur ou sur mobile. Choisis un brouillon enregistré pour reprendre son texte, son audience et ses médias dans le même ordre. Seul ton compte voit la liste. Un brouillon de groupe n’y apparaît que tant que tu peux rédiger dans ce groupe. Ouvrir un brouillon ne le publie pas.
+
 ## Si la publication n’est pas confirmée
 
 Si la connexion coupe après avoir sélectionné **Publier**, garde cet onglet ouvert. NodeFriends garde ta saisie et ne renvoie rien automatiquement. Clique sur **Réessayer sans doublon** : si ton post existe déjà, NodeFriends l’ouvre ; sinon, la même tentative peut le publier. Ce bouton ne publie pas une seconde copie.

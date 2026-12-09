@@ -1,0 +1,148 @@
+import { fork } from "node:child_process";
+import { once } from "node:events";
+import { expect, test } from "@playwright/test";
+import { nodeFriendsSessionCookie } from "../../app/sessions/cookies.server";
+import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
+import { createRenewableSessionStore } from "../../app/sessions/renewable-store.server";
+
+test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", async ({ browser }) => {
+  test.setTimeout(45_000);
+  const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
+  if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
+    !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
+    throw new Error("Un PostgreSQL jetable local nodefriends_test_* est requis.");
+  }
+  const key = Buffer.alloc(32, 102);
+  const child = fork("tests/fixtures/friends-ssr.mjs", [], {
+    stdio: ["ignore", "inherit", "inherit", "ipc"],
+    env: { ...process.env, NODE_ENV: "production", 
+      NODEFRIENDS_DATABASE_URL: database.href, NODEFRIENDS_SESSION_KEY: key.toString("base64url"),
+      NODEFRIENDS_OIDC_TRANSACTION_SECONDS: "60", COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS: "600",
+      COGNITO_CLIENT_AUTH_METHOD: "none", COGNITO_CLIENT_SECRET: "", COGNITO_ISSUER: "https://nodeworld.example/issuer",
+      COGNITO_WEB_CLIENT_ID: "zip-local", NODEWORLD_API_URL: "https://nodeworld.example/",
+    },
+  });
+  const db = createNodeFriendsDb(database.href);
+  const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
+  const childExit = once(child, "exit");
+  let users: string[] = [], groupId: string | undefined;
+  try {
+    const [fixtureReady] = await Promise.race([
+      once(child, "message"), childExit.then(([exitCode]) => { throw new Error("SSR arrêté : " + exitCode); }),
+    ]);
+    const { port, people } = fixtureReady as { port: number; people: Record<"alice" | "bob" | "attente", { id: string }> };
+    const base = `https://127.0.0.1:${port}`;
+    const store = createRenewableSessionStore(db, key);
+    async function member(name: "alice" | "bob" | "attente") {
+      const { id } = people[name];
+      await db.nodeFriendsBetaInvite.upsert({ where: { userId: id }, create: { userId: id }, update: {} });
+      const cookie = await store.issue(id, {
+        issuer: "https://nodeworld.example/issuer", subject: name,
+        idToken: "friend-fixture-" + name, refreshToken: "local-only",
+        idTokenExpiresAt: new Date(Date.now() + 120_000),
+      }, new Date(Date.now() + 180_000));
+      const context = await browser.newContext({ ignoreHTTPSErrors: true,
+        ...(name === "bob" ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true } : {}),
+      });
+      contexts.push(context);
+      const header = await nodeFriendsSessionCookie.serialize(cookie);
+      const value = header.split(";", 1)[0].slice(nodeFriendsSessionCookie.name.length + 1);
+      await context.addCookies([{ name: nodeFriendsSessionCookie.name, value, url: base, secure: true, httpOnly: true }]);
+      return context.newPage();
+    }
+    const aliceId = people.alice.id, bobId = people.bob.id;
+    users = [aliceId, bobId];
+    const alice = await member("alice"), bob = await member("bob");
+    const path = base + "/publications/brouillons";
+    const compose = base + "/publications/creer";
+    const guest = await browser.newContext({ ignoreHTTPSErrors: true });
+    contexts.push(guest);
+    const refused = await guest.request.get(path, { maxRedirects: 0 });
+    expect(refused.status()).toBe(302);
+    expect(refused.headers().location).toBe("/?next=%2Fpublications%2Fbrouillons");
+
+    await alice.goto(base + "/fil");
+    const actions = (page: typeof alice) => page.getByLabel("Actions", { exact: true });
+    const shortcut = (page: typeof alice) => page.getByRole("navigation", { name: "Menu d’actions" })
+      .getByRole("link", { name: "Mes brouillons", exact: true });
+    await actions(alice).focus();
+    await actions(alice).press("Enter");
+    await expect(shortcut(alice)).toBeVisible();
+    await shortcut(alice).press("Escape");
+    await expect(actions(alice)).toBeFocused();
+    await expect(shortcut(alice)).toBeHidden();
+    await actions(alice).press("Enter");
+    await shortcut(alice).press("Enter");
+    await expect(alice).toHaveURL(path);
+    await expect(alice.getByRole("heading", { name: "Mes brouillons", exact: true })).toBeVisible();
+    await expect(alice.getByText("Tu n’as aucun brouillon enregistré.")).toBeVisible();
+
+    for (const n of [3, 1, 2]) {
+      await db.nodeFriendsMedia.create({ data: {
+        ownerId: aliceId, kind: "PHOTO", fileName: "photo-brouillon-" + n + ".jpg",
+        objectKey: "nodefriends/media/" + aliceId + "/draft-fixture-" + n, mimeType: "image/jpeg", sizeBytes: 27, ready: true,
+      } });
+    }
+    await alice.getByRole("link", { name: "Créer une publication", exact: true }).click();
+    await expect(alice).toHaveURL(compose);
+    await alice.getByLabel("Texte de la publication").fill("Brouillon privé : le projet lune");
+    for (const n of [3, 1, 2]) await alice.getByRole("button", { name: "Ajouter photo-brouillon-" + n + ".jpg", exact: true }).click();
+    await alice.getByLabel("Audience", { exact: true }).selectOption("PUBLIC");
+    await alice.getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
+    await expect(alice).toHaveURL(/brouillon=/);
+    const draftUrl = alice.url(), draftId = new URL(draftUrl).searchParams.get("brouillon")!;
+    expect(await db.nodeFriendsPublication.count({ where: { authorId: aliceId } })).toBe(0);
+    const response = await alice.goto(path);
+    expect(response?.headers()["cache-control"]).toContain("no-store");
+    expect(response?.headers()["x-robots-tag"]).toContain("noindex");
+    await alice.getByRole("link", { name: "Brouillon privé : le projet lune" }).click();
+    await expect(alice).toHaveURL(draftUrl);
+    await expect(alice.getByLabel("Texte de la publication")).toHaveValue("Brouillon privé : le projet lune");
+    await expect(alice.getByLabel("Audience", { exact: true })).toHaveValue("PUBLIC");
+    const media = alice.getByRole("list", { name: "Photos sélectionnées" }).getByRole("listitem");
+    for (const [i, n] of [3, 1, 2].entries()) await expect(media.nth(i)).toContainText("photo-brouillon-" + n + ".jpg");
+
+    await bob.goto(base + "/fil");
+    await actions(bob).click();
+    await expect(shortcut(bob)).toBeInViewport();
+    await shortcut(bob).click();
+    await expect(bob.getByText("Tu n’as aucun brouillon enregistré.")).toBeVisible();
+    expect(await bob.content()).not.toContain("le projet lune");
+    expect((await bob.request.get(draftUrl)).status()).toBe(404);
+    expect((await bob.request.get(path + "?avant=" + draftId)).status()).toBe(404);
+
+    const g = await db.nodeFriendsGroup.create({ data: {
+      name: "Groupe privé du brouillon", visibility: "PRIVATE", members: { create: { userId: aliceId, role: "OWNER" } },
+    } });
+    groupId = g.id;
+    const groupDraft = await db.nodeFriendsPublicationDraft.create({ data: {
+      authorId: aliceId, groupId, body: "Note privée pour mon groupe", mediaIds: [],
+    } });
+    await alice.goto(path);
+    const groupEntry = alice.getByRole("link", { name: "Note privée pour mon groupe" });
+    await expect(groupEntry).toHaveAttribute("href", "/publications/creer?brouillon=" + groupDraft.id + "&groupe=" + groupId);
+    await db.nodeFriendsGroupMember.delete({ where: { groupId_userId: { groupId, userId: aliceId } } });
+    await alice.reload();
+    await expect(groupEntry).toHaveCount(0);
+    expect(await alice.content()).not.toContain("Groupe privé du brouillon");
+    expect((await alice.request.get(compose + "?brouillon=" + groupDraft.id + "&groupe=" + groupId)).status()).toBe(403);
+
+    await db.nodeFriendsPublicationDraft.createMany({ data: Array.from({ length: 20 }, (_, i) => ({
+      authorId: aliceId, body: "Brouillon de pagination " + i, mediaIds: [], updatedAt: new Date(i * 1000),
+    })) });
+    await alice.goto(path);
+    await expect(alice.getByRole("list", { name: "Tes brouillons enregistrés" }).getByRole("listitem")).toHaveCount(20);
+    await alice.getByRole("link", { name: "Voir les brouillons précédents" }).click();
+    await expect(alice.getByRole("list", { name: "Tes brouillons enregistrés" }).getByRole("listitem")).toHaveCount(1);
+    await expect(alice.getByRole("link", { name: "Brouillon de pagination 0", exact: true })).toBeVisible();
+  } finally {
+    for (const context of contexts) await context.close();
+    child.kill();
+    await childExit;
+    try {
+      if (groupId) await db.nodeFriendsGroup.delete({ where: { id: groupId } });
+      await db.nodeFriendsPublicationDraft.deleteMany({ where: { authorId: { in: users } } });
+      await db.nodeFriendsMedia.deleteMany({ where: { ownerId: { in: users } } });
+    } finally { await db.$disconnect(); }
+  }
+});

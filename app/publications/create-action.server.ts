@@ -12,11 +12,11 @@ import { publicationCreatePath, publicationSubmission } from "./publish-attempt"
 
 export const publicationPrivateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 
-export async function publicationAuthor(request: Request) {
+export async function publicationAuthor(request: Request, returnPath = publicationCreatePath) {
   const runtime = configuredAuth() && getAuthRuntime();
   if (!runtime) throw redirect("/", { headers: publicationPrivateHeaders });
   const session = await runtime.readNodeWorldIdentity(request);
-  if (!session) throw redirect("/?next=" + encodeURIComponent(publicationCreatePath + new URL(request.url).search), { headers: publicationPrivateHeaders });
+  if (!session) throw redirect("/?next=" + encodeURIComponent(returnPath + new URL(request.url).search), { headers: publicationPrivateHeaders });
   return { runtime, session };
 }
 

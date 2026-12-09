@@ -1,10 +1,12 @@
 import { appearancePath } from "../appearance/preferences";
 import { memberContentId, SkipContent } from "../accessibility/skip-content";
-import { Fragment, useContext } from "react";
+import { Fragment, useContext, useRef } from "react";
 import { UnreadAlerts } from "../notifications/live";
-import { ArrowUpRight, Bell, Bookmark, Gamepad2, House, MessageSquare, Search, Settings, UserRound, Users, UsersRound } from "lucide-react";
+import { ArrowUpRight, Bell, Bookmark, FilePenLine, Plus, Gamepad2, House, MessageSquare, Search, Settings, UserRound, Users, UsersRound } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router";
 import type { ReactNode } from "react";
+import { draftListPath } from "../publications/draft-list";
+import { publicationCreatePath } from "../publications/publish-attempt";
 import { searchPath } from "../search/search";
 import "./navigation.css";
 
@@ -44,6 +46,25 @@ function SettingsMenu({ mobile = false }: { mobile?: boolean }) {
   </nav>;
 }
 
+function MemberActions() {
+  const disclosure = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+  const close = () => { if (disclosure.current) disclosure.current.open = false; };
+  return <details ref={disclosure} className="member-actions" onKeyDown={event => {
+    if (event.key === "Escape" && disclosure.current?.open) {
+      event.stopPropagation();
+      close();
+      summary.current?.focus();
+    }
+  }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}>
+    <summary ref={summary} aria-label="Actions"><Plus size={20} aria-hidden="true" /><span>Actions</span></summary>
+    <nav aria-label="Menu d’actions">
+      <Link to={publicationCreatePath} onClick={close}><Plus size={17} aria-hidden="true" />Créer une publication</Link>
+      <Link to={draftListPath} onClick={close}><FilePenLine size={17} aria-hidden="true" />Mes brouillons</Link>
+    </nav>
+  </details>;
+}
+
 export function MemberNavigation({ children }: { children: ReactNode }) {
   const unread = useContext(UnreadAlerts);
   const inSettings = useLocation().pathname.startsWith("/parametres/");
@@ -68,6 +89,7 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
           <Bell size={22} aria-hidden="true" />
           {unread > 0 && <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
         </NavLink>
+        <MemberActions />
         <div className="member-mobile-shortcuts">
           <NavLink className="member-mobile-settings" aria-label="Enregistrés" to="/enregistres"><Bookmark size={19} aria-hidden="true" /></NavLink>
           <NavLink className="member-mobile-settings" aria-label="Paramètres" to="/parametres/compte"><Settings size={19} aria-hidden="true" /></NavLink>

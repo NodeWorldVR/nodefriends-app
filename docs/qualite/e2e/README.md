@@ -36,3 +36,4 @@ Les parcours traversent des surfaces ou des services, plutôt que de répéter t
 | [E2E-28](e2e-28.md) | Audience par défaut et exceptions par publication | MVP · recette locale |
 | [E2E-29](e2e-29.md) | Masquage des détails du profil et accès direct | MVP · recette locale |
 | [E2E-30](e2e-30.md) | Réessayer une publication sans doublon | MVP · recette locale |
+| [E2E-31](e2e-31.md) | Liste privée Mes brouillons et reprise | MVP · recette locale |

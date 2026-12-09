@@ -1,7 +1,7 @@
 # F-22 — Brouillons et cycle de publication
 
 - **Lot indicatif :** Socle bêta
-- **État :** Partiel : conservation du brouillon et publication sans doublon vérifiées localement ; liste de reprise et conservation des brouillons à cadrer.
+- **État :** Partiel : conservation du brouillon et publication sans doublon vérifiées localement ; liste privée raccordée depuis Actions ; conservation à cadrer.
 - **Source de vérité :** [SPEC-22 · Brouillons et cycle de publication](../specs/spec-22-brouillons-et-cycle-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -15,7 +15,7 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 ## Périmètre fonctionnel et niveau de validation
 
 - **EF-22.1** — Confirmé.** Le formulaire permet de rédiger un texte, d’ajouter des médias facultatifs, de choisir une audience et d’utiliser distinctement **Publier** ou **Enregistrer le brouillon**.
-- **EF-22.2** — Proposition MVP.** Un brouillon conserve le texte, l’audience et l’ordre des médias. Seul l’auteur peut le reprendre ; il n’apparaît jamais dans le fil, la galerie ni le profil public.
+- **EF-22.2 — Confirmé.** Un brouillon conserve le texte, l’audience et l’ordre des médias. Seul l’auteur peut le retrouver dans **Actions → Mes brouillons** et le reprendre ; il n’apparaît jamais dans le fil, la galerie ni le profil public. Un groupe n’apparaît que si l’auteur peut toujours y rédiger.
 - **EF-22.3 — Confirmé.** Une publication réussie ouvre son détail et consomme le brouillon. Après une coupure sans confirmation, **Réessayer sans doublon** poursuit la même tentative, sans renvoi automatique.
 - **EF-22.4** — Proposition MVP.** Si l’envoi échoue ou si un média sélectionné n’est pas prêt, conserver la saisie et permettre de corriger ou de réessayer.
 - **EF-22.5** — Après MVP.** Évaluer planification et historique d’édition séparément ; aucune date de publication future n’est promise.
@@ -41,7 +41,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
-**Bloqué par arbitrage :** emplacement du parcours de reprise, nombre de brouillons, durée de conservation et portée multiappareil. Sans arbitrage, ne pas annoncer de synchronisation ni de sauvegarde automatique. Mise à jour et suppression après publication à cadrer.
+**Bloqué par arbitrage :** nombre de brouillons, durée de conservation et portée multiappareil. Sans arbitrage, ne pas annoncer de synchronisation ni de sauvegarde automatique. Mise à jour et suppression après publication à cadrer.
 
 ## Validation de la fonctionnalité
 
