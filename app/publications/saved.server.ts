@@ -25,7 +25,7 @@ export async function removeSaved(userId: string, id: string) {
 
 export async function savePublication(userId: string, post: AuthorizedPublication) {
   return database().$transaction(async tx => {
-    if (!await lockReadablePublication(tx, post, userId)) return false;
+    if (!await lockReadablePublication(tx, post, userId, true)) return false;
     await tx.nodeFriendsSavedPublication.upsert({
       where: { userId_publicationId: { userId, publicationId: post.id } },
       create: { userId, publicationId: post.id }, update: {},

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readdir, rm, stat, utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PrismaClient } from "../generated/prisma/client";
+import type { Prisma, PrismaClient } from "../generated/prisma/client";
 import { configuredMediaStorage } from "../media/storage.server";
 import { assembleArchive } from "./prepare.server";
 import { messengerExportSource } from "./source-messenger.server";
@@ -15,7 +15,7 @@ const workRoot = join(tmpdir(), "nodefriends-private-exports");
 type Storage = NonNullable<ReturnType<typeof configuredMediaStorage>>;
 type Credentials = (owner: string, sessionHash: string) => Promise<string | null>;
 
-export async function requestExport(db: PrismaClient, owner: string, sessionHash: string) {
+export async function requestExport(db: Prisma.TransactionClient, owner: string, sessionHash: string) {
   const id = randomUUID();
   await db.$executeRaw`
     INSERT INTO nodefriends_exports (id, user_id, session_hash, state)

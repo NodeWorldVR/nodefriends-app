@@ -1,3 +1,6 @@
+import { offerHandoff, respondToHandoff } from "../closure/repository.server";
+import { publicationId as uuid } from "../publications/audience";
+import { nodeWorldVerifiedPublicationIdentity } from "../publications/repository.server";
 import { groupReviewPath } from "../moderation/review";
 import { reportHref } from "../moderation/reports";
 import { data, Form, Link, redirect } from "react-router";
@@ -26,7 +29,21 @@ export async function action({ request, params }: Route.ActionArgs) {
   const session = await groupSession(request);
   if (!session || request.method !== "POST" || !session.auth.sameOrigin(request)) return reject("Action non autorisée.", 403);
   const form = await request.formData();
-  const intent = membershipIntent(form.get("intent"));
+  const verb = form.get("intent");
+  if (verb === "offer-handoff" || verb === "accept-handoff" || verb === "reject-handoff") {
+    if (!uuid.test(params.id)) return reject("Groupe introuvable.", 404);
+    const target = form.get("target");
+    if (verb === "offer-handoff") {
+      if (typeof target !== "string" || !uuid.test(target)) return reject("Choisis un membre du groupe.", 400);
+      const candidate = await nodeWorldVerifiedPublicationIdentity(session.auth.nodeWorldApi, session.viewer, target);
+      if ((candidate.access !== "friend" && candidate.access !== "other") || !await offerHandoff(params.id, session.viewer.userId, target))
+        return reject("La passation ne peut pas être proposée à ce membre.", 403);
+    } else if (!await respondToHandoff(params.id, session.viewer.userId, verb === "accept-handoff")) {
+      return reject("Cette proposition n’est plus disponible.", 403);
+    }
+    return data({ ok: true }, { headers: groupHeaders });
+  }
+  const intent = membershipIntent(verb);
   if (!intent) return reject("Action inconnue.", 400);
   const target = form.get("target");
   if (!await changeMembership(params.id, session.viewer.userId, intent, typeof target === "string" ? target : null)) {
@@ -44,15 +61,35 @@ export default function GroupDetail({ loaderData: { group, posts }, actionData }
       <p>{groupVisibilityLabels[group.visibility]} · {group.memberCount} {group.memberCount === 1 ? "membre" : "membres"}</p>
       <Link to={reportHref("group", group.id)}>Signaler le groupe</Link>
       {group.description && <p className="group-description">{group.description}</p>}
-      {group.role === "OWNER" ? <><p>Tu es responsable de ce groupe.</p><Link to={groupReviewPath(group.id)}>Modérer le groupe</Link></> : <Form method="post">
+      {group.readOnly && <p role="status">Ce groupe est en lecture seule.</p>}
+      {group.handoff?.forMe && <section aria-label="Proposition de passation">
+        <h2>Reprendre la gestion du groupe</h2>
+        <p>Le responsable te propose de reprendre le groupe. Tu peux accepter ou refuser.</p>
+        <Form method="post">
+          <button className="button button-primary" name="intent" value="accept-handoff">Accepter la passation</button>{" "}
+          <button className="button button-outline" name="intent" value="reject-handoff">Refuser la passation</button>
+        </Form>
+      </section>}
+      {group.role === "OWNER" && !group.readOnly && <section id="passation" aria-label="Passation du groupe">
+        <h2>Proposer une passation</h2>
+        {group.handoff && <p>Une proposition est en attente.</p>}
+        {group.handoffCandidates.length > 0 ? <Form method="post">
+          <label htmlFor="handoff-member">Membre du groupe</label>{" "}
+          <select id="handoff-member" name="target" required defaultValue=""><option value="" disabled>Choisir un membre</option>
+            {group.handoffCandidates.map(member => <option key={member.id} value={member.id}>{member.label}</option>)}
+          </select>{" "}
+          <button className="button button-outline" name="intent" value="offer-handoff">Proposer de reprendre le groupe</button>
+        </Form> : <p>Aucun autre membre disponible.</p>}
+      </section>}
+      {!group.readOnly && (group.role === "OWNER" ? <><p>Tu es responsable de ce groupe.</p><Link to={groupReviewPath(group.id)}>Modérer le groupe</Link></> : <Form method="post">
         {group.role === "MEMBER"
           ? <button className="button button-outline" name="intent" value="leave">Quitter le groupe</button>
           : group.requested
             ? <><p>Demande d’adhésion en attente.</p><button className="button button-outline" name="intent" value="cancel">Annuler ma demande</button></>
             : <button className="button button-primary" name="intent" value="join">{group.visibility === "OPEN" ? "Rejoindre le groupe" : "Demander à rejoindre"}</button>}
-      </Form>}
+      </Form>)}
       {actionData && "error" in actionData && <p role="alert">{actionData.error}</p>}
-      {group.role === "OWNER" && group.visibility === "PRIVATE" && <section aria-label="Demandes d’adhésion">
+      {!group.readOnly && group.role === "OWNER" && group.visibility === "PRIVATE" && <section aria-label="Demandes d’adhésion">
         <h2>Demandes d’adhésion</h2>
         <Link to={`/groupes/${group.id}/invitations`}>Gérer les invitations</Link>
         {!group.requests.length && <p>Aucune demande en attente.</p>}
@@ -64,7 +101,7 @@ export default function GroupDetail({ loaderData: { group, posts }, actionData }
         </Form></li>)}</ul>
       </section>}
       <section aria-label="Publications du groupe"><h2>Publications</h2>
-        {group.role && <Link className="button button-primary" to={"/publications/creer?groupe=" + group.id}>Créer une publication dans ce groupe</Link>}
+        {group.role && !group.readOnly && <Link className="button button-primary" to={"/publications/creer?groupe=" + group.id}>Créer une publication dans ce groupe</Link>}
         {!posts ? <p>Les publications sont réservées aux membres de ce groupe privé.</p> : <>
           {!posts.items.length && <p>Aucune publication pour le moment.</p>}
           {posts.items.map(post => <article className="group-feed-post" key={post.id}>

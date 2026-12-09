@@ -1,3 +1,4 @@
+import { closedProfiles } from "../closure/repository.server";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { messengerApi, MessengerFailure, messengerSession } from "../messages/messenger.server";
 import { mediaLabels } from "../publications/media";
@@ -82,9 +83,9 @@ export async function resolveReportTarget(session: ReportSession, target: Report
   if (target.kind === "comment") {
     const comment = await db.nodeFriendsPublicationComment.findFirst({
       where: { id: target.id, publicationId: publication.id, deletedAt: null, hiddenByReportId: null },
-      select: { id: true },
+      select: { id: true, authorId: true },
     });
-    if (!comment) return null;
+    if (!comment || (await closedProfiles([comment.authorId], db)).size) return null;
     label = "";
   }
   if (target.kind === "media") {
@@ -117,7 +118,7 @@ export async function submitReport(session: ReportSession, target: ReportTarget,
     const sameTarget = (row: typeof previous) => Boolean(row && row.targetKind === target.kind && row.targetId === target.id &&
       row.publicationId === (resolved.publication?.id ?? null) && row.mediaPosition === target.position);
     if (previous) return sameTarget(previous);
-    if (resolved.publication && !await lockReadablePublication(tx, resolved.publication, reporterId)) return false;
+    if (resolved.publication && !await lockReadablePublication(tx, resolved.publication, reporterId, true)) return false;
     if (target.kind === "comment" && !await tx.nodeFriendsPublicationComment.findFirst({
       where: { id: target.id, publicationId: resolved.publication!.id, deletedAt: null, hiddenByReportId: null }, select: { id: true },
     })) return false;

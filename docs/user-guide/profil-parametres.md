@@ -22,6 +22,14 @@ Depuis le profil, sélectionne **Paramètres**. Sur ordinateur, le sous-menu se 
 
 Dans **Paramètres → Compte**, choisis **Préparer mon ZIP**. Tu peux fermer la page et revenir plus tard ; l’archive prête reste privée et téléchargeable pendant 24 heures. Elle contient tes données NodeFriends et les fichiers originaux de ta bibliothèque. Quand Messenger est disponible, elle contient aussi les messages envoyés et reçus que tu peux encore consulter, ainsi que leurs photos visibles. Si Messenger manque, un avertissement est affiché avant le téléchargement et le manifeste dans le ZIP l’indique.
 
+#### Fermer ton profil NodeFriends
+
+Dans **Paramètres → Compte**, choisis **Supprimer le compte NodeFriends**. Lis les conséquences avant de confirmer. Ton profil, tes publications et tes commentaires ne sont plus affichés, mais ton compte NodeWorld VR et ton historique Messenger restent inchangés.
+
+Si tu es seul responsable d’un groupe, tu peux proposer à un autre membre de le reprendre. Sans reprise, le groupe passe en lecture seule dès la fermeture. Le membre invité a jusqu’à la fin des 30 jours pour accepter depuis **Groupes → Invitations**.
+
+Pour revenir sur ta décision, reconnecte-toi avec NodeWorld VR et choisis **Annuler la fermeture** avant l’échéance. Les contenus retrouvent leur visibilité selon les droits actuels ; les groupes transférés gardent leur nouveau responsable. Un ZIP demandé avant fermeture peut être téléchargé sur le même écran sans rouvrir ton profil, dans les 24 h suivant sa préparation.
+
 ## Confidentialité
 
 ### Bloquer ou débloquer un compte

@@ -1,3 +1,4 @@
+import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { checkPublicationBudget, consumeActionBudget } from "../abuse/limits.server";
 import { preparePublishedMedia, validatedMediaSelection } from "../media/published-media.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
@@ -13,16 +14,18 @@ export class NotGroupMember extends Error {}
 export async function publishGroupForMember(authorId: string, id: string) {
   if (!publicationId.test(id)) return null;
   return getNodeFriendsDb()?.nodeFriendsGroup.findFirst({
-    where: { id, ready: true, members: { some: { userId: authorId } } },
+    where: { id, ready: true, closureOwnerId: null, members: { some: { userId: authorId } } },
     select: { id: true, name: true, visibility: true },
   });
 }
 
 async function ensureGroupMembership(tx: Prisma.TransactionClient, groupId: string | null, authorId: string) {
+  await lockClosureUsers(tx, [authorId]);
+  if ((await closedProfiles([authorId], tx)).size) throw new NotGroupMember();
   if (!groupId) return;
   await tx.$queryRaw`SELECT id FROM nodefriends_groups WHERE id = ${groupId}::uuid FOR UPDATE`;
   const member = await tx.nodeFriendsGroupMember.findFirst({
-    where: { groupId, userId: authorId, group: { ready: true } }, select: { userId: true },
+    where: { groupId, userId: authorId, group: { ready: true, closureOwnerId: null } }, select: { userId: true },
   });
   if (!member) throw new NotGroupMember();
 }

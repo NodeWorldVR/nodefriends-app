@@ -1,3 +1,4 @@
+import { closedProfiles } from "../closure/repository.server";
 import { publicationTime } from "../publication-preview-model";
 import { publicationId } from "../publications/audience";
 import { publishedMediaUrl } from "../publications/media";
@@ -26,6 +27,7 @@ export async function listGroupPosts(group: { id: string; visibility: GroupVisib
       select: { id: true, body: true, authorId: true, createdAt: true,
         publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: { position: true, kind: true } } },
     });
+    const closed = await closedProfiles(rows.map(row => row.authorId), db);
     const authors = [...new Set(rows.map(row => row.authorId))].filter(id => !identities.has(id));
     for (let i = 0; i < authors.length; i += 8) {
       await Promise.all(authors.slice(i, i + 8).map(async id => {
@@ -33,6 +35,7 @@ export async function listGroupPosts(group: { id: string; visibility: GroupVisib
       }));
     }
     for (const row of rows) {
+      if (closed.has(row.authorId)) continue;
       const identity = identities.get(row.authorId)!;
       if (!canReadGroupPublication(group.visibility, group.role, identity.access)) continue;
       const isShort = row.publishedMedia.some(media => media.kind === "SHORT");

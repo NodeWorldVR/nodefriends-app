@@ -1,3 +1,5 @@
+import { closureState } from "../closure/state";
+import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { publishAlert } from "../notifications/repository.server";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
@@ -44,7 +46,7 @@ export async function createGroup(owner: string, fields: { name: string; descrip
 }
 
 const baseSelect = {
-  id: true, name: true, description: true, visibility: true, coverKey: true,
+  id: true, name: true, description: true, visibility: true, coverKey: true, closureOwnerId: true,
   _count: { select: { members: true } },
 } as const;
 
@@ -75,10 +77,33 @@ export async function groupDetail(id: string, session: NonNullable<Awaited<Retur
   });
   if (!group) return null;
   const role = group.members[0]?.role ?? null;
-  const requests = role === "OWNER" ? await db.nodeFriendsGroupRequest.findMany({
+  const requests = role === "OWNER" && !group.closureOwnerId ? await db.nodeFriendsGroupRequest.findMany({
     where: { groupId: id }, orderBy: { createdAt: "asc" }, take: 30, select: { userId: true },
   }) : [];
+  const candidates = role === "OWNER" && !group.closureOwnerId ? await db.nodeFriendsGroupMember.findMany({
+    where: { groupId: id, role: "MEMBER" }, orderBy: { userId: "asc" }, select: { userId: true },
+  }) : [];
+  const closed = await closedProfiles(candidates.map(candidate => candidate.userId), db);
+  const offer = role ? await db.nodeFriendsGroupHandoff.findFirst({
+    where: { groupId: id, OR: [{ ownerId: userId }, { invitedId: userId }] },
+  }) : null;
+  const ownerClosure = offer && await db.nodeFriendsClosure.findUnique({ where: { userId: offer.ownerId } });
+  const handoff = offer && closureState(ownerClosure || null, new Date()) !== "final" ? { forMe: offer.invitedId === userId } : null;
+  const handoffCandidates = [];
+  const available = candidates.filter(candidate => !closed.has(candidate.userId));
+  const deadline = AbortSignal.timeout(4_000);
+  const bounded: typeof fetch = (input, init) => fetch(input, { ...init,
+    signal: init?.signal ? AbortSignal.any([deadline, init.signal]) : deadline });
+  for (let index = 0; index < available.length && !deadline.aborted; index += 8) {
+    const labels = await Promise.all(available.slice(index, index + 8).map(async candidate => ({
+      candidate, person: await nodeWorldPublicationIdentity(session.auth.nodeWorldApi, session.viewer, candidate.userId, bounded),
+    })));
+    for (const { candidate, person } of labels) {
+      if (person.access === "friend" || person.access === "other") handoffCandidates.push({ id: candidate.userId, label: person.label });
+    }
+  }
   return {
+    readOnly: Boolean(group.closureOwnerId), handoff, handoffCandidates,
     id: group.id, name: group.name, description: group.description, visibility: group.visibility,
     cover: groupCoverUrl(group.id, Boolean(group.coverKey)), memberCount: group._count.members,
     role, requested: group.requests.length > 0,
@@ -107,8 +132,10 @@ export async function addGroupMember(tx: Prisma.TransactionClient, groupId: stri
 export async function changeMembership(id: string, actor: string, intent: MembershipIntent, target: string | null) {
   if (!uuid.test(id)) return false;
   return groupDatabase().$transaction(async tx => {
+    await lockClosureUsers(tx, [actor]);
+    if ((await closedProfiles([actor], tx)).size) return false;
     const [group] = await tx.$queryRaw<{ visibility: GroupVisibility }[]>`
-      SELECT visibility FROM nodefriends_groups WHERE id = ${id}::uuid AND ready FOR UPDATE
+      SELECT visibility FROM nodefriends_groups WHERE id = ${id}::uuid AND ready AND closure_owner_id IS NULL FOR UPDATE
     `;
     if (!group) return false;
     const where = { groupId_userId: { groupId: id, userId: actor } };

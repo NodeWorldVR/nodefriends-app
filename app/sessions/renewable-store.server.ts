@@ -24,7 +24,7 @@ export function createRenewableSessionStore(db: PrismaClient, key: Buffer, now =
       }
       const binding = tokenHash + ":" + userId;
       if (row.expiresAt > now()) {
-        return { userId, idToken: includeIdentity ? openSession(key, binding, row.credentialCiphertext).idToken : undefined };
+        return { userId, issuedAt: row.issuedAt, idToken: includeIdentity ? openSession(key, binding, row.credentialCiphertext).idToken : undefined };
       }
       const old = openSession(key, binding, row.credentialCiphertext);
       const result = await renewCognitoSessionIfNeeded(await oidc(), old, now());
@@ -35,7 +35,7 @@ export function createRenewableSessionStore(db: PrismaClient, key: Buffer, now =
       await tx.nodeFriendsSession.update({ where: { tokenHash }, data: {
         expiresAt: result.tokens.idTokenExpiresAt, credentialCiphertext: sealSession(key, binding, result.tokens),
       } });
-      return { userId, idToken: includeIdentity ? result.tokens.idToken : undefined };
+      return { userId, issuedAt: row.issuedAt, idToken: includeIdentity ? result.tokens.idToken : undefined };
     }, { timeout: 20_000 });
   }
 
@@ -67,7 +67,7 @@ export function createRenewableSessionStore(db: PrismaClient, key: Buffer, now =
 
     async readIdentity(token: string | null, oidc: () => Promise<Configuration>) {
       const session = await readSession(sessionHashForToken(token), oidc, true);
-      return session?.idToken ? { userId: session.userId, idToken: session.idToken } : null;
+      return session?.idToken ? { userId: session.userId, issuedAt: session.issuedAt, idToken: session.idToken } : null;
     },
   };
 }

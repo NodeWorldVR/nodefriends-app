@@ -13,6 +13,16 @@ Offrir l’export des données NodeFriends avant la fermeture du profil. La ferm
 
 Ouvrir d’abord une bêta sur invitation. Un compte invité peut entrer même s’il attend encore l’accès au jeu VR ; l’invitation NodeFriends ne donne pas accès au jeu. Prévoir un canal d’aide identifiable pour la bêta. La liste d’invités est conservée dans NodeFriends et ne stocke que les UUID des comptes NodeWorld. Une identité Cognito ne suffit pas : retrouver le compte existant via NodeWorld puis vérifier sa présence sur la liste, sans modifier l’admission au jeu.
 
+## Accès restreint et passation
+
+La fermeture coupe immédiatement l’accès social NodeFriends. Pour annuler, se reconnecter avec NodeWorld VR, puis confirmer explicitement sur l’écran « Fermeture du profil NodeFriends » avant l’échéance. La connexion seule ne réactive pas le profil. L’annulation réaffiche le profil et les contenus selon les droits actuels, sans restaurer les contenus supprimés ou masqués par la modération.
+
+Le seul responsable d’un groupe peut proposer sa reprise à un autre membre. Si personne n’a accepté à la fermeture, le groupe devient immédiatement en lecture seule, sans bloquer la démarche. Le destinataire peut encore accepter pendant les 30 jours et rétablir les échanges du groupe. L’offre prend fin à l’annulation ou à l’échéance. En cas d’annulation de la fermeture, seuls les groupes encore en lecture seule pour cette raison reviennent à leur ancien responsable.
+
+Une archive demandée avant fermeture continue à se préparer. Le titulaire peut la récupérer après reconnexion, sans rouvrir le profil. Le délai reste de 24 h à partir du moment où le ZIP est prêt. L’écran de fermeture ne permet pas de lancer un nouvel export et l’avertissement demeure si Messenger n’a pas pu être inclus.
+
+L’état de fermeture et les offres de reprise restent dans la base NodeFriends. Les sessions sociales antérieures ne sont pas réactivées par l’annulation. Le travail de préparation d’un ZIP déjà demandé continue sans restaurer l’accès social.
+
 ## Diagramme
 
 ```mermaid
@@ -24,7 +34,11 @@ flowchart LR
   M -->|Oui| Z["ZIP complet : 24 h"]
   M -->|Non| P["ZIP NodeFriends avec avertissement : 24 h"]
   A --> F["Fermeture du profil NodeFriends"]
-  F --> R{"Annulation sous 30 jours"}
+  F --> O["Reconnexion NodeWorld VR : accès limité"]
+  O --> X["Consulter le ZIP déjà demandé si disponible"]
+  O --> R{"Confirmer l’annulation sous 30 jours ?"}
+  F --> G["Groupe sans reprise : lecture seule"]
+  G --> H["Acceptation dans les 30 jours : nouveau responsable"]
   R -->|Oui| A
   R -->|Non| D["Fermeture définitive NodeFriends"]
 ```
@@ -47,7 +61,7 @@ Tester un compte invité en liste d’attente VR, puis un compte non invité. Re
 
 ## Points ouverts
 
-Modalité pratique pour annuler la fermeture, rétention et sauvegardes, règles de passation des groupes détenus, nombre d’invités et canal d’assistance précis.
+Rétention et sauvegardes, nombre d’invités et canal d’assistance précis.
 
 ## Références
 

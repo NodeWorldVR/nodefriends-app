@@ -9,13 +9,13 @@ import { inviteExpiresAt, inviteToken, nodeWorldProfileId } from "./invitations"
 
 type Session = NonNullable<Awaited<ReturnType<typeof groupSession>>>;
 const hash = (token: string) => createHash("sha256").update(token, "ascii").digest("hex");
-const eligibleGroup = { ready: true, visibility: "PRIVATE" } as const;
+const eligibleGroup = { ready: true, closureOwnerId: null, visibility: "PRIVATE" } as const;
 
 async function lockPrivate(tx: Prisma.TransactionClient, groupId: string) {
   if (!uuid.test(groupId)) return false;
   const [group] = await tx.$queryRaw<{ id: string }[]>`
     SELECT id FROM nodefriends_groups
-    WHERE id = ${groupId}::uuid AND ready AND visibility = 'PRIVATE' FOR UPDATE
+    WHERE id = ${groupId}::uuid AND ready AND closure_owner_id IS NULL AND visibility = 'PRIVATE' FOR UPDATE
   `;
   return Boolean(group);
 }

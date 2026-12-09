@@ -1,3 +1,4 @@
+import { closedProfiles } from "../closure/repository.server";
 import { parseLiveAlert } from "../notifications/events";
 import { publishAlert } from "../notifications/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
@@ -40,10 +41,16 @@ export async function loader({ request }: Route.LoaderArgs) {
       const ping = setInterval(() => send(": heartbeat\n\n"), 15_000);
       const lease = setTimeout(() => stop(), span);
       function onMessage(event: MessageEvent) {
-        if (messengerRefreshSignal(event.data)) send("event: refresh\ndata: 1\n\n");
+        const refresh = messengerRefreshSignal(event.data);
         const alert = db && parseLiveAlert(event.data, userId);
-        if (db && alert) void publishAlert(db, userId, alert).then(() => {
-          send("event: notifications\ndata: 1\n\n");
+        if (!db || (!refresh && !alert)) return;
+        void closedProfiles([userId], db).then(async closed => {
+          if (done || closed.size) { stop(); return; }
+          if (refresh) send("event: refresh\ndata: 1\n\n");
+          if (alert) {
+            await publishAlert(db, userId, alert);
+            send("event: notifications\ndata: 1\n\n");
+          }
         }).catch(() => { /* Une indisponibilité locale ne modifie pas Messenger. */ });
       }
       stop = () => {

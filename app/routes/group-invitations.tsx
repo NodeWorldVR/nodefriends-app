@@ -1,3 +1,4 @@
+import { listHandoffs } from "../closure/repository.server";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { groupHeaders, groupSession } from "../groups/groups.server";
@@ -9,7 +10,8 @@ export function headers() { return groupHeaders; }
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await groupSession(request);
   if (!session) return redirect("/", { headers: groupHeaders });
-  return data({ invitations: await listIncomingInvites(session.viewer.userId) }, { headers: groupHeaders });
+  const [invitations, handoffs] = await Promise.all([listIncomingInvites(session.viewer.userId), listHandoffs(session.viewer.userId)]);
+  return data({ invitations, handoffs }, { headers: groupHeaders });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -40,6 +42,12 @@ export default function GroupInvitations({ loaderData, actionData }: Route.Compo
           <button type="submit" name="intent" value="decline" className="button button-outline" disabled={busy}>Refuser l’invitation</button>
         </Form>
       </li>)}</ul>
+      {loaderData.handoffs.length > 0 && <section aria-label="Passations proposées">
+        <h2>Passations proposées</h2>
+        <ul>{loaderData.handoffs.map(group => <li key={group.id}>
+          <Link to={"/groupes/" + group.id}>Reprendre la gestion de {group.name}</Link>
+        </li>)}</ul>
+      </section>}
       {actionData?.error && <p role="alert">{actionData.error}</p>}
     </main>
   </MemberNavigation>;

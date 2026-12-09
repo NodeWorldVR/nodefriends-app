@@ -42,7 +42,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const { access, authorId, ...visiblePost } = post;
       const createdAt = post.createdAt.toISOString();
       const url = new URL(request.url);
-      const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined);
+      const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined, post.group?.readOnly);
       const [reaction, saved] = session ? await Promise.all([
         readReactionSummaries([params.id], session.userId).then(reactions => reactions.get(params.id) ?? emptyReactionSummary),
         savedIds(session.userId, [params.id]).then(ids => ids.has(params.id)),
@@ -51,8 +51,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
         publicationId: params.id, reaction, saved, comments,
         reportAuthorId: session && (access === "friend" || access === "other") ? authorId : null,
-        canManageComments: (!post.group || Boolean(post.group.role)) && access === "author",
-        canWriteComment: canWriteComment(post.commentPolicy, post.audience, access, post.group ? Boolean(post.group.role) : undefined),
+        canManageComments: (!post.group || Boolean(post.group.role) && !post.group.readOnly) && access === "author",
+        canWriteComment: !post.group?.readOnly && canWriteComment(post.commentPolicy, post.audience, access, post.group ? Boolean(post.group.role) : undefined),
         returnToGallery: session ? galleryReturnHref(url.searchParams.get("depuis")) : null,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(params.id, entry.position) })),
@@ -131,7 +131,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           {loaderData.body && <p className="post-body">{loaderData.body}</p>}
           {loaderData.kind === "personal" && loaderData.reaction &&
             <div className="post-interactions">
-              <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />
+              {!group?.readOnly && <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />}
               <ShareActions id={loaderData.publicationId} restricted={loaderData.audience !== "PUBLIC"} repostAllowed={!group} />
               <SaveButton id={loaderData.publicationId} saved={loaderData.saved} />
               <Link to={reportHref("publication", loaderData.publicationId)}>Signaler la publication</Link>

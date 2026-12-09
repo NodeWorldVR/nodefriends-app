@@ -17,6 +17,8 @@ model NodeFriendsSession {
   userId    String   @map("user_id") @db.Uuid
   expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
 
+  issuedAt DateTime @default(now()) @map("issued_at") @db.Timestamptz(3)
+
   credentialCiphertext String? @map("credential_ciphertext")
   renewableUntil DateTime? @map("renewable_until") @db.Timestamptz(3)
 
@@ -253,6 +255,9 @@ enum NodeFriendsGroupRole {
 }
 
 model NodeFriendsGroup {
+  closureOwnerId String? @map("closure_owner_id") @db.Uuid
+  handoff NodeFriendsGroupHandoff?
+
   id          String                     @id @default(uuid()) @db.Uuid
   name        String
   description String                     @default("")
@@ -430,4 +435,26 @@ model NodeFriendsExport {
   @@index([state, requestedAt], map: "nodefriends_exports_queue_idx")
   @@index([state, expiresAt], map: "nodefriends_exports_expiry_idx")
   @@map("nodefriends_exports")
+}
+
+/// Horodatage du dernier cycle. Conserver la borne même après annulation :
+/// une session sociale antérieure à cette fermeture ne redevient pas valide.
+model NodeFriendsClosure {
+  userId String @id @map("user_id") @db.Uuid
+  closedAt DateTime @map("closed_at") @db.Timestamptz(3)
+  deadline DateTime @db.Timestamptz(3)
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
+
+  @@map("nodefriends_closures")
+}
+
+model NodeFriendsGroupHandoff {
+  groupId String @id @map("group_id") @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  invitedId String @map("invited_id") @db.Uuid
+  group NodeFriendsGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([invitedId])
+  @@index([ownerId])
+  @@map("nodefriends_group_handoffs")
 }

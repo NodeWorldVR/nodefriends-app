@@ -1,3 +1,4 @@
+import { closedProfiles } from "../closure/repository.server";
 import { acceptsPublishedMime } from "../media/published-media.server";
 import { mediaRange } from "../media/range";
 import { configuredMediaStorage } from "../media/storage.server";
@@ -40,6 +41,10 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     });
     const object = await storage.read(entry.objectKey, range ? `bytes=${range.start}-${range.end}` : undefined);
     if (!object) return absent();
+    if ((await closedProfiles([permitted.authorId])).size) {
+      await object.body.cancel();
+      return absent();
+    }
     const expectedRange = range ? `bytes ${range.start}-${range.end}/${entry.sizeBytes}` : undefined;
     if (range && (object.contentRange !== expectedRange || object.length !== range.end - range.start + 1)) {
       await object.body.cancel();

@@ -1,3 +1,4 @@
+import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { canReadGroupPublication, type GroupRole, type GroupVisibility } from "../groups/groups";
 import type { Prisma } from "../generated/prisma/client.js";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
@@ -10,6 +11,8 @@ type PublicIdentity = { access: ViewerAccess; label: string; username?: string }
 export async function nodeWorldVerifiedPublicationIdentity(
   api: URL, viewer: PublicationViewer, authorId: string, fetcher: typeof fetch = fetch,
 ): Promise<PublicIdentity> {
+  const db = getNodeFriendsDb();
+  if (db && (await closedProfiles([authorId], db)).has(authorId)) return { access: "unverified", label: genericAuthor };
   const self = viewer.userId === authorId;
   const unavailable: PublicIdentity = { access: self ? "author" : "unverified", label: genericAuthor };
   try {
@@ -51,7 +54,7 @@ export async function authorizedPublication(id: string, viewer: PublicationViewe
   const metadata = await db.nodeFriendsPublication.findUnique({
     where: { id, hiddenByReportId: null }, select: { id: true, audience: true, authorId: true, commentPolicy: true, groupId: true },
   });
-  if (!metadata) return null;
+  if (!metadata || (await closedProfiles([metadata.authorId], db)).size) return null;
   const identity = !viewer
     ? { access: "guest" as const, label: genericAuthor }
     : api ? await nodeWorldPublicationIdentity(api, viewer, metadata.authorId)
@@ -60,10 +63,10 @@ export async function authorizedPublication(id: string, viewer: PublicationViewe
     if (!viewer) return null;
     const group = await db.nodeFriendsGroup.findFirst({
       where: { id: metadata.groupId, ready: true },
-      select: { id: true, name: true, visibility: true, members: { where: { userId: viewer.userId }, select: { role: true } } },
+      select: { id: true, name: true, visibility: true, closureOwnerId: true, members: { where: { userId: viewer.userId }, select: { role: true } } },
     });
     if (!group || !canReadGroupPublication(group.visibility, group.members[0]?.role ?? null, identity.access)) return null;
-    return { ...metadata, author: identity.label, access: identity.access, group: { id: group.id, name: group.name, visibility: group.visibility, role: group.members[0]?.role ?? null } };
+    return { ...metadata, author: identity.label, access: identity.access, group: { id: group.id, name: group.name, visibility: group.visibility, readOnly: Boolean(group.closureOwnerId), role: group.members[0]?.role ?? null } };
   }
   return canReadPersonalPublication(metadata.audience, identity.access) ? { ...metadata, author: identity.label, access: identity.access, group: null } : null;
 }
@@ -88,18 +91,19 @@ export async function readPersonalPublication(id: string, viewer: PublicationVie
     where: authorizedPublicationScope(allowed, viewer),
     select: { body: true, audience: true, createdAt: true, commentPolicy: true, publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: { position: true, kind: true } } },
   });
-  return post ? { ...post, author: allowed.author, authorId: allowed.authorId, access: allowed.access, group: allowed.group } : null;
+  return post && !(await closedProfiles([allowed.authorId])).size ? { ...post, author: allowed.author, authorId: allowed.authorId, access: allowed.access, group: allowed.group } : null;
 }
 
 export type AuthorizedPublication = NonNullable<Awaited<ReturnType<typeof authorizedPublication>>>;
 
 // Les mutations suivent la même politique de lecture. En groupe, le verrou sur le
 // groupe précède le verrou sur son post, comme pour les changements d’adhésion.
-export async function lockReadablePublication(tx: Prisma.TransactionClient, post: AuthorizedPublication, viewerId: string) {
+export async function lockReadablePublication(tx: Prisma.TransactionClient, post: AuthorizedPublication, viewerId: string, privateAction = false) {
+  await lockClosureUsers(tx, [viewerId, post.authorId]);
   let membership: GroupRole | null | undefined;
   if (post.groupId) {
     const [group] = await tx.$queryRaw<{ visibility: GroupVisibility }[]>`
-      SELECT visibility FROM nodefriends_groups WHERE id = ${post.groupId}::uuid AND ready FOR UPDATE
+      SELECT visibility FROM nodefriends_groups WHERE id = ${post.groupId}::uuid AND ready AND (closure_owner_id IS NULL OR ${privateAction}) FOR UPDATE
     `;
     if (!group) return null;
     const member = await tx.nodeFriendsGroupMember.findUnique({
@@ -116,6 +120,6 @@ export async function lockReadablePublication(tx: Prisma.TransactionClient, post
       AND group_id IS NOT DISTINCT FROM ${post.groupId}::uuid
     FOR UPDATE
   `;
-  if (!existing || membership === undefined && !canReadPersonalPublication(existing.audience, post.access)) return null;
+  if (!existing || (await closedProfiles([viewerId, post.authorId], tx)).size || membership === undefined && !canReadPersonalPublication(existing.audience, post.access)) return null;
   return { ...existing, membership };
 }

@@ -9,7 +9,7 @@ const absent = () => new Response("Archive indisponible.", { status: 404, header
 
 export async function loader({ request, params }: Route.LoaderArgs) {
   const auth = configuredAuth() && getAuthRuntime();
-  const viewer = auth && await auth.readNodeWorldIdentity(request);
+  const viewer = auth && await auth.readExportViewer(request);
   if (!viewer || !uuid.test(params.id)) return absent();
   const db = getNodeFriendsDb()!;
   const where = { id: params.id, userId: viewer.userId, state: "READY" as const, expiresAt: { gt: new Date() } };
@@ -19,7 +19,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!store) return absent();
   const file = await store.read(row.objectKey, undefined, request.signal).catch(() => null);
   if (!file) return absent();
-  const allowed = await auth.readNodeWorldIdentity(request);
+  const allowed = await auth.readExportViewer(request);
   if (!allowed || allowed.userId !== viewer.userId ||
       !await db.nodeFriendsExport.findFirst({ where: { ...where, expiresAt: { gt: new Date() }, objectKey: row.objectKey }, select: { id: true } })) {
     await file.body.cancel().catch(() => {});

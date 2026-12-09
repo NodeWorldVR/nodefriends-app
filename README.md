@@ -86,7 +86,7 @@ Les actions de blocage depuis Amis, une conversation ou une publication utilisen
 
 Dans **Paramètres → Compte**, le titulaire peut préparer son archive en arrière-plan. Le ZIP reste téléchargeable 24 h après préparation ; le lien est privé et revérifié à chaque téléchargement. Le stockage S3-compatible privé existant doit autoriser Get, Put, Delete dans le préfixe `nodefriends/export/` et les opérations multipart pour les grosses archives. Avec la gestion des versions, autoriser aussi la liste des versions et leur suppression. Configurer la purge des chargements multipart incomplets pour les arrêts brutaux du serveur. L’archive expirée ne peut plus être téléchargée ; la maintenance rejoue les suppressions après une panne. Les originaux ne sont ni recodés ni modifiés.
 
-Le [format ZIP](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) est produit avec les primitives de Node.js 24 et testé par un lecteur indépendant. Les tests ZIP utilisent Python 3. Le volet Messenger ne consulte jamais l’historique qui marque lu ; si l’API dédiée n’est pas accessible, le ZIP NodeFriends reste disponible avec un avertissement. Les routes Messenger sont vérifiées dans un banc simulé, pas en production. La fermeture de compte n’est pas incluse dans ce lot.
+Le [format ZIP](https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT) est produit avec les primitives de Node.js 24 et testé par un lecteur indépendant. Les tests ZIP utilisent Python 3. Le volet Messenger ne consulte jamais l’historique qui marque lu ; si l’API dédiée n’est pas accessible, le ZIP NodeFriends reste disponible avec un avertissement. Les routes Messenger sont vérifiées dans un banc simulé, pas en production. L’export demandé avant fermeture continue à se préparer et reste téléchargeable par le titulaire après reconnexion, sans rouvrir le profil. Voir [le parcours de fermeture et d’annulation](docs/user-guide/profil-parametres.md#fermer-ton-profil-nodefriends).
 
 ## Lire le projet
 
@@ -100,7 +100,8 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 26]
+  terminees[Terminé · Réalisation ou cadrage · 27]
+    t17_01[T-17.01 · Transitions et délai de fermeture validés]
     t33_01[T-33.01 · Périmètre et accès privé de l’export validés]
     t33_02[T-33.02 · ZIP privé 24 h, repli et expiration vérifiés localement]
     t21_01[T-21.01 · Blocage partagé validé]
@@ -127,7 +128,10 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
-  recetteLocale[Raccordé · Recette réelle en attente · 10]
+  recetteLocale[Raccordé · Recette réelle en attente · 13]
+    t17_02[T-17.02 · Accès, annulation et passation raccordés]
+    t17_03[T-17.03 · Retrait, restauration et échéance vérifiés localement]
+    t33_03[T-33.03 · ZIP antérieur à la fermeture vérifié localement]
     t30_03[T-30.03 · Recours, rétablissement et purge vérifiés en local]
     t30_02[T-30.02 · Décisions et suspensions vérifiées en local]
     t30_01[T-30.01 · Files de revue et transfert raccordés]
@@ -184,12 +188,9 @@ kanban
     t15_01[T-15.01 · Afficher le réglage IA locale et les conditions près du bouton]
     t15_02[T-15.02 · Reproduire les vues compatible et indisponible sans badge]
     t15_03[T-15.03 · Recetter l’usage du réseau lorsque l’IA est inaccessible]
-  acces[À faire · Identité et accès · 12]
+  acces[À faire · Identité et accès · 9]
     t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
     t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
-    t17_01[T-17.01 · Définir les transitions entre états du compte]
-    t17_02[T-17.02 · Relier la fermeture aux droits d’accès et à ses retours]
-    t17_03[T-17.03 · Recetter les cas d’échec et le sort des contenus concernés]
     t18_01[T-18.01 · Distinguer vue personnelle et vue d’un autre membre]
     t18_02[T-18.02 · Appliquer la visibilité à chaque information du profil]
     t18_03[T-18.03 · Couvrir les profils absents, renommés, supprimés ou non accessibles]
@@ -216,11 +217,10 @@ kanban
     t27_01[T-27.01 · Définir l’autorisation d’ouvrir et de contacter un destinataire]
     t27_02[T-27.02 · Raccorder l’envoi texte et les résultats distincts d’échec ou succès]
     t27_03[T-27.03 · Recetter le changement de droit et l’absence de doublon après relance]
-  confiance[À faire · Confiance et données · 4]
+  confiance[À faire · Confiance et données · 3]
     t32_01[T-32.01 · Vérifier clavier, focus, libellés, taille et mouvement]
     t32_02[T-32.02 · Distinguer états vides, chargement, erreur et perte d’accès]
     t32_03[T-32.03 · Vérifier les tâches essentielles sans geste exclusif ni couleur seule]
-    t33_03[T-33.03 · Recetter séparation des comptes et devenir des demandes après fermeture]
   regles[À faire · Règles transversales · 25]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
     t34_02[T-34.02 · Définir envoi et retrait d’un commentaire et sort de ses réponses]

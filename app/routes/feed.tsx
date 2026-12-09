@@ -26,7 +26,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (!auth) return redirect("/");
   const url = new URL(request.url);
   const viewer = await auth.readNodeWorldIdentity(request);
-  if (!viewer) return redirect("/?next=" + encodeURIComponent(url.pathname + url.search), { headers: privateHeaders });
+  if (!viewer) return (await auth.protectedFeed(request)) ?? redirect("/?next=" + encodeURIComponent(url.pathname + url.search), { headers: privateHeaders });
   const mode = resolveFeedMode(url.searchParams.get("mode"));
   const before = url.searchParams.get("avant");
   if (mode === "shorts") {
@@ -109,7 +109,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   </div>
                 </> : <>
                   {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
-                  <ReactionPicker publicationId={post.id} summary={post.reaction} />
+                  {!post.group?.readOnly && <ReactionPicker publicationId={post.id} summary={post.reaction} />}
                   <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} repostAllowed={!post.group} />
                   <SaveButton id={post.id} saved={post.saved} />
                   {post.body && <p>{post.body}</p>}

@@ -1,3 +1,4 @@
+import { closedProfiles } from "../closure/repository.server";
 import { nodeWorldFriends } from "../friends/nodeworld-friends.server";
 import { publicationTime } from "../publication-preview-model";
 import { publicationId } from "../publications/audience";
@@ -11,7 +12,7 @@ import { feedPageHref, personalFeedAuthors, type FeedMode } from "./modes";
 const pageSize = 30;
 const selection = {
   id: true, authorId: true, audience: true, body: true, createdAt: true,
-  group: { select: { id: true, visibility: true, name: true } },
+  group: { select: { id: true, visibility: true, name: true, closureOwnerId: true } },
   publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" as const }, select: { position: true, kind: true } },
 } as const;
 const orderBy = [{ createdAt: "desc" as const }, { id: "desc" as const }];
@@ -52,7 +53,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
     id: string; author: string; body: string; audience: "PUBLIC" | "FRIENDS"; createdAt: string; timeLabel: string;
     media: Array<{ position: number; kind: "PHOTO" | "MUSIC" | "VIDEO" | "SHORT"; url: string }>;
     repost: { originalId: string; author: string; body: string; isShort: boolean } | null;
-    group: { id: string; name: string; visibility: "OPEN" | "PRIVATE" } | null;
+    group: { id: string; name: string; visibility: "OPEN" | "PRIVATE"; readOnly: boolean } | null;
   };
   const posts: Entry[] = [];
   const identities = new Map<string, Awaited<ReturnType<typeof nodeWorldPublicationIdentity>>>();
@@ -82,6 +83,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
       }) : Promise.resolve([]),
     ]);
     const batch = [...regular, ...reposts].sort(newestFirst).slice(0, limit);
+    const closed = await closedProfiles(batch.flatMap(row => "original" in row ? [row.authorId, row.original.authorId] : [row.authorId]), db);
     const unknownAuthors = [...new Set(batch.flatMap(row => {
       const id = "original" in row ? row.original.authorId : row.group ? row.authorId : null;
       if (!id) return [];
@@ -93,6 +95,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
       }));
     }
     for (const row of batch) {
+      if (closed.has(row.authorId) || ("original" in row && closed.has(row.original.authorId))) continue;
       const createdAt = row.createdAt.toISOString();
       const entry = { id: row.id, author: authorLabel(row.authorId), body: row.body, createdAt, timeLabel: publicationTime(createdAt, now) };
       if ("original" in row) {
@@ -112,7 +115,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
           const access = row.authorId === session.userId ? "author" : authorsSet.has(row.authorId) ? "friend" : identity?.access ?? "unverified";
           if (!canReadGroupPublication(row.group.visibility, "MEMBER", access)) continue;
         }
-        posts.push({ ...entry, author: identity?.label ?? entry.author, audience: row.audience, group: row.group, repost: null,
+        posts.push({ ...entry, author: identity?.label ?? entry.author, audience: row.audience, group: row.group ? { id: row.group.id, name: row.group.name, visibility: row.group.visibility, readOnly: Boolean(row.group.closureOwnerId) } : null, repost: null,
           media: row.publishedMedia.map(media => ({ ...media, url: publishedMediaUrl(row.id, media.position) })) });
       }
       if (posts.length > pageSize) break;

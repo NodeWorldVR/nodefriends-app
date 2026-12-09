@@ -1,3 +1,5 @@
+import { readClosure } from "../closure/repository.server";
+import { closurePath, closureState, sessionAfterClosure } from "../closure/state";
 import { startExportWorker } from "../exports/worker.server";
 import { startModerationMaintenance } from "../moderation/maintenance.server";
 import { activeSuspensions, nodeFriendsAccessSuspended } from "../moderation/account-restriction.server";
@@ -30,7 +32,7 @@ function settings() {
   const database = process.env.NODEFRIENDS_DATABASE_URL?.trim();
   if (!oidcSettings || !apiBase || !database) return null;
   const path = oidcSettings.redirectUri.pathname.replace(/\/+$/, "")?.toLowerCase() || "/";
-  if (["/", FEED_PATH, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout", accountStatusPath, moderatorManagementPath].includes(path)) throw new Error("URL de retour OIDC réservée.");
+  if (["/", FEED_PATH, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout", accountStatusPath, closurePath, moderatorManagementPath].includes(path)) throw new Error("URL de retour OIDC réservée.");
   return {
     oidcSettings, apiBase, database,
     key: readSessionKey(process.env.NODEFRIENDS_SESSION_KEY),
@@ -48,7 +50,9 @@ export function configuredAuth() {
 }
 
 type AuthRuntime = ReturnType<typeof createAuthHandlers> & {
-  readNodeWorldIdentity(request: Request): Promise<{ userId: string; idToken: string } | null>;
+  readNodeWorldIdentity(request: Request): Promise<{ userId: string; idToken: string; issuedAt: Date } | null>;
+  readClosureIdentity(request: Request): Promise<{ userId: string; issuedAt: Date; closure: Awaited<ReturnType<typeof readClosure>> } | null>;
+  readExportViewer(request: Request): Promise<{ userId: string } | null>;
   readModerationSubject(request: Request): Promise<string | null>;
   readSuspensions(request: Request): Promise<Awaited<ReturnType<typeof activeSuspensions>>>;
   nodeWorldApi: URL;
@@ -72,6 +76,12 @@ export function getAuthRuntime() {
   const identity = async (request: Request) => renewable.readIdentity(
     await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")), oidc,
   );
+  const verified = async (request: Request) => {
+    const current = await identity(request);
+    if (!current) return null;
+    const closure = await readClosure(current.userId);
+    return sessionAfterClosure(closure, current.issuedAt) ? { ...current, closure } : null;
+  };
   const handlers = createAuthHandlers({
     redirectUri: config.oidcSettings.redirectUri,
     transactionSeconds: config.transactionSeconds,
@@ -81,8 +91,14 @@ export function getAuthRuntime() {
     exchange: (oidcConfig, callback, pending) => exchangeNodeWorldSession(oidcConfig, config.oidcSettings.redirectUri, callback, pending, config.apiBase),
     isInvited: userId => createBetaInviteStore(db).isInvited(userId),
     issue: renewable.issue,
-    accountStatus: async userId => await nodeFriendsAccessSuspended(db, userId) ? accountStatusPath : null,
-    read: renewable.read,
+    accountStatus: async userId => {
+      if (closureState(await readClosure(userId), new Date()) !== "active") return closurePath;
+      return await nodeFriendsAccessSuspended(db, userId) ? accountStatusPath : null;
+    },
+    read: async token => {
+      const current = await renewable.readIdentity(token, oidc);
+      return current && sessionAfterClosure(await readClosure(current.userId), current.issuedAt) ? current : null;
+    },
     async canRead(userId, path, idToken) {
       if (path === moderatorManagementPath) return nodeWorldAdmin(config.apiBase, idToken);
       if (path === "/groupes/invitation" || path === "/messages" || path === "/parametres/notifications" || path === "/notifications" || path === "/parametres/confidentialite" || path === "/parametres/compte") return true;
@@ -99,15 +115,27 @@ export function getAuthRuntime() {
   runtime = {
     ...handlers,
     async readNodeWorldIdentity(request) {
-      const current = await identity(request);
-      return current && !await nodeFriendsAccessSuspended(db, current.userId) ? current : null;
+      const current = await verified(request);
+      return current && closureState(current.closure, new Date()) === "active" &&
+        !await nodeFriendsAccessSuspended(db, current.userId) ? current : null;
+    },
+    async readClosureIdentity(request) {
+      const current = await verified(request);
+      if (!current || (closureState(current.closure, new Date()) === "active" &&
+        await nodeFriendsAccessSuspended(db, current.userId))) return null;
+      return { userId: current.userId, issuedAt: current.issuedAt, closure: current.closure };
+    },
+    async readExportViewer(request) {
+      const current = await verified(request);
+      return current && !await nodeFriendsAccessSuspended(db, current.userId) ? { userId: current.userId } : null;
     },
     async readModerationSubject(request) {
-      return (await identity(request))?.userId ?? null;
+      const current = await verified(request);
+      return current && closureState(current.closure, new Date()) === "active" ? current.userId : null;
     },
     async readSuspensions(request) {
-      const current = await identity(request);
-      return current ? activeSuspensions(db, current.userId) : [];
+      const current = await verified(request);
+      return current && closureState(current.closure, new Date()) === "active" ? activeSuspensions(db, current.userId) : [];
     },
     nodeWorldApi: config.apiBase,
     pendingFriends: pendingFriendRequests(db),

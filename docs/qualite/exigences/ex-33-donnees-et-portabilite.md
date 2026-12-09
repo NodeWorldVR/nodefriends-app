@@ -18,3 +18,5 @@ Le registre conserve les identifiants EF existants. La spécification et, le cas
 ## À préciser ou vérifier
 
 Les questions ouvertes ne sont pas des exigences de livraison. [Voir les points à valider dans la spécification](../../specs/spec-33-donnees-et-portabilite.md#points-à-valider).
+
+**Précision validée sur EF-33.2 :** tout ZIP demandé avant fermeture peut finir de se préparer et reste accessible au titulaire après reconnexion, sans réactivation, 24 h à compter de sa préparation. Voir [E2E-15](../e2e/e2e-15.md).

@@ -26,11 +26,15 @@ Permettre au membre de comprendre la portée et l’état de son export ainsi qu
 
 Depuis **Paramètres → Compte → Télécharger mes données**, la préparation se poursuit en arrière-plan, même si le membre ferme la page. Le ZIP prêt est disponible **24 heures après sa préparation** dans un espace privé et la session du titulaire est vérifiée à chaque téléchargement. Le fichier expire puis est supprimé par la maintenance ; une indisponibilité du stockage est retentée, sans réactiver le lien.
 
+## Archives demandées avant fermeture
+
+Une archive demandée avant fermeture continue à se préparer. Le titulaire peut la récupérer après reconnexion, sans rouvrir le profil. Le délai reste de 24 h à partir du moment où le ZIP est prêt. L’écran de fermeture ne permet pas de lancer un nouvel export et l’avertissement demeure si Messenger n’a pas pu être inclus.
+
 ## Parcours principaux
 
 1. Le membre ouvre « Compte » et peut demander l’export NodeFriends avant fermeture.
 2. Il consulte les conséquences, confirme la fermeture ou abandonne la confirmation.
-3. Si la fermeture est confirmée, l’espace social n’est plus accessible ; un parcours d’annulation distinct reste disponible pendant 30 jours, à préciser. En l’absence d’annulation, la fermeture devient définitive.
+3. Si la fermeture est confirmée, l’espace social n’est plus accessible ; le titulaire peut annuler pendant 30 jours après reconnexion et confirmation explicite. En l’absence d’annulation, la fermeture devient définitive.
 
 
 ## États et cas limites
@@ -60,7 +64,7 @@ Depuis **Paramètres → Compte → Télécharger mes données**, la préparatio
 ## Points à valider
 
 - Les mesures de disponibilité lors d’une panne serveur prolongée restent à recetter sur l’infrastructure réelle. Les délais de fermeture, de rétention des données et de sauvegarde sont distincts.
-- Mécanisme d’annulation, restitution après annulation, gestion des rôles de groupe, rétention, effacement physique et sauvegardes.
+- Rétention, effacement physique et sauvegardes.
 
 
 ## Références

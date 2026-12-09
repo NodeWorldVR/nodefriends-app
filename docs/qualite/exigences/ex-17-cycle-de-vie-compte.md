@@ -17,3 +17,5 @@ Le registre conserve les identifiants EF existants. La spécification et, le cas
 ## À préciser ou vérifier
 
 Les questions ouvertes ne sont pas des exigences de livraison. [Voir les points à valider dans la spécification](../../specs/spec-17-cycle-de-vie-compte.md#points-à-valider).
+
+**Précisions validées sur EF-17.4 :** reconnexion NodeWorld suivie d’une confirmation explicite ; rétablissement limité aux droits courants et aux groupes dont la seule restriction découle de la fermeture. La reprise par un membre volontaire est possible pendant le délai. Voir [E2E-15](../e2e/e2e-15.md).

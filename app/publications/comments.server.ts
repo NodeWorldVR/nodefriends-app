@@ -1,3 +1,4 @@
+import { closedProfiles } from "../closure/repository.server";
 import { consumeActionBudget } from "../abuse/limits.server";
 import { publishAlert } from "../notifications/repository.server";
 import { publicationId as isUUID } from "./audience";
@@ -15,7 +16,7 @@ const pageSize = 25;
 const selectComment = { id: true, authorId: true, body: true, createdAt: true, editedAt: true, deletedAt: true, hiddenByReportId: true } as const;
 
 export async function readComments(
-  id: string, search: URLSearchParams, viewer: PublicationViewer | null, api?: URL,
+  id: string, search: URLSearchParams, viewer: PublicationViewer | null, api?: URL, readOnly = false,
 ) {
   const db = database();
   async function page(parentId: string | null, before: string | null) {
@@ -37,7 +38,9 @@ export async function readComments(
   const repliesFor = search.get("reponses");
   const threadPages = await Promise.all(roots.items.map(root =>
     page(root.id, repliesFor === root.id ? search.get("avant-reponse") : null)));
-  const all = [...roots.items, ...threadPages.flatMap(thread => thread.items)].filter(row => !row.deletedAt && !row.hiddenByReportId);
+  const allRows = [...roots.items, ...threadPages.flatMap(thread => thread.items)];
+  const closed = await closedProfiles(allRows.map(row => row.authorId), db);
+  const all = allRows.filter(row => !row.deletedAt && !row.hiddenByReportId && !closed.has(row.authorId));
   const authors = new Map<string, string>();
   if (viewer && api) {
     const ids = [...new Set(all.map(row => row.authorId))];
@@ -53,7 +56,7 @@ export async function readComments(
   }
   const counts = new Map<string, number>();
   const liked = new Set<string>();
-  if (viewer && all.length) {
+  if (viewer && all.length && !readOnly) {
     const ids = all.map(comment => comment.id);
     const [totals, personal] = await db.$transaction([
       db.nodeFriendsPublicationCommentLike.groupBy({
@@ -67,16 +70,20 @@ export async function readComments(
     for (const row of personal) liked.add(row.commentId);
   }
   function model(row: typeof all[number]) {
-    const removed = Boolean(row.deletedAt || row.hiddenByReportId);
+    const removed = Boolean(row.deletedAt || row.hiddenByReportId || closed.has(row.authorId));
     return {
       id: row.id, author: removed ? null : authors.get(row.authorId) || genericAuthor,
       body: removed ? null : row.body, createdAt: row.createdAt.toISOString(),
-      edited: !removed && Boolean(row.editedAt), removed, canEdit: !removed && viewer?.userId === row.authorId,
-      likes: viewer && !removed ? { count: counts.get(row.id) ?? 0, own: liked.has(row.id) } : null,
+      edited: !removed && Boolean(row.editedAt), removed, canEdit: !removed && !readOnly && viewer?.userId === row.authorId,
+      likes: viewer && !removed && !readOnly ? { count: counts.get(row.id) ?? 0, own: liked.has(row.id) } : null,
     };
   }
   return {
-    items: roots.items.map((row, i) => ({ ...model(row), replies: threadPages[i].items.map(model), olderReplies: threadPages[i].previous })),
+    items: roots.items.flatMap((row, i) => {
+      const replies = threadPages[i].items.filter(reply => !closed.has(reply.authorId)).map(model);
+      if (closed.has(row.authorId) && !replies.length && !threadPages[i].previous) return [];
+      return [{ ...model(row), replies, olderReplies: threadPages[i].previous }];
+    }),
     previous: roots.previous,
   };
 }
@@ -99,7 +106,7 @@ export async function appendComment(publication: AuthorizedPublication, authorId
       const parent = await tx.nodeFriendsPublicationComment.findFirst({
         where: { id: parentId, publicationId: publication.id, hiddenByReportId: null }, select: { parentId: true, deletedAt: true, authorId: true },
       });
-      if (!parent || !canReplyToComment(parent)) return "unavailable";
+      if (!parent || !canReplyToComment(parent) || (await closedProfiles([parent.authorId], tx)).size) return "unavailable";
       parentAuthor = parent.authorId;
     }
     await consumeActionBudget(tx, authorId, "comment");
@@ -142,9 +149,9 @@ export async function writeCommentLike(publication: AuthorizedPublication, userI
     const existing = await lockReadablePublication(tx, publication, userId);
     if (!existing) return false;
     const comment = await tx.nodeFriendsPublicationComment.findFirst({
-      where: { id: commentId, publicationId: publication.id, hiddenByReportId: null }, select: { deletedAt: true },
+      where: { id: commentId, publicationId: publication.id, hiddenByReportId: null }, select: { deletedAt: true, authorId: true },
     });
-    if (!comment || comment.deletedAt) return false;
+    if (!comment || comment.deletedAt || (await closedProfiles([comment.authorId], tx)).size) return false;
     if (liked) {
       await tx.nodeFriendsPublicationCommentLike.upsert({
         where: { commentId_userId: { commentId, userId } }, create: { commentId, userId }, update: {},
