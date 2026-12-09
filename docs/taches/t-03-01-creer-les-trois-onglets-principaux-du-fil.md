@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-03 · Fil d’actualité](../fonctionnalites/f-03-fil-actualite.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Bêta puis MVP proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Trois modes raccordés sur PC et mobile ; lecture vidéo Shorts à poursuivre
 - **Références :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -26,6 +26,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-03.1** — Les contenus Classique et Galerie correspondent aux onglets principaux dans les deux formats.
 - [ ] **CA-03.2** — Aucun sous-onglet recréant les modes ; dans Shorts, la vidéo et la navigation verticale restent l’expérience centrale.
+
+**Recette locale.** Les trois entrées sont présentes sur PC et mobile et aucune navigation globale n’est rendue dans l’écran Shorts. Cet écran affiche actuellement l’état indisponible ; pas de lecteur ni de défilement vidéo. Ne pas considérer CA-03.1 et CA-03.2 clos pour la Galerie et Shorts.
 
 ## Livrable attendu
 

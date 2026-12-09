@@ -92,13 +92,18 @@ export function nodeWorldFriends(api: URL, identityToken: string, fetcher: typeo
     }
   }
 
+  async function listConfirmed() {
+    return list(await call("friends", "GET"), "friends").map(friend);
+  }
+
   return {
+    listConfirmed,
     async read() {
       const [friends, received, sent] = await Promise.all([
-        call("friends", "GET"), call("friends/requests", "GET"), call("friends/requests/sent", "GET"),
+        listConfirmed(), call("friends/requests", "GET"), call("friends/requests/sent", "GET"),
       ]);
       return {
-        friends: list(friends, "friends").map(friend),
+        friends,
         received: list(received, "requests").map(row => pending(row, "requester")),
         sent: list(sent, "requests").map(row => pending(row, "recipient")),
       };

@@ -1,0 +1,9 @@
+.feed-modes { display: flex; justify-content: center; gap: clamp(8px, 3vw, 36px); }
+.feed-modes a { display: inline-flex; min-height: 44px; align-items: center; padding-inline: clamp(10px, 2vw, 22px); border-bottom: 4px solid transparent; }
+.feed-modes a[aria-current="page"] { border-color: var(--primary); font-weight: 700; }
+.feed-post { border-block-end: 1px solid var(--line); padding-block: 16px; }
+.feed-post p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.feed-post a { text-decoration: underline; }
+.feed-logout { margin-block-start: 24px; }
+.feed-shorts { min-height: 100dvh; padding: 18px; background: #070d29; }
+.feed-shorts h1 { margin-block-start: 25px; font-size: clamp(30px, 4vw, 54px); }

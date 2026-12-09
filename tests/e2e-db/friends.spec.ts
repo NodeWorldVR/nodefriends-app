@@ -344,10 +344,40 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       await expect(waiting.getByText(publicBody)).toHaveCount(0);
       const reverse = await compose(waiting, "Autre publication publique.", "PUBLIC");
       expect((await alice.goto(reverse.href))?.status()).toBe(404);
+      expect((await bob.goto(reverse.href))?.status()).toBe(200);
+
+      await test.step("T-03.01 · le fil Classique suit les relations et le temps", async () => {
+        await bob.goto(base + "/fil");
+        const posts = bob.getByRole("article");
+        await expect(posts.first()).toContainText(publicBody);
+        await expect(posts.nth(1)).toContainText(friendsBody);
+        await expect(bob.getByText("Autre publication publique.", { exact: true })).toHaveCount(0);
+        const modes = bob.getByRole("navigation", { name: "Modes du fil" });
+        await expect(modes.getByRole("link")).toHaveCount(3);
+        await expect(modes.getByRole("link", { name: "Classique" })).toHaveAttribute("aria-current", "page");
+        await modes.getByRole("link", { name: "Galerie" }).click();
+        await expect(bob.getByRole("region", { name: "Galerie" })).toBeVisible();
+        await expect(posts).toHaveCount(0);
+        await modes.getByRole("link", { name: "Shorts" }).click();
+        await expect(bob.getByRole("heading", { name: "Shorts" })).toBeVisible();
+        await expect(bob.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(0);
+        await bob.getByRole("link", { name: "Retour au fil" }).click();
+        await expect(posts.first()).toContainText(publicBody);
+
+        await alice.goto(base + "/fil");
+        await expect(alice.getByRole("navigation", { name: "Modes du fil" }).getByRole("link")).toHaveCount(3);
+        await expect(alice.getByRole("article").first()).toContainText(publicBody);
+        await alice.getByRole("navigation", { name: "Modes du fil" }).getByRole("link", { name: "Shorts" }).click();
+        await expect(alice.locator(".member-bottom")).toHaveCount(0);
+      });
+
       await bob.goto(base + "/amis");
       await awaitList(bob, "Mes amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Retirer cet ami" }).click();
       await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
       expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);
+      await bob.goto(base + "/fil");
+      await expect(bob.getByRole("article")).toHaveCount(0);
+      expect((await bob.goto(publicUrl.href))?.status()).toBe(200);
 
       const rows = await db.nodeFriendsPublication.findMany({
         where: { authorId: people.alice.id }, select: { body: true, audience: true },

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-03 · Fil d’actualité](../fonctionnalites/f-03-fil-actualite.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Bêta puis MVP proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Classique texte raccordé ; mosaïque média et sources de groupe à poursuivre
 - **Références :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -26,6 +26,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [ ] **CA-03.1** — Les contenus Classique et Galerie correspondent aux onglets principaux dans les deux formats.
+
+**Recette locale.** Les publications de soi et des amis confirmés sont rendues en liste, du plus récent au plus ancien. Un post Public hors réseau reste accessible par lien, mais pas dans la liste. Une relation retirée cesse d’alimenter le fil. La vue Galerie ne répète pas la liste Classique, mais n’affiche pas encore de mosaïque.
 
 ## Livrable attendu
 
