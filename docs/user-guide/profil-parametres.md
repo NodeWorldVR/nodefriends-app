@@ -30,6 +30,10 @@ Si tu es seul responsable d’un groupe, tu peux proposer à un autre membre de 
 
 Pour revenir sur ta décision, reconnecte-toi avec NodeWorld VR et choisis **Annuler la fermeture** avant l’échéance. Les contenus retrouvent leur visibilité selon les droits actuels ; les groupes transférés gardent leur nouveau responsable. Un ZIP demandé avant fermeture peut être téléchargé sur le même écran sans rouvrir ton profil, dans les 24 h suivant sa préparation.
 
+### Consulter les rubriques du profil
+
+Ouvre **Profil** pour retrouver tes publications personnelles et celles que tu as écrites dans les groupes dont les publications te sont encore accessibles. **Médias** montre les photos, musiques et vidéos que tu as publiées, pas les fichiers de ta bibliothèque privée. **À propos** reprend tes informations de profil. Si tu quittes un groupe privé, tes anciennes publications dans ce groupe ne sont plus affichées sur ton profil.
+
 ## Confidentialité
 
 ### Bloquer ou débloquer un compte

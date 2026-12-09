@@ -23,3 +23,5 @@
 - **Résultat réel :** non exécuté.
 
 **Recette locale de T-10.01 :** `tests/e2e-db/own-profile.spec.ts` vérifie la provenance de l’âge du compte, le rendu des champs locaux et du pseudo commun, et l’absence d’accès à la couverture du titulaire pour un tiers ou un visiteur. Une indisponibilité de la fiche détaillée NodeWorld (attente VR simulée) n’empêche pas d’ouvrir son profil et n’invente pas de date. T-10.02 (onglets) et les droits des profils tiers ne sont pas couverts par ce scénario.
+
+**Recette locale de T-10.02 :** sélectionner les trois rubriques au clavier ; vérifier texte seul, groupe ouvert, groupe privé, photo, audio et vidéo publiés ; retirer l’adhésion au groupe privé puis vérifier la disparition du média et le refus du lien direct. Les brouillons, originaux non publiés et éléments modérés ne sont pas projetés depuis le profil. Test `tests/e2e-db/own-profile.spec.ts`, étape T-10.02.

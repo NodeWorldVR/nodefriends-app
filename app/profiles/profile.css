@@ -21,3 +21,14 @@
   .own-names { flex-basis: calc(100% - 6rem); }
   .own-settings { margin-top: .45rem; }
 }
+.member-feed.own-profile { width: min(100% - 32px, 74rem); }
+.own-tabs { display: flex; flex-wrap: wrap; gap: .45rem; border-bottom: 1px solid #ffffff30; padding-bottom: .35rem; margin-bottom: 1rem; }
+.own-tabs a { display: inline-flex; align-items: center; padding: .5rem .85rem; min-height: 2.5rem; border-radius: 999px; color: inherit; text-decoration: none; }
+.own-tabs a[aria-current="page"] { background: #0759ed; color: #fff; font-weight: 650; }
+.own-tabs a:focus-visible { outline: 2px solid #aebeff; outline-offset: 3px; }
+.own-columns { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr); align-items: start; gap: 1rem; }
+.own-post { background: #151e34; border: 1px solid #ffffff24; border-radius: .9rem; margin-bottom: .9rem; padding: 1rem; overflow-wrap: anywhere; }
+.own-post-meta { display: flex; flex-wrap: wrap; gap: .4rem .65rem; }
+.own-post .published-carousel video, .own-post .published-carousel .post-picture { display: block; width: 100%; max-height: 29rem; object-fit: contain; }
+.own-post .published-carousel audio { width: min(100%, 28rem); }
+@media (max-width: 760px) { .own-columns { grid-template-columns: minmax(0, 1fr); } }

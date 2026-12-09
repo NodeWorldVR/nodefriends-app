@@ -1,7 +1,7 @@
 # F-10 — Profil personnel
 
 - **Lot indicatif :** Socle bêta
-- **État :** En-tête et informations du profil personnel raccordés ; onglets et édition en tâches séparées.
+- **État :** En-tête, informations et onglets du profil personnel raccordés ; édition en tâche séparée.
 - **Source de vérité :** [SPEC-10 · Profil personnel](../specs/spec-10-profil.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -24,6 +24,10 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Provenance et accès
 
 Le pseudo et l’avatar viennent du compte commun NodeWorld. « Membre depuis » correspond à sa date de création, lue dans la fiche détaillée NodeWorld ; si la date n’est pas accessible, masquer la ligne plutôt qu’afficher une date NodeFriends. Le nom d’affichage, la couverture, la bio, la ville et les centres d’intérêt sont propres à NodeFriends. Cette fiche personnelle et sa couverture ne sont accessibles qu’au titulaire connecté ; les règles de la fiche consultée par d’autres sont séparées (SPEC-18).
+
+## Rubriques
+
+Publications et Médias incluent les posts personnels et les posts de groupe dont le lecteur a le droit de voir le contenu. L’onglet Médias affiche uniquement les photos, musiques et vidéos publiées et autorisées, dont les Shorts ; aucun original de la bibliothèque privée, brouillon, média masqué ni compteur déduit d’un contenu inaccessible.
 
 ## Tâches
 

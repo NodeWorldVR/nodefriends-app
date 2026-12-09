@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { fork } from "node:child_process";
 import { once } from "node:events";
 import { expect, test } from "@playwright/test";
@@ -6,7 +7,7 @@ import { nodeFriendsSessionCookie } from "../../app/sessions/cookies.server";
 import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
 import { createRenewableSessionStore } from "../../app/sessions/renewable-store.server";
 
-test("T-10.01 · profil personnel, données locales et identité NodeWorld", async ({ browser }) => {
+test("T-10 · profil personnel, onglets et droits de groupe", async ({ browser }) => {
   const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
   if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
     !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
@@ -90,6 +91,87 @@ test("T-10.01 · profil personnel, données locales et identité NodeWorld", asy
     await expect(bob.getByText("Membre depuis mars 2025")).toBeVisible();
     await expect(bob.getByText("Une bio réservée")).toHaveCount(0);
     expect((await bob.request.get(base + "/profil/couverture")).status()).toBe(404);
+
+    await test.step("T-10.02 · onglets, médias et perte d’accès à un groupe", async () => {
+      const owner = people.alice.id;
+      const group = await db.nodeFriendsGroup.create({
+        data: { name: "Cercle du test", visibility: "PRIVATE", members: { create: [
+          { userId: people.bob.id, role: "OWNER" }, { userId: owner, role: "MEMBER" },
+        ] } },
+      });
+      const open = await db.nodeFriendsGroup.create({ data: {
+        name: "Groupe ouvert test", visibility: "OPEN", members: { create: { userId: people.bob.id, role: "OWNER" } },
+      } });
+      const personal = await db.nodeFriendsPublication.create({ data: {
+        authorId: owner, audience: "FRIENDS", body: "Mon texte sans média",
+      } });
+      const groupPost = await db.nodeFriendsPublication.create({ data: {
+        authorId: owner, audience: "FRIENDS", groupId: group.id, body: "Texte réservé au groupe privé",
+      } });
+      await db.nodeFriendsPublication.create({ data: {
+        authorId: owner, groupId: open.id, body: "Mon texte dans un groupe ouvert",
+      } });
+      const videoPost = await db.nodeFriendsPublication.create({ data: { authorId: owner, body: "Mon post vidéo" } });
+      const hidden = await db.nodeFriendsPublication.create({
+        data: { authorId: owner, body: "Texte masqué par modération", hiddenByReportId: randomUUID() },
+      });
+      await db.nodeFriendsPublication.create({ data: { authorId: people.bob.id, body: "Texte qui appartient à Bob" } });
+      await db.nodeFriendsPublicationDraft.create({ data: { authorId: owner, body: "Brouillon privé", mediaIds: [] } });
+      async function attach(postId: string, position: number, kind: "PHOTO" | "MUSIC" | "VIDEO", hiddenMedia = false) {
+        const mimeType = { PHOTO: "image/png", MUSIC: "audio/mpeg", VIDEO: "video/mp4" }[kind];
+        const source = await db.nodeFriendsMedia.create({ data: {
+          ownerId: owner, kind, mimeType, sizeBytes: 27, ready: true, fileName: "original-ne-pas-afficher", objectKey: "nodefriends/media/" + randomUUID(),
+        } });
+        await db.nodeFriendsPublishedMedia.create({ data: {
+          publicationId: postId, mediaId: source.id, position, kind, mimeType, sizeBytes: 27,
+          objectKey: "nodefriends/published/" + randomUUID(), ...(hiddenMedia ? { hiddenByReportId: randomUUID() } : {}),
+        } });
+      }
+      await attach(groupPost.id, 1, "MUSIC");
+      await attach(groupPost.id, 2, "PHOTO");
+      await attach(videoPost.id, 1, "VIDEO");
+      await attach(personal.id, 1, "PHOTO", true);
+      await attach(hidden.id, 1, "PHOTO");
+      await db.nodeFriendsMedia.create({ data: {
+        ownerId: owner, kind: "PHOTO", mimeType: "image/png", sizeBytes: 27, ready: true,
+        fileName: "original-non-publié-test.png", objectKey: "nodefriends/media/" + randomUUID(),
+      } });
+      await alice.goto(base + "/profil");
+      const tabs = alice.getByRole("navigation", { name: "Rubriques du profil" });
+      await expect(tabs.getByRole("link", { name: "Publications" })).toHaveAttribute("aria-current", "page");
+      await expect(alice.getByText("Mon texte sans média")).toBeVisible();
+      await expect(alice.getByText("Texte réservé au groupe privé")).toBeVisible();
+      await expect(alice.getByText("Mon texte dans un groupe ouvert")).toBeVisible();
+      await expect(alice.getByText("Texte qui appartient à Bob")).toHaveCount(0);
+      await expect(alice.getByText("Texte masqué par modération")).toHaveCount(0);
+      await expect(alice.getByText("Brouillon privé")).toHaveCount(0);
+      const mediaTab = tabs.getByRole("link", { name: "Médias", exact: true });
+      await mediaTab.focus();
+      await mediaTab.press("Enter");
+      await expect(mediaTab).toHaveAttribute("aria-current", "page");
+      await expect(alice.getByRole("region", { name: "Médias", exact: true })).toBeVisible();
+      await expect(alice.getByText("Mon texte sans média")).toHaveCount(0);
+      await expect(alice.getByText("original-non-publié-test.png")).toHaveCount(0);
+      await expect(alice.locator("video")).toHaveAttribute("src", "/publications/" + videoPost.id + "/media/1");
+      const privateArticle = alice.getByRole("article").filter({ hasText: "Cercle du test" });
+      await expect(privateArticle.locator("audio")).toHaveAttribute("src", "/publications/" + groupPost.id + "/media/1");
+      await privateArticle.getByRole("button", { name: "Média suivant" }).click();
+      await expect(privateArticle.getByRole("img", { name: /Photo/ })).toHaveAttribute("src", "/publications/" + groupPost.id + "/media/2");
+      await db.nodeFriendsGroupMember.delete({ where: { groupId_userId: { groupId: group.id, userId: owner } } });
+      await alice.reload();
+      await expect(alice.getByText("Cercle du test")).toHaveCount(0);
+      await expect(alice.locator("audio")).toHaveCount(0);
+      expect((await alice.request.get(base + "/publications/" + groupPost.id)).status()).toBe(404);
+      await expect(alice.locator("video")).toHaveCount(1);
+
+      await tabs.getByRole("link", { name: "À propos", exact: true }).click();
+      await expect(tabs.getByRole("link", { name: "À propos", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(alice.getByRole("region", { name: "À propos" })).toContainText("Nice");
+      await expect(alice.getByRole("region", { name: "Publications", exact: true })).toHaveCount(0);
+      await bob.goto(base + "/profil?onglet=medias&userId=" + owner);
+      await expect(bob.getByText("Aucun média publié à afficher.")).toBeVisible();
+      await expect(bob.getByText("Cercle du test")).toHaveCount(0);
+    });
 
     await waiting.goto(base + "/profil");
     await expect(waiting.getByText("@attente")).toBeVisible();

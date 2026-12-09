@@ -19,6 +19,10 @@ Présenter son identité, ses publications et ses médias.
 
 Le pseudo et l’avatar viennent du compte commun NodeWorld. « Membre depuis » correspond à sa date de création, lue dans la fiche détaillée NodeWorld ; si la date n’est pas accessible, masquer la ligne plutôt qu’afficher une date NodeFriends. Le nom d’affichage, la couverture, la bio, la ville et les centres d’intérêt sont propres à NodeFriends. Cette fiche personnelle et sa couverture ne sont accessibles qu’au titulaire connecté ; les règles de la fiche consultée par d’autres sont séparées (SPEC-18).
 
+## Rubriques du profil
+
+Publications et Médias incluent les posts personnels et les posts de groupe dont le lecteur a le droit de voir le contenu. L’onglet Médias affiche uniquement les photos, musiques et vidéos publiées et autorisées, dont les Shorts ; aucun original de la bibliothèque privée, brouillon, média masqué ni compteur déduit d’un contenu inaccessible.
+
 ## Parcours principaux
 
 1. Le membre ouvre son profil, change de rubrique et repère la modification du profil.
@@ -29,7 +33,7 @@ Le pseudo et l’avatar viennent du compte commun NodeWorld. « Membre depuis »
 
 ## Critères d’acceptation
 
-- [ ] **CA-10.1** — Le contenu affiché correspond à la rubrique choisie ; « Médias » n’est pas limité aux photos.
+- [x] **CA-10.1** — Le contenu affiché correspond à la rubrique choisie ; « Médias » n’est pas limité aux photos.
 - [ ] **CA-10.2** — Les contenus masqués par les réglages de visibilité ne sont pas exposés à un tiers.
 
 ## Points à valider
