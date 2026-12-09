@@ -75,6 +75,8 @@ model NodeFriendsPublication {
   audience  PublicationAudience @default(FRIENDS)
   createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  groupId        String?              @map("group_id") @db.Uuid
+  group          NodeFriendsGroup?    @relation(fields: [groupId], references: [id], onDelete: Cascade)
   publishedMedia NodeFriendsPublishedMedia[]
   reactions      NodeFriendsPublicationReaction[]
   reposts        NodeFriendsPublicationRepost[]
@@ -83,6 +85,7 @@ model NodeFriendsPublication {
   commentPolicy  NodeFriendsCommentPolicy @default(CLOSED) @map("comment_policy")
 
   @@index([authorId, createdAt])
+  @@index([groupId, createdAt, id], map: "nodefriends_publications_group_scope_idx")
   @@map("nodefriends_publications")
 }
 
@@ -120,7 +123,11 @@ model NodeFriendsPublicationDraft {
   mediaIds  String[]            @map("media_ids") @db.Uuid
   updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  groupId   String? @map("group_id") @db.Uuid
+  group     NodeFriendsGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
   @@index([authorId])
+  @@index([groupId])
   @@map("nodefriends_publication_drafts")
 }
 
@@ -253,6 +260,8 @@ model NodeFriendsGroup {
   requests    NodeFriendsGroupRequest[]
   invitations NodeFriendsGroupInvitation[]
   inviteLinks NodeFriendsGroupInviteLink[]
+  publications NodeFriendsPublication[]
+  publicationDrafts NodeFriendsPublicationDraft[]
 
   @@map("nodefriends_groups")
 }

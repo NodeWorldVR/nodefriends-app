@@ -1,7 +1,7 @@
 # F-08 — Groupes
 
 - **Lot indicatif :** Groupes ouverts et privés au MVP
-- **État :** Création, annuaire, adhésion directe et demandes privées vérifiés en local. Invitations nominatives et par lien également vérifiées ; publications à poursuivre.
+- **État :** Création, annuaire, adhésion directe et demandes privées vérifiés en local. Invitations nominatives et par lien également vérifiées ; publication et réception des posts dans les modes du fil intégrées ; interactions à préciser.
 - **Source de vérité :** [SPEC-08 · Groupes](../specs/spec-08-groupes.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur

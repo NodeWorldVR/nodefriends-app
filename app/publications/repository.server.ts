@@ -1,3 +1,4 @@
+import { canReadGroupPublication } from "../groups/groups";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { canReadPersonalPublication, publicationId, type ViewerAccess } from "./audience";
 
@@ -39,22 +40,44 @@ export async function authorizedPublication(id: string, viewer: PublicationViewe
   const db = getNodeFriendsDb();
   if (!db) return null;
   const metadata = await db.nodeFriendsPublication.findUnique({
-    where: { id }, select: { id: true, audience: true, authorId: true, commentPolicy: true },
+    where: { id }, select: { id: true, audience: true, authorId: true, commentPolicy: true, groupId: true },
   });
   if (!metadata) return null;
   const identity = !viewer
     ? { access: "guest" as const, label: genericAuthor }
     : api ? await nodeWorldPublicationIdentity(api, viewer, metadata.authorId)
     : { access: "unverified" as const, label: genericAuthor };
-  return canReadPersonalPublication(metadata.audience, identity.access) ? { ...metadata, author: identity.label, access: identity.access } : null;
+  if (metadata.groupId) {
+    if (!viewer) return null;
+    const group = await db.nodeFriendsGroup.findFirst({
+      where: { id: metadata.groupId, ready: true },
+      select: { id: true, name: true, visibility: true, members: { where: { userId: viewer.userId }, select: { role: true } } },
+    });
+    if (!group || !canReadGroupPublication(group.visibility, group.members[0]?.role ?? null, identity.access)) return null;
+    return { ...metadata, author: identity.label, access: identity.access, group: { id: group.id, name: group.name, visibility: group.visibility } };
+  }
+  return canReadPersonalPublication(metadata.audience, identity.access) ? { ...metadata, author: identity.label, access: identity.access, group: null } : null;
+}
+
+export function authorizedPublicationScope(
+  post: NonNullable<Awaited<ReturnType<typeof authorizedPublication>>>,
+  viewer: PublicationViewer | null,
+) {
+  return {
+    id: post.id, authorId: post.authorId, audience: post.audience, groupId: post.groupId,
+    ...(post.group ? { group: {
+      ready: true, visibility: post.group.visibility,
+      ...(post.group.visibility === "PRIVATE" ? { members: { some: { userId: viewer?.userId ?? "00000000-0000-0000-0000-000000000000" } } } : {}),
+    } } : {}),
+  };
 }
 
 export async function readPersonalPublication(id: string, viewer: PublicationViewer | null, api?: URL) {
   const allowed = await authorizedPublication(id, viewer, api);
   if (!allowed) return null;
   const post = await getNodeFriendsDb()!.nodeFriendsPublication.findFirst({
-    where: { id: allowed.id, authorId: allowed.authorId, audience: allowed.audience },
+    where: authorizedPublicationScope(allowed, viewer),
     select: { body: true, audience: true, createdAt: true, commentPolicy: true, publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
   });
-  return post ? { ...post, author: allowed.author, access: allowed.access } : null;
+  return post ? { ...post, author: allowed.author, access: allowed.access, group: allowed.group } : null;
 }

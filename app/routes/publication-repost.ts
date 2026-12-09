@@ -19,7 +19,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   const viewer = await auth.readNodeWorldIdentity(request);
   if (!viewer) return reject("Connecte-toi pour repartager.", 401);
   const original = await authorizedPublication(params.id, viewer, auth.nodeWorldApi);
-  if (!original) return reject("Cette publication n’est plus accessible.", 404);
+  if (!original || original.groupId) return reject("Cette publication n’est plus accessible.", 404);
   const input = parseRepostInput(await request.formData());
   if (!input) return reject("Repartage invalide.", 400);
   const db = getNodeFriendsDb();

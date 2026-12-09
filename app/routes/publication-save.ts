@@ -23,7 +23,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   if (choice === undefined) return reject("Choix non reconnu.", 400);
   if (choice) {
     const original = await authorizedPublication(params.id, viewer, auth.nodeWorldApi);
-    if (!original || !await savePublication(viewer.userId, original)) return reject("Cette publication n’est plus accessible.", 404);
+    if (!original || original.groupId || !await savePublication(viewer.userId, original)) return reject("Cette publication n’est plus accessible.", 404);
   } else {
     await removeSaved(viewer.userId, params.id);
   }

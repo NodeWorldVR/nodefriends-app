@@ -20,3 +20,9 @@ export function canReadGroupPosts(visibility: GroupVisibility, connected: boolea
 export function groupCoverUrl(id: string, hasCover: boolean) {
   return hasCover ? `/groupes/${id}/couverture` : defaultGroupCover;
 }
+
+export function canReadGroupPublication(visibility: GroupVisibility, role: GroupRole | null, relation: import("../publications/audience").ViewerAccess) {
+  // Un auteur qui quitte un groupe privé perd également le droit de lire ses anciens posts.
+  if (relation === "guest" || relation === "blocked" || relation === "unverified") return false;
+  return canReadGroupPosts(visibility, true, role);
+}

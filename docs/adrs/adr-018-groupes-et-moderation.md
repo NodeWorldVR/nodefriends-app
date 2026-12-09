@@ -15,6 +15,8 @@ Tout membre bêta peut créer un groupe et en devient responsable : nom et visib
 
 Le responsable d’un groupe privé peut inviter nominativement un membre NodeFriends en collant son lien de profil NodeWorld, même hors amis. Le destinataire accepte ou refuse depuis Groupes → Invitations. Le responsable peut aussi créer et révoquer un lien d’invitation à usage unique, valable sept jours ; il ne donne accès qu’après acceptation explicite par un membre NodeFriends connecté.
 
+Dans un groupe, le post reprend la visibilité du groupe et n’a pas de sélecteur Amis/Public. Seuls les adhérents peuvent publier et recevoir les contributions du groupe dans leur fil. Un membre NodeFriends connecté non adhérent peut lire le contenu d’un groupe ouvert via sa fiche ou un lien direct. Pour un groupe privé, l’adhésion actuelle est obligatoire, y compris pour un ancien auteur. Aucun visiteur sans compte ne lit une publication de groupe ; le blocage reste prioritaire.
+
 La modération est humaine. Les responsables retirent du contenu de leur propre groupe ; l’équipe NodeFriends traite le hors-groupe et les situations graves. Elle seule peut suspendre l’accès à NodeFriends. Un recours simple est disponible au MVP, sans révéler l’identité du signalant.
 
 ## Diagramme
@@ -23,7 +25,7 @@ La modération est humaine. Les responsables retirent du contenu de leur propre 
 flowchart LR
   G{"Type de groupe"} -->|Ouvert| O["Adhésion directe"]
   G -->|Privé| P["Demande ou invitation"]
-  O --> L["Lecture : membre NodeFriends connecté"]\n  O --> M["Publication réservée aux membres"]
+  O --> L["Lecture : membre NodeFriends connecté"]\n  O --> M["Publication et fil réservés aux adhérents"]
   P --> N["Invitation nominative via profil ou lien révocable à usage unique"]\n  N --> O2["Acceptation explicite du membre connecté"]\n  P --> M
   R{"Signalement"} -->|Groupe| H["Responsable du groupe"]
   R -->|Hors groupe ou grave| T["Équipe NodeFriends"]

@@ -2,6 +2,8 @@ import { data, Form, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { GroupCover } from "../groups/group-cover";
 import { changeMembership, groupDetail, groupHeaders, groupSession, membershipIntent } from "../groups/groups.server";
+import { listGroupPosts } from "../groups/posts.server";
+import { PublishedMediaCarousel } from "../publications/carousel";
 import { canReadGroupPosts, groupVisibilityLabels } from "../groups/groups";
 import type { Route } from "./+types/group-detail";
 
@@ -13,7 +15,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   if (!session) return redirect("/?next=" + encodeURIComponent(new URL(request.url).pathname), { headers: groupHeaders });
   const group = await groupDetail(params.id, session);
   if (!group) throw new Response("Groupe introuvable.", { status: 404, headers: groupHeaders });
-  return data({ group }, { headers: groupHeaders });
+  const canRead = canReadGroupPosts(group.visibility, true, group.role);
+  const posts = canRead ? await listGroupPosts(group, session, new URL(request.url).searchParams.get("avant")) : null;
+  return data({ group, posts }, { headers: groupHeaders });
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -29,8 +33,7 @@ export async function action({ request, params }: Route.ActionArgs) {
   return data({ ok: true }, { headers: groupHeaders });
 }
 
-export default function GroupDetail({ loaderData: { group }, actionData }: Route.ComponentProps) {
-  const canRead = canReadGroupPosts(group.visibility, true, group.role);
+export default function GroupDetail({ loaderData: { group, posts }, actionData }: Route.ComponentProps) {
   return <MemberNavigation>
     <main className="member-feed group-details">
       <Link to="/groupes">Retour aux groupes</Link>
@@ -58,7 +61,17 @@ export default function GroupDetail({ loaderData: { group }, actionData }: Route
         </Form></li>)}</ul>
       </section>}
       <section aria-label="Publications du groupe"><h2>Publications</h2>
-        <p>{canRead ? "Aucune publication pour le moment." : "Les publications sont réservées aux membres de ce groupe privé."}</p>
+        {group.role && <Link className="button button-primary" to={"/publications/creer?groupe=" + group.id}>Créer une publication dans ce groupe</Link>}
+        {!posts ? <p>Les publications sont réservées aux membres de ce groupe privé.</p> : <>
+          {!posts.items.length && <p>Aucune publication pour le moment.</p>}
+          {posts.items.map(post => <article className="group-feed-post" key={post.id}>
+            <strong>{post.author}</strong>{" · "}<time dateTime={post.createdAt}>{post.timeLabel}</time>
+            {post.body && <p>{post.body}</p>}
+            {post.media.length > 0 && <PublishedMediaCarousel items={post.media} />}
+            <p><Link to={"/publications/" + post.id}>{post.isShort ? "Ouvrir le Short" : "Ouvrir la publication"}</Link></p>
+          </article>)}
+          {posts.previous && <Link to={`/groupes/${group.id}?avant=${posts.previous}`}>Publications précédentes</Link>}
+        </>}
       </section>
     </main>
   </MemberNavigation>;

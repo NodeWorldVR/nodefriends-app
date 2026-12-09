@@ -40,16 +40,16 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const { access, ...visiblePost } = post;
       const createdAt = post.createdAt.toISOString();
       const url = new URL(request.url);
-      const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined);
-      const [reaction, saved] = session ? await Promise.all([
+      const comments = post.group ? { items: [], previous: null } : await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined);
+      const [reaction, saved] = session && !post.group ? await Promise.all([
         readReactionSummaries([params.id], session.userId).then(reactions => reactions.get(params.id) ?? emptyReactionSummary),
         savedIds(session.userId, [params.id]).then(ids => ids.has(params.id)),
       ]) : [null, false] as const;
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
         publicationId: params.id, reaction, saved, comments,
-        canManageComments: access === "author",
-        canWriteComment: canWriteComment(post.commentPolicy, post.audience, access),
+        canManageComments: !post.group && access === "author",
+        canWriteComment: !post.group && canWriteComment(post.commentPolicy, post.audience, access),
         returnToGallery: session ? galleryReturnHref(url.searchParams.get("depuis")) : null,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => ({ ...entry, url: publishedMediaUrl(params.id, entry.position) })),
@@ -93,10 +93,11 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
   const fixtureImage = available && loaderData.imageKey === "lisbonne";
   const hasImage = fixtureImage || items.length > 0;
   const gallery = loaderData.kind === "personal" ? loaderData.returnToGallery : null;
+  const group = loaderData.kind === "personal" ? loaderData.group : null;
   const article = (
     <main className="post-view">
-      <a className="back-link" href={gallery ?? (loaderData.connected ? "/fil" : "/")}>
-        <ArrowLeft size={17} aria-hidden="true" /> {gallery ? "Retour à la Galerie" : loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
+      <a className="back-link" href={gallery ?? (group ? "/groupes/" + group.id : loaderData.connected ? "/fil" : "/")}>
+        <ArrowLeft size={17} aria-hidden="true" /> {gallery ? "Retour à la Galerie" : group ? "Retour au groupe" : loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
       </a>
       <h1>Publication</h1>
       {available ? (
@@ -111,7 +112,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
                 <span aria-hidden="true">·</span>
                 <span className="post-audience">
                   {loaderData.audience === "PUBLIC" ? <Globe size={14} aria-hidden="true" /> : <UsersRound size={14} aria-hidden="true" />}
-                  {audienceLabels[loaderData.audience]}
+                  {group ? group.name + (group.visibility === "OPEN" ? " · Groupe ouvert" : " · Groupe privé") : audienceLabels[loaderData.audience]}
                 </span>
               </div>
             </div>
@@ -127,7 +128,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
               <ShareActions id={loaderData.publicationId} restricted={loaderData.audience !== "PUBLIC"} />
               <SaveButton id={loaderData.publicationId} saved={loaderData.saved} />
             </div>}
-          {loaderData.kind === "personal" && (loaderData.connected || loaderData.comments.items.length > 0) &&
+          {loaderData.kind === "personal" && !group && (loaderData.connected || loaderData.comments.items.length > 0) &&
             <PublicationComments id={loaderData.publicationId} policy={loaderData.commentPolicy}
               canWrite={loaderData.canWriteComment} canManage={loaderData.canManageComments} {...loaderData.comments} />}
         </article>

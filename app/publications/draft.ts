@@ -2,18 +2,19 @@ import { publicationId } from "./audience";
 
 import { maxAttachments } from "./media";
 
-export function parseDraftInput(form: FormData) {
+export function parseDraftInput(form: FormData, groupId: string | null = null) {
   const draft = form.get("draftId");
   const body = form.get("body");
-  const audience = form.get("audience");
+  const audience = groupId ? "FRIENDS" : form.get("audience");
   const selected = form.getAll("mediaId");
+  if (groupId && !publicationId.test(groupId)) return null;
   if (typeof body !== "string" || (audience !== "FRIENDS" && audience !== "PUBLIC")) return null;
   if (draft !== null && (typeof draft !== "string" || !publicationId.test(draft))) return null;
   if (selected.length > maxAttachments || (body.trim() === "" && selected.length === 0)) return null;
   if (!selected.every((id): id is string => typeof id === "string" && publicationId.test(id))) return null;
   const mediaIds = selected.map(id => id.toLowerCase());
   if (new Set(mediaIds).size !== mediaIds.length) return null;
-  return { id: draft?.toLowerCase() ?? null, body, audience, mediaIds } as const;
+  return { id: draft?.toLowerCase() ?? null, body, audience, mediaIds, groupId } as const;
 }
 
 export function reorderMedia(ids: string[], id: string, direction: -1 | 1) {

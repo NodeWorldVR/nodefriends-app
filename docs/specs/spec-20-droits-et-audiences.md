@@ -16,11 +16,13 @@ Rendre prévisible qui peut voir une publication et ses médias, indépendamment
 
 | ID | Niveau | Comportement observable |
 | --- | --- | --- |
-| EF-20.1 | Confirmé | Pour un nouveau post, le sélecteur présélectionne « Amis ». L’auteur peut modifier ce choix, dont sélectionner « Public », avant publication. Le détail indique l’audience choisie. |
+| EF-20.1 | Confirmé | Pour un nouveau post personnel, le sélecteur présélectionne « Amis ». L’auteur peut modifier ce choix, dont sélectionner « Public », avant publication. Le détail indique l’audience choisie. |
 | EF-20.2 | Confirmé | Une publication « Amis » est accessible à son auteur et aux amis autorisés, pas à une demande en attente. Un post explicitement « Public » est lisible sans compte par lien direct ; le lien ne change pas les droits du post. |
 | EF-20.3 | Proposition MVP | Les médias joints, légendes, commentaires et réactions d’une publication non accessible ne sont pas présentés au lecteur concerné, y compris via un aperçu de lien. |
 | EF-20.4 | Proposition MVP | Après retrait de l’amitié ou restriction d’audience, une nouvelle consultation applique le droit courant et ne confirme pas le succès d’une interaction devenue interdite. |
 | EF-20.5 | Confirmé | Entre deux comptes connectés soumis à un blocage, profils et posts sont masqués, y compris dans un groupe commun et pour un post Public. Hors connexion, la lecture d’un post Public ne peut pas appliquer une relation entre comptes. |
+
+| EF-20.6 | Confirmé | Dans un groupe, le post reprend la visibilité du groupe et n’a pas de sélecteur Amis/Public. Seuls les adhérents peuvent publier et recevoir les contributions du groupe dans leur fil. Un membre NodeFriends connecté non adhérent peut lire le contenu d’un groupe ouvert via sa fiche ou un lien direct. Pour un groupe privé, l’adhésion actuelle est obligatoire, y compris pour un ancien auteur. Aucun visiteur sans compte ne lit une publication de groupe ; le blocage reste prioritaire. Les médias appliquent la même règle à chaque lecture. |
 
 ## Parcours principaux
 
@@ -53,7 +55,7 @@ Rendre prévisible qui peut voir une publication et ses médias, indépendamment
 ## Points à valider
 
 - Indexation, aperçus externes et actions d’un visiteur ; l’accord couvre la lecture, non leur activation.
-- Audiences supplémentaires, changements après publication et lecture par des non-membres des posts de groupes ouverts.
+- Audiences supplémentaires et changements après publication.
 
 
 ## Références

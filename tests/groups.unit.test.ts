@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canReadGroupPosts, defaultGroupCover, groupCoverUrl, parseGroupFields } from "../app/groups/groups";
+import { canReadGroupPosts, canReadGroupPublication, defaultGroupCover, groupCoverUrl, parseGroupFields } from "../app/groups/groups";
 
 describe("Groupes ouverts et privés", () => {
   it("distingue la consultation et l’adhésion sans ouvrir les groupes aux visiteurs", () => {
@@ -27,4 +27,13 @@ describe("Groupes ouverts et privés", () => {
     expect(groupCoverUrl("groupe", false)).toBe(defaultGroupCover);
     expect(groupCoverUrl("groupe", true)).toBe("/groupes/groupe/couverture");
   });
+});
+
+it("contrôle l’accès aux posts de groupe sans exception pour un ancien auteur ou un compte bloqué", () => {
+  expect(canReadGroupPublication("OPEN", null, "other")).toBe(true);
+  expect(canReadGroupPublication("PRIVATE", null, "author")).toBe(false);
+  expect(canReadGroupPublication("PRIVATE", "MEMBER", "other")).toBe(true);
+  expect(canReadGroupPublication("OPEN", "MEMBER", "blocked")).toBe(false);
+  expect(canReadGroupPublication("OPEN", null, "guest")).toBe(false);
+  expect(canReadGroupPublication("OPEN", "MEMBER", "unverified")).toBe(false);
 });

@@ -51,7 +51,7 @@ export async function readSaved(viewer: PublicationViewer, api: URL, before: str
   for (;;) {
     const limit = pageSize + 1;
     const entries = await db.nodeFriendsSavedPublication.findMany({
-      where: { userId: viewer.userId, ...(cursor ? { OR: [
+      where: { userId: viewer.userId, publication: { groupId: null }, ...(cursor ? { OR: [
         { createdAt: { lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, publicationId: { lt: cursor.publicationId } },
       ] } : {}) },

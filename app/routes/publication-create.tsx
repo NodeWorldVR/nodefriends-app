@@ -6,7 +6,7 @@ import { PhotoUnavailable } from "../media/published-photo.server";
 import { listLibraryMedia } from "../media/library.server";
 import { audienceLabels, defaultPublicationAudience, publicationId } from "../publications/audience";
 import { parseDraftInput, reorderMedia } from "../publications/draft";
-import { DraftMissing, getDraft, publishPersonal, saveDraft } from "../publications/draft.server";
+import { DraftMissing, getDraft, NotGroupMember, publishGroupForMember, publishPersonal, saveDraft } from "../publications/draft.server";
 import { mediaLabels, mediaSelectionError } from "../publications/media";
 import { nodeWorldPublicationIdentity } from "../publications/repository.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
@@ -29,15 +29,19 @@ async function author(request: Request) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { runtime, session } = await author(request);
-  const id = new URL(request.url).searchParams.get("brouillon");
+  const url = new URL(request.url);
+  const groupId = url.searchParams.get("groupe");
+  const group = groupId ? await publishGroupForMember(session.userId, groupId) : null;
+  if (groupId && !group) throw new Response("Il faut être membre de ce groupe pour y publier.", { status: 403, headers: privateHeaders });
+  const id = url.searchParams.get("brouillon");
   if (id !== null && !publicationId.test(id)) throw new Response("Brouillon introuvable.", { status: 404, headers: privateHeaders });
-  const draft = id === null ? null : await getDraft(session.userId, id);
+  const draft = id === null ? null : await getDraft(session.userId, id, group?.id ?? null);
   if (id && !draft) throw new Response("Brouillon introuvable.", { status: 404, headers: privateHeaders });
   const [identity, library] = await Promise.all([
     nodeWorldPublicationIdentity(runtime.nodeWorldApi, session, session.userId),
     listLibraryMedia(session.userId),
   ]);
-  return data({ author: identity.label, draft, library }, { headers: privateHeaders });
+  return data({ author: identity.label, draft, library, group: group ?? null }, { headers: privateHeaders });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -46,16 +50,23 @@ export async function action({ request }: Route.ActionArgs) {
   if (request.method !== "POST" || !runtime.sameOrigin(request)) return error("Action non autorisée.", 403);
   const form = await request.formData();
   const intent = form.get("intent");
-  const input = parseDraftInput(form);
+  const groupId = new URL(request.url).searchParams.get("groupe");
+  if (groupId !== null && !await publishGroupForMember(session.userId, groupId)) {
+    return error("Il faut être membre de ce groupe pour y publier.", 403);
+  }
+  const input = parseDraftInput(form, groupId);
   if (!input || (intent !== "save" && intent !== "publish")) return error("Ajoute du texte ou un média et choisis une audience valide.", 400);
   try {
     if (intent === "save") {
       const id = await saveDraft(session.userId, input);
-      return redirect(createPath + "?brouillon=" + id, { status: 303, headers: privateHeaders });
+      const params = new URLSearchParams({ brouillon: id });
+      if (groupId) params.set("groupe", groupId);
+      return redirect(createPath + "?" + params, { status: 303, headers: privateHeaders });
     }
     const post = await publishPersonal(session.userId, input);
     return redirect("/publications/" + post, { status: 303, headers: privateHeaders });
   } catch (issue) {
+    if (issue instanceof NotGroupMember) return error("Il faut être membre de ce groupe pour y publier.", 403);
     if (issue instanceof DraftMissing) return error("Brouillon introuvable.", 404);
     if (issue instanceof MediaSelectionInvalid) return error(issue.message, 400);
     if (issue instanceof PhotoUnavailable) return error("Un média sélectionné n’est pas disponible dans ta bibliothèque.", 400);
@@ -65,7 +76,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 function Composer({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
-  const { draft, library } = loaderData;
+  const { draft, library, group } = loaderData;
   const [ids, setIds] = useState(draft?.mediaIds ?? []);
   const [notice, setNotice] = useState("");
   const assets = new Map(library.map(item => [item.id, item]));
@@ -84,18 +95,19 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <MemberNavigation>
       <main className="member-feed publication-compose">
-        <Link to="/fil">‹ Fil d’actualité</Link>
+        <Link to={group ? "/groupes/" + group.id : "/fil"}>{group ? "‹ Retour au groupe" : "‹ Fil d’actualité"}</Link>
         <h1>Créer une publication</h1>
         <p>{loaderData.author}</p>
         <p><Link to="/bibliotheque-medias">Ma bibliothèque de médias</Link></p>
         {draft && <p>Brouillon privé enregistré. Tu peux reprendre les modifications ici.</p>}
-        <Form method="post">
+        <Form method="post" action={group ? createPath + "?groupe=" + group.id : createPath}>
           {draft && <input type="hidden" name="draftId" value={draft.id} />}
+          {group ? <p>Dans {group.name} · {group.visibility === "OPEN" ? "Visible par les membres NodeFriends connectés" : "Visible par les membres du groupe"}</p> : <>
           <label htmlFor="publication-audience">Audience</label>
           <select id="publication-audience" name="audience" defaultValue={draft?.audience ?? defaultPublicationAudience}>
             <option value="FRIENDS">{audienceLabels.FRIENDS}</option>
             <option value="PUBLIC">{audienceLabels.PUBLIC}</option>
-          </select>
+          </select></>}
           <label htmlFor="publication-body">Texte de la publication</label>
           <textarea id="publication-body" name="body" rows={8} defaultValue={draft?.body} />
           <fieldset>
@@ -138,5 +150,5 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
 }
 
 export default function CreatePublication(props: Route.ComponentProps) {
-  return <Composer key={props.loaderData.draft?.id ?? "new"} {...props} />;
+  return <Composer key={props.loaderData.draft?.id ?? props.loaderData.group?.id ?? "new"} {...props} />;
 }

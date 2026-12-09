@@ -42,7 +42,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
   const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
   if (mode === "galerie") return data({ mode, ...feed } as const, { headers: privateHeaders });
-  const ids = feed.posts.filter(post => !post.repost).map(post => post.id);
+  const ids = feed.posts.filter(post => !post.repost && !post.group).map(post => post.id);
   const [reactions, saved] = await Promise.all([readReactionSummaries(ids, viewer.userId), savedIds(viewer.userId, ids)]);
   return data({ mode, ...feed, posts: feed.posts.map(post => ({
     ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary, saved: saved.has(post.id),
@@ -97,7 +97,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                 <header>
                   <strong>{post.author}</strong>{post.repost ? " a repartagé · " : " · "}
                   <time dateTime={post.createdAt}>{post.timeLabel}</time>
-                  {!post.repost && <>{" · "}{audienceLabels[post.audience]}</>}
+                  {!post.repost && <>{" · "}{post.group ? <Link to={"/groupes/" + post.group.id}>{post.group.name}</Link> : audienceLabels[post.audience]}</>}
                 </header>
                 {post.repost ? <>
                   {post.body && <p className="repost-quote">{post.body}</p>}
@@ -109,9 +109,11 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   </div>
                 </> : <>
                   {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
-                  <ReactionPicker publicationId={post.id} summary={post.reaction} />
-                  <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} />
-                  <SaveButton id={post.id} saved={post.saved} />
+                  {!post.group && <>
+                    <ReactionPicker publicationId={post.id} summary={post.reaction} />
+                    <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} />
+                    <SaveButton id={post.id} saved={post.saved} />
+                  </>}
                   {post.body && <p>{post.body}</p>}
                   <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
                 </>}

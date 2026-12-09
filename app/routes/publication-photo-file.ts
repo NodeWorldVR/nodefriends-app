@@ -2,7 +2,7 @@ import { acceptsPublishedMime } from "../media/published-media.server";
 import { mediaRange } from "../media/range";
 import { configuredMediaStorage } from "../media/storage.server";
 import { maxAttachments } from "../publications/media";
-import { authorizedPublication } from "../publications/repository.server";
+import { authorizedPublication, authorizedPublicationScope } from "../publications/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/publication-photo-file";
@@ -26,7 +26,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     const entry = await getNodeFriendsDb()?.nodeFriendsPublishedMedia.findFirst({
       where: {
         publicationId: permitted.id, position,
-        publication: { audience: permitted.audience, authorId: permitted.authorId },
+        publication: authorizedPublicationScope(permitted, viewer),
       },
       select: { objectKey: true, mimeType: true, kind: true, sizeBytes: true },
     });

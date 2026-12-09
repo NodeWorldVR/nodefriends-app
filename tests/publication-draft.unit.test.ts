@@ -16,7 +16,7 @@ function submission(ids: string[], body = "", audience = "PUBLIC") {
 describe("Brouillon privé et composition de photos", () => {
   it("conserve l’ordre, l’audience souhaitée et accepte un brouillon sans texte avec photos", () => {
     const ids = [id(3), id(1), id(2)];
-    expect(parseDraftInput(submission(ids))).toEqual({ id: null, body: "", audience: "PUBLIC", mediaIds: ids });
+    expect(parseDraftInput(submission(ids))).toEqual({ id: null, body: "", audience: "PUBLIC", mediaIds: ids, groupId: null });
   });
   it("refuse plus de douze références, les doublons et les identifiants invalides", () => {
     const ids = Array.from({ length: maxAttachments }, (_, i) => id(i + 1));
@@ -48,4 +48,10 @@ describe("Brouillon privé et composition de photos", () => {
     expect(mediaSelectionError(["SHORT", "PHOTO"])).toContain("seul média");
     expect(mediaSelectionError(["SHORT", "SHORT"])).toContain("seul média");
   });
+});
+
+it("impose l’audience du groupe et ignore un choix Public soumis côté client", () => {
+  const groupId = id(20);
+  expect(parseDraftInput(submission([], "Texte du groupe", "PUBLIC"), groupId)).toMatchObject({ audience: "FRIENDS", groupId });
+  expect(parseDraftInput(submission([], "Texte du groupe", "PUBLIC"), "../groupe")).toBeNull();
 });

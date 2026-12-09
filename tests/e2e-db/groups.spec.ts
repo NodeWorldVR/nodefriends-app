@@ -1,4 +1,4 @@
-import { fork } from "node:child_process";
+import { execFileSync, fork } from "node:child_process";
 import { once } from "node:events";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
@@ -41,7 +41,7 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
 
     async function member(name: "alice" | "bob" | "attente") {
       const { id } = people[name];
-      await db.nodeFriendsBetaInvite.create({ data: { userId: id } });
+      await db.nodeFriendsBetaInvite.upsert({ where: { userId: id }, create: { userId: id }, update: {} });
       const cookie = await store.issue(id, {
         issuer: "https://nodeworld.example/issuer", subject: name,
         idToken: "friend-fixture-" + name, refreshToken: "local-only",
@@ -211,6 +211,112 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
       const outcomes = await Promise.all([redeem(bob), redeem(waiting)]);
       expect(outcomes.map(result => result.status()).sort()).toEqual([200, 404]);
       expect(await db.nodeFriendsGroupMember.count({ where: { groupId: hiddenId, role: "MEMBER" } })).toBe(1);
+    });
+
+    await test.step("T-26 · lecture et publication respectent le groupe, y compris les médias et le fil", async () => {
+      const openId = new URL(open).pathname.split("/").at(-1)!;
+      const composePath = (id: string) => base + "/publications/creer?groupe=" + id;
+      const leave = (page: typeof bob, url: string) => page.request.post(url, {
+        headers: { Origin: base }, form: { intent: "leave" },
+      });
+      await leave(bob, open);
+      await leave(bob, hidden);
+
+      const image = await sharp({ create: { width: 30, height: 35, channels: 3, background: "green" } }).png().toBuffer();
+      await alice.goto(base + "/bibliotheque-medias");
+      await alice.getByLabel("Ajouter une photo").setInputFiles({ name: "groupe.png", mimeType: "image/png", buffer: image });
+      await alice.getByRole("button", { name: "Ajouter à ma bibliothèque" }).click();
+      await expect(alice.getByRole("link", { name: "groupe.png" })).toBeVisible();
+
+      const publish = async (page: typeof bob, groupId: string, text: string, file?: string) => {
+        await page.goto(composePath(groupId));
+        await expect(page.getByLabel("Audience", { exact: true })).toHaveCount(0);
+        await page.getByLabel("Texte de la publication").fill(text);
+        if (file) await page.getByRole("button", { name: "Ajouter " + file, exact: true }).click();
+        await Promise.all([
+          page.waitForURL(/\/publications\/[a-f0-9-]+$/),
+          page.getByRole("button", { name: "Publier", exact: true }).click(),
+        ]);
+        return page.url();
+      };
+      const openBody = "Cette photo appartient au groupe ouvert.";
+      const privateBody = "Cette photo appartient au groupe privé.";
+      const openPost = await publish(alice, openId, openBody, "groupe.png");
+      const privatePost = await publish(alice, hiddenId, privateBody, "groupe.png");
+
+      for (const url of [openPost, privatePost]) {
+        expect((await guest.request.get(url)).status()).toBe(404);
+        expect((await guest.request.get(url + "/media/1")).status()).toBe(404);
+      }
+      await bob.goto(open);
+      await expect(bob.getByRole("region", { name: "Publications du groupe" })).toContainText(openBody);
+      await expect(bob.getByRole("link", { name: "Créer une publication dans ce groupe" })).toHaveCount(0);
+      expect((await bob.goto(openPost))?.status()).toBe(200);
+      expect((await bob.request.get(openPost + "/media/1")).status()).toBe(200);
+      expect((await bob.request.get(composePath(openId))).status()).toBe(403);
+      const rejectedPost = await bob.request.post(composePath(openId), {
+        headers: { Origin: base }, form: { intent: "publish", audience: "PUBLIC", body: "Envoi hors adhésion interdit." },
+      });
+      expect(rejectedPost.status()).toBe(403);
+      await bob.goto(base + "/fil");
+      await expect(bob.getByText(openBody)).toHaveCount(0);
+      await bob.goto(base + "/fil?mode=galerie");
+      await expect(bob.locator(".feed-mosaic li")).toHaveCount(0);
+
+      await bob.goto(hidden);
+      await expect(bob.getByText(privateBody)).toHaveCount(0);
+      await bob.getByRole("button", { name: "Demander à rejoindre" }).click();
+      await expect(bob.getByText("Demande d’adhésion en attente.")).toBeVisible();
+      expect((await bob.request.get(privatePost)).status()).toBe(404);
+      const barred = await bob.request.get(privatePost + "/media/1");
+      expect(barred.status()).toBe(404);
+      expect((await barred.body()).byteLength).toBe(0);
+      await alice.goto(hidden);
+      await alice.getByRole("region", { name: "Demandes d’adhésion" }).getByRole("button", { name: "Accepter" }).click();
+      await expect(alice.getByText("Aucune demande en attente.")).toBeVisible();
+
+      await bob.goto(base + "/fil");
+      await expect(bob.getByText(privateBody)).toBeVisible();
+      await bob.goto(base + "/fil?mode=galerie");
+      await expect(bob.getByRole("link", { name: /Cette photo appartient au groupe privé/ })).toBeVisible();
+      const bobPost = await publish(bob, hiddenId, "Contribution conservée après le départ.");
+      expect((await bob.request.get(privatePost + "/media/1")).status()).toBe(200);
+      await leave(bob, hidden);
+      expect((await bob.request.get(privatePost)).status()).toBe(404);
+      expect((await bob.request.get(privatePost + "/media/1")).status()).toBe(404);
+      expect((await bob.request.get(bobPost)).status()).toBe(404);
+      expect((await alice.request.get(bobPost)).status()).toBe(200);
+
+      const vertical = execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=c=red:size=144x256:rate=5",
+        "-t", "1", "-threads", "1", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "frag_keyframe+empty_moov", "-f", "mp4", "pipe:1"]);
+      const added = await alice.request.post(base + "/bibliotheque-medias/import-audio-video?type=short", {
+        headers: { Origin: base, "Content-Type": "application/octet-stream", "X-NodeFriends-File": "groupe-short.mp4" }, data: vertical,
+      });
+      expect(added.status()).toBe(201);
+      const shortPost = await publish(alice, openId, "Short du groupe ouvert.", "groupe-short.mp4");
+      await bob.goto(base + "/fil?mode=shorts");
+      await expect(bob.getByText("Aucun Short pour le moment.")).toBeVisible();
+      await bob.goto(open);
+      await bob.getByRole("button", { name: "Rejoindre le groupe" }).click();
+      await expect(bob.getByRole("button", { name: "Quitter le groupe" })).toBeVisible();
+      await bob.goto(base + "/fil?mode=shorts");
+      await expect(bob.getByLabel("Short du groupe ouvert.")).toBeVisible();
+      await leave(bob, open);
+      expect((await bob.request.get(shortPost)).status()).toBe(200);
+      await bob.goto(base + "/fil");
+      await expect(bob.getByText(openBody)).toHaveCount(0);
+
+      const admitted = once(child, "message");
+      child.send("admit");
+      await admitted;
+      const blocked = await member("attente");
+      await blocked.goto(open);
+      await blocked.getByRole("button", { name: "Rejoindre le groupe" }).click();
+      await expect(blocked.getByRole("button", { name: "Quitter le groupe" })).toBeVisible();
+      expect((await blocked.request.get(openPost)).status()).toBe(404);
+      expect((await blocked.request.get(openPost + "/media/1")).status()).toBe(404);
+      await blocked.goto(base + "/fil");
+      await expect(blocked.getByText(openBody)).toHaveCount(0);
     });
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
