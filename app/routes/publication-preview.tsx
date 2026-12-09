@@ -1,5 +1,6 @@
 import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
-import { data } from "react-router";
+import { data, Link } from "react-router";
+import { reportHref } from "../moderation/reports";
 import { galleryReturnHref } from "../feed/modes";
 import { MemberNavigation } from "../member/navigation";
 import { canWriteComment } from "../publications/comments";
@@ -37,7 +38,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const session = auth ? await auth.readNodeWorldIdentity(request) : null;
       const post = await readPersonalPublication(params.id, session, auth ? auth.nodeWorldApi : undefined);
       if (!post) return data({ kind: "unavailable", connected: Boolean(session), signInHref } as const, { status: 404, headers: noStore });
-      const { access, ...visiblePost } = post;
+      const { access, authorId, ...visiblePost } = post;
       const createdAt = post.createdAt.toISOString();
       const url = new URL(request.url);
       const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined);
@@ -48,6 +49,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
         publicationId: params.id, reaction, saved, comments,
+        reportAuthorId: session && (access === "friend" || access === "other") ? authorId : null,
         canManageComments: (!post.group || Boolean(post.group.role)) && access === "author",
         canWriteComment: canWriteComment(post.commentPolicy, post.audience, access, post.group ? Boolean(post.group.role) : undefined),
         returnToGallery: session ? galleryReturnHref(url.searchParams.get("depuis")) : null,
@@ -107,6 +109,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
             <div className="post-avatar"><UserRound size={23} strokeWidth={1.7} aria-hidden="true" /></div>
             <div>
               <div className="post-author">{loaderData.author}</div>
+              {loaderData.kind === "personal" && loaderData.reportAuthorId && <Link to={reportHref("profile", loaderData.reportAuthorId)}>Signaler le profil</Link>}
               <div className="post-meta">
                 <time dateTime={loaderData.createdAt}>{loaderData.timeLabel}</time>
                 <span aria-hidden="true">·</span>
@@ -120,13 +123,14 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           {fixtureImage && (
             <img className="post-picture" src={lisbonPreview} alt="Un tram jaune dans une rue de Lisbonne au coucher du soleil" />
           )}
-          {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} />}
+          {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} reportPublication={loaderData.connected && loaderData.kind === "personal" ? loaderData.publicationId : undefined} />}
           {loaderData.body && <p className="post-body">{loaderData.body}</p>}
           {loaderData.kind === "personal" && loaderData.reaction &&
             <div className="post-interactions">
               <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />
               <ShareActions id={loaderData.publicationId} restricted={loaderData.audience !== "PUBLIC"} repostAllowed={!group} />
               <SaveButton id={loaderData.publicationId} saved={loaderData.saved} />
+              <Link to={reportHref("publication", loaderData.publicationId)}>Signaler la publication</Link>
             </div>}
           {loaderData.kind === "personal" && (loaderData.connected || loaderData.comments.items.length > 0) &&
             <PublicationComments id={loaderData.publicationId} policy={loaderData.commentPolicy}

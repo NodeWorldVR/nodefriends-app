@@ -1,3 +1,4 @@
+import { reportHref } from "../moderation/reports";
 import { CircleUserRound, UserPlus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect, useFetcher, useNavigation } from "react-router";
@@ -97,6 +98,7 @@ function Person({ person }: { person: Friend }) {
       {person.profileImageUrl ? <img src={person.profileImageUrl} alt="" referrerPolicy="no-referrer" width={44} height={44} />
         : <CircleUserRound aria-hidden="true" size={36} />}
       <strong>@{person.username}</strong>
+      <Link to={reportHref("profile", person.id)}>Signaler le profil</Link>
     </span>
   );
 }

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-29 · Signalements](../fonctionnalites/f-29-signalements.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Bêta fermée puis MVP public proposé
-- **État :** Périmètre validé ; réalisation et recette à faire
+- **État :** Formulaire et entrées raccordés, recette locale ; revue et pièces jointes historiques à faire
 - **Références :** [SPEC-29 · Signalements](../specs/spec-29-signalements.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -16,7 +16,7 @@ Proposer le signalement depuis les surfaces retenues.
 - **EF-29.2** — **Confirmé pour le MVP.** Afficher la cible et demander un motif obligatoire, avec un champ de détails facultatif. Annuler avant confirmation ne transmet aucun dossier.
 - **EF-29.5** — **Proposition après MVP :** Proposer au déclarant un suivi ou une notification de mise à jour dont le contenu ne révèle pas la situation privée ou les sanctions précises concernant d’autres comptes.
 
-**Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Le choix de conservation des preuves et les droits de consultation restent à préciser.
+**Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Les extraits sont réservés à l’équipe de modération NodeFriends et supprimés 30 jours après la clôture définitive du dossier, après recours s’il y en a un.
 
 ## Dépendances et décisions
 

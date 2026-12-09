@@ -1,7 +1,7 @@
 # F-29 — Signalements
 
 - **Lot indicatif :** Bêta fermée puis MVP public proposé
-- **État :** Cibles et motifs validés ; réalisation et recette à faire.
+- **État :** Collecte raccordée ; file de revue, recours et déclenchement de la purge restent à faire.
 - **Source de vérité :** [SPEC-29 · Signalements](../specs/spec-29-signalements.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -28,7 +28,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Motifs communs validés :** harcèlement ; haine ou discrimination ; violence ou menaces ; contenu sexuel ; sexualisation d’adultes ; sexualisation d’enfants ; mise en danger de mineurs ; spam ; arnaque ou usurpation d’identité ; atteinte à la vie privée ; autre.
 
-**Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Le choix de conservation des preuves et les droits de consultation restent à préciser.
+**Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Les extraits sont réservés à l’équipe de modération NodeFriends et supprimés 30 jours après la clôture définitive du dossier, après recours s’il y en a un.
 
 ## Tâches
 
@@ -48,7 +48,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 **Décisions liées :** [A-08](../taches/t-00-08-faire-valider-a-08-qui-modere-avec-quels-pouvoirs-et-quel-recours.md)
 
 - Bloqué par arbitrage : types de cibles, motifs, catégories urgentes, choix et consentement liés aux messages privés, suivi et contenu des accusés.
-- Bloqué par arbitrage : informations accessibles aux personnes traitant les dossiers et circonstances dans lesquelles un extrait peut être conservé.
+- À préciser : droits de consultation hors Messenger, preuves non textuelles et escalade.
 
 ## Validation de la fonctionnalité
 

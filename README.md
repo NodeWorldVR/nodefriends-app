@@ -60,6 +60,10 @@ Appliquer les migrations dans la base dédiée NodeFriends et utiliser un bucket
 
 Les admins NodeWorld ont accès à **Paramètres → Compte → Gérer les modérateurs**. Ils peuvent ajouter ou retirer un droit local par UUID de compte NodeWorld. Cette liste ne modifie ni les droits NodeWorld ni les invitations bêta. NodeFriends interroge `GET /auth/session` côté serveur avant d’afficher la liste ou de la modifier. Le statut reflète les droits portés par le jeton Cognito courant : la recette locale ne mesure pas le délai de propagation d’un changement réel dans Cognito. Les signalements et les mesures de modération ne sont pas inclus dans cet écran.
 
+### Signalements (T-29)
+
+Depuis un contenu accessible, un membre connecté peut le signaler avec un motif obligatoire et des détails facultatifs. Les éléments Messenger sont relus via l’API officielle de la conversation et prévisualisés avant envoi ; uniquement le texte ciblé et jusqu’à cinq messages sélectionnés sont chiffrés dans le dossier NodeFriends. Les images historiques de Messenger ne sont pas recopiées. Aucun envoi vers la file de modération NodeWorld et aucune sanction automatique. Le cycle de revue/recours et le déclenchement de la purge à J+30 après la clôture définitive seront raccordés séparément.
+
 ## Lire le projet
 
 Commencer par le [sommaire de la documentation](docs/README.md), puis par la fiche de la fonctionnalité. Consulter les maquettes pour le design et les ADR pour les décisions effectivement validées. Un point ouvert n’autorise pas à faire un choix par défaut.
@@ -87,7 +91,9 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
-  recetteLocale[Raccordé · Recette réelle en attente · 5]
+  recetteLocale[Raccordé · Recette réelle en attente · 7]
+    t29_01[T-29.01 · Entrées de signalement raccordées ; preuves jointes historiques à préciser]
+    t29_02[T-29.02 · Collecte et accusé raccordés]
     t38_01[T-38.01 · Habilitations et écran privé raccordés ; mesures à venir]
     t19_02[T-19.02 · Raccorder les demandes sortantes, reçues et la fin d’amitié]
     t09_01[T-09.01 · Afficher et filtrer les conversations et leurs aperçus]
@@ -174,12 +180,10 @@ kanban
     t27_01[T-27.01 · Définir l’autorisation d’ouvrir et de contacter un destinataire]
     t27_02[T-27.02 · Raccorder l’envoi texte et les résultats distincts d’échec ou succès]
     t27_03[T-27.03 · Recetter le changement de droit et l’absence de doublon après relance]
-  confiance[À faire · Confiance et données · 18]
+  confiance[À faire · Confiance et données · 16]
     t28_01[T-28.01 · Identifier les événements et les préférences par canal]
     t28_02[T-28.02 · Présenter le centre d’alertes et les liens encore autorisés]
     t28_03[T-28.03 · Recetter lecture, désactivation et notification vers un contenu masqué]
-    t29_01[T-29.01 · Proposer le signalement depuis les surfaces retenues]
-    t29_02[T-29.02 · Collecter un motif et confirmer la prise en compte sans fuite]
     t29_03[T-29.03 · Recetter doublon, accès retiré et protection de l’identité du déclarant]
     t30_01[T-30.01 · Donner aux personnes habilitées un parcours de revue]
     t30_02[T-30.02 · Appliquer une décision motivée et contrôler son effet visible]

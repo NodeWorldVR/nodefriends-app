@@ -1,3 +1,4 @@
+import { reportHref } from "../moderation/reports";
 import { data, Form, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { GroupCover } from "../groups/group-cover";
@@ -40,6 +41,7 @@ export default function GroupDetail({ loaderData: { group, posts }, actionData }
       <h1>{group.name}</h1>
       <GroupCover src={group.cover} />
       <p>{groupVisibilityLabels[group.visibility]} · {group.memberCount} {group.memberCount === 1 ? "membre" : "membres"}</p>
+      <Link to={reportHref("group", group.id)}>Signaler le groupe</Link>
       {group.description && <p className="group-description">{group.description}</p>}
       {group.role === "OWNER" ? <p>Tu es responsable de ce groupe.</p> : <Form method="post">
         {group.role === "MEMBER"

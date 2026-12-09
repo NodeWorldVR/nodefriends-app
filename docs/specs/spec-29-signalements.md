@@ -23,7 +23,7 @@ Donner une voie de recours lorsqu’un contenu, une interaction ou un comporteme
 
 **Motifs communs validés :** harcèlement ; haine ou discrimination ; violence ou menaces ; contenu sexuel ; sexualisation d’adultes ; sexualisation d’enfants ; mise en danger de mineurs ; spam ; arnaque ou usurpation d’identité ; atteinte à la vie privée ; autre.
 
-**Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Le choix de conservation des preuves et les droits de consultation restent à préciser.
+**Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Les extraits sont réservés à l’équipe de modération NodeFriends et supprimés 30 jours après la clôture définitive du dossier, après recours s’il y en a un.
 
 ## Parcours principaux
 
@@ -49,10 +49,14 @@ Donner une voie de recours lorsqu’un contenu, une interaction ou un comporteme
 - [ ] **CA-29.4** (EF-29.3) — **Étant donné** que la soumission a été reconnue puis retentée, **quand** le même acte est rejoué, **alors** l’interface ne présente pas deux signalements distincts comme s’ils avaient été voulus.
 - [ ] **CA-29.5** (EF-29.4) — **Étant donné** que un dossier vient d’être reçu sans décision, **quand** la personne signalée consulte le contenu, **alors** elle n’apprend pas qui l’a signalée et l’état visible ne change pas par le seul signalement.
 
+## Mise en œuvre
+
+Les formulaires ouvrent un dossier privé. Pour Messenger, seuls les textes que le membre confirme après aperçu sont conservés comme preuve ; l’image d’un ancien message n’est pas recopiée. La règle de purge à 30 jours est testée séparément ; le cycle de clôture et son déclenchement dépendent de la revue et du recours (T-30).
+
 ## Points à valider
 
 - À préciser : critères d’urgence, suivi et contenu détaillé des accusés.
-- Bloqué par arbitrage : périmètre d’accès et durée de conservation des preuves, dont les messages sélectionnés et leurs pièces jointes.
+- À préciser : conservation des preuves non Messenger, traitement des pièces jointes historiques et règles d’escalade.
 
 ## Références
 

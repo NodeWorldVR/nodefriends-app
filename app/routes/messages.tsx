@@ -1,3 +1,4 @@
+import { reportHref } from "../moderation/reports";
 import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useFetcher, useRevalidator } from "react-router";
 import { MemberNavigation } from "../member/navigation";
@@ -29,7 +30,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     const selected = peer ? await preflight(session, peer, before).then(({ history, identity, state }) => ({
       peer, label: inbox.conversations.find(item => item.user.id === peer)?.user.username ??
         inbox.incoming.find(item => item.user.id === peer)?.user.username ?? identity.label,
-      history, state,
+      history, state, before: before && publicationId.test(before) ? before : null,
     })).catch((error: unknown) => {
       if (error instanceof MessengerFailure && error.status === 404) return null;
       throw error;
@@ -93,8 +94,8 @@ export async function action({ request }: Route.ActionArgs) {
   }
 }
 
-function MessagePanel({ peer, label, history, state, actor }: {
-  peer: string; label: string; history: History; state: ComposerState; actor: string;
+function MessagePanel({ peer, label, history, state, actor, before }: {
+  peer: string; label: string; history: History; state: ComposerState; actor: string; before: string | null;
 }) {
   const composer = useFetcher<Outcome>();
   const response = useFetcher<Outcome>();
@@ -124,6 +125,7 @@ function MessagePanel({ peer, label, history, state, actor }: {
     <ol className="conversation-messages" ref={lastList} aria-label="Historique de la conversation">
       {history.messages.map(item => <li key={item.id} className={item.sender.id === actor ? "message-own" : "message-other"}>
         <strong>{item.sender.username}</strong><p>{item.body || "Message sans texte"}</p>
+        <Link to={reportHref("message", item.id, { avec: peer, ...(before ? { avant: before } : {}) })}>Signaler ce message</Link>
       </li>)}
     </ol>
     {state === "waiting" && <p>Ta demande est en attente d’acceptation.</p>}

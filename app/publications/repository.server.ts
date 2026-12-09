@@ -80,7 +80,7 @@ export async function readPersonalPublication(id: string, viewer: PublicationVie
     where: authorizedPublicationScope(allowed, viewer),
     select: { body: true, audience: true, createdAt: true, commentPolicy: true, publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
   });
-  return post ? { ...post, author: allowed.author, access: allowed.access, group: allowed.group } : null;
+  return post ? { ...post, author: allowed.author, authorId: allowed.authorId, access: allowed.access, group: allowed.group } : null;
 }
 
 export type AuthorizedPublication = NonNullable<Awaited<ReturnType<typeof authorizedPublication>>>;

@@ -1,3 +1,4 @@
+import { reportHref } from "../moderation/reports";
 import { ArrowDown, ArrowLeft, ArrowUp, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -43,7 +44,7 @@ function ShortVideo({ clip, active, autoplay }: { clip: Clip; active: boolean; a
         onVolumeChange={event => {
           if (notice === "muted" && !event.currentTarget.muted) setNotice(null);
         }} />
-      <div className="shorts-caption"><strong>{clip.author}</strong>{clip.body && <p>{clip.body}</p>}</div>
+      <div className="shorts-caption"><strong>{clip.author}</strong>{clip.body && <p>{clip.body}</p>}{active && <a href={reportHref("media", clip.id, { media: "1" })}>Signaler ce Short</a>}</div>
       {active && notice && <div className="shorts-notice">
         <p role="status">{notice === "unavailable" ? "Cette vidéo est indisponible."
           : notice === "manual" ? "Le navigateur bloque la lecture automatique." : shortsSoundBlocked}</p>

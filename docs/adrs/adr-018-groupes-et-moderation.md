@@ -21,7 +21,7 @@ La modération est humaine. Les responsables retirent du contenu de leur propre 
 
 Les admins NodeWorld VR font partie de l’équipe de modération NodeFriends. Seuls ces admins accèdent à l’écran privé pour ajouter ou retirer un modérateur local identifié par son UUID NodeWorld. Le serveur lit le statut admin de `GET /auth/session` côté NodeWorld ; le registre de droits locaux reste dans PostgreSQL NodeFriends. Aucun droit n’est ajouté dans NodeWorld VR et aucune invitation bêta n’est créée par cet écran.
 
-Au MVP, tous les types de contenu peuvent être signalés. Sur Messenger, joindre uniquement le message signalé et jusqu’à cinq autres messages choisis dans la même conversation, après aperçu et confirmation par le signalant. Les conditions de conservation des preuves et de consultation restent à décider ; l’historique non sélectionné ne fait pas partie du dossier.
+Au MVP, tous les types de contenu peuvent être signalés. Sur Messenger, joindre uniquement le message signalé et jusqu’à cinq autres messages choisis dans la même conversation, après aperçu et confirmation par le signalant. Seule l’équipe de modération NodeFriends peut consulter les extraits. Les preuves textuelles du dossier Messenger sont chiffrées et à effacer 30 jours après clôture définitive, recours inclus ; l’historique non sélectionné ne fait pas partie du dossier.
 
 ## Diagramme
 
@@ -51,7 +51,7 @@ Vérifier la différence entre découverte, lecture et publication, puis le dép
 
 ## Points ouverts
 
-Droits de traitement détaillés, procédure de recours et délais, équipe de garde, critères d’escalade et règles de consultation et de conservation des preuves.
+Droits de traitement détaillés, procédure de recours et délais, équipe de garde, critères d’escalade et règles générales de conservation hors extraits Messenger.
 
 ## Références
 

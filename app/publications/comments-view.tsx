@@ -1,3 +1,4 @@
+import { reportHref } from "../moderation/reports";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useFetcher, useLocation } from "react-router";
 import { commentPolicies, type CommentPolicy } from "./comments";
@@ -97,7 +98,10 @@ function CommentContent({ id, comment, allowReply = false }: { id: string; comme
       </div>
       <p>{comment.body}</p>
       {!panel && (comment.likes || allowReply || comment.canEdit) && <div className="comment-actions">
-        {comment.likes && <CommentLike id={id} commentId={comment.id} likes={comment.likes} />}
+        {comment.likes && <>
+          <CommentLike id={id} commentId={comment.id} likes={comment.likes} />
+          <Link to={reportHref("comment", comment.id, { post: id })}>Signaler le commentaire</Link>
+        </>}
         {allowReply && <button type="button" onClick={() => setPanel("reply")}>Répondre</button>}
         {comment.canEdit && <>
           <button type="button" onClick={() => setPanel("edit")}>Modifier</button>

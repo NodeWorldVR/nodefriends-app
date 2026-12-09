@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-29 · Signalements](../fonctionnalites/f-29-signalements.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Bêta fermée puis MVP public proposé
-- **État :** Motifs validés ; traitement et recette à faire
+- **État :** Motif obligatoire, réception et dédoublonnage raccordés ; revue à faire
 - **Références :** [SPEC-29 · Signalements](../specs/spec-29-signalements.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
