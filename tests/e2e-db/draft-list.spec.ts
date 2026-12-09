@@ -95,7 +95,7 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
     const response = await alice.goto(path);
     expect(response?.headers()["cache-control"]).toContain("no-store");
     expect(response?.headers()["x-robots-tag"]).toContain("noindex");
-    await alice.getByRole("link", { name: "Brouillon privé : le projet lune" }).click();
+    await alice.getByRole("link", { name: "Brouillon privé : le projet lune", exact: true }).click();
     await expect(alice).toHaveURL(draftUrl);
     await expect(alice.getByLabel("Texte de la publication")).toHaveValue("Brouillon privé : le projet lune");
     await expect(alice.getByLabel("Audience", { exact: true })).toHaveValue("PUBLIC");
@@ -119,9 +119,14 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
       authorId: aliceId, groupId, body: "Note privée pour mon groupe", mediaIds: [],
     } });
     await alice.goto(path);
-    const groupEntry = alice.getByRole("link", { name: "Note privée pour mon groupe" });
+    const groupEntry = alice.getByRole("link", { name: "Note privée pour mon groupe", exact: true });
     await expect(groupEntry).toHaveAttribute("href", "/publications/creer?brouillon=" + groupDraft.id + "&groupe=" + groupId);
     await db.nodeFriendsGroupMember.delete({ where: { groupId_userId: { groupId, userId: aliceId } } });
+    const lostGroupDeletion = await alice.request.post(path + "?supprimer=" + groupDraft.id, {
+      headers: { Origin: base }, form: { intent: "delete-draft", version: groupDraft.updatedAt.toISOString() },
+    });
+    expect(lostGroupDeletion.status()).toBeGreaterThanOrEqual(400);
+    expect(await db.nodeFriendsPublicationDraft.count({ where: { id: groupDraft.id } })).toBe(1);
     await alice.reload();
     await expect(groupEntry).toHaveCount(0);
     expect(await alice.content()).not.toContain("Groupe privé du brouillon");
@@ -135,6 +140,48 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
     await alice.getByRole("link", { name: "Voir les brouillons précédents" }).click();
     await expect(alice.getByRole("list", { name: "Tes brouillons enregistrés" }).getByRole("listitem")).toHaveCount(1);
     await expect(alice.getByRole("link", { name: "Brouillon de pagination 0", exact: true })).toBeVisible();
+
+    await test.step("Supprimer un brouillon seulement après confirmation, sans effacer ses médias", async () => {
+      await alice.goto(path);
+      const remove = (excerpt: string) => alice.getByRole("link", { name: "Supprimer le brouillon : " + excerpt, exact: true });
+      const confirm = () => alice.getByRole("button", { name: "Confirmer la suppression", exact: true });
+      const title = "Brouillon privé : le projet lune";
+      const changed = title + " modifié";
+      const confirmationUrl = path + "?supprimer=" + draftId;
+      await remove(title).click();
+      await expect(alice).toHaveURL(confirmationUrl);
+      await expect(alice.getByRole("heading", { name: "Supprimer ce brouillon ?" })).toBeVisible();
+      const original = await db.nodeFriendsPublicationDraft.findUniqueOrThrow({ where: { id: draftId } });
+      await alice.getByRole("link", { name: "Annuler", exact: true }).click();
+      await expect(alice.getByRole("link", { name: title, exact: true })).toBeVisible();
+      expect(await db.nodeFriendsPublicationDraft.count({ where: { id: draftId } })).toBe(1);
+
+      const form = { intent: "delete-draft", version: original.updatedAt.toISOString() };
+      const privatePreview = await bob.request.get(confirmationUrl);
+      expect(privatePreview.status()).toBe(404);
+      expect(await privatePreview.text()).not.toContain(title);
+      expect((await bob.request.post(confirmationUrl, { headers: { Origin: base }, form })).status()).toBeGreaterThanOrEqual(400);
+      expect((await alice.request.post(confirmationUrl, { headers: { Origin: "https://not-nodefriends.example" }, form })).status()).toBeGreaterThanOrEqual(400);
+
+      await remove(title).click();
+      await expect(confirm()).toBeVisible();
+      await expect(alice.locator('input[name="version"]')).toHaveValue(form.version);
+      await db.nodeFriendsPublicationDraft.update({ where: { id: draftId }, data: { body: changed } });
+      await confirm().click();
+      await expect(alice.getByRole("alert")).toContainText("Ce brouillon a changé");
+      expect(await db.nodeFriendsPublicationDraft.count({ where: { id: draftId } })).toBe(1);
+
+      await alice.goto(path);
+      await remove(changed).click();
+      await confirm().click();
+      await expect(alice.getByRole("status")).toHaveText("Brouillon supprimé.");
+      await expect(alice.getByRole("link", { name: changed, exact: true })).toHaveCount(0);
+      expect(await db.nodeFriendsPublicationDraft.count({ where: { id: draftId } })).toBe(0);
+      expect((await alice.request.get(draftUrl)).status()).toBe(404);
+      expect(await db.nodeFriendsMedia.count({ where: { ownerId: aliceId, id: { in: original.mediaIds } } })).toBe(3);
+      expect(await db.nodeFriendsPublication.count({ where: { authorId: aliceId } })).toBe(0);
+      expect(await db.nodeFriendsPublicationDraft.count({ where: { authorId: aliceId, updatedAt: new Date(0) } })).toBe(1);
+    });
   } finally {
     for (const context of contexts) await context.close();
     child.kill();

@@ -11,6 +11,7 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 - **EF-22.2 — Confirmé.** Un brouillon conserve le texte, l’audience et l’ordre des médias. Seul l’auteur peut le retrouver dans **Actions → Mes brouillons** et le reprendre ; il n’apparaît jamais dans le fil, la galerie ni le profil public. Un groupe n’apparaît que si l’auteur peut toujours y rédiger.
 - **EF-22.3 — Confirmé.** Une publication réussie ouvre son détail et consomme le brouillon. Après une coupure sans confirmation, le bouton **Réessayer sans doublon** permet de poursuivre la même tentative : ouvrir le post s’il existe, ou publier une seule fois sinon. Aucun renvoi automatique. Deux nouvelles rédactions distinctes peuvent publier un même texte.
 - **EF-22.4 — Proposition MVP.** Si l’envoi échoue ou si un média sélectionné n’est pas prêt, conserver la saisie et permettre de corriger ou de réessayer.
+- **Conservation — Confirmé.** Aucun délai d’expiration. Le brouillon reste tant qu’il n’est pas publié ou supprimé par son auteur. Le bouton de suppression nécessite une confirmation et ne retire ni les fichiers de la bibliothèque ni les publications.
 - **EF-22.5 — Après MVP.** Évaluer planification et historique d’édition séparément ; aucune date de publication future n’est promise.
 
 ## Parcours principaux
@@ -26,6 +27,7 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 | Traitement | Échec | Saisie conservée ; distinguer un refus confirmé d’une réponse perdue |
 | Non confirmé | Réessayer sans doublon | Même tentative, même publication si elle existe, aucun renvoi automatique |
 | Publié | Activation répétée de Publier | Une seule publication consultable |
+| Brouillon | Suppression confirmée par l’auteur | Retrait du brouillon uniquement, sans publication ni suppression de fichiers |
 | Saisie vide | Publier | Aucun post ; indication de ce qui manque |
 
 ## Critères d’acceptation
@@ -36,7 +38,7 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 - **CA-22.5 (EF-22.4)** Étant donné un échec d’envoi, quand l’auteur revient au formulaire, alors il retrouve le contenu et peut corriger ou réessayer.
 
 ## Points à valider
-**Bloqué par arbitrage :** nombre de brouillons, durée de conservation et portée multiappareil. Sans arbitrage, ne pas annoncer de synchronisation ni de sauvegarde automatique. Mise à jour et suppression après publication à cadrer.
+**Bloqué par arbitrage :** nombre de brouillons et portée multiappareil. Sans arbitrage, ne pas annoncer de synchronisation ni de sauvegarde automatique. Mise à jour et suppression après publication à cadrer.
 
 ## Références
 Maquettes validées « Créer une publication » et « Détail d’une publication » sur PC et mobile ; [médias](spec-23-medias-et-accessibilite.md) ; [partage](spec-25-enregistres-et-partage.md).

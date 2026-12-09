@@ -138,6 +138,8 @@ a.member-nav-entry:not([aria-current]):hover { background: var(--hover); }
 .draft-list h2 { font-size: 1.1rem; }
 .draft-list h2 a { text-decoration: underline; }
 
+.draft-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
 @media (max-width: 700px) {
   .member-actions summary span { display: none; }
   .member-actions + .member-mobile-shortcuts { margin-inline-start: 0; }

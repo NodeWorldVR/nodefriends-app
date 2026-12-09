@@ -1,7 +1,7 @@
 # F-22 — Brouillons et cycle de publication
 
 - **Lot indicatif :** Socle bêta
-- **État :** Partiel : conservation du brouillon et publication sans doublon vérifiées localement ; liste privée raccordée depuis Actions ; conservation à cadrer.
+- **État :** Partiel : conservation du brouillon et publication sans doublon vérifiées localement ; liste privée raccordée depuis Actions ; conservation sans expiration et retrait manuel vérifiés localement.
 - **Source de vérité :** [SPEC-22 · Brouillons et cycle de publication](../specs/spec-22-brouillons-et-cycle-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -24,6 +24,8 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
+Les brouillons ne sont pas purgés par ancienneté. L’auteur peut les retirer après confirmation sans toucher aux fichiers de sa bibliothèque.
+
 ## Tâches
 
 | ID | Travail | Type |
@@ -41,7 +43,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
-**Bloqué par arbitrage :** nombre de brouillons, durée de conservation et portée multiappareil. Sans arbitrage, ne pas annoncer de synchronisation ni de sauvegarde automatique. Mise à jour et suppression après publication à cadrer.
+**Bloqué par arbitrage :** nombre de brouillons et portée multiappareil. Sans arbitrage, ne pas annoncer de synchronisation ni de sauvegarde automatique. Mise à jour et suppression après publication à cadrer.
 
 ## Validation de la fonctionnalité
 

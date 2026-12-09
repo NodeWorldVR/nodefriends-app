@@ -223,7 +223,7 @@ kanban
     t20_02[T-20.02 · Appliquer le droit de lecture aux contenus et aperçus sur toutes les surfaces]
     t20_03[T-20.03 · Recetter la restriction d’audience et la perte d’un droit auparavant accordé]
   social[À faire · Publications et échanges · 13]
-    t22_03[T-22.03 · Couvrir la saisie invalide, le renvoi et l’échec sans perte de texte]
+    t22_03[T-22.03 · Relance et suppression vérifiées ; recette des échecs à élargir]
     t23_01[T-23.01 · Cadrer les formats admis et les états d’ajout ou de refus]
     t23_02[T-23.02 · Alternatives et pistes WebVTT vérifiées localement]
     t23_03[T-23.03 · Couvrir la réorganisation accessible et le média devenu indisponible]
