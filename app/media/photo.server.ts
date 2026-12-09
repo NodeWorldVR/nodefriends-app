@@ -22,7 +22,7 @@ export async function inspectPhoto(file: unknown) {
   }
 }
 
-export async function singlePhotoForm(request: Request) {
+export async function boundedPhotoForm(request: Request) {
   if (!request.body || !request.headers.get("content-type")?.startsWith("multipart/form-data;")) return null;
   const length = request.headers.get("content-length");
   if (length && Number(length) > maxSingleUploadBody) return null;
@@ -37,10 +37,13 @@ export async function singlePhotoForm(request: Request) {
   try {
     // Node attend duplex: half lorsqu’un flux est donné à Request.
     const options = { method: "POST", headers: request.headers, body: bounded, duplex: "half" as const };
-    const form = await new Request(request.url, options).formData();
-    const files = form.getAll("photo");
-    return files.length === 1 ? files[0] : null;
+    return await new Request(request.url, options).formData();
   } catch {
     return null;
   }
+}
+
+export async function singlePhotoForm(request: Request) {
+  const files = (await boundedPhotoForm(request))?.getAll("photo");
+  return files?.length === 1 ? files[0] : null;
 }

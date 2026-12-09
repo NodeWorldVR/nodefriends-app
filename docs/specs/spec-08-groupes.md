@@ -16,6 +16,9 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 - **EF-08.2** — L’écran montre un raccourci de création ; les détails de création, de gestion et d’adhésion ne sont pas encore maquettés.
 - **EF-08.3** — **Confirmé.** Au MVP, un groupe ouvert s’intègre directement ; un groupe privé se rejoint sur demande ou invitation. Le groupe privé est découvrable sans exposer ses posts ; seuls ses membres les lisent. Dans les deux types, seuls les membres publient et les responsables gèrent les admissions.
 
+- **EF-08.4** — **Confirmé.** Tout membre admis à la bêta peut créer un groupe et en devient responsable. Le nom et le type Ouvert/Privé sont obligatoires. La description et la couverture sont facultatives. En l’absence de couverture, afficher l’image neutre.
+- **EF-08.5** — **Confirmé.** Les publications d’un groupe ouvert sont lisibles par tous les membres NodeFriends connectés, même sans adhésion. Un visiteur déconnecté n’y a pas accès. Il faut être membre du groupe pour y publier et retrouver ses posts dans son fil.
+
 ## Parcours principaux
 
 1. Le membre change de vue, recherche un groupe et identifie les invitations en attente.
@@ -32,7 +35,7 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 
 ## Points à valider
 
-- Détail et champs de création, droits complémentaires des responsables et visibilité des posts de groupes ouverts pour un non-membre ou un visiteur.
+- Droits complémentaires des responsables, modalité des invitations et écrans complémentaires.
 
 
 ## Références

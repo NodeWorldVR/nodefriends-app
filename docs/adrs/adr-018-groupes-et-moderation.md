@@ -11,6 +11,8 @@ NodeFriends doit proposer des groupes ouverts et privés, avec des droits distin
 
 Les groupes **ouverts** se rejoignent directement ; les groupes **privés**, sur demande ou invitation. Les groupes privés peuvent apparaître dans Découvrir, sans exposer leurs publications aux non-membres. Dans les deux cas, seuls les membres publient ; les responsables gèrent les admissions. Quitter ne supprime pas automatiquement les propres publications précédentes.
 
+Tout membre bêta peut créer un groupe et en devient responsable : nom et visibilité obligatoires, description et couverture facultatives, image neutre en l’absence de couverture. Les publications d’un groupe ouvert sont lisibles par tout membre NodeFriends connecté, mais ne figurent dans son fil via ce groupe qu’après adhésion.
+
 La modération est humaine. Les responsables retirent du contenu de leur propre groupe ; l’équipe NodeFriends traite le hors-groupe et les situations graves. Elle seule peut suspendre l’accès à NodeFriends. Un recours simple est disponible au MVP, sans révéler l’identité du signalant.
 
 ## Diagramme
@@ -19,7 +21,7 @@ La modération est humaine. Les responsables retirent du contenu de leur propre 
 flowchart LR
   G{"Type de groupe"} -->|Ouvert| O["Adhésion directe"]
   G -->|Privé| P["Demande ou invitation"]
-  O --> M["Publication réservée aux membres"]
+  O --> L["Lecture : membre NodeFriends connecté"]\n  O --> M["Publication réservée aux membres"]
   P --> M
   R{"Signalement"} -->|Groupe| H["Responsable du groupe"]
   R -->|Hors groupe ou grave| T["Équipe NodeFriends"]
@@ -36,7 +38,7 @@ Vérifier la différence entre découverte, lecture et publication, puis le dép
 
 ## Points ouverts
 
-Visibilité des publications des groupes ouverts pour les non-membres et visiteurs, rôles détaillés, procédure de recours et délais, équipe de garde et critères d’escalade.
+Rôles détaillés, procédure de recours et délais, équipe de garde et critères d’escalade.
 
 ## Références
 

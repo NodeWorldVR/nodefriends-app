@@ -6,7 +6,7 @@ import "./navigation.css";
 const destinations = {
   feed: { label: "Fil d’actualité", mobileLabel: "Fil", icon: House, href: "/fil" },
   friends: { label: "Amis", mobileLabel: "Amis", icon: UsersRound, href: "/amis" },
-  groups: { label: "Groupes", mobileLabel: "Groupes", icon: Users, href: null },
+  groups: { label: "Groupes", mobileLabel: "Groupes", icon: Users, href: "/groupes" },
   messages: { label: "Messages", mobileLabel: "Messages", icon: MessageSquare, href: null },
   saved: { label: "Enregistrés", mobileLabel: "Enregistrés", icon: Bookmark, href: "/enregistres" },
   settings: { label: "Paramètres", mobileLabel: "Paramètres", icon: Settings, href: "/parametres/compte" },
@@ -21,7 +21,7 @@ function Entry({ name, compact = false }: { name: Destination; compact?: boolean
   const { label, mobileLabel, href, icon: Icon } = destinations[name];
   const content = <><Icon size={20} aria-hidden="true" /><span>{compact ? mobileLabel : label}</span></>;
   return href ? (
-    <NavLink to={href} end className="member-nav-entry">{content}</NavLink>
+    <NavLink to={href} end={name !== "groups"} className="member-nav-entry">{content}</NavLink>
   ) : (
     <span className="member-nav-entry member-nav-unavailable" aria-disabled="true">{content}</span>
   );

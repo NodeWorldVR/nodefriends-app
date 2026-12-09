@@ -230,3 +230,49 @@ model NodeFriendsSavedPublication {
   @@index([publicationId], map: "nodefriends_saved_by_publication_idx")
   @@map("nodefriends_saved_publications")
 }
+
+enum NodeFriendsGroupVisibility {
+  OPEN
+  PRIVATE
+}
+
+enum NodeFriendsGroupRole {
+  OWNER
+  MEMBER
+}
+
+model NodeFriendsGroup {
+  id          String                     @id @default(uuid()) @db.Uuid
+  name        String
+  description String                     @default("")
+  visibility  NodeFriendsGroupVisibility
+  coverKey    String?                    @map("cover_key")
+  ready       Boolean                    @default(true)
+  createdAt   DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  members     NodeFriendsGroupMember[]
+  requests    NodeFriendsGroupRequest[]
+
+  @@map("nodefriends_groups")
+}
+
+model NodeFriendsGroupMember {
+  groupId  String                @map("group_id") @db.Uuid
+  userId   String                @map("user_id") @db.Uuid
+  role     NodeFriendsGroupRole  @default(MEMBER)
+  joinedAt DateTime              @default(now()) @map("joined_at") @db.Timestamptz(3)
+  group    NodeFriendsGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+  @@map("nodefriends_group_members")
+}
+
+model NodeFriendsGroupRequest {
+  groupId   String           @map("group_id") @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  group     NodeFriendsGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@map("nodefriends_group_requests")
+}

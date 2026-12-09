@@ -17,6 +17,10 @@ export default [
   route("enregistres", "routes/saved-publications.tsx"),
   route("fil", "routes/feed.tsx"),
   route("parametres/compte", "routes/account-settings.tsx"),
+  route("groupes/creer", "routes/group-create.tsx"),
+  route("groupes/:id/couverture", "routes/group-cover-file.ts"),
+  route("groupes/:id", "routes/group-detail.tsx"),
+  route("groupes", "routes/groups.tsx"),
   route("amis", "routes/friends.tsx"),
   route("*", "routes/oidc-callback.ts"),
 ] satisfies RouteConfig;

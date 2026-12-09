@@ -1,0 +1,64 @@
+import { data, Form, Link, redirect } from "react-router";
+import { MemberNavigation } from "../member/navigation";
+import { GroupCover } from "../groups/group-cover";
+import { changeMembership, groupDetail, groupHeaders, groupSession, membershipIntent } from "../groups/groups.server";
+import { canReadGroupPosts, groupVisibilityLabels } from "../groups/groups";
+import type { Route } from "./+types/group-detail";
+
+export function headers() { return groupHeaders; }
+const reject = (error: string, status: number) => data({ error }, { status, headers: groupHeaders });
+
+export async function loader({ request, params }: Route.LoaderArgs) {
+  const session = await groupSession(request);
+  if (!session) return redirect("/?next=" + encodeURIComponent(new URL(request.url).pathname), { headers: groupHeaders });
+  const group = await groupDetail(params.id, session);
+  if (!group) throw new Response("Groupe introuvable.", { status: 404, headers: groupHeaders });
+  return data({ group }, { headers: groupHeaders });
+}
+
+export async function action({ request, params }: Route.ActionArgs) {
+  const session = await groupSession(request);
+  if (!session || request.method !== "POST" || !session.auth.sameOrigin(request)) return reject("Action non autorisée.", 403);
+  const form = await request.formData();
+  const intent = membershipIntent(form.get("intent"));
+  if (!intent) return reject("Action inconnue.", 400);
+  const target = form.get("target");
+  if (!await changeMembership(params.id, session.viewer.userId, intent, typeof target === "string" ? target : null)) {
+    return reject("Action non autorisée ou demande expirée.", 403);
+  }
+  return data({ ok: true }, { headers: groupHeaders });
+}
+
+export default function GroupDetail({ loaderData: { group }, actionData }: Route.ComponentProps) {
+  const canRead = canReadGroupPosts(group.visibility, true, group.role);
+  return <MemberNavigation>
+    <main className="member-feed group-details">
+      <Link to="/groupes">Retour aux groupes</Link>
+      <h1>{group.name}</h1>
+      <GroupCover src={group.cover} />
+      <p>{groupVisibilityLabels[group.visibility]} · {group.memberCount} {group.memberCount === 1 ? "membre" : "membres"}</p>
+      {group.description && <p className="group-description">{group.description}</p>}
+      {group.role === "OWNER" ? <p>Tu es responsable de ce groupe.</p> : <Form method="post">
+        {group.role === "MEMBER"
+          ? <button className="button button-outline" name="intent" value="leave">Quitter le groupe</button>
+          : group.requested
+            ? <><p>Demande d’adhésion en attente.</p><button className="button button-outline" name="intent" value="cancel">Annuler ma demande</button></>
+            : <button className="button button-primary" name="intent" value="join">{group.visibility === "OPEN" ? "Rejoindre le groupe" : "Demander à rejoindre"}</button>}
+      </Form>}
+      {actionData && "error" in actionData && <p role="alert">{actionData.error}</p>}
+      {group.role === "OWNER" && group.visibility === "PRIVATE" && <section aria-label="Demandes d’adhésion">
+        <h2>Demandes d’adhésion</h2>
+        {!group.requests.length && <p>Aucune demande en attente.</p>}
+        <ul>{group.requests.map(request => <li key={request.userId}><Form method="post" className="group-actions">
+          <span>{request.label}</span>
+          <input type="hidden" name="target" value={request.userId} />
+          <button className="button button-primary" name="intent" value="approve">Accepter</button>
+          <button className="button button-outline" name="intent" value="reject">Refuser</button>
+        </Form></li>)}</ul>
+      </section>}
+      <section aria-label="Publications du groupe"><h2>Publications</h2>
+        <p>{canRead ? "Aucune publication pour le moment." : "Les publications sont réservées aux membres de ce groupe privé."}</p>
+      </section>
+    </main>
+  </MemberNavigation>;
+}

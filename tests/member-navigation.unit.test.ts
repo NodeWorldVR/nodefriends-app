@@ -16,9 +16,15 @@ describe("T-02.01 · navigation membre", () => {
     const markup = render("/amis");
     expect(markup.match(/aria-current="page"/g)).toHaveLength(2);
     expect(markup.match(/href="\/amis"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/amis"/g)).toHaveLength(2);
-    expect(markup).not.toContain('href="/groupes"');
+    expect(markup).toContain('href="/groupes"');
     expect(markup).not.toContain('href="/messages"');
     expect(markup).toContain('aria-disabled="true"');
+  });
+
+  it("garde Groupes actif sur les sous-pages de groupes", () => {
+    const markup = render("/groupes/creer");
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(2);
+    expect(markup.match(/href="\/groupes"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/groupes"/g)).toHaveLength(2);
   });
 
   it("garde un seul contenu principal et deux variantes de navigation nommées", () => {

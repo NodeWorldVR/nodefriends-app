@@ -14,10 +14,13 @@ Membre NodeFriends connecté, invité, membre d’un groupe et personne chargée
 - **EF-26.5 — Confirmé.** Quitter un groupe met fin à l’adhésion, sans effacer automatiquement les anciens posts. Dans un groupe privé, le membre parti perd l’accès aux publications réservées.
 - **EF-26.6 — Après MVP, proposition.** Les rôles intermédiaires, la délégation et le transfert de propriété restent à cadrer séparément.
 
+- **EF-26.7** — **Confirmé.** Tout membre admis à la bêta peut créer un groupe et en devient responsable. Le nom et le type Ouvert/Privé sont obligatoires. La description et la couverture sont facultatives. En l’absence de couverture, afficher l’image neutre.
+- **EF-26.8** — **Confirmé.** Les publications d’un groupe ouvert sont lisibles par tous les membres NodeFriends connectés, même sans adhésion. Un visiteur déconnecté n’y a pas accès. Il faut être membre du groupe pour y publier et retrouver ses posts dans son fil.
+
 ## Parcours principaux
 1. Ouvrir **Groupes** ; choisir **Mes groupes** ou **Découvrir** et filtrer par nom.
 2. Depuis **Invitations**, consulter les invitations, puis accepter ou refuser dans le parcours proposé.
-3. Ouvrir le groupe accepté dans **Mes groupes**. L’action **Créer un groupe** existe dans la maquette ; les champs et modalités de création restent à définir.
+3. Ouvrir le groupe accepté dans **Mes groupes**. L’action **Créer un groupe** existe dans la maquette ; le formulaire applique les champs validés d’EF-26.7.
 
 ## États et cas limites
 | Relation | Transition | Résultat attendu |
@@ -49,8 +52,7 @@ Membre NodeFriends connecté, invité, membre d’un groupe et personne chargée
 
 ## Points à valider
 
-- Lecture des publications de groupes ouverts pour les non-membres et les visiteurs anonymes.
-- Attribution ou révocation des rôles, création, visibilité des fiches de groupe, invitations, exclusion et maquettes détaillées.
+- Attribution ou révocation des rôles, visibilité des fiches de groupe, invitations, exclusion et maquettes détaillées.
 
 
 ## Références
