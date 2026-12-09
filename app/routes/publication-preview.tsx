@@ -1,4 +1,9 @@
-import { ArrowLeft, Globe, UserRound } from "lucide-react";
+import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
+import { data } from "react-router";
+import { MemberNavigation } from "../member/navigation";
+import { audienceLabels, publicationId } from "../publications/audience";
+import { readPersonalPublication } from "../publications/repository.server";
+import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import { createNodeFriendsDb } from "../sessions/prisma.server";
 import { nodeWorldAccountLinks } from "../nodeworld-account";
 import { previewDatabaseUrl, previewImageKey, publicationTime } from "../publication-preview-model";
@@ -8,7 +13,27 @@ import "./publication-preview.css";
 
 let db: ReturnType<typeof createNodeFriendsDb> | undefined;
 type PreviewPost = { id: string; body: string; authorId: string | null; createdAt: Date; imageKey: string | null };
-export async function loader({ params }: Route.LoaderArgs) {
+const noStore = { "Cache-Control": "no-store" };
+
+export function headers() { return noStore; }
+
+export async function loader({ params, request }: Route.LoaderArgs) {
+  if (publicationId.test(params.id)) {
+    const auth = configuredAuth() && getAuthRuntime();
+    const signInHref = auth ? "/auth/start?next=" + encodeURIComponent("/publications/" + params.id) : nodeWorldAccountLinks.signIn;
+    try {
+      const session = auth ? await auth.readNodeWorldIdentity(request) : null;
+      const post = await readPersonalPublication(params.id, session, auth ? auth.nodeWorldApi : undefined);
+      if (!post) return data({ kind: "unavailable", connected: Boolean(session), signInHref } as const, { status: 404, headers: noStore });
+      const createdAt = post.createdAt.toISOString();
+      return data({
+        kind: "personal", connected: Boolean(session), signInHref, ...post,
+        createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
+      } as const, { headers: noStore });
+    } catch {
+      return data({ kind: "unavailable", connected: false, signInHref } as const, { status: 503, headers: noStore });
+    }
+  }
   const databaseUrl = previewDatabaseUrl(process.env.NODEFRIENDS_PREVIEW_DATABASE_URL);
   if (!databaseUrl) throw new Response("Publication introuvable", { status: 404 });
   db ??= createNodeFriendsDb(databaseUrl);
@@ -19,23 +44,60 @@ export async function loader({ params }: Route.LoaderArgs) {
   if (!row) throw new Response("Publication introuvable", { status: 404 });
   const createdAt = row.createdAt.toISOString();
   return {
+    kind: "preview",
+    connected: false,
+    signInHref: nodeWorldAccountLinks.signIn,
     body: row.body,
-    anonymous: row.authorId === null,
+    author: row.authorId === null ? "Anonyme" : "Membre",
+    audience: "PUBLIC",
     createdAt,
     timeLabel: publicationTime(createdAt, Date.now()),
     imageKey: previewImageKey(row.imageKey),
-  };
+  } as const;
 }
 
 export function meta(_: Route.MetaArgs) {
   return [
-    { title: "Publication publique · NodeFriends" },
+    { title: "Publication · NodeFriends" },
     { name: "robots", content: "noindex, nofollow" },
   ];
 }
 
 export default function PublicationPreview({ loaderData }: Route.ComponentProps) {
-  const hasImage = loaderData.imageKey === "lisbonne";
+  const available = loaderData.kind !== "unavailable";
+  const hasImage = available && loaderData.imageKey === "lisbonne";
+  const article = (
+    <main className="post-view">
+      <a className="back-link" href={loaderData.connected ? "/fil" : "/"}>
+        <ArrowLeft size={17} aria-hidden="true" /> {loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
+      </a>
+      <h1>Publication</h1>
+      {available ? (
+        <article className={hasImage ? "public-post public-post-with-image" : "public-post"}
+          aria-label={loaderData.kind === "preview" ? "Publication publique de test" : "Publication"}>
+          <div className="post-heading">
+            <div className="post-avatar"><UserRound size={23} strokeWidth={1.7} aria-hidden="true" /></div>
+            <div>
+              <div className="post-author">{loaderData.author}</div>
+              <div className="post-meta">
+                <time dateTime={loaderData.createdAt}>{loaderData.timeLabel}</time>
+                <span aria-hidden="true">·</span>
+                <span className="post-audience">
+                  {loaderData.audience === "PUBLIC" ? <Globe size={14} aria-hidden="true" /> : <UsersRound size={14} aria-hidden="true" />}
+                  {audienceLabels[loaderData.audience]}
+                </span>
+              </div>
+            </div>
+          </div>
+          {hasImage && (
+            <img className="post-picture" src={lisbonPreview} alt="Un tram jaune dans une rue de Lisbonne au coucher du soleil" />
+          )}
+          <p className="post-body">{loaderData.body}</p>
+        </article>
+      ) : <p>Cette publication est inaccessible ou introuvable.</p>}
+    </main>
+  );
+  if (loaderData.connected) return <MemberNavigation>{article}</MemberNavigation>;
   return (
     <div className="public-page post-preview-page">
       <header className="topbar">
@@ -47,31 +109,11 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           <span>NodeFriends</span>
         </a>
         <nav className="publication-account" aria-label="Compte">
-          <a className="button button-outline" href={nodeWorldAccountLinks.signIn}>Connexion</a>
+          <a className="button button-outline" href={loaderData.signInHref}>Connexion</a>
           <a className="button button-primary" href={nodeWorldAccountLinks.signUp}>Créer un compte</a>
         </nav>
       </header>
-      <main className="post-view">
-        <a className="back-link" href="/"><ArrowLeft size={17} aria-hidden="true" /> Retour à l’accueil</a>
-        <h1>Publication</h1>
-        <article className={hasImage ? "public-post public-post-with-image" : "public-post"} aria-label="Publication publique de test">
-          <div className="post-heading">
-            <div className="post-avatar"><UserRound size={23} strokeWidth={1.7} aria-hidden="true" /></div>
-            <div>
-              <div className="post-author">{loaderData.anonymous ? "Anonyme" : "Membre"}</div>
-              <div className="post-meta">
-                <time dateTime={loaderData.createdAt}>{loaderData.timeLabel}</time>
-                <span aria-hidden="true">·</span>
-                <span className="post-audience"><Globe size={14} aria-hidden="true" /> Public</span>
-              </div>
-            </div>
-          </div>
-          {hasImage && (
-            <img className="post-picture" src={lisbonPreview} alt="Un tram jaune dans une rue de Lisbonne au coucher du soleil" />
-          )}
-          <p className="post-body">{loaderData.body}</p>
-        </article>
-      </main>
+      {article}
     </div>
   );
 }

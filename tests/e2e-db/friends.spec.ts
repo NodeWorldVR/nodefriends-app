@@ -7,7 +7,7 @@ import { createRenewableSessionStore } from "../../app/sessions/renewable-store.
 
 const key = Buffer.alloc(32, 87);
 
-test("T-19.02 · envoyer, annuler, accepter et retirer une amitié dans les mêmes listes", async ({ browser }) => {
+test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées", async ({ browser }) => {
   const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
   if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
     !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
@@ -189,6 +189,73 @@ test("T-19.02 · envoyer, annuler, accepter et retirer une amitié dans les mêm
     await bob.reload();
     await expect(awaitList(bob, "Demandes d’amis").getByRole("listitem")).toHaveCount(1);
     await expect(awaitList(bob, "Demandes d’amis")).not.toContainText("@alice");
+
+    await test.step("T-20/T-04 · texte persistant et audiences sur les vrais liens", async () => {
+      const guestPage = await guest.newPage();
+      const forbiddenCompose = await guest.request.get(base + "/publications/creer", { maxRedirects: 0 });
+      expect(forbiddenCompose.status()).toBe(302);
+
+      const compose = async (browserPage: typeof alice, body: string, audience?: "PUBLIC") => {
+        await browserPage.goto(base + "/fil");
+        await browserPage.getByRole("link", { name: "Créer une publication" }).click();
+        await expect(browserPage.getByLabel("Audience")).toHaveValue("FRIENDS");
+        if (audience) await browserPage.getByLabel("Audience").selectOption(audience);
+        await browserPage.getByLabel("Texte de la publication").fill(body);
+        await Promise.all([
+          browserPage.waitForURL(/\/publications\/[a-f0-9-]+$/),
+          browserPage.getByRole("button", { name: "Publier", exact: true }).click(),
+        ]);
+        await expect(browserPage.getByRole("article")).toContainText(body);
+        return new URL(browserPage.url());
+      };
+
+      const friendsBody = "Texte réservé aux amis, pas à une demande en attente.";
+      const friendsUrl = await compose(alice, friendsBody);
+      await expect(alice.getByRole("article")).toContainText("Amis");
+      const guestDenied = await guestPage.goto(friendsUrl.href);
+      expect(guestDenied?.status()).toBe(404);
+      expect(await guestDenied?.text()).not.toContain(friendsBody);
+      await expect(guestPage.getByText(friendsBody)).toHaveCount(0);
+      await expect(guestPage.getByRole("link", { name: "Connexion", exact: true }))
+        .toHaveAttribute("href", "/auth/start?next=" + encodeURIComponent(friendsUrl.pathname));
+      expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);
+      await expect(bob.getByText(friendsBody)).toHaveCount(0);
+
+      await alice.goto(base + "/amis");
+      await send(alice, "bob");
+      await expect(awaitList(alice, "Demandes envoyées")).toContainText("@bob");
+      expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);
+      await expect(bob.getByText(friendsBody)).toHaveCount(0);
+      await bob.goto(base + "/amis");
+      await awaitList(bob, "Demandes d’amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Accepter" }).click();
+      await expect(awaitList(bob, "Mes amis")).toContainText("@alice");
+      expect((await bob.goto(friendsUrl.href))?.status()).toBe(200);
+      await expect(bob.getByRole("article")).toContainText(friendsBody);
+
+      const publicBody = "Une vraie publication publique, sans photo.";
+      const publicUrl = await compose(alice, publicBody, "PUBLIC");
+      const publicResponse = await guestPage.goto(publicUrl.href);
+      expect(publicResponse?.status()).toBe(200);
+      expect(publicResponse?.headers()["cache-control"]).toContain("no-store");
+      await expect(guestPage.getByRole("article")).toContainText("Membre NodeFriends");
+      await expect(guestPage.getByRole("article")).toContainText(publicBody);
+      await expect(guestPage.getByRole("article").locator("img")).toHaveCount(0);
+      const blocked = await waiting.goto(publicUrl.href);
+      expect(blocked?.status()).toBe(404);
+      expect(await blocked?.text()).not.toContain(publicBody);
+      await expect(waiting.getByText(publicBody)).toHaveCount(0);
+      const reverse = await compose(waiting, "Autre publication publique.", "PUBLIC");
+      expect((await alice.goto(reverse.href))?.status()).toBe(404);
+      await bob.goto(base + "/amis");
+      await awaitList(bob, "Mes amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Retirer cet ami" }).click();
+      await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
+      expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);
+
+      const rows = await db.nodeFriendsPublication.findMany({
+        where: { authorId: people.alice.id }, select: { body: true, audience: true },
+      });
+      expect(rows).toEqual(expect.arrayContaining([{ body: friendsBody, audience: "FRIENDS" }, { body: publicBody, audience: "PUBLIC" }]));
+    });
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
     if (child.connected) child.disconnect();

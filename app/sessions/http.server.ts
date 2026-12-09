@@ -21,7 +21,7 @@ type Runtime = {
   isInvited: (userId: string) => Promise<boolean>;
   issue: (userId: string, tokens: CognitoSessionTokens, renewableUntil: Date) => Promise<string>;
   read: (token: string | null, oidc: () => Promise<Configuration>) => Promise<{ userId: string } | null>;
-  canRead: (userId: string, pathname: string) => boolean | Promise<boolean>;
+  canRead: (userId: string, pathname: string, idToken: string) => boolean | Promise<boolean>;
   now?: () => Date;
 };
 
@@ -70,7 +70,7 @@ export function createAuthHandlers(runtime: Runtime) {
           return new Response("La connexion n’a pas donné accès à NodeFriends.", { status: 403, headers });
         }
         const renewableUntil = new Date(now().getTime() + runtime.refreshValiditySeconds * 1_000);
-        const destination = await postLoginDestination(pending.returnPath, path => runtime.canRead(profile.userId, path));
+        const destination = await postLoginDestination(pending.returnPath, path => runtime.canRead(profile.userId, path, tokens.idToken));
         const old = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
         if (old) await runtime.transactionStore.revokeSession(old);
         const sessionToken = await runtime.issue(profile.userId, tokens, renewableUntil);

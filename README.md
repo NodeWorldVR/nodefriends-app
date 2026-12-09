@@ -2,7 +2,7 @@
 
 > [POC] Réseau social flat associé à nodeworld
 
-NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est présent sur la branche d’implémentation, avec recette sur un fournisseur synthétique ; la recette réelle en staging reste à faire. L’écran « Amis » utilise l’API NodeWorld. Pendant l’attente VR, les demandes sont conservées dans PostgreSQL NodeFriends, puis reprises à l’ouverture d’Amis dès que NodeWorld autorise l’envoi. Cette intégration reste à vérifier sur le service réel. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
+NodeFriends est le nom de travail d’un réseau social libre et open source pour partager des textes, des photos, de la musique et des vidéos. Le projet reprend la direction visuelle de NodeWorld VR. Le premier lot contient un accueil SSR et les entrées vers le compte commun NodeWorld VR. Le raccordement SSO est présent sur la branche d’implémentation, avec recette sur un fournisseur synthétique ; la recette réelle en staging reste à faire. L’écran « Amis » utilise l’API NodeWorld. Pendant l’attente VR, les demandes sont conservées dans PostgreSQL NodeFriends, puis reprises à l’ouverture d’Amis dès que NodeWorld autorise l’envoi. Cette intégration reste à vérifier sur le service réel. Les publications personnelles texte sont stockées dans PostgreSQL NodeFriends ; Amis est proposé par défaut, et un post explicitement Public est lisible sans compte. Les choix validés sont consignés dans les [ADR](docs/adrs/README.md).
 
 ## Sommaire
 
@@ -62,11 +62,12 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 4]
+  terminees[Terminé · Réalisation ou cadrage · 5]
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
     t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
     t19_01[T-19.01 · Définir les états et actions d’une demande réciproque]
     t02_01[T-02.01 · Poser le rail PC et la barre mobile selon la maquette]
+    t04_01[T-04.01 · Construire le compositeur texte et le choix d’audience]
   recetteLocale[Raccordé · Recette réelle en attente · 1]
     t19_02[T-19.02 · Raccorder les demandes sortantes, reçues et la fin d’amitié]
   validees[Validé · Décisions · 13]
@@ -83,7 +84,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 43]
+  interfaces[À faire · Interfaces · 42]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
@@ -91,7 +92,6 @@ kanban
     t03_01[T-03.01 · Créer les trois onglets principaux du fil]
     t03_02[T-03.02 · Afficher la liste Classique et la mosaïque Galerie distinctement]
     t03_03[T-03.03 · Relier la Galerie au détail et Shorts à son lecteur]
-    t04_01[T-04.01 · Construire le compositeur texte et le choix d’audience]
     t04_02[T-04.02 · Intégrer le panneau Médias et le réordonnancement du carrousel]
     t04_03[T-04.03 · Relier Publier et Enregistrer le brouillon aux résultats distincts]
     t05_01[T-05.01 · Construire le détail desktop et mobile autour du carrousel]

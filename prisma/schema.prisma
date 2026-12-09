@@ -61,3 +61,20 @@ model NodeFriendsPendingFriendRequest {
   @@id([userId, recipientUsername])
   @@map("nodefriends_pending_friend_requests")
 }
+
+enum PublicationAudience {
+  FRIENDS
+  PUBLIC
+}
+
+/// L’auteur est référencé par son UUID NodeWorld ; aucun profil n’est copié.
+model NodeFriendsPublication {
+  id        String              @id @default(uuid()) @db.Uuid
+  authorId  String              @map("author_id") @db.Uuid
+  body      String
+  audience  PublicationAudience @default(FRIENDS)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([authorId, createdAt])
+  @@map("nodefriends_publications")
+}

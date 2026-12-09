@@ -1,3 +1,4 @@
+import { authorizedPublication } from "../publications/repository.server";
 import { pendingFriendRequests } from "../friends/pending-requests.server";
 import type { Configuration } from "openid-client";
 import { discoverCognitoOidc, exchangeNodeWorldSession, readCognitoOidcSettings } from "../cognito-oidc.server";
@@ -5,7 +6,7 @@ import { createBetaInviteStore, readNodeWorldApiUrl } from "./beta-access.server
 import { readSessionKey } from "./cipher.server";
 import { nodeFriendsSessionCookie, readOpaqueCookie } from "./cookies.server";
 import { createAuthHandlers } from "./http.server";
-import { createNodeFriendsDb } from "./prisma.server";
+import { getNodeFriendsDb } from "./prisma.server";
 import { createRenewableSessionStore } from "./renewable-store.server";
 import { FEED_PATH } from "./return-path";
 import { createNodeFriendsSessionStore } from "./store.server";
@@ -23,7 +24,7 @@ function settings() {
   const database = process.env.NODEFRIENDS_DATABASE_URL?.trim();
   if (!oidcSettings || !apiBase || !database) return null;
   const path = oidcSettings.redirectUri.pathname.replace(/\/+$/, "")?.toLowerCase() || "/";
-  if (["/", FEED_PATH, "/amis", "/auth/start", "/auth/logout"].includes(path)) throw new Error("URL de retour OIDC réservée.");
+  if (["/", FEED_PATH, "/amis", "/publications/creer", "/auth/start", "/auth/logout"].includes(path)) throw new Error("URL de retour OIDC réservée.");
   return {
     oidcSettings, apiBase, database,
     key: readSessionKey(process.env.NODEFRIENDS_SESSION_KEY),
@@ -51,7 +52,8 @@ export function getAuthRuntime() {
   if (runtime) return runtime;
   const config = settings();
   if (!config) return null;
-  const db = createNodeFriendsDb(config.database);
+  const db = getNodeFriendsDb();
+  if (!db) return null;
   const transactionStore = createNodeFriendsSessionStore(db);
   const renewable = createRenewableSessionStore(db, config.key);
   let discovery: Promise<Configuration> | undefined;
@@ -68,8 +70,16 @@ export function getAuthRuntime() {
     isInvited: userId => createBetaInviteStore(db).isInvited(userId),
     issue: renewable.issue,
     read: renewable.read,
-    // Autres routes à ajouter seulement avec leurs vérifications de droits.
-    canRead: (_userId, path) => path === FEED_PATH || path === "/amis",
+    async canRead(userId, path, idToken) {
+      if (path === FEED_PATH || path === "/amis" || path === "/publications/creer") return true;
+      const match = /^\/publications\/([a-f0-9-]+)$/i.exec(path);
+      if (!match) return false;
+      try {
+        return Boolean(await authorizedPublication(match[1], { userId, idToken }, config.apiBase));
+      } catch {
+        return false;
+      }
+    },
   });
   return runtime = {
     ...handlers,

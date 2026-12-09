@@ -36,6 +36,16 @@ globalThis.fetch = async (input, init) => {
   if (!Object.hasOwn(people, me)) return json({}, { status: 401 });
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
+  if (path === "/profiles/me") return json({ user: people[me] });
+  const readerSubject = path.startsWith("/profiles/") ? Object.values(people).find(person => person.id === path.slice(10)) : null;
+  if (readerSubject) {
+    const target = readerSubject.username;
+    if (me === "attente" && target === "alice") return missing();
+    const relation = me === "alice" && target === "attente" ? "blocked"
+      : friends.has(pair(me, target)) ? "friends"
+      : requestFor(me, target) ? "requestSent" : requestFor(target, me) ? "requestReceived" : "none";
+    return json({ user: readerSubject, relation });
+  }
   if (init.method === "GET") {
     if (path === "/friends") return json({ friends: Object.values(people).filter(p => friends.has(pair(me, p.username))) });
     if (path === "/friends/requests") return json({ requests: [...requests.values()].filter(r => r.to === me).map(r => ({
