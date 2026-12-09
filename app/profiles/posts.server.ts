@@ -7,17 +7,17 @@ import { publicationTime } from "../publication-preview-model";
 const size = 25;
 const visibleMedia = { hiddenByReportId: null } as const;
 
-export async function readOwnProfilePosts(owner: string, mediaOnly: boolean, before: string | null) {
+async function readProfilePostPage(owner: string, mediaOnly: boolean, before: string | null, publicOnly: boolean) {
   const db = getNodeFriendsDb();
   if (!db) throw new Error("Base NodeFriends indisponible.");
   // La route n’utilise que l’identité de session (pas d’UUID proposé par le navigateur).
   // Même règle que sur le détail : groupe ouvert lisible, groupe privé réservé à ses membres.
   const scope = {
     authorId: owner, hiddenByReportId: null,
-    OR: [
+    ...(publicOnly ? { groupId: null, audience: "PUBLIC" } : { OR: [
       { groupId: null },
       { group: { ready: true, OR: [{ visibility: "OPEN" }, { members: { some: { userId: owner } } }] } },
-    ],
+    ] }),
     ...(mediaOnly ? { publishedMedia: { some: visibleMedia } } : {}),
   } satisfies Prisma.NodeFriendsPublicationWhereInput;
   const cursor = before && publicationId.test(before) ? await db.nodeFriendsPublication.findFirst({
@@ -42,3 +42,8 @@ export async function readOwnProfilePosts(owner: string, mediaOnly: boolean, bef
   }));
   return { items, previous: rows.length > size ? items[size - 1].id : null };
 }
+
+export const readOwnProfilePosts = (owner: string, mediaOnly: boolean, before: string | null) =>
+  readProfilePostPage(owner, mediaOnly, before, false);
+export const readPublicProfilePosts = (owner: string, before: string | null) =>
+  readProfilePostPage(owner, false, before, true);

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-18 · Profils publics et profils d’autres membres](../fonctionnalites/f-18-profils-publics.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** MVP public proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Vue du titulaire et mini-profil tiers vérifiés localement ; champs complets en T-18.02
 - **Références :** [SPEC-18 · Profils publics et profils d’autres membres](../specs/spec-18-profils-publics.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -20,6 +20,8 @@ Distinguer vue personnelle et vue d’un autre membre.
 
 ## Dépendances et décisions
 
+Sans session, le mini-profil dispose d’une copie minimale autorisée : pseudo et URL publique d’avatar NodeWorld, et nom d’affichage local. Aucun jeton, e-mail, bio, ville, centre d’intérêt, couverture ou ancienneté n’est transmis. Les publications personnelles explicitement publiques peuvent être lues ; les posts de groupe ne deviennent pas publics. La fermeture NodeFriends rend le mini-profil inaccessible. Pour un lecteur connecté, le blocage est revérifié auprès de NodeWorld.
+
 - [ADR-015](../adrs/adr-015-publication-et-visibilite.md)
 
 - [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
@@ -34,6 +36,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-18.2** — Étant donné le profil accessible d’un autre membre, quand le lecteur l’ouvre, alors il voit l’identité affichée et ne voit pas de bouton de modification du profil.
 
 - [ ] **Recette de l’arbitrage** — Sans session, aucune bio ni autre information de profil n’est révélée.
+
+**Recette locale :** `tests/public-profile.unit.test.ts` et étape T-18.01 de `tests/e2e-db/own-profile.spec.ts`. Un autre membre ne voit pas Modifier le profil, un visiteur n’obtient aucun champ supplémentaire, un blocage protège entre comptes connectés et la fermeture retire l’accès même hors connexion.
 
 ## Livrable attendu
 

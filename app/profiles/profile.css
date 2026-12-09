@@ -38,3 +38,8 @@
 .own-edit-form fieldset input[type="radio"] { width: auto; }
 .own-edit-cover { width: min(100%, 28rem); height: 7rem; object-fit: cover; border-radius: .5rem; }
 .own-edit-field { display: grid; gap: 6px; width: min(100%, 34rem); }
+.mini-identity { display: flex; align-items: center; gap: 1rem; margin-block: 1rem 2rem; }
+.mini-identity h2, .mini-identity p { margin: 0; overflow-wrap: anywhere; }
+.mini-identity > div:last-child { min-width: 0; }
+.mini-avatar { display: grid; place-items: center; width: clamp(4rem, 11vw, 6.5rem); aspect-ratio: 1; flex: 0 0 auto; border: 1px solid #ffffff40; background: #182945; border-radius: 50%; overflow: hidden; }
+.mini-avatar img { width: 100%; height: 100%; object-fit: cover; }

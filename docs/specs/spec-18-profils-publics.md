@@ -22,6 +22,10 @@ Aider un membre à reconnaître la personne dont il consulte le profil, à parco
 | EF-18.4 | Proposition MVP | Les onglets « Publications » et « Médias » n’affichent aucun extrait, miniature ni total d’éléments inaccessibles. Un état vide reste compréhensible sans révéler de contenu masqué. |
 | EF-18.5 | Confirmé | Hors connexion, le mini-profil n’affiche que le nom affiché, le pseudo et l’avatar ; la bio et les autres informations restent réservées aux membres autorisés. Les posts explicitement publics restent lisibles. Entre deux comptes connectés soumis à un blocage, profil et posts sont masqués. |
 
+## Mini-profil public
+
+Sans session, le mini-profil dispose d’une copie minimale autorisée : pseudo et URL publique d’avatar NodeWorld, et nom d’affichage local. Aucun jeton, e-mail, bio, ville, centre d’intérêt, couverture ou ancienneté n’est transmis. Les publications personnelles explicitement publiques peuvent être lues ; les posts de groupe ne deviennent pas publics. La fermeture NodeFriends rend le mini-profil inaccessible. Pour un lecteur connecté, le blocage est revérifié auprès de NodeWorld.
+
 ## Parcours principaux
 
 1. **Depuis une publication** : le membre sélectionne le nom ou l’avatar de l’auteur et ouvre le profil ; l’indication de relation correspond à la situation observée.

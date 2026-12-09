@@ -57,3 +57,5 @@
 - **Action :** Exécuter : un visiteur non connecté l’ouvre.
 - **Attendu :** seules l’identité minimale et les publications explicitement publiques peuvent lui être présentées.
 - **Résultat réel :** non exécuté.
+
+**Recette locale T-18.01 :** `tests/e2e-db/own-profile.spec.ts` vérifie le lien depuis un post public, la projection nom/pseudo/avatar seule, l’absence d’actions du titulaire chez un tiers, le blocage entre membres connectés et le refus hors connexion après fermeture. Vérification avec un NodeWorld simulé.

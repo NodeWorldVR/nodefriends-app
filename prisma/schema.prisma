@@ -470,3 +470,12 @@ model NodeFriendsProfileDetails {
 
   @@map("nodefriends_profile_details")
 }
+
+/// Seuls le pseudo public et la référence publique de l’avatar commun sont recopiés.
+model NodeFriendsPublicIdentity {
+  userId String @id @map("user_id") @db.Uuid
+  username String
+  avatarUrl String? @map("avatar_url")
+
+  @@map("nodefriends_public_identities")
+}

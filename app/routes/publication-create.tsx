@@ -1,3 +1,4 @@
+import { refreshPublicProfile } from "../profiles/public-profile.server";
 import { ActionLimitReached } from "../abuse/limits";
 import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
@@ -68,6 +69,7 @@ export async function action({ request }: Route.ActionArgs) {
       return redirect(createPath + "?" + params, { status: 303, headers: privateHeaders });
     }
     const post = await publishPersonal(session.userId, input);
+    if (!input.groupId && input.audience === "PUBLIC") await refreshPublicProfile(session, runtime.nodeWorldApi).catch(() => {});
     return redirect("/publications/" + post, { status: 303, headers: privateHeaders });
   } catch (issue) {
     if (issue instanceof ActionLimitReached) return data({ error: issue.message }, { status: 429, headers: { ...privateHeaders, "Retry-After": String(issue.retryAfter) } });

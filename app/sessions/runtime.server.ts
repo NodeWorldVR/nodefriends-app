@@ -1,3 +1,5 @@
+import { miniProfile, otherProfileAvailable, refreshPublicProfile } from "../profiles/public-profile.server";
+import { publicProfileId } from "../profiles/public-profile";
 import { editProfilePath } from "../profiles/edit";
 import { ownProfilePath, profileCoverPath } from "../profiles/own-profile";
 import { readClosure } from "../closure/repository.server";
@@ -34,7 +36,7 @@ function settings() {
   const database = process.env.NODEFRIENDS_DATABASE_URL?.trim();
   if (!oidcSettings || !apiBase || !database) return null;
   const path = oidcSettings.redirectUri.pathname.replace(/\/+$/, "")?.toLowerCase() || "/";
-  if (["/", FEED_PATH, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout", accountStatusPath, closurePath, moderatorManagementPath, ownProfilePath, profileCoverPath, editProfilePath].includes(path)) throw new Error("URL de retour OIDC réservée.");
+  if (publicProfileId(path) || ["/", FEED_PATH, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout", accountStatusPath, closurePath, moderatorManagementPath, ownProfilePath, profileCoverPath, editProfilePath].includes(path)) throw new Error("URL de retour OIDC réservée.");
   return {
     oidcSettings, apiBase, database,
     key: readSessionKey(process.env.NODEFRIENDS_SESSION_KEY),
@@ -93,6 +95,7 @@ export function getAuthRuntime() {
     exchange: (oidcConfig, callback, pending) => exchangeNodeWorldSession(oidcConfig, config.oidcSettings.redirectUri, callback, pending, config.apiBase),
     isInvited: userId => createBetaInviteStore(db).isInvited(userId),
     issue: renewable.issue,
+    syncPublicProfile: (userId, idToken) => refreshPublicProfile({ userId, idToken }, config.apiBase),
     accountStatus: async userId => {
       if (closureState(await readClosure(userId), new Date()) !== "active") return closurePath;
       return await nodeFriendsAccessSuspended(db, userId) ? accountStatusPath : null;
@@ -105,6 +108,8 @@ export function getAuthRuntime() {
       if (path === moderatorManagementPath) return nodeWorldAdmin(config.apiBase, idToken);
       if (path === "/groupes/invitation" || path === "/messages" || path === "/parametres/notifications" || path === "/notifications" || path === "/parametres/confidentialite" || path === "/parametres/compte") return true;
       if (path === ownProfilePath || path === editProfilePath || path === FEED_PATH || path === "/amis" || path === "/bibliotheque-medias" || path === "/publications/creer") return true;
+      const person = publicProfileId(path);
+      if (person) return person === userId || Boolean(await miniProfile(person)) && await otherProfileAvailable(person, { userId, idToken }, config.apiBase);
       const match = /^\/publications\/([a-f0-9-]+)$/i.exec(path);
       if (!match) return false;
       try {

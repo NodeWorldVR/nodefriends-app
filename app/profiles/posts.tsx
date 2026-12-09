@@ -7,8 +7,8 @@ import { profileSectionHref } from "./tabs";
 
 type Results = Awaited<ReturnType<typeof readOwnProfilePosts>>;
 
-export function ProfilePosts({ posts, mediaOnly, displayName }: {
-  posts: Results; mediaOnly: boolean; displayName: string | null;
+export function ProfilePosts({ posts, mediaOnly, displayName, olderHref }: {
+  posts: Results; mediaOnly: boolean; displayName: string | null; olderHref?: (before: string) => string;
 }) {
   const sectionName = mediaOnly ? "Médias" : "Publications";
   return <section aria-label={sectionName} className="own-posts">
@@ -26,6 +26,6 @@ export function ProfilePosts({ posts, mediaOnly, displayName }: {
       <PublishedMediaCarousel items={post.media} />
       <p><Link to={"/publications/" + post.id}>{post.media.some(item => item.kind === "SHORT") ? "Ouvrir le Short" : "Ouvrir la publication"}</Link></p>
     </article>)}
-    {posts.previous && <Link to={profileSectionHref(mediaOnly ? "medias" : "publications", posts.previous)}>Publications précédentes</Link>}
+    {posts.previous && <Link to={olderHref ? olderHref(posts.previous) : profileSectionHref(mediaOnly ? "medias" : "publications", posts.previous)}>Publications précédentes</Link>}
   </section>;
 }

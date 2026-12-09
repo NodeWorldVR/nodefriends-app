@@ -19,6 +19,7 @@ type Runtime = {
   };
   exchange: (configuration: Configuration, callback: URL, pending: Pending) => Promise<{ profile: NodeWorldProfile; tokens: CognitoSessionTokens }>;
   isInvited: (userId: string) => Promise<boolean>;
+  syncPublicProfile?: (userId: string, idToken: string) => Promise<void>;
   issue: (userId: string, tokens: CognitoSessionTokens, renewableUntil: Date) => Promise<string>;
   read: (token: string | null, oidc: () => Promise<Configuration>) => Promise<{ userId: string } | null>;
   canRead: (userId: string, pathname: string, idToken: string) => boolean | Promise<boolean>;
@@ -77,6 +78,7 @@ export function createAuthHandlers(runtime: Runtime) {
         if (old) await runtime.transactionStore.revokeSession(old);
         const sessionToken = await runtime.issue(profile.userId, tokens, renewableUntil);
         headers.append("Set-Cookie", await nodeFriendsSessionCookie.serialize(sessionToken, { expires: renewableUntil }));
+        if (!restriction) await runtime.syncPublicProfile?.(profile.userId, tokens.idToken).catch(() => {});
         return redirect(destination, { headers });
       } catch {
         return new Response("Connexion non confirmée. Réessaie depuis l’accueil.", { status: 502, headers });

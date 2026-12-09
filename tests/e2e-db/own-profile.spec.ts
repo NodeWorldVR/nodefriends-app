@@ -7,7 +7,7 @@ import { nodeFriendsSessionCookie } from "../../app/sessions/cookies.server";
 import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
 import { createRenewableSessionStore } from "../../app/sessions/renewable-store.server";
 
-test("T-10 · profil personnel, onglets, droits et édition", async ({ browser }) => {
+test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browser }) => {
   const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
   if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
     !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
@@ -247,6 +247,57 @@ test("T-10 · profil personnel, onglets, droits et édition", async ({ browser }
     await expect(waiting.getByText("@attente")).toBeVisible();
     await expect(waiting.getByText(/Membre depuis/)).toHaveCount(0);
     expect((await waiting.request.get(base + "/profil/couverture")).status()).toBe(404);
+    await test.step("T-18.01 · mini-profil anonyme, blocage et fermeture", async () => {
+      const owner = people.alice.id;
+      const profile = base + "/profils/" + owner;
+      const social = await db.nodeFriendsPublicIdentity.findUniqueOrThrow({ where: { userId: owner } });
+      expect(social.username).toBe("alice");
+      expect(social.avatarUrl).toBe("https://nodeworld.example/static/test-avatar.webp");
+      const pub = await db.nodeFriendsPublication.create({ data: {
+        authorId: owner, audience: "PUBLIC", body: "Contenu public du mini-profil",
+      } });
+      await db.nodeFriendsPublication.create({ data: { authorId: owner, audience: "FRIENDS", body: "Texte non public du mini-profil" } });
+      const guestPage = await guest.newPage();
+      await guestPage.route("https://nodeworld.example/static/test-avatar.webp", route =>
+        route.fulfill({ contentType: "image/webp", body: avatar }));
+      await guestPage.goto(base + "/publications/" + pub.id);
+      await guestPage.getByRole("link", { name: "Membre NodeFriends", exact: true }).click();
+      await expect(guestPage).toHaveURL(profile);
+      await expect(guestPage.getByRole("heading", { name: "Alice nouveau nom" })).toBeVisible();
+      await expect(guestPage.getByText("@alice")).toBeVisible();
+      await expect(guestPage.getByText("Contenu public du mini-profil")).toBeVisible();
+      await expect(guestPage.locator(".mini-avatar img")).toHaveAttribute("src", social.avatarUrl!);
+      for (const hidden of ["Texte non public du mini-profil", "Nouvelle bio locale", "Lyon", "Astronomie", "Membre depuis", "Modifier le profil"])
+        await expect(guestPage.getByText(hidden, { exact: false })).toHaveCount(0);
+      expect((await guest.request.get(profile)).headers()["x-robots-tag"]).toBe("noindex, nofollow");
+      await guestPage.close();
+
+      await bob.goto(profile);
+      await expect(bob.getByRole("heading", { name: "Alice nouveau nom" })).toBeVisible();
+      await expect(bob.getByRole("link", { name: "Modifier le profil" })).toHaveCount(0);
+      await alice.goto(profile);
+      await expect(alice).toHaveURL(base + "/profil");
+      await expect(alice.getByRole("link", { name: "Modifier le profil" })).toBeVisible();
+
+      // Blocage du compte de lecture dans le faux NodeWorld.
+      const blocked = await bob.request.post(base + "/confidentialite/bloquer?membre=" + owner, {
+        headers: { Origin: base }, form: { intent: "block" }, maxRedirects: 0,
+      });
+      expect(blocked.status()).toBe(303);
+      const denied = await bob.request.get(profile);
+      expect(denied.status()).toBe(404);
+      expect(await denied.text()).not.toContain("Alice nouveau nom");
+      expect((await guest.request.get(profile)).status()).toBe(200);
+
+      await alice.goto(base + "/fermeture-du-profil");
+      await alice.getByRole("button", { name: "Confirmer la fermeture" }).click();
+      await expect(alice.getByRole("link", { name: "Se reconnecter avec NodeWorld VR" })).toBeVisible();
+      const closed = await guest.request.get(profile);
+      expect(closed.status()).toBe(404);
+      expect(await closed.text()).not.toContain("Alice nouveau nom");
+      expect((await guest.request.get(base + "/publications/" + pub.id)).status()).toBe(404);
+      expect(await db.nodeFriendsPublicIdentity.count({ where: { userId: owner } })).toBe(1);
+    });
   } finally {
     await Promise.all(contexts.map(context => context.close()));
     child.kill();

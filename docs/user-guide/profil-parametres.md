@@ -40,6 +40,10 @@ Depuis **Profil → Modifier le profil**, change ton nom d’affichage, ta bio, 
 
 Si tu importes un fichier, l’original rejoint ta bibliothèque privée. La couverture est une copie sans métadonnées. Retirer la couverture ne supprime pas l’original. **Paramètres** reste une entrée distincte.
 
+### Voir un mini-profil sans compte
+
+Depuis une publication publique, le lien de l’auteur permet d’ouvrir son mini-profil s’il est disponible. La page affiche le nom d’affichage, le pseudo, l’avatar et les publications personnelles déjà publiques. La bio, la ville, les centres d’intérêt, la couverture et l’ancienneté n’y figurent pas. Une fermeture de profil rend cette page inaccessible.
+
 ## Confidentialité
 
 ### Bloquer ou débloquer un compte

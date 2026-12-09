@@ -1,3 +1,6 @@
+import { miniProfile } from "../profiles/public-profile.server";
+import { publicProfileHref } from "../profiles/public-profile";
+import { ownProfilePath } from "../profiles/own-profile";
 import { blockHref } from "../privacy/blocks";
 import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
 import { data, Link } from "react-router";
@@ -40,6 +43,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       const post = await readPersonalPublication(params.id, session, auth ? auth.nodeWorldApi : undefined);
       if (!post) return data({ kind: "unavailable", connected: Boolean(session), signInHref } as const, { status: 404, headers: noStore });
       const { access, authorId, ...visiblePost } = post;
+      const profile = await miniProfile(authorId);
+      const authorHref = session?.userId === authorId ? ownProfilePath
+        : profile ? publicProfileHref(authorId) : null;
       const createdAt = post.createdAt.toISOString();
       const url = new URL(request.url);
       const comments = await readComments(params.id, url.searchParams, session, auth ? auth.nodeWorldApi : undefined, post.group?.readOnly);
@@ -49,6 +55,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       ]) : [null, false] as const;
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
+        authorHref,
         publicationId: params.id, reaction, saved, comments,
         reportAuthorId: session && (access === "friend" || access === "other") ? authorId : null,
         canManageComments: (!post.group || Boolean(post.group.role) && !post.group.readOnly) && access === "author",
@@ -109,7 +116,8 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
           <div className="post-heading">
             <div className="post-avatar"><UserRound size={23} strokeWidth={1.7} aria-hidden="true" /></div>
             <div>
-              <div className="post-author">{loaderData.author}</div>
+              <div className="post-author">{loaderData.kind === "personal" && loaderData.authorHref
+                ? <Link to={loaderData.authorHref}>{loaderData.author}</Link> : loaderData.author}</div>
               {loaderData.kind === "personal" && loaderData.reportAuthorId && <>
                 <Link to={reportHref("profile", loaderData.reportAuthorId)}>Signaler le profil</Link>{" · "}
                 <Link to={blockHref(loaderData.reportAuthorId, "/publications/" + loaderData.publicationId)}>Bloquer ce compte</Link>
