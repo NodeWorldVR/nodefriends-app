@@ -1,8 +1,10 @@
+import { redirect } from "react-router";
+import { accountStatusPath } from "../moderation/decisions";
 import { ArrowUpRight } from "lucide-react";
 import { siGithub } from "simple-icons";
 import type { Route } from "./+types/home";
 import { nodeWorldAccountLinks } from "../nodeworld-account";
-import { configuredAuth } from "../sessions/runtime.server";
+import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import { safeReturnPath } from "../sessions/return-path";
 import desktopPreview from "../../docs/maquettes/NodeFriends-bureau-public-medias.webp";
 import mobilePreview from "../../docs/maquettes/NodeFriends-mobile-public-medias.webp";
@@ -28,7 +30,9 @@ function Brand() {
   );
 }
 
-export function loader({ request }: Route.LoaderArgs) {
+export async function loader({ request }: Route.LoaderArgs) {
+  const auth = configuredAuth() && getAuthRuntime();
+  if (auth && (await auth.readSuspensions(request)).length) return redirect(accountStatusPath, { headers: { "Cache-Control": "private, no-store" } });
   const next = safeReturnPath(new URL(request.url).searchParams.get("next"));
   return {
     signInHref: configuredAuth() ? (next ? "/auth/start?next=" + encodeURIComponent(next) : "/auth/start") : nodeWorldAccountLinks.signIn,

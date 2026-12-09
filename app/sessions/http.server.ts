@@ -22,6 +22,7 @@ type Runtime = {
   issue: (userId: string, tokens: CognitoSessionTokens, renewableUntil: Date) => Promise<string>;
   read: (token: string | null, oidc: () => Promise<Configuration>) => Promise<{ userId: string } | null>;
   canRead: (userId: string, pathname: string, idToken: string) => boolean | Promise<boolean>;
+  accountStatus?: (userId: string) => Promise<string | null>;
   now?: () => Date;
 };
 
@@ -70,7 +71,8 @@ export function createAuthHandlers(runtime: Runtime) {
           return new Response("La connexion n’a pas donné accès à NodeFriends.", { status: 403, headers });
         }
         const renewableUntil = new Date(now().getTime() + runtime.refreshValiditySeconds * 1_000);
-        const destination = await postLoginDestination(pending.returnPath, path => runtime.canRead(profile.userId, path, tokens.idToken));
+        const restriction = await runtime.accountStatus?.(profile.userId);
+        const destination = restriction ?? await postLoginDestination(pending.returnPath, path => runtime.canRead(profile.userId, path, tokens.idToken));
         const old = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
         if (old) await runtime.transactionStore.revokeSession(old);
         const sessionToken = await runtime.issue(profile.userId, tokens, renewableUntil);
@@ -85,7 +87,10 @@ export function createAuthHandlers(runtime: Runtime) {
         const session = await runtime.read(
           await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")), runtime.oidc,
         );
-        if (session) return;
+        if (session) {
+          const restriction = await runtime.accountStatus?.(session.userId);
+          return restriction ? redirect(restriction, { headers: privateHeaders() }) : undefined;
+        }
         // La visite d'une page réservée n'enclenche pas de connexion après déconnexion.
         const headers = privateHeaders();
         headers.set("Set-Cookie", await clearOpaqueCookie(nodeFriendsSessionCookie));

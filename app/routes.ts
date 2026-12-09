@@ -30,5 +30,6 @@ export default [
   route("amis", "routes/friends.tsx"),
   route("signalement", "routes/report.tsx"),
   route("moderation/:groupe?", "routes/moderation.tsx"),
+  route("etat-du-compte", "routes/account-status.tsx"),
   route("*", "routes/oidc-callback.ts"),
 ] satisfies RouteConfig;

@@ -12,19 +12,19 @@ export async function listGroupPosts(group: { id: string; visibility: GroupVisib
   const db = groupDatabase();
   const identities = new Map<string, Awaited<ReturnType<typeof nodeWorldPublicationIdentity>>>();
   let cursor = before && publicationId.test(before) ? await db.nodeFriendsPublication.findFirst({
-    where: { id: before, groupId: group.id }, select: { id: true, createdAt: true },
+    where: { id: before, groupId: group.id, hiddenByReportId: null }, select: { id: true, createdAt: true },
   }) : null;
   const items = [];
   const now = Date.now();
   for (;;) {
     const rows = await db.nodeFriendsPublication.findMany({
-      where: { groupId: group.id, ...(cursor ? { OR: [
+      where: { groupId: group.id, hiddenByReportId: null, ...(cursor ? { OR: [
         { createdAt: { lt: cursor.createdAt } },
         { createdAt: cursor.createdAt, id: { lt: cursor.id } },
       ] } : {}) },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: pageSize + 1,
       select: { id: true, body: true, authorId: true, createdAt: true,
-        publishedMedia: { orderBy: { position: "asc" }, select: { position: true, kind: true } } },
+        publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" }, select: { position: true, kind: true } } },
     });
     const authors = [...new Set(rows.map(row => row.authorId))].filter(id => !identities.has(id));
     for (let i = 0; i < authors.length; i += 8) {

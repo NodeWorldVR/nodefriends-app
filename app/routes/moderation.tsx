@@ -1,8 +1,9 @@
 import { data, Form, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
-import { reviewAccess, reviewPage, transferGroupReport } from "../moderation/review.server";
+import { applyReportDecision, reviewAccess, reviewPage, transferGroupReport } from "../moderation/review.server";
 import { groupReviewPath, platformReviewPath } from "../moderation/review";
 import { reportHeaders } from "../moderation/reports.server";
+import { decisionLabels, parseDecision } from "../moderation/decisions";
 import { reportReasons, targetLabels } from "../moderation/reports";
 import type { Route } from "./+types/moderation";
 import "../groups/groups.css";
@@ -19,24 +20,42 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const access = await reviewAccess(request, params.groupe);
   if (!access) throw notFound();
   const url = new URL(request.url);
-  const page = await reviewPage(access, url.searchParams.get("avant"), url.searchParams.get("dossier"));
+  const processed = url.searchParams.get("file") === "decisions";
+  const page = await reviewPage(access, url.searchParams.get("avant"), url.searchParams.get("dossier"), processed);
   if (!page) throw notFound();
-  return data({ ...page, group: access.group, transferred: url.searchParams.get("transmis") === "1" },
+  return data({ ...page, processed, group: access.group, transferred: url.searchParams.get("transmis") === "1" },
     { headers: reportHeaders });
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
-  if (request.method !== "POST" || !params.groupe || Number(request.headers.get("Content-Length")) > 2_000) throw notFound();
+  if (request.method !== "POST" || Number(request.headers.get("Content-Length")) > 16_000) throw notFound();
   const access = await reviewAccess(request, params.groupe);
-  if (!access?.group || !access.session.auth.sameOrigin(request)) throw notFound();
-  const id = new URL(request.url).searchParams.get("transfert");
-  if (!id || !await transferGroupReport(access, id)) throw notFound();
-  return redirect(groupReviewPath(access.group.id) + "?transmis=1", { status: 303, headers: reportHeaders });
+  if (!access || !access.session.auth.sameOrigin(request)) throw notFound();
+  const url = new URL(request.url);
+  const transfer = url.searchParams.get("transfert");
+  const path = access.group ? groupReviewPath(access.group.id) : platformReviewPath;
+  if (transfer) {
+    if (!await transferGroupReport(access, transfer)) throw notFound();
+    return redirect(groupReviewPath(access.group!.id) + "?transmis=1", { status: 303, headers: reportHeaders });
+  }
+  const id = url.searchParams.get("dossier");
+  if (!id) throw notFound();
+  const form = await request.formData().catch(() => null);
+  const input = form && parseDecision(form);
+  if (!input || form?.get("confirmer") !== "oui") return data({
+    error: "Renseigne le motif, la durée si nécessaire, et confirme ta décision.",
+  }, { status: 400, headers: reportHeaders });
+  if (!await applyReportDecision(access, id, input)) return data({
+    error: "Cette décision n’a pas été appliquée. Vérifie le dossier et ton périmètre.",
+  }, { status: 409, headers: reportHeaders });
+  return redirect(path + "?file=decisions&dossier=" + id, { status: 303, headers: reportHeaders });
 }
 
-export default function Moderation({ loaderData }: Route.ComponentProps) {
-  const { items, selected, before, group, transferred } = loaderData;
+export default function Moderation({ loaderData, actionData }: Route.ComponentProps) {
+  const { items, selected, before, group, transferred, processed } = loaderData;
   const path = group ? groupReviewPath(group.id) : platformReviewPath;
+  const queuePath = processed ? path + "?file=decisions" : path;
+  const href = (key: string, value: string) => queuePath + (processed ? "&" : "?") + key + "=" + value;
   const link = selected?.publicationId ? "/publications/" + selected.publicationId :
     selected?.targetKind === "group" ? "/groupes/" + selected.targetId : null;
   return <MemberNavigation>
@@ -44,9 +63,12 @@ export default function Moderation({ loaderData }: Route.ComponentProps) {
       <Link to={group ? "/groupes/" + group.id : "/parametres/compte"}>{group ? "Retour au groupe" : "Retour aux paramètres"}</Link>
       <h1>{group ? "Modération du groupe" : "Modération NodeFriends"}</h1>
       {group && <p>{group.name}</p>}
+      <nav aria-label="Files de modération"><Link to={path} aria-current={processed ? undefined : "page"}>À revoir</Link>{" · "}
+        <Link to={path + "?file=decisions"} aria-current={processed ? "page" : undefined}>Décisions</Link></nav>
+      {actionData?.error && <p role="alert">{actionData.error}</p>}
       {transferred && <p role="status">Dossier transmis à l’équipe NodeFriends.</p>}
       {selected ? <section aria-label="Dossier sélectionné">
-        <Link to={path}>Retour à la file</Link>
+        <Link to={queuePath}>Retour à la file</Link>
         <h2>{kindName(selected.targetKind)} · {reasonName(selected.reason)}</h2>
         <p>Reçu le {date.format(new Date(selected.createdAt))}</p>
         {selected.transferredAt && <p>Transmis par un responsable de groupe.</p>}
@@ -60,18 +82,50 @@ export default function Moderation({ loaderData }: Route.ComponentProps) {
             <strong>{message.author}</strong><p>{message.body}</p>
           </li>)}</ol>
         </section>}
-        {group && <Form method="post" action={path + "?transfert=" + selected.id} className="group-form">
+        {group && !selected.decision && <Form method="post" action={path + "?transfert=" + selected.id} className="group-form">
           <p>Après transmission, ce dossier sort de la file du groupe.</p>
           <button type="submit" className="button button-outline">Transmettre à l’équipe NodeFriends</button>
         </Form>}
-      </section> : <section aria-label="Dossiers à revoir">
-        <h2>Dossiers à revoir</h2>
+        {selected.decision ? <section aria-label="Décision appliquée">
+          <h3>{decisionLabels[selected.decision as keyof typeof decisionLabels]}</h3>
+          <p>Motif : {selected.decisionReason}</p>
+          {selected.liftedAt && <p>Suspension levée. Motif : {selected.liftReason}</p>}
+          {selected.decision === "suspend" && !selected.liftedAt && <p>{
+            selected.suspendedUntil ? "Fin prévue : " + new Date(selected.suspendedUntil).toISOString() : "Jusqu’à levée manuelle"
+          }</p>}
+          {!group && selected.decision === "suspend" && !selected.liftedAt &&
+            (!selected.suspendedUntil || new Date(selected.suspendedUntil).getTime() > Date.now()) &&
+            <Form method="post" className="group-form" action={href("dossier", selected.id)}>
+              <label>Motif de la levée <textarea name="motif" maxLength={2000} required /></label>
+              <label><input type="checkbox" name="confirmer" value="oui" required /> Confirmer la levée</label>
+              <button type="submit" className="button button-outline" name="intent" value="lift">Lever la suspension</button>
+            </Form>}
+        </section> : <Form method="post" className="group-form" action={href("dossier", selected.id)}>
+          <h3>Décider sur ce dossier</h3>
+          <label>Motif de la décision <textarea name="motif" maxLength={2000} required /></label>
+          {!group && selected.canSuspend && <fieldset>
+            <legend>Durée si tu choisis de suspendre l’accès</legend>
+            <label>Type de suspension <select name="mode" defaultValue="">
+              <option value="" disabled>Choisir la durée</option>
+              <option value="temporary">Temporaire</option>
+              <option value="manual">Jusqu’à levée manuelle</option>
+            </select></label>
+            <label>Nombre de jours si temporaire <input type="number" name="duree" min="1" step="1" /></label>
+            <p>La suspension concerne NodeFriends uniquement.</p>
+          </fieldset>}
+          <label><input type="checkbox" name="confirmer" value="oui" required /> Confirmer cette décision</label>
+          <button type="submit" className="button button-outline" name="intent" value="dismiss">Classer sans suite</button>
+          {selected.canHide && <button type="submit" className="button button-outline" name="intent" value="hide">Masquer le contenu ciblé</button>}
+          {!group && selected.canSuspend && <button type="submit" className="button button-outline" name="intent" value="suspend">Suspendre l’accès à NodeFriends</button>}
+        </Form>}
+      </section> : <section aria-label={processed ? "Dossiers traités" : "Dossiers à revoir"}>
+        <h2>{processed ? "Dossiers traités" : "Dossiers à revoir"}</h2>
         {!items.length && <p>Aucun dossier dans cette file.</p>}
-        <ul>{items.map(row => <li key={row.id}><Link to={path + "?dossier=" + row.id}>
+        <ul>{items.map(row => <li key={row.id}><Link to={href("dossier", row.id)}>
           {kindName(row.targetKind)} · {reasonName(row.reason)}
         </Link>{" · "}<time dateTime={new Date(row.createdAt).toISOString()}>{date.format(new Date(row.createdAt))}</time>
         {row.transferredAt ? " · Transmis" : ""}</li>)}</ul>
-        {before && <Link to={path + "?avant=" + before}>Dossiers précédents</Link>}
+        {before && <Link to={href("avant", before)}>Dossiers précédents</Link>}
       </section>}
     </main>
   </MemberNavigation>;

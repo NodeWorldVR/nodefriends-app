@@ -66,7 +66,7 @@ Depuis un contenu accessible, un membre connecté peut le signaler avec un motif
 
 ### Revue des signalements (T-30.01)
 
-Les responsables accèdent à la file de leur groupe depuis sa fiche et peuvent transmettre un dossier à NodeFriends. Les modérateurs de la plateforme ouvrent leur file depuis **Paramètres → Compte → Modération NodeFriends**. Les dossiers hors groupe, visant le groupe entier, issus de Messenger ou signalés pour violence/menaces, sexualisation d’enfants ou mise en danger de mineurs arrivent directement à NodeFriends. Une transmission ne sanctionne personne et ne change pas la visibilité du contenu. Les mesures, la clôture définitive, les recours et la programmation de la purge restent à raccorder.
+Les responsables accèdent à la file de leur groupe depuis sa fiche et peuvent transmettre un dossier à NodeFriends. Les modérateurs de la plateforme ouvrent leur file depuis **Paramètres → Compte → Modération NodeFriends**. Les dossiers hors groupe, visant le groupe entier, issus de Messenger ou signalés pour violence/menaces, sexualisation d’enfants ou mise en danger de mineurs arrivent directement à NodeFriends. Une transmission ne sanctionne personne et ne change pas la visibilité du contenu. Les mesures sont motivées et confirmées. Masquer un contenu conserve son original et ne change pas les autres contenus. Une suspension locale empêche l’usage connecté de NodeFriends, sans modifier l’accès VR ; elle expire à la date prévue ou est levée par l’équipe. Le motif et la durée sont visibles sur l’écran d’état du compte. Le rétablissement des contenus via recours, la clôture définitive des sanctions et la programmation de la purge restent à raccorder.
 
 ## Lire le projet
 
@@ -95,7 +95,8 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
-  recetteLocale[Raccordé · Recette réelle en attente · 8]
+  recetteLocale[Raccordé · Recette réelle en attente · 9]
+    t30_02[T-30.02 · Décisions et suspensions vérifiées en local]
     t30_01[T-30.01 · Files de revue et transfert raccordés]
     t29_01[T-29.01 · Entrées de signalement raccordées ; preuves jointes historiques à préciser]
     t29_02[T-29.02 · Collecte et accusé raccordés]
@@ -185,12 +186,11 @@ kanban
     t27_01[T-27.01 · Définir l’autorisation d’ouvrir et de contacter un destinataire]
     t27_02[T-27.02 · Raccorder l’envoi texte et les résultats distincts d’échec ou succès]
     t27_03[T-27.03 · Recetter le changement de droit et l’absence de doublon après relance]
-  confiance[À faire · Confiance et données · 15]
+  confiance[À faire · Confiance et données · 14]
     t28_01[T-28.01 · Identifier les événements et les préférences par canal]
     t28_02[T-28.02 · Présenter le centre d’alertes et les liens encore autorisés]
     t28_03[T-28.03 · Recetter lecture, désactivation et notification vers un contenu masqué]
     t29_03[T-29.03 · Recetter doublon, accès retiré et protection de l’identité du déclarant]
-    t30_02[T-30.02 · Appliquer une décision motivée et contrôler son effet visible]
     t30_03[T-30.03 · Prévoir le réexamen selon la politique retenue et vérifier les droits]
     t31_01[T-31.01 · Identifier les actions exposées au spam et leurs garde-fous]
     t31_02[T-31.02 · Présenter une limitation et une reprise sans révéler des informations privées]

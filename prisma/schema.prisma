@@ -69,6 +69,7 @@ enum PublicationAudience {
 
 /// L’auteur est référencé par son UUID NodeWorld ; aucun profil n’est copié.
 model NodeFriendsPublication {
+  hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
   id        String              @id @default(uuid()) @db.Uuid
   authorId  String              @map("author_id") @db.Uuid
   body      String
@@ -134,6 +135,7 @@ model NodeFriendsPublicationDraft {
 
 /// Une copie publiable distincte de l’original ; l’audience vient de la publication.
 model NodeFriendsPublishedMedia {
+  hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
   publicationId String @map("publication_id") @db.Uuid
   position      Int
   kind          NodeFriendsMediaKind @default(PHOTO)
@@ -184,6 +186,7 @@ enum NodeFriendsCommentPolicy {
 }
 
 model NodeFriendsPublicationComment {
+  hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
   id            String                 @id @default(uuid()) @db.Uuid
   publicationId String                @map("publication_id") @db.Uuid
   authorId      String                 @map("author_id") @db.Uuid
@@ -336,9 +339,20 @@ model NodeFriendsReport {
   closedAt      DateTime? @map("closed_at") @db.Timestamptz(3)
   transferredAt DateTime? @map("transferred_at") @db.Timestamptz(3)
   transferredBy String? @map("transferred_by") @db.Uuid
+  decision       String?
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(3)
+  decidedBy      String?   @map("decided_by") @db.Uuid
+  decisionReason String?   @map("decision_reason")
+  subjectId      String?   @map("subject_id") @db.Uuid
+  suspendedUntil DateTime? @map("suspended_until") @db.Timestamptz(3)
+  liftedAt       DateTime? @map("lifted_at") @db.Timestamptz(3)
+  liftedBy       String?   @map("lifted_by") @db.Uuid
+  liftReason     String?   @map("lift_reason")
+
 
   @@unique([reporterId, submissionId], map: "nodefriends_reports_submission_key")
   @@index([closedAt], map: "nodefriends_reports_closed_idx")
   @@index([groupId, closedAt, transferredAt, createdAt, id], map: "nodefriends_reports_queue_group_idx")
+  @@index([subjectId, decision, liftedAt, suspendedUntil], map: "nodefriends_reports_active_suspensions_idx")
   @@map("nodefriends_reports")
 }

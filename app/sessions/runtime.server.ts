@@ -1,3 +1,5 @@
+import { activeSuspensions, nodeFriendsAccessSuspended } from "../moderation/account-restriction.server";
+import { accountStatusPath } from "../moderation/decisions";
 import { nodeWorldAdmin } from "../moderation/roles.server";
 import { moderatorManagementPath } from "../moderation/paths";
 import { authorizedPublication } from "../publications/repository.server";
@@ -26,7 +28,7 @@ function settings() {
   const database = process.env.NODEFRIENDS_DATABASE_URL?.trim();
   if (!oidcSettings || !apiBase || !database) return null;
   const path = oidcSettings.redirectUri.pathname.replace(/\/+$/, "")?.toLowerCase() || "/";
-  if (["/", FEED_PATH, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout", moderatorManagementPath].includes(path)) throw new Error("URL de retour OIDC réservée.");
+  if (["/", FEED_PATH, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout", accountStatusPath, moderatorManagementPath].includes(path)) throw new Error("URL de retour OIDC réservée.");
   return {
     oidcSettings, apiBase, database,
     key: readSessionKey(process.env.NODEFRIENDS_SESSION_KEY),
@@ -45,6 +47,7 @@ export function configuredAuth() {
 
 type AuthRuntime = ReturnType<typeof createAuthHandlers> & {
   readNodeWorldIdentity(request: Request): Promise<{ userId: string; idToken: string } | null>;
+  readSuspensions(request: Request): Promise<Awaited<ReturnType<typeof activeSuspensions>>>;
   nodeWorldApi: URL;
   pendingFriends: ReturnType<typeof pendingFriendRequests>;
   sameOrigin(request: Request): boolean;
@@ -62,6 +65,9 @@ export function getAuthRuntime() {
   const oidc = () => (discovery ??= discoverCognitoOidc(config.oidcSettings)
     .then(value => { value.timeout = 5; return value; })
     .catch(error => { discovery = undefined; throw error; }));
+  const identity = async (request: Request) => renewable.readIdentity(
+    await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")), oidc,
+  );
   const handlers = createAuthHandlers({
     redirectUri: config.oidcSettings.redirectUri,
     transactionSeconds: config.transactionSeconds,
@@ -71,6 +77,7 @@ export function getAuthRuntime() {
     exchange: (oidcConfig, callback, pending) => exchangeNodeWorldSession(oidcConfig, config.oidcSettings.redirectUri, callback, pending, config.apiBase),
     isInvited: userId => createBetaInviteStore(db).isInvited(userId),
     issue: renewable.issue,
+    accountStatus: async userId => await nodeFriendsAccessSuspended(db, userId) ? accountStatusPath : null,
     read: renewable.read,
     async canRead(userId, path, idToken) {
       if (path === moderatorManagementPath) return nodeWorldAdmin(config.apiBase, idToken);
@@ -88,7 +95,12 @@ export function getAuthRuntime() {
   return runtime = {
     ...handlers,
     async readNodeWorldIdentity(request) {
-      return renewable.readIdentity(await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")), oidc);
+      const current = await identity(request);
+      return current && !await nodeFriendsAccessSuspended(db, current.userId) ? current : null;
+    },
+    async readSuspensions(request) {
+      const current = await identity(request);
+      return current ? activeSuspensions(db, current.userId) : [];
     },
     nodeWorldApi: config.apiBase,
     pendingFriends: pendingFriendRequests(db),

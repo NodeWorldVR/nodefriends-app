@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-30 · Modération et recours](../fonctionnalites/f-30-moderation-et-recours.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** MVP : modération humaine et recours simple
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Mesures et contrôles vérifiés localement ; recours et rétablissement à raccorder
 - **Références :** [SPEC-30 · Modération et recours](../specs/spec-30-moderation-et-recours.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -18,6 +18,10 @@ Appliquer une décision motivée et contrôler son effet visible.
 
 - Décision appliquée : Distinguer retrait de contenu par un responsable dans son groupe et suspension d’accès NodeFriends réservée à l’équipe NodeFriends.
 
+**Mesures MVP confirmées.** Une décision motivée et confirmée peut classer sans suite, masquer de façon réversible uniquement la publication, le média ou le commentaire visé, ou suspendre localement le compte identifié. Les responsables ne masquent que dans leur groupe ; l’équipe NodeFriends seule peut suspendre et lever une suspension. Une suspension est temporaire (durée choisie) ou sans échéance, jusqu’à levée manuelle. Ni l’accès VR, ni le compte NodeWorld, ni les autres contenus ne sont modifiés par extension.
+
+L’écran d’état d’une suspension est réservé au membre visé. Il contient le motif et la durée, jamais le dossier interne. Le masquage conserve l’original ; le parcours autorisé de rétablissement sera raccordé avec le recours, sans changer l’audience originale.
+
 ## Dépendances et décisions
 
 - [ADR-018](../adrs/adr-018-groupes-et-moderation.md)
@@ -29,8 +33,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-30.3** — **Étant donné** que un dossier est clos sans action, **quand** un lecteur autorisé consulte la publication, **alors** son accès ne change pas à cause de cette clôture.
-- [ ] **CA-30.4** — **Étant donné** que une mesure vise un post précis, **quand** elle est confirmée, **alors** les autres posts et le compte ne sont pas modifiés par extension implicite.
+- [x] **CA-30.3** — **Étant donné** que un dossier est clos sans action, **quand** un lecteur autorisé consulte la publication, **alors** son accès ne change pas à cause de cette clôture.
+- [x] **CA-30.4** — **Étant donné** que une mesure vise un post précis, **quand** elle est confirmée, **alors** les autres posts et le compte ne sont pas modifiés par extension implicite.
 - [ ] **CA-30.5** — **Étant donné** que un membre reçoit une information communicable sur la mesure, **quand** il consulte le motif, **alors** l’identité du déclarant et les notes internes ne sont pas affichées.
 
 - [ ] **Recette de l’arbitrage** — Suspendre via le rôle autorisé et vérifier que le jeu NodeWorld VR n’est pas suspendu par cette seule décision.

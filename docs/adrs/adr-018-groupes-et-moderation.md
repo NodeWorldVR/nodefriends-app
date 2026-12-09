@@ -25,6 +25,8 @@ Au MVP, tous les types de contenu peuvent être signalés. Sur Messenger, joindr
 
 **Routage MVP confirmé.** Le responsable traite uniquement les signalements ordinaires visant une publication, un média ou un commentaire de son propre groupe. La file NodeFriends reçoit les signalements hors groupe, les groupes signalés en tant que tels, les messages privés, ainsi que tout cas marqué « Violence ou menaces », « Sexualisation d’enfants » ou « Mise en danger de mineurs ». Un responsable peut transmettre un dossier de sa file à l’équipe NodeFriends ; il sort alors de la file du groupe. Le transfert ne modifie ni le contenu ni son audience.
 
+**Mesures MVP confirmées.** Une décision motivée et confirmée peut classer sans suite, masquer de façon réversible uniquement la publication, le média ou le commentaire visé, ou suspendre localement le compte identifié. Les responsables ne masquent que dans leur groupe ; l’équipe NodeFriends seule peut suspendre et lever une suspension. Une suspension est temporaire (durée choisie) ou sans échéance, jusqu’à levée manuelle. Ni l’accès VR, ni le compte NodeWorld, ni les autres contenus ne sont modifiés par extension.
+
 ## Diagramme
 
 ```mermaid
@@ -37,6 +39,7 @@ flowchart LR
   R -->|Contenu ordinaire du groupe| H["Responsable du groupe"]
   H -->|Transfert manuel| T["Équipe NodeFriends"]
   R -->|Hors groupe, groupe entier, privé ou grave| T
+  T --> S["Suspension NodeFriends temporaire ou jusqu’à levée"]
   T --> A["Réexamen sur recours"]
   W["Admin NodeWorld VR confirmé par l’API"] --> T
   W --> E["Écran privé de gestion des modérateurs"]

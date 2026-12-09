@@ -12,7 +12,7 @@ const pageSize = 30;
 const selection = {
   id: true, authorId: true, audience: true, body: true, createdAt: true,
   group: { select: { id: true, visibility: true, name: true } },
-  publishedMedia: { orderBy: { position: "asc" as const }, select: { position: true, kind: true } },
+  publishedMedia: { where: { hiddenByReportId: null }, orderBy: { position: "asc" as const }, select: { position: true, kind: true } },
 } as const;
 const orderBy = [{ createdAt: "desc" as const }, { id: "desc" as const }];
 type Cursor = { id: string; createdAt: Date };
@@ -35,19 +35,19 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
   const labels = new Map((friendList ?? []).map(friend => [friend.id, friend.username]));
   const authorLabel = (id: string) => id === session.userId ? profile.label : labels.get(id) ?? genericAuthor;
   const cursorSelection = { id: true, createdAt: true } as const;
-  const source = { OR: [
+  const source = { hiddenByReportId: null, OR: [
     { groupId: null, authorId: { in: authors } },
     { group: { ready: true, members: { some: { userId: session.userId } } } },
   ] };
   const cursor = before && publicationId.test(before)
     ? await db.nodeFriendsPublication.findFirst({ where: { id: before, ...source }, select: cursorSelection }) ??
       (mode === "classique" ? await db.nodeFriendsPublicationRepost.findFirst({
-        where: { id: before, authorId: { in: authors }, original: { groupId: null } }, select: cursorSelection,
+        where: { id: before, authorId: { in: authors }, original: { groupId: null, hiddenByReportId: null } }, select: cursorSelection,
       }) : null)
     : null;
   const now = Date.now();
-  const format = mode === "shorts" ? { some: { kind: "SHORT" as const } }
-    : { none: { kind: "SHORT" as const }, ...(mode === "galerie" ? { some: {} } : {}) };
+  const format = mode === "shorts" ? { some: { kind: "SHORT" as const, hiddenByReportId: null } }
+    : { none: { kind: "SHORT" as const }, ...(mode === "galerie" ? { some: { hiddenByReportId: null } } : {}) };
   type Entry = {
     id: string; author: string; body: string; audience: "PUBLIC" | "FRIENDS"; createdAt: string; timeLabel: string;
     media: Array<{ position: number; kind: "PHOTO" | "MUSIC" | "VIDEO" | "SHORT"; url: string }>;
@@ -73,7 +73,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
         where: {
           authorId: { in: authors }, ...after(pageCursor),
           original: {
-            groupId: null, authorId: { notIn: knownDenied },
+            groupId: null, hiddenByReportId: null, authorId: { notIn: knownDenied },
             OR: [{ audience: "PUBLIC" }, { authorId: { in: authors } }],
           },
         },

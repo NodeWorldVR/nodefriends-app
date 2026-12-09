@@ -25,7 +25,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
     if (!permitted) return absent();
     const entry = await getNodeFriendsDb()?.nodeFriendsPublishedMedia.findFirst({
       where: {
-        publicationId: permitted.id, position,
+        publicationId: permitted.id, position, hiddenByReportId: null,
         publication: authorizedPublicationScope(permitted, viewer),
       },
       select: { objectKey: true, mimeType: true, kind: true, sizeBytes: true },
