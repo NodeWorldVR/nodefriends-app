@@ -101,6 +101,22 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     const denied = await neutralScreen(post);
     expect(await neutralScreen(base + "/publications/" + randomUUID())).toBe(denied);
     expect(await neutralScreen(base + "/publications/ancienne-reference?depuis=galerie")).toBe(denied);
+    await test.step("CA-20.5 · une ancienne amitié ne permet plus de lire le post ni ses commentaires", async () => {
+      await bob.goto(post);
+      await expect(bob.getByText("Publication de départ", { exact: true })).toBeVisible();
+      await expect(bob.getByText("Ancien commentaire entre amis", { exact: true })).toBeVisible();
+      expect((await friendsAction(bob, { intent: "remove", id: owner })).ok()).toBe(true);
+      const oldDetail = await bob.reload();
+      expect(oldDetail?.status()).toBe(404);
+      const html = await oldDetail?.text();
+      expect(html).not.toContain("Publication de départ");
+      expect(html).not.toContain("Ancien commentaire entre amis");
+      const oldMedia = await bob.request.get(media);
+      expect(oldMedia.status()).toBe(404);
+      expect((await oldMedia.body()).byteLength).toBe(0);
+      expect((await friendsAction(alice, { intent: "send", username: "bob" })).ok()).toBe(true);
+      expect((await friendsAction(bob, { intent: "send", username: "alice" })).ok()).toBe(true);
+    });
     const staleReport = base + "/signalement?type=media&id=" + id + "&media=1&rev=0";
     expect((await bob.request.get(staleReport)).status()).toBe(200);
     const caseId = randomUUID();
@@ -152,6 +168,19 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     await alice.getByLabel("Audience").selectOption("FRIENDS");
     await alice.getByRole("button", { name: "Enregistrer la modification" }).click();
     await expect(alice).toHaveURL(post);
+    await test.step("CA-20.6 · une réaction depuis l’ancien écran n’est pas enregistrée", async () => {
+      await bob.getByRole("button", { name: "Réagir · J’aime", exact: true }).click();
+      const [rejected] = await Promise.all([
+        bob.waitForResponse(response => response.request().method() === "POST"
+          && new URL(response.url()).pathname === new URL(post + "/reaction.data").pathname),
+        bob.getByRole("group", { name: "Choisir une réaction" }).getByRole("button", { name: "Triste", exact: true }).click(),
+      ]);
+      expect(rejected.status()).toBe(404);
+      await expect(bob.getByRole("alert")).toContainText("Cette publication n’est plus accessible.");
+      await expect(bob.getByRole("button", { name: "Réagir · Triste", exact: true })).toHaveCount(0);
+      expect(await db.nodeFriendsPublicationReaction.findFirst({ where: { publicationId: id, userId: reader } }))
+        .toMatchObject({ kind: "LIKE" });
+    });
     const failed = await comment(bob, { intent: "comment", body: "Écriture après perte d’accès" });
     expect(failed.status()).toBe(404);
     expect(await db.nodeFriendsPublicationComment.count({ where: { publicationId: id, body: "Écriture après perte d’accès" } })).toBe(0);
