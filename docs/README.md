@@ -2,6 +2,8 @@
 
 [Retour à la racine](../README.md)
 
+[Tester la démo locale NodeFriends et NodeWorld VR](demo-nodeworld.md)
+
 | Dossier | À quoi il sert |
 | --- | --- |
 | [Cadrage produit](produit/README.md) | MVP proposé, arbitrages et recette transversale. |
