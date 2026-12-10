@@ -50,13 +50,18 @@ function makeViewer(svg, index) {
   function resize(forceFit = false) {
     if (!viewport.clientWidth || !viewport.clientHeight) return;
     fit = Math.min(1, Math.max(1, viewport.clientWidth - 24) / width, Math.max(1, viewport.clientHeight - 24) / height);
-    minZoom = Math.min(scale, fit / 4);
     if (!interacted || forceFit) {
       scale = fit;
       x = (viewport.clientWidth - width * scale) / 2;
       y = (viewport.clientHeight - height * scale) / 2;
     }
+    minZoom = Math.min(scale, fit / 4);
     draw();
+  }
+
+  function resetView() {
+    interacted = false;
+    resize(true);
   }
 
   function zoomAt(multiplier, fromX, fromY, toX = fromX, toY = fromY) {
@@ -83,7 +88,18 @@ function makeViewer(svg, index) {
   }
   const zoomIn = button("+", "Zoom avant", 1.25);
   const zoomOut = button("−", "Zoom arrière", 1 / 1.25);
-  controls.append(zoomOut, zoomIn);
+  const recenter = document.createElement("button");
+  recenter.type = "button";
+  recenter.title = "Recentrer";
+  recenter.setAttribute("aria-label", "Recentrer le diagramme");
+  recenter.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true" focusable="false">
+    <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>
+    <circle cx="12" cy="12" r="3"/>
+  </svg>`;
+  recenter.addEventListener("click", resetView);
+  controls.append(zoomOut, recenter, zoomIn);
   caption.append(hint, controls);
   viewer.append(caption, viewport);
 
@@ -191,7 +207,7 @@ function makeViewer(svg, index) {
     switch (event.key) {
       case "+": case "=": zoom(1.25); break;
       case "-": zoom(1 / 1.25); break;
-      case "Home": interacted = false; resize(true); break;
+      case "Home": resetView(); break;
       case "ArrowLeft": x -= 32; interacted = true; break;
       case "ArrowRight": x += 32; interacted = true; break;
       case "ArrowUp": y -= 32; interacted = true; break;
