@@ -221,6 +221,28 @@ test("T-28 · cloche, réception en direct et lecture indépendante", async ({ b
     await db.nodeFriendsGroupMember.delete({ where: { groupId_userId: { groupId: group.id, userId: recipient } } });
     await eve.request.get(base + "/notifications/compteur");
     expect(await db.nodeFriendsNotification.count({ where: { recipientId: recipient, targetId: lostMembership } })).toBe(0);
+    await test.step("T-13.01 · seules les catégories internes sont réglables, séparément par compte", async () => {
+      const settings = base + "/parametres/notifications";
+      const names = ["Amis", "Abonnements", "Commentaires et mentions", "Groupes", "Modération", "Messenger"];
+      await bob.goto(settings);
+      const main = bob.getByRole("main");
+      await expect(main.getByRole("combobox")).toHaveCount(names.length);
+      for (const name of names) await expect(main.getByRole("combobox", { name, exact: true })).toBeVisible();
+      const others = main.getByRole("heading", { name: "Autres canaux", exact: true });
+      await expect(others).toBeVisible();
+      await expect(main.getByText("Les e-mails et les notifications du navigateur ne sont pas proposés.")).toBeVisible();
+      const group = main.getByRole("combobox", { name: "Groupes", exact: true });
+      const messages = main.getByRole("combobox", { name: "Messenger", exact: true });
+      const messageSetting = await messages.inputValue();
+      await group.selectOption("off");
+      await main.getByRole("button", { name: "Enregistrer : Groupes", exact: true }).click();
+      await expect(main.getByRole("status")).toContainText("Préférence enregistrée : Groupes.");
+      await bob.reload();
+      await expect(group).toHaveValue("off");
+      await expect(messages).toHaveValue(messageSetting);
+      await alice.goto(settings);
+      await expect(alice.getByRole("combobox", { name: "Groupes", exact: true })).toHaveValue("on");
+    });
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
     if (child.connected) child.disconnect();

@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 62]
+  terminees[Terminé · Réalisation ou cadrage · 63]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -150,6 +150,7 @@ kanban
     t31_01[T-31.01 · Seuils anti-spam approuvés et documentés]
     t31_02[T-31.02 · Limites locales et reprise raccordées]
     t31_03[T-31.03 · Concurrence, dépassement et reprise vérifiés]
+    t13_01[T-13.01 · Préférences d’alertes internes vérifiées par compte]
     t28_01[T-28.01 · Identifier les événements et les préférences par canal]
     t28_02[T-28.02 · Présenter le centre d’alertes et les liens encore autorisés]
     t28_03[T-28.03 · Recetter lecture, désactivation et notification vers un contenu masqué]
@@ -227,8 +228,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 6]
-    t13_01[T-13.01 · Présenter les catégories d’alertes internes]
+  interfaces[À faire · Interfaces · 5]
     t13_02[T-13.02 · Distinguer permission navigateur et préférences dans NodeFriends]
     t13_03[T-13.03 · Présenter le récapitulatif e-mail uniquement dans le lot retenu]
     t15_01[T-15.01 · Afficher le réglage IA locale et les conditions près du bouton]
