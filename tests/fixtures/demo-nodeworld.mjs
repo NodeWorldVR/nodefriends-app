@@ -6,13 +6,26 @@ import { join } from "node:path";
 import { demoAccounts, demoDatabase } from "../../scripts/demo-nodeworld-config.mjs";
 
 const photoPath = new URL("../../app/assets/lisbonne-tram-apercu.webp", import.meta.url);
-export const demoPhoto = Object.freeze({
-  postId: "2045b116-dbc8-4ded-a47c-f9d779bf57f1", mediaId: "65f711f0-681a-49e1-9ab2-9abb1c586a5b",
-  publishedKey: "nodefriends/published/photo-v1/demo-lisbonne.webp",
-  originalKey: "nodefriends/media/demo-lisbonne.webp",
-  alt: "Illustration d’un tram jaune à Lisbonne",
-  bytes: () => readFileSync(photoPath),
-});
+const shortPath = new URL("./demo-assets/tram-vertical.mp4", import.meta.url);
+
+export function demoMultimedia(withRecipeEntries = false) {
+  const sources = [
+    { postId: "2045b116-dbc8-4ded-a47c-f9d779bf57f1", mediaId: "65f711f0-681a-49e1-9ab2-9abb1c586a5b",
+      path: photoPath, file: "demo-lisbonne.webp", kind: "PHOTO", mimeType: "image/webp",
+      body: "Dernier tram à Lisbonne.", altText: "Illustration d’un tram jaune à Lisbonne" },
+    { postId: "85237afe-c5a4-4dcf-97db-a55efcc38422", mediaId: "92f60bcf-e75a-409f-8045-e56794127ee1",
+      path: shortPath, file: "tram-vertical.mp4", kind: "SHORT", mimeType: "video/mp4",
+      body: "Lisbonne en cinq secondes · Short de démonstration", altText: null },
+  ];
+  if (withRecipeEntries) sources.push(
+    { ...sources[0], postId: "051ba30f-7c46-44eb-94f8-13b8593a1c4f", mediaId: "75f711f0-681a-49e1-9ab2-9abb1c586a5b", file: "recette.webp", body: "Recette photo · astronomie" },
+    { ...sources[1], postId: "0cd6aa71-edac-44fd-9ca4-d8e2738efc57", mediaId: "75f711f0-681a-49e1-9ab2-9abb1c586a5c", file: "recette.mp4", body: "Recette Short · astronomie" },
+  );
+  return sources.map(item => ({
+    ...item, bytes: readFileSync(item.path), originalKey: "nodefriends/media/" + item.file,
+    publishedKey: "nodefriends/published/" + (item.kind === "PHOTO" ? "photo-v1/" : "av-v1/") + item.file,
+  }));
+}
 
 export async function makeDemoSelector(app, people, { useRealFront = false, validateDatabase = demoDatabase } = {}) {
   const dbUrl = validateDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL);
@@ -53,20 +66,21 @@ export async function makeDemoSelector(app, people, { useRealFront = false, vali
     for (const post of demoPosts) {
       await tx.nodeFriendsPublication.upsert({ where: { id: post.id }, create: post, update: {} });
     }
-    // This is a separate fictitious photo post; text-only examples remain text-only.
-    const sizeBytes = demoPhoto.bytes().length, mimeType = "image/webp";
-    await tx.nodeFriendsMedia.upsert({
-      where: { id: demoPhoto.mediaId }, update: {},
-      create: { id: demoPhoto.mediaId, ownerId: people.alice.id, kind: "PHOTO",
-        fileName: "demo-lisbonne.webp", objectKey: demoPhoto.originalKey, sizeBytes, mimeType, ready: true },
-    });
-    await tx.nodeFriendsPublication.upsert({
-      where: { id: demoPhoto.postId }, update: {},
-      create: { id: demoPhoto.postId, authorId: people.alice.id, body: "Dernier tram à Lisbonne.",
-        audience: "PUBLIC", commentPolicy: "MEMBERS",
-        publishedMedia: { create: { position: 1, mediaId: demoPhoto.mediaId, kind: "PHOTO",
-          objectKey: demoPhoto.publishedKey, sizeBytes, mimeType, altText: demoPhoto.alt } } },
-    });
+    for (const media of demoMultimedia(process.env.NODEFRIENDS_DEMO_RANKING_CASE === "1")) {
+      const { mimeType, kind, body, altText } = media, sizeBytes = media.bytes.length;
+      await tx.nodeFriendsMedia.upsert({
+        where: { id: media.mediaId }, update: {},
+        create: { id: media.mediaId, ownerId: people.alice.id, kind, fileName: media.file,
+          objectKey: media.originalKey, sizeBytes, mimeType, ready: true },
+      });
+      // These are separate fictitious posts. Text-only examples remain text-only.
+      await tx.nodeFriendsPublication.upsert({
+        where: { id: media.postId }, update: {},
+        create: { id: media.postId, authorId: people.alice.id, body, audience: "PUBLIC", commentPolicy: "MEMBERS",
+          publishedMedia: { create: { position: 1, mediaId: media.mediaId, kind,
+            objectKey: media.publishedKey, sizeBytes, mimeType, altText } } },
+      });
+    }
   });
   const stop = async () => {
     await db.$disconnect();

@@ -283,10 +283,11 @@ globalThis.fetch = async (input, init) => {
 
 const blobs = new Map();
 if (demo) {
-  const { demoPhoto } = await import("./demo-nodeworld.mjs");
-  const photo = demoPhoto.bytes();
-  blobs.set("/nf-fixture/" + demoPhoto.originalKey, photo);
-  blobs.set("/nf-fixture/" + demoPhoto.publishedKey, photo);
+  const { demoMultimedia } = await import("./demo-nodeworld.mjs");
+  for (const entry of demoMultimedia(process.env.NODEFRIENDS_DEMO_RANKING_CASE === "1")) {
+    blobs.set("/nf-fixture/" + entry.originalKey, entry.bytes);
+    blobs.set("/nf-fixture/" + entry.publishedKey, entry.bytes);
+  }
 }
 if (profileCoverKey) {
   const { default: sharp } = await import("sharp");

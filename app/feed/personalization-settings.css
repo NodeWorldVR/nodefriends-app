@@ -1,0 +1,12 @@
+.feed-settings-page h2 { margin: 24px 0 4px; }
+.feed-settings-page h2 + p { margin-block-start: 0; color: var(--text-muted); }
+.feed-setting-toggle { display: flex; gap: .75rem; align-items: center; min-height: 44px; margin-block: 12px; }
+.feed-setting-toggle input { inline-size: 1.2rem; block-size: 1.2rem; }
+.feed-settings-page .button { min-height: 44px; gap: .5rem; }
+.feed-settings-page .button:disabled { opacity: .58; }
+.local-ai-model { display: flex; gap: 1.1rem; align-items: center; margin-block: 24px 12px; }
+.local-ai-model :is(h3, p) { margin: 0; }
+.local-ai-conditions { border-block-start: 1px solid var(--line); margin-block: 18px; padding-block-start: 4px; }
+.local-ai-conditions summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 700; }
+.local-ai-conditions ul { padding-inline-start: 1.25rem; }
+.feed-settings-page a:not(.button) { text-decoration: underline; }

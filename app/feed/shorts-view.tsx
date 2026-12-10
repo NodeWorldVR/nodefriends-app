@@ -1,4 +1,5 @@
 import { TopicText } from "../search/topic-text";
+import { shortViewThreshold } from "./short-watch";
 import { CaptionTracks } from "../publications/caption-tracks";
 import type { CaptionLink } from "../publications/media";
 import { reportHref } from "../moderation/reports";
@@ -9,13 +10,25 @@ import { hasShortsOrigin, playShortAutomatically, shortsActiveIndex, shortsSound
 
 type Clip = { id: string; url: string; author: string; body: string; tracks?: CaptionLink[] };
 
-function ShortVideo({ clip, active, autoplay }: { clip: Clip; active: boolean; autoplay: boolean }) {
+function ShortVideo({ clip, active, autoplay, onViewed }: { clip: Clip; active: boolean; autoplay: boolean; onViewed?: (id: string, body: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
+  const watch = useRef({ position: null as number | null, seconds: 0, counted: false });
+  function trackWatch(player: HTMLVideoElement, ended: boolean) {
+    if (!active || !onViewed || watch.current.counted || player.seeking || (player.paused && !ended)) return;
+    const delta = watch.current.position === null ? 0 : player.currentTime - watch.current.position;
+    watch.current.position = player.currentTime;
+    if (delta > 0) watch.current.seconds += delta;
+    if (shortViewThreshold(watch.current.seconds, player.duration, ended)) {
+      watch.current.counted = true;
+      onViewed(clip.id, clip.body);
+    }
+  }
   const [notice, setNotice] = useState<"muted" | "manual" | "unavailable" | null>(null);
   useEffect(() => {
     const player = video.current;
     if (!player) return;
     if (!active) {
+      watch.current.position = null;
       player.pause();
       return;
     }
@@ -44,6 +57,10 @@ function ShortVideo({ clip, active, autoplay }: { clip: Clip; active: boolean; a
       <video ref={video} src={clip.url} preload={active ? "metadata" : "none"} playsInline controls={active}
         tabIndex={active ? 0 : -1} aria-label={clip.body || `Short de ${clip.author}`}
         onError={() => { if (active) setNotice("unavailable"); }}
+        onPlay={event => { watch.current.position = event.currentTarget.currentTime; }}
+        onSeeking={() => { watch.current.position = null; }}
+        onTimeUpdate={event => trackWatch(event.currentTarget, false)}
+        onEnded={event => trackWatch(event.currentTarget, true)}
         onVolumeChange={event => {
           if (notice === "muted" && !event.currentTarget.muted) setNotice(null);
         }}><CaptionTracks tracks={clip.tracks} /></video>
@@ -57,8 +74,9 @@ function ShortVideo({ clip, active, autoplay }: { clip: Clip; active: boolean; a
   );
 }
 
-export function ShortsView({ clips, autoplay, friendsAvailable, previousLink }: {
-  clips: Clip[]; autoplay: boolean; friendsAvailable: boolean; previousLink: string | null;
+export function ShortsView({ clips, autoplay, friendsAvailable, previousLink, onViewed }: {
+  clips: readonly Clip[]; autoplay: boolean; friendsAvailable: boolean; previousLink: string | null;
+  onViewed?: (id: string, body: string) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -97,8 +115,8 @@ export function ShortsView({ clips, autoplay, friendsAvailable, previousLink }: 
           <div className="shorts-viewport" ref={viewport} tabIndex={0} role="region" aria-label="Lecteur vertical des Shorts"
             onKeyDown={onKey} onScroll={event => setIndex(shortsActiveIndex(event.currentTarget.scrollTop, event.currentTarget.clientHeight, clips.length))}>
             {clips.map((clip, position) => (
-              <article className="shorts-clip" key={clip.id} aria-hidden={active !== position}>
-                <ShortVideo clip={clip} active={active === position} autoplay={autoplay} />
+              <article className="shorts-clip" key={clip.id} data-publication={clip.id} aria-hidden={active !== position}>
+                <ShortVideo clip={clip} active={active === position} autoplay={autoplay} onViewed={onViewed} />
               </article>
             ))}
           </div>

@@ -34,7 +34,8 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const fallback = { live: false, unread: 0, actor: null, appearance: defaultAppearance };
+  const feedPersonalizationEnabled = process.env.NODEFRIENDS_FEED_PERSONALIZATION === "1";
+  const fallback = { live: false, unread: 0, actor: null, appearance: defaultAppearance, feedPersonalizationEnabled };
   const hasCookie = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
   if (!hasCookie) return fallback;
   try {
@@ -42,7 +43,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     if (session) await verifyPendingMentions(session).catch(() => {});
     const [unread, appearance] = session ? await Promise.all([unreadCount(session.viewer.userId), readAppearance(session.viewer.userId)])
       : [0, defaultAppearance] as const;
-    return data({ live: Boolean(session), unread, actor: session?.viewer.userId ?? null, appearance }, { headers: messengerHeaders });
+    return data({ live: Boolean(session), unread, actor: session?.viewer.userId ?? null, appearance, feedPersonalizationEnabled }, { headers: messengerHeaders });
   } catch (error) {
     // Une panne de la session/du décor global ne doit pas masquer le 503 du fil.
     // Les autres routes gardent leur comportement et aucune session n’est effacée.

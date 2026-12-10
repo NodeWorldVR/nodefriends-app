@@ -13,6 +13,8 @@ Au lancement, le Fil d’actualité montre les posts du membre, de ses amis, des
 
 Quand les données seront suffisantes, mettre en avant des contenus selon les publications déjà regardées et les centres d’intérêt. Cette mise en avant ne masque ni ne retire les autres contenus éligibles. Si l’utilisateur choisit l’IA dans Paramètres et si le navigateur est compatible, l’API Prompt affine l’ordre **dans les trois modes**. Sans IA, le fil continue, sans aucun repli cloud. Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
+**Suite du 10 décembre 2026.** Le lot local est avancé et activé dans la démo via `NODEFRIENDS_FEED_PERSONALIZATION=1`. « Personnaliser le fil » est désactivé par défaut et distinct de « Affiner la mise en avant avec l’IA locale ». Une ouverture effective d’une publication compte ; pour un Short, il faut 3 secondes lues, ou atteindre la fin s’il est plus court. Les simples impressions ne sont pas enregistrées. L’historique est propre au compte sur cet appareil, avec une fenêtre de 30 jours et effacement manuel. En dessous de 10 consultations distinctes dans cette fenêtre, le fil reste chronologique. Les sujets proches des centres d’intérêt ou des vues remontent ; à égalité, l’ordre chronologique du serveur est conservé. Chaque page éligible reste complète, et son curseur serveur reste inchangé. Le modèle local ne peut que proposer un autre ordre pour la page en cours.
+
 ## Diagramme
 
 ```mermaid
@@ -40,7 +42,7 @@ Pour les trois vues, vérifier que les contenus restent soumis aux droits ; comp
 
 ## Points ouverts
 
-Seuil et qualité des données, signaux précis, durée de conservation, pondérations, et règles de classement. Pas de modèle ni de seuil décidé ici.
+Affinage ultérieur des pondérations lorsque les retours seront suffisants ; recette sur Chrome de bureau et modèle vrais. La recette automatisée simule le modèle : elle ne vaut pas validation matérielle.
 
 ## Références
 

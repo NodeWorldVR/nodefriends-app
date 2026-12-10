@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { observeViewedContent, useFeedPersonalizationScope } from "../feed/use-personalization";
 import { TopicText } from "../search/topic-text";
 import { SkipContent } from "../accessibility/skip-content";
 import { publicationEditHref, publicationRemoveHref } from "../publications/lifecycle";
@@ -113,6 +115,10 @@ const noGalleryOrigin = () => null;
 const noClassicOrigin = () => false;
 
 export default function PublicationPreview({ loaderData }: Route.ComponentProps) {
+  const actor = useFeedPersonalizationScope();
+  const viewed = loaderData.kind === "personal" && loaderData.viewerId === actor ? loaderData.publicationId : null;
+  const viewedBody = loaderData.kind === "personal" ? loaderData.body : "";
+  useEffect(() => { if (viewed) observeViewedContent(actor, viewed, viewedBody); }, [actor, viewed, viewedBody]);
   const available = loaderData.kind !== "unavailable";
   const items = loaderData.kind === "personal" ? loaderData.publishedMedia : [];
   const fixtureImage = available && loaderData.imageKey === "lisbonne";

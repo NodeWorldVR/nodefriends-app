@@ -3,12 +3,13 @@ import { memberContentId, SkipContent } from "../accessibility/skip-content";
 import { Fragment, useContext, useRef } from "react";
 import { UnreadAlerts } from "../notifications/live";
 import { ArrowUpRight, Bell, Bookmark, FilePenLine, Plus, Gamepad2, House, MessageSquare, Search, Settings, UserRound, Users, UsersRound } from "lucide-react";
-import { Link, NavLink, useLocation } from "react-router";
+import { Link, NavLink, useLocation, useRouteLoaderData } from "react-router";
 import type { ReactNode } from "react";
 import { draftListPath } from "../publications/draft-list";
 import { publicationCreatePath } from "../publications/publish-attempt";
 import { searchPath } from "../search/search";
 import { settingsNavigationCurrent } from "./navigation-state";
+import { localAiPath, personalizationPath } from "../feed/personalization";
 import "./navigation.css";
 
 const destinations = {
@@ -43,8 +44,10 @@ const settingsPages = {
   [appearancePath]: "Apparence",
 };
 function SettingsMenu({ mobile = false }: { mobile?: boolean }) {
+  const localFeed = useRouteLoaderData<{ feedPersonalizationEnabled?: boolean }>("root")?.feedPersonalizationEnabled;
+  const pages = localFeed ? { ...settingsPages, [personalizationPath]: "Fil d’actualité", [localAiPath]: "Intelligence artificielle" } : settingsPages;
   return <nav className={"member-settings-menu" + (mobile ? " member-settings-mobile" : "")} aria-label="Paramètres">
-    {Object.entries(settingsPages).map(([href, label]) => <NavLink key={href} to={href} end>{label}</NavLink>)}
+    {Object.entries(pages).map(([href, label]) => <NavLink key={href} to={href} end>{label}</NavLink>)}
   </nav>;
 }
 
