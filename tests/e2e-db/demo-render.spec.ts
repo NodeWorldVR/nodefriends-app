@@ -70,6 +70,12 @@ test("démo Render : accès privé et vrai login sur un même lien mobile", asyn
       await page.keyboard.press("Escape");
       await share.click();
       await expect(actions.getByRole("button", { name: "Copier le lien" })).toBeVisible();
+      await page.getByRole("link", { name: "Galerie", exact: true }).click();
+      const tile = page.getByRole("link", { name: /Ouvrir la publication.*tram jaune à Lisbonne/ });
+      await expect(tile).toBeVisible();
+      await expect.poll(() => tile.locator("img").evaluate(img => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0)).toBe(true);
+      await tile.click();
+      await expect(page.getByText("Dernier tram à Lisbonne.", { exact: true })).toBeVisible();
       expect(external).toEqual([]);
     } finally { await context.close(); }
   } finally { if (child.connected) child.disconnect(); await done; }

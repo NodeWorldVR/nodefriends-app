@@ -1,8 +1,18 @@
 import { createServer } from "vite";
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { demoAccounts, demoDatabase } from "../../scripts/demo-nodeworld-config.mjs";
+
+const photoPath = new URL("../../app/assets/lisbonne-tram-apercu.webp", import.meta.url);
+export const demoPhoto = Object.freeze({
+  postId: "2045b116-dbc8-4ded-a47c-f9d779bf57f1", mediaId: "65f711f0-681a-49e1-9ab2-9abb1c586a5b",
+  publishedKey: "nodefriends/published/photo-v1/demo-lisbonne.webp",
+  originalKey: "nodefriends/media/demo-lisbonne.webp",
+  alt: "Illustration d’un tram jaune à Lisbonne",
+  bytes: () => readFileSync(photoPath),
+});
 
 export async function makeDemoSelector(app, people, { useRealFront = false, validateDatabase = demoDatabase } = {}) {
   const dbUrl = validateDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL);
@@ -43,6 +53,20 @@ export async function makeDemoSelector(app, people, { useRealFront = false, vali
     for (const post of demoPosts) {
       await tx.nodeFriendsPublication.upsert({ where: { id: post.id }, create: post, update: {} });
     }
+    // This is a separate fictitious photo post; text-only examples remain text-only.
+    const sizeBytes = demoPhoto.bytes().length, mimeType = "image/webp";
+    await tx.nodeFriendsMedia.upsert({
+      where: { id: demoPhoto.mediaId }, update: {},
+      create: { id: demoPhoto.mediaId, ownerId: people.alice.id, kind: "PHOTO",
+        fileName: "demo-lisbonne.webp", objectKey: demoPhoto.originalKey, sizeBytes, mimeType, ready: true },
+    });
+    await tx.nodeFriendsPublication.upsert({
+      where: { id: demoPhoto.postId }, update: {},
+      create: { id: demoPhoto.postId, authorId: people.alice.id, body: "Dernier tram à Lisbonne.",
+        audience: "PUBLIC", commentPolicy: "MEMBERS",
+        publishedMedia: { create: { position: 1, mediaId: demoPhoto.mediaId, kind: "PHOTO",
+          objectKey: demoPhoto.publishedKey, sizeBytes, mimeType, altText: demoPhoto.alt } } },
+    });
   });
   const stop = async () => {
     await db.$disconnect();
