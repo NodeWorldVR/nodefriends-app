@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 60]
+  terminees[Terminé · Réalisation ou cadrage · 61]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -162,6 +162,7 @@ kanban
     t20_01[T-20.01 · Matrice des audiences personnelles et de groupe vérifiée]
     t02_01[T-02.01 · Poser le rail PC et la barre mobile selon la maquette]
     t02_02[T-02.02 · Repère Paramètres conservé dans les sous-pages]
+    t02_03[T-02.03 · Sous-pages et exception plein écran vérifiées]
     t04_01[T-04.01 · Construire le compositeur texte et le choix d’audience]
     t04_02[T-04.02 · Panneau Médias, limites photo et ordre du carrousel vérifiés]
     t04_03[T-04.03 · Brouillon privé et publication distincts en recette locale]
@@ -225,8 +226,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 8]
-    t02_03[T-02.03 · Recetter les sous-pages et l’exception plein écran]
+  interfaces[À faire · Interfaces · 7]
     t03_01[T-03.01 · Créer les trois onglets principaux du fil]
     t13_01[T-13.01 · Présenter les catégories d’alertes internes]
     t13_02[T-13.02 · Distinguer permission navigateur et préférences dans NodeFriends]

@@ -159,6 +159,38 @@ test("T-32.01 · navigation au clavier, focus et repli mobile", async ({ browser
       }
     });
 
+    await test.step("T-02.03 · une seule navigation au seuil mobile et aucune dans Shorts", async () => {
+      const nav = desktop.getByRole("navigation", { name: "Navigation principale", exact: true });
+      const rail = desktop.locator(".member-rail");
+      const bottom = desktop.locator(".member-bottom");
+      await desktop.setViewportSize({ width: 701, height: 900 });
+      await desktop.goto(base + "/amis");
+      await expect(nav).toHaveCount(1);
+      await expect(rail).toBeVisible();
+      await expect(bottom).toBeHidden();
+      const bounds = await rail.boundingBox();
+      expect(bounds!.y + bounds!.height).toBeCloseTo(900, 0);
+      expect(await rail.evaluate(el => parseFloat(getComputedStyle(el).borderRightWidth))).toBeGreaterThan(0);
+
+      await desktop.setViewportSize({ width: 700, height: 900 });
+      await expect(rail).toBeHidden();
+      await expect(bottom).toBeVisible();
+      await expect(nav).toHaveCount(1);
+      await expect(nav.getByRole("link")).toHaveText(["Fil", "Amis", "Groupes", "Messages", "Profil"]);
+      await expect(nav.getByRole("link", { name: "Amis", exact: true })).toHaveAttribute("aria-current", "page");
+
+      await nav.getByRole("link", { name: "Fil", exact: true }).click();
+      const modes = desktop.getByRole("navigation", { name: "Modes du fil" });
+      await modes.getByRole("link", { name: "Galerie", exact: true }).click();
+      await modes.getByRole("link", { name: "Shorts", exact: true }).click();
+      await expect(nav).toHaveCount(0);
+      await expect(desktop.locator(".member-shell")).toHaveCount(0);
+      await desktop.keyboard.press("Escape");
+      await expect(desktop).toHaveURL(base + "/fil?mode=galerie");
+      await expect(nav).toHaveCount(1);
+      await expect(bottom).toBeVisible();
+    });
+
     const guest = await browser.newContext({ ignoreHTTPSErrors: true });
     contexts.push(guest);
     const home = await guest.newPage();
