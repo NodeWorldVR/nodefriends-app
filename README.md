@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 63]
+  terminees[Terminé · Réalisation ou cadrage · 64]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -166,6 +166,7 @@ kanban
     t02_03[T-02.03 · Sous-pages et exception plein écran vérifiées]
     t04_01[T-04.01 · Construire le compositeur texte et le choix d’audience]
     t04_02[T-04.02 · Panneau Médias, limites photo et ordre du carrousel vérifiés]
+    t23_01[T-23.01 · Formats et refus médias cadrés]
     t04_03[T-04.03 · Brouillon privé et publication distincts en recette locale]
     t05_01[T-05.01 · Détail et carrousel vérifiés sur ordinateur et mobile]
     t05_02[T-05.02 · Index et ordre du carrousel mixte vérifiés]
@@ -235,8 +236,7 @@ kanban
   acces[À faire · Identité et accès · 2]
     t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
     t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
-  social[À faire · Publications et échanges · 12]
-    t23_01[T-23.01 · Cadrer les formats admis et les états d’ajout ou de refus]
+  social[À faire · Publications et échanges · 11]
     t23_02[T-23.02 · Alternatives et pistes WebVTT vérifiées localement]
     t23_03[T-23.03 · Couvrir la réorganisation accessible et le média devenu indisponible]
     t25_01[T-25.01 · Raccorder Enregistrer et retirer un enregistrement]

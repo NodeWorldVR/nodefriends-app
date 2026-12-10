@@ -158,6 +158,31 @@ test("T-04.02 · dix photos ordonnées et limite de 10 Mo", async ({ browser }) 
       await expect(article.getByRole("region", { name: "Photos de la publication" }).getByRole("status")).toHaveText(position + "/10");
       if (position < 10) await article.getByRole("button", { name: "Photo suivante" }).press("Enter");
     }
+    await test.step("T-23.01 · retirer le deuxième aperçu puis ouvrir trois photos depuis la Galerie", async () => {
+      await alice.goto(compose);
+      await alice.getByLabel("Texte de la publication").fill("Trois photos pour vérifier l’entrée Galerie.");
+      for (const name of names.slice(0, 4)) await add(name).click();
+      const selectedNames = list.getByRole("listitem").locator("span").filter({ hasText: /^limite-/ });
+      await expect(selectedNames).toHaveText(names.slice(0, 4));
+      await alice.getByRole("button", { name: "Retirer " + names[1], exact: true }).click();
+      await expect(selectedNames).toHaveText([names[0], names[2], names[3]]);
+      await alice.getByRole("button", { name: "Publier", exact: true }).click();
+      await expect(alice).toHaveURL(/\/publications\/[a-f0-9-]+$/);
+      const saved = await db.nodeFriendsPublication.findFirstOrThrow({ where: {
+        authorId: owner, body: "Trois photos pour vérifier l’entrée Galerie.",
+      } });
+      await alice.goto(base + "/fil?mode=galerie");
+      const gallery = alice.getByRole("region", { name: "Galerie" });
+      await gallery.getByRole("link", { name: /Trois photos pour vérifier l’entrée Galerie/ }).click();
+      await expect(alice).toHaveURL(base + "/publications/" + saved.id);
+      const viewer = alice.getByRole("region", { name: "Photos de la publication" });
+      await expect(viewer.getByRole("status")).toHaveText("1/3");
+      const firstImage = base + "/publications/" + saved.id + "/media/1";
+      await expect(viewer.getByRole("img", { name: "Photo 1 de la publication" })).toHaveAttribute("src", new URL(firstImage).pathname);
+      const attachments = await db.nodeFriendsPublishedMedia.findMany({ where: { publicationId: saved.id }, orderBy: { position: "asc" } });
+      expect(attachments.map(item => rows.find(row => row.id === item.mediaId)?.fileName)).toEqual([names[0], names[2], names[3]]);
+      expect((await alice.request.get(firstImage)).status()).toBe(200);
+    });
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
     if (child.connected) child.disconnect();
