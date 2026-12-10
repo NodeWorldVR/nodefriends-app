@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-35 · Composition du fil et cohérence des vues](../fonctionnalites/f-35-composition-du-fil.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Bêta puis MVP public proposé
-- **État :** Bouton « Nouvelles publications » et révocation avant le clic vérifiés en local ; recette de panne et reprise plus large à poursuivre
+- **État :** Bouton « Nouvelles publications » et perte d’accès vérifiés en local ; recette de panne et reprise plus large à poursuivre
 - **Références :** [SPEC-35 · Composition du fil et cohérence des vues](../specs/spec-35-composition-du-fil.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -30,8 +30,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-35.3** — Étant donné un post avec plusieurs médias, quand la tuile est ouverte, alors elle ouvre le détail du bon post et non une publication différente.
-- [ ] **CA-35.4** — Étant donné un post devenu privé pour le lecteur, quand il recharge Classique, Galerie ou Shorts, alors il n’y figure plus (proposition).
+- [x] **CA-35.3** — Étant donné un post avec plusieurs médias, quand la tuile est ouverte, alors elle ouvre le détail du bon post et non une publication différente.
+- [x] **CA-35.4** — Étant donné un post devenu privé pour le lecteur, quand il recharge Classique, Galerie ou Shorts, alors il n’y figure plus ; vérifié lors de la perte d’adhésion à un groupe privé.
 - [ ] **CA-35.5** — Étant donné une erreur de chargement, quand elle est affichée, alors elle ne se présente pas comme un fil réellement vide (proposition).
 
 - [x] **CA-35.8** — Détecter seulement les nouveautés éligibles par mode. Ne rien insérer avant le clic et préserver la position de lecture pendant l’attente. Revérifier les droits au clic. [Playwright](../../tests/e2e-db/follows.spec.ts).

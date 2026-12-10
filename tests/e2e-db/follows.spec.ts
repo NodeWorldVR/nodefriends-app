@@ -24,7 +24,8 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
   const db = createNodeFriendsDb(database.href);
   const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
   const childExit = once(child, "exit");
-  let users: string[] = [], groupId: string | undefined;
+  let users: string[] = [];
+  const groups: string[] = [];
   try {
     const [ready] = await Promise.race([
       once(child, "message"), childExit.then(([exitCode]) => { throw new Error("SSR arrêté : " + exitCode); }),
@@ -57,8 +58,8 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
     const act = (who: typeof alice, intent: string, id: string) => who.request.post(follows,
       { headers: { Origin: base }, form: { intent, id }, maxRedirects: 0 });
     const scope = { followerId: a, followedId: b };
-    const newPost = async (label: string, audience: "PUBLIC" | "FRIENDS", kind?: "PHOTO" | "SHORT") => {
-      const post = await db.nodeFriendsPublication.create({ data: { authorId: b, body: label, audience } });
+    const newPost = async (label: string, audience: "PUBLIC" | "FRIENDS", kind?: "PHOTO" | "SHORT", groupId?: string) => {
+      const post = await db.nodeFriendsPublication.create({ data: { authorId: b, body: label, audience, groupId } });
       if (kind) {
         const mimeType = kind === "PHOTO" ? "image/jpeg" : "video/mp4";
         const original = await db.nodeFriendsMedia.create({ data: {
@@ -77,9 +78,9 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
     await newPost("Short réservé aux amis", "FRIENDS", "SHORT");
     const group = await db.nodeFriendsGroup.create({ data: { name: "Groupe pas rejoint", visibility: "OPEN",
       members: { create: { userId: b, role: "OWNER" } } } });
-    groupId = group.id;
+    groups.push(group.id);
     await db.nodeFriendsPublication.create({ data: {
-      groupId, authorId: b, body: "Contenu du groupe non rejoint",
+      groupId: group.id, authorId: b, body: "Contenu du groupe non rejoint",
     } });
     const requestFollow = async () => {
       await alice.goto(base + "/profils/" + b);
@@ -181,6 +182,34 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
     await expect(alice.getByLabel("Short réservé aux amis", { exact: true })).toHaveCount(0);
     expect((await alice.request.get(base + "/publications/" + privatePhoto)).status()).toBe(404);
 
+    await test.step("T-35.02 · la perte d’adhésion retire les publications privées des trois modes", async () => {
+      const room = await db.nodeFriendsGroup.create({ data: { name: "Groupe privé pour la recette", visibility: "PRIVATE",
+        members: { create: [{ userId: b, role: "OWNER" }, { userId: a }] } } });
+      groups.push(room.id);
+      const textLabel = "Texte du groupe avant révocation", photoText = "Photo du groupe avant révocation",
+        shortText = "Short du groupe avant révocation";
+      const text = await newPost(textLabel, "FRIENDS", undefined, room.id);
+      const photo = await newPost(photoText, "FRIENDS", "PHOTO", room.id);
+      const short = await newPost(shortText, "FRIENDS", "SHORT", room.id);
+      const views = [
+        { url: "/fil", entry: () => alice.getByText(textLabel, { exact: true }) },
+        { url: "/fil?mode=galerie", entry: () => alice.getByRole("link", { name: new RegExp(photoText) }) },
+        { url: "/fil?mode=shorts", entry: () => alice.getByLabel(shortText, { exact: true }) },
+      ];
+      for (const view of views) {
+        await alice.goto(base + view.url);
+        await expect(view.entry()).toBeVisible();
+      }
+      const details = [text, photo, short].map(id => base + "/publications/" + id);
+      for (const url of details) expect((await alice.request.get(url)).status()).toBe(200);
+      await db.nodeFriendsGroupMember.delete({ where: { groupId_userId: { groupId: room.id, userId: a } } });
+      for (const view of views) {
+        await alice.goto(base + view.url);
+        await expect(view.entry()).toHaveCount(0);
+        await expect(alice.getByText(/avant révocation/)).toHaveCount(0);
+      }
+      for (const url of details) expect((await alice.request.get(url)).status()).toBe(404);
+    });
     await bob.goto(follows);
     await bob.getByRole("button", { name: "Retirer cet abonné" }).click();
     await expect(bob.getByRole("status")).toContainText("Abonné retiré.");
@@ -219,7 +248,7 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
       await db.nodeFriendsNotification.deleteMany({ where: { recipientId: { in: users } } });
       await db.nodeFriendsPublication.deleteMany({ where: { authorId: { in: users } } });
       await db.nodeFriendsMedia.deleteMany({ where: { ownerId: { in: users } } });
-      if (groupId) await db.nodeFriendsGroup.delete({ where: { id: groupId } });
+      await db.nodeFriendsGroup.deleteMany({ where: { id: { in: groups } } });
       await db.nodeFriendsPublicIdentity.deleteMany({ where: { userId: { in: users } } });
       await db.nodeFriendsSession.deleteMany({ where: { userId: { in: users } } });
       await db.nodeFriendsBetaInvite.deleteMany({ where: { userId: { in: users } } });

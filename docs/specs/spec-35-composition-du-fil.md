@@ -43,9 +43,9 @@ Le réglage IA n’apparaît pas au lancement. Il apparaît quand l’affinage l
 ## Critères d’acceptation
 
 - [ ] **CA-35.1** — Quand un membre ouvre Classique puis Galerie, alors chaque onglet montre sa représentation sans créer un sous-onglet supplémentaire.
-- [ ] **CA-35.2** — Étant donné un post texte seul visible, quand le membre ouvre la Galerie, alors aucune tuile n’est présentée pour ce post.
-- [ ] **CA-35.3** — Étant donné un post avec plusieurs médias, quand la Galerie s’affiche, alors il n’y a qu’une tuile pour ce post, représentant le premier média dans l’ordre de publication ; cette tuile ouvre le détail du bon post.
-- [ ] **CA-35.4** — Étant donné un post devenu privé pour le lecteur, quand il recharge Classique, Galerie ou Shorts, alors il n’y figure plus (proposition).
+- [x] **CA-35.2** — Étant donné un post texte seul visible, quand le membre ouvre la Galerie, alors aucune tuile n’est présentée pour ce post.
+- [x] **CA-35.3** — Étant donné un post avec plusieurs médias, quand la Galerie s’affiche, alors il n’y a qu’une tuile pour ce post, représentant le premier média dans l’ordre de publication ; cette tuile ouvre le détail du bon post.
+- [x] **CA-35.4** — Étant donné un post devenu privé pour le lecteur, quand il recharge Classique, Galerie ou Shorts, alors il n’y figure plus. La perte d’adhésion à un groupe privé et le refus par lien direct sont vérifiés en [recette locale](../../tests/e2e-db/follows.spec.ts).
 - [ ] **CA-35.5** — Étant donné une erreur de chargement, quand elle est affichée, alors elle ne se présente pas comme un fil réellement vide (proposition).
 - [ ] **CA-35.6** — Étant donné des contenus autorisés de dates connues venant du membre, d’un ami, d’un abonnement accepté, d’un groupe rejoint et d’un auteur public hors réseau, quand les trois modes MVP sont ouverts, alors seuls les contenus éligibles des quatre premières sources apparaissent et chacun suit l’ordre décroissant des dates.
 - [ ] **CA-35.7** — Étant donné une mise en avant activée après le lancement, quand les données sont suffisantes, quand on compare pour chacun des trois modes les résultats complets avec et sans l’affinage IA local, alors aucun contenu éligible à ce mode n’est retiré, aucune audience n’est élargie et aucun mode IA supplémentaire n’apparaît ; seul l’ordre de mise en avant peut varier.
