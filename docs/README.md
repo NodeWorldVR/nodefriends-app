@@ -8,7 +8,7 @@
 | --- | --- |
 | [Cadrage produit](produit/README.md) | MVP proposé, arbitrages et recette transversale. |
 | [Fonctionnalités](fonctionnalites/README.md) | 42 fiches reliées aux specs, aux maquettes et aux tâches. |
-| [Tâches](taches/README.md) | 126 tâches et 13 fiches de décision : 13 validées. |
+| [Tâches](taches/README.md) | 127 tâches et 13 fiches de décision : 13 validées. |
 | [Spécifications fonctionnelles](specs/README.md) | 42 fiches, distinguant maquettes confirmées, règles proposées et arbitrages. |
 | [Exigences et tests](qualite/README.md) | Traçabilité, stratégies, cas de test et scénarios E2E (non exécutés). |
 | [ADR](adrs/README.md) | Décisions confirmées, chacune accompagnée d’un diagramme Mermaid. |

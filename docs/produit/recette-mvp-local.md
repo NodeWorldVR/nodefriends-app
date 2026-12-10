@@ -18,6 +18,10 @@ Recette du 10 décembre 2026 ([commit testé `bd246a7`](https://github.com/NodeW
 
 La recette locale utilise PostgreSQL jetable et des services simulés lorsqu’un parcours dépend de Cognito, NodeWorld, Messenger ou du stockage objet. Le compte NodeWorld reste la source commune : ni la base ni l’API NodeWorld n’ont été modifiées.
 
+## Démo locale des deux fronts
+
+[T-16.04](../taches/t-16-04-lancer-la-demo-locale-nodeworld-et-nodefriends.md) vérifie le formulaire du vrai front NodeWorld, avec mot de passe fictif et retour OIDC local, reprise du lien selon les droits et reconnexion sans ressaisie. La [procédure](../demo-nodeworld.md) ne nécessite aucun accès Cognito réel. La suite du lot ([commit `96ba157`](https://github.com/NodeWorldVR/nodefriends-app/commit/96ba1579d7eba110fd6f247d951f4ae452506ccd)) comptait 264 tests Vitest et 77 scénarios Playwright réussis. Les deux scénarios de démo ont été rejoués sur la version poussée.
+
 ## Validation réelle non exécutée
 
 - Vérifier le SSO avec les comptes NodeWorld e-mail et Discord, l’invitation à la bêta, le renouvellement des jetons et la déconnexion NodeFriends sans fermer la session NodeWorld.

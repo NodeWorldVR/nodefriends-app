@@ -33,6 +33,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 | [T-16.01](../taches/t-16-01-reprendre-les-reperes-visuels-dinscription-et-de-connexion-nodeworld.md) | Reprendre les repères visuels d’inscription et de connexion NodeWorld | Cadrage et réalisation |
 | [T-16.02](../taches/t-16-02-definir-et-raccorder-le-parcours-dacces-retenu.md) | Définir et raccorder le parcours d’accès retenu | Réalisation / intégration |
 | [T-16.03](../taches/t-16-03-couvrir-deconnexion-expiration-et-reprise-dacces.md) | Couvrir déconnexion, expiration et reprise d’accès | Recette / consolidation |
+| [T-16.04](../taches/t-16-04-lancer-la-demo-locale-nodeworld-et-nodefriends.md) | Lancer et recetter la démo locale des deux fronts | Outil de recette locale |
 
 ## Dépendances et arbitrages
 

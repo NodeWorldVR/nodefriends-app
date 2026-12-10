@@ -114,13 +114,13 @@ Commencer par le [sommaire de la documentation](docs/README.md), puis par la fic
 
 ## Kanban des tickets
 
-Le tableau [Mermaid Kanban](https://mermaid.js.org/syntax/kanban.html) reprend les **139 fiches**, dont 13 décisions. Il sépare le travail vérifié localement des recettes qui nécessitent les services ou appareils réels et des sujets hors lancement. Voir [l’état de la recette MVP](docs/produit/recette-mvp-local.md) pour les preuves et les limites.
+Le tableau [Mermaid Kanban](https://mermaid.js.org/syntax/kanban.html) reprend les **140 fiches**, dont 13 décisions. Il sépare le travail vérifié localement des recettes qui nécessitent les services ou appareils réels et des sujets hors lancement. Voir [l’état de la recette MVP](docs/produit/recette-mvp-local.md) pour les preuves et les limites. La démo des deux fronts est suivie dans [T-16.04](docs/taches/t-16-04-lancer-la-demo-locale-nodeworld-et-nodefriends.md).
 
 Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [sommaire cliquable des tâches](docs/taches/README.md). C’est aussi la version texte si ton lecteur ne rend pas les Kanban Mermaid.
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 76]
+  terminees[Terminé · Réalisation ou cadrage · 77]
     t15_03[T-15.03 · Trois modes sans dépendance à l’IA vérifiés]
     t32_02[T-32.02 · États, agrandissement et reprise de rédaction recettés]
     t34_01[T-34.01 · Vie des réactions vérifiée]
@@ -166,6 +166,7 @@ kanban
     t28_03[T-28.03 · Recetter lecture, désactivation et notification vers un contenu masqué]
     t29_03[T-29.03 · Recetter doublon, accès retiré et protection de l’identité du déclarant]
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
+    t16_04[T-16.04 · Démo locale à trois comptes et formulaire NodeWorld vérifiée]
     t01_01[T-01.01 · Accueil public et inscription principale vérifiés]
     t01_02[T-01.02 · Formats de partage et lien GitHub en pied de page vérifiés]
     t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
@@ -198,7 +199,7 @@ kanban
     t26_02[T-26.02 · Droits des adhérents et responsables vérifiés]
     t26_03[T-26.03 · Départ du groupe et perte des droits vérifiés]
   recetteLocale[Raccordé · Recette réelle en attente · 44]
-    t16_02[T-16.02 · Admission et liens vérifiés localement ; SSO réel à vérifier]
+    t16_02[T-16.02 · Accès et retour OIDC vérifiés sur mock ; SSO réel à vérifier]
     t16_03[T-16.03 · Déconnexion locale recettée ; cohabitation des sessions à vérifier]
     t32_01[T-32.01 · Clavier et focus recettés ; lecteurs d’écran réels à vérifier]
     t32_03[T-32.03 · Parcours automatisés recettés ; appareils réels à vérifier]

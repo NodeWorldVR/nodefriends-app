@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
-- **État :** Parcours local recetté sur OIDC et NodeWorld simulés ; SSO réel non testé
+- **État :** Parcours local recetté avec le front NodeWorld et l’identité simulée ; SSO réel non testé
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -46,6 +46,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - À confirmer en staging : acceptation de l’audience par l’API NodeWorld, URL enregistrée, validité réelle du refresh et preuve e-mail puis Discord. Aucun accès de staging n’a été utilisé.
 - Renouvellement Cognito côté serveur : seulement pour une session locale présente quand le jeton d’identité expire. Conserver le refresh si Cognito ne le remplace pas ; gérer sa rotation s’il le remplace. Un refresh invalide demande une nouvelle connexion. Aucun délai fixe de 8 ou 24 h. Le renouvellement est raccordé à la base NodeFriends : chiffrement des jetons, verrou par session pendant la rotation, expiration fondée sur le client et non prolongée par une rotation.
 - Les tests de navigation et de renouvellement utilisent un fournisseur de test et un PostgreSQL jetable. Ils ne constituent pas une preuve de SSO staging. La recette Cognito réelle, distincte pour e-mail et Discord, n’a pas été exécutée.
+
+Le vrai formulaire NodeWorld et le retour OIDC sont exercés avec des comptes fictifs dans [T-16.04](t-16-04-lancer-la-demo-locale-nodeworld-et-nodefriends.md). Cette preuve ne ferme pas la recette sur Cognito et NodeWorld réels.
 
 **Périmètre de la preuve.** Le banc local vérifie l’accès réservé, la reprise vers le lien autorisé ou le fil, la distinction admission bêta / accès VR et le refus neutre. Il ne valide pas les comptes ni les URL du fournisseur réel.
 
