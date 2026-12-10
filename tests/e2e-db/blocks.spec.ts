@@ -82,6 +82,7 @@ test("T-21 · blocage partagé, groupes et historique Messenger en lecture seule
     await alice.getByLabel("Écrire un message", { exact: true }).fill("Un message à conserver.");
     await alice.getByRole("button", { name: "Envoyer", exact: true }).click();
     await expect(alice.getByRole("list", { name: "Historique de la conversation" })).toContainText("Un message à conserver.");
+    await alice.getByLabel("Actions de la conversation").click();
     await alice.getByRole("link", { name: "Bloquer ce compte" }).click();
     await expect(alice.getByText(/dans NodeFriends, Messenger et NodeWorld VR/)).toBeVisible();
     const waitingPair = [
@@ -166,6 +167,7 @@ test("T-21 · blocage partagé, groupes et historique Messenger en lecture seule
     expect((await ask(bob, "alice")).ok()).toBe(true);
     await alice.reload();
     await expect(alice.getByRole("region", { name: "Demandes d’amis" })).toContainText("@bob");
+    await alice.getByLabel("Actions pour @bob").click();
     await alice.getByRole("link", { name: "Bloquer bob" }).click();
     await alice.getByRole("button", { name: "Confirmer le blocage" }).click();
     await expect(alice).toHaveURL(priv + "?resultat=bloque");

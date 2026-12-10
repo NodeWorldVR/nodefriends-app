@@ -1,4 +1,5 @@
-import { data, Form, Link, redirect } from "react-router";
+import { Bell } from "lucide-react";
+import { data, redirect, useFetcher } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { messengerHeaders, messengerSession } from "../messages/messenger.server";
 import { categories, isCategory } from "../notifications/events";
@@ -28,34 +29,44 @@ export async function action({ request }: Route.ActionArgs) {
   if (!isCategory(category) || (enabled !== "on" && enabled !== "off"))
     return data({ error: "Choix invalide." }, { status: 400, headers: messengerHeaders });
   const userId = session.viewer.userId;
-  await getNodeFriendsDb()!.nodeFriendsNotificationPreference.upsert({
-    where: { userId_category: { userId, category } },
-    create: { userId, category, enabled: enabled === "on" }, update: { enabled: enabled === "on" },
-  });
+  try {
+    await getNodeFriendsDb()!.nodeFriendsNotificationPreference.upsert({
+      where: { userId_category: { userId, category } },
+      create: { userId, category, enabled: enabled === "on" }, update: { enabled: enabled === "on" },
+    });
+  } catch {
+    return data({ error: "Impossible d’enregistrer ce réglage. Tu peux réessayer." }, { status: 503, headers: messengerHeaders });
+  }
   return data({ saved: category }, { headers: messengerHeaders });
 }
 
-export default function NotificationSettings({ loaderData, actionData }: Route.ComponentProps) {
+function NotificationSwitch({ category, label, enabled }: { category: keyof typeof categories; label: string; enabled: boolean }) {
+  const change = useFetcher<Route.ComponentProps["actionData"]>();
+  const pending = change.state !== "idle";
+  return <li><change.Form method="post" className="settings-line" aria-busy={pending}>
+    <Bell size={20} aria-hidden="true" />
+    <span id={"notification-" + category}>{label}</span>
+    <input type="hidden" name="category" value={category} />
+    <button className="settings-switch" role="switch" type="submit" name="enabled" value={enabled ? "off" : "on"}
+      aria-checked={enabled} aria-labelledby={"notification-" + category} aria-disabled={pending}
+      onClick={event => { if (pending) event.preventDefault(); }} />
+  </change.Form>
+  {!pending && change.data && ("error" in change.data ? <p role="alert">{change.data.error}</p> :
+    <p role="status">Préférence enregistrée : {label}.</p>)}</li>;
+}
+
+export default function NotificationSettings({ loaderData }: Route.ComponentProps) {
   return <MemberNavigation>
-    <main className="member-feed">
+    <main className="member-feed settings-page">
       <h1>Paramètres</h1>
-        <h2>Notifications dans NodeFriends</h2>
+      <h2>Notifications dans NodeFriends</h2>
       <p>Désactiver une catégorie empêche les nouvelles alertes sans effacer celles déjà reçues.</p>
       <ul className="notification-preferences">
         {Object.entries(categories).map(([category, label]) => {
           const enabled = !loaderData.disabled.includes(category);
-          return <li key={category}><Form method="post">
-            <label htmlFor={"notification-" + category}>{label}</label>{" "}
-            <input type="hidden" name="category" value={category} />
-            <select id={"notification-" + category} name="enabled" key={String(enabled)} defaultValue={enabled ? "on" : "off"}>
-              <option value="on">Activées</option><option value="off">Désactivées</option>
-            </select>{" "}
-            <button type="submit" className="button button-outline" aria-label={"Enregistrer : " + label}>Enregistrer</button>
-          </Form></li>;
+          return <NotificationSwitch key={category} category={category as keyof typeof categories} label={label} enabled={enabled} />;
         })}
       </ul>
-      {actionData && "saved" in actionData && <p role="status">Préférence enregistrée : {categories[actionData.saved]}.</p>}
-      {actionData && "error" in actionData && <p role="alert">{actionData.error}</p>}
       <h2>Autres canaux</h2>
       <p>Les e-mails et les notifications du navigateur ne sont pas proposés.</p>
       <p>Messenger : les alertes arrivent en direct tant que NodeFriends est connecté. Les messages reçus entre-temps restent dans Messenger.</p>

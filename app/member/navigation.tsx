@@ -1,3 +1,5 @@
+import { MemberAccount, MemberAvatar } from "./visual-components";
+import { LogOut } from "lucide-react";
 import { appearancePath } from "../appearance/preferences";
 import { memberContentId, SkipContent } from "../accessibility/skip-content";
 import { Fragment, useContext, useRef } from "react";
@@ -51,7 +53,7 @@ function SettingsMenu({ mobile = false }: { mobile?: boolean }) {
   </nav>;
 }
 
-function MemberActions() {
+function MemberActions({ settingsCurrent }: { settingsCurrent?: "page" | "location" }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
   const summary = useRef<HTMLElement>(null);
   const close = () => { if (disclosure.current) disclosure.current.open = false; };
@@ -66,12 +68,16 @@ function MemberActions() {
     <nav aria-label="Menu d’actions">
       <Link to={publicationCreatePath} onClick={close}><Plus size={17} aria-hidden="true" />Créer une publication</Link>
       <Link to={draftListPath} onClick={close}><FilePenLine size={17} aria-hidden="true" />Mes brouillons</Link>
+      <Link className="member-actions-mobile" to="/enregistres" onClick={close}><Bookmark size={17} aria-hidden="true" />Enregistrés</Link>
+      <Link className="member-actions-mobile" aria-current={settingsCurrent} to={destinations.settings.href} onClick={close}><Settings size={17} aria-hidden="true" />Paramètres</Link>
+      <form method="post" action="/auth/logout"><button className="button" type="submit"><LogOut size={17} aria-hidden="true" /> Se déconnecter</button></form>
     </nav>
   </details>;
 }
 
 export function MemberNavigation({ children }: { children: ReactNode }) {
   const unread = useContext(UnreadAlerts);
+  const account = useContext(MemberAccount);
   const settingsCurrent = settingsNavigationCurrent(useLocation().pathname);
   return (
     <div className="member-shell">
@@ -94,11 +100,8 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
           <Bell size={22} aria-hidden="true" />
           {unread > 0 && <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
         </NavLink>
-        <MemberActions />
-        <div className="member-mobile-shortcuts">
-          <NavLink className="member-mobile-settings" aria-label="Enregistrés" to="/enregistres"><Bookmark size={19} aria-hidden="true" /></NavLink>
-          <Link className="member-mobile-settings" aria-label="Paramètres" aria-current={settingsCurrent} to={destinations.settings.href}><Settings size={19} aria-hidden="true" /></Link>
-        </div>
+        <MemberActions settingsCurrent={settingsCurrent} />
+        <Link className="member-account-profile" to="/profil" aria-label="Mon profil"><MemberAvatar image={account?.avatar} /><span title={account ? "@" + account.username : undefined}>{account?.displayName || "Mon profil"}</span></Link>
       </header>
       <nav className="member-rail" aria-label="Navigation principale">
         <div className="member-rail-inner">

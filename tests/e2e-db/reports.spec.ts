@@ -103,6 +103,7 @@ test("T-29 · cibles, confirmation, sélection privée et purge des extraits", a
         ["group", "Signaler le groupe", "Groupe"],
       ]) {
         await alice.goto(kind === "group" ? base + "/groupes/" + group.id : detail);
+        if (kind === "profile") await alice.getByLabel("Gérer la publication").click();
         await alice.getByRole("link", { name: link, exact: true }).click();
         await expect(alice.getByRole("heading", { name: "Signaler : " + heading })).toBeVisible();
         const submission = await alice.locator('input[name="submission"]').inputValue();

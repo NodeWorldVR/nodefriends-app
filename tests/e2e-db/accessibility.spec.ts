@@ -135,7 +135,7 @@ test("T-32.01 · navigation au clavier, focus et repli mobile", async ({ browser
     await test.step("T-02.02 · la rubrique Paramètres reste active sur ses sous-pages", async () => {
       for (const [page, compact] of [[desktop, false], [mobile, true]] as const) {
         const nav = page.getByRole("navigation", { name: "Navigation principale", exact: true });
-        const parent = (compact ? page.getByRole("banner") : nav).getByRole("link", { name: "Paramètres", exact: true });
+        const parent = compact ? page.getByRole("banner").locator('a[href="/parametres/compte"]') : nav.getByRole("link", { name: "Paramètres", exact: true });
         await page.goto(base + "/parametres/compte");
         await expect(nav).toHaveCount(1);
         await expect(parent).toHaveAttribute("aria-current", "page");

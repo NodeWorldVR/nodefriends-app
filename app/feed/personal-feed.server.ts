@@ -53,8 +53,8 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
     select: { followedId: true },
   })).map(row => row.followedId);
   const followedSet = new Set(follows);
-  const labels = new Map((friendList ?? []).map(friend => [friend.id, friend.username]));
-  const authorLabel = (id: string) => id === session.userId ? profile.label : labels.get(id) ?? genericAuthor;
+  const friendSummaries = new Map((friendList ?? []).map(friend => [friend.id, friend]));
+  const authorLabel = (id: string) => id === session.userId ? profile.label : friendSummaries.get(id)?.username ?? genericAuthor;
   const cursorSelection = { id: true, createdAt: true } as const;
   const source = { hiddenByReportId: null, removedAt: null, OR: [
     { groupId: null, authorId: { in: authors } },
@@ -73,7 +73,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
   const format = mode === "shorts" ? { some: { kind: "SHORT" as const, hiddenByReportId: null } }
     : { none: { kind: "SHORT" as const }, ...(mode === "galerie" ? { some: { hiddenByReportId: null } } : {}) };
   type Entry = {
-    id: string; author: string; body: string; audience: "PUBLIC" | "FRIENDS"; createdAt: string; timeLabel: string; modified: boolean;
+    id: string; author: string; avatar?: string | null; body: string; audience: "PUBLIC" | "FRIENDS"; createdAt: string; timeLabel: string; modified: boolean;
     media: PublishedMedia[];
     repost: { originalId: string; author: string; body: string; isShort: boolean } | null;
     group: { id: string; name: string; visibility: "OPEN" | "PRIVATE"; readOnly: boolean } | null;
@@ -122,7 +122,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
     for (const row of batch) {
       if (closed.has(row.authorId) || ("original" in row && closed.has(row.original.authorId))) continue;
       const createdAt = row.createdAt.toISOString();
-      const entry = { id: row.id, author: authorLabel(row.authorId), body: row.body, createdAt, timeLabel: publicationTime(createdAt, now), modified: "original" in row ? Boolean(row.original.editedAt) : Boolean(row.editedAt) };
+      const entry = { id: row.id, author: authorLabel(row.authorId), avatar: friendSummaries.get(row.authorId)?.profileImageUrl ?? null, body: row.body, createdAt, timeLabel: publicationTime(createdAt, now), modified: "original" in row ? Boolean(row.original.editedAt) : Boolean(row.editedAt) };
       if ("original" in row) {
         const original = row.original;
         const identity = identities.get(original.authorId);

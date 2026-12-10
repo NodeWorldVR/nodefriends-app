@@ -1,3 +1,7 @@
+import { ReactionPicker } from "../publications/reaction-picker";
+import type { ReactionSummary } from "../publications/reactions";
+import { MemberAvatar } from "../member/visual-components";
+import { MessageCircle, Share2, Volume2, VolumeX } from "lucide-react";
 import { TopicText } from "../search/topic-text";
 import { shortViewThreshold } from "./short-watch";
 import { CaptionTracks } from "../publications/caption-tracks";
@@ -8,7 +12,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { hasShortsOrigin, playShortAutomatically, shortsActiveIndex, shortsSoundBlocked } from "./shorts";
 
-type Clip = { id: string; url: string; author: string; body: string; tracks?: CaptionLink[] };
+type Clip = { id: string; url: string; author: string; avatar?: string | null; body: string; tracks?: CaptionLink[]; reaction?: ReactionSummary | null };
 
 function ShortVideo({ clip, active, autoplay, onViewed }: { clip: Clip; active: boolean; autoplay: boolean; onViewed?: (id: string, body: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -23,6 +27,7 @@ function ShortVideo({ clip, active, autoplay, onViewed }: { clip: Clip; active: 
       onViewed(clip.id, clip.body);
     }
   }
+  const [muted, setMuted] = useState(false);
   const [notice, setNotice] = useState<"muted" | "manual" | "unavailable" | null>(null);
   useEffect(() => {
     const player = video.current;
@@ -62,9 +67,19 @@ function ShortVideo({ clip, active, autoplay, onViewed }: { clip: Clip; active: 
         onTimeUpdate={event => trackWatch(event.currentTarget, false)}
         onEnded={event => trackWatch(event.currentTarget, true)}
         onVolumeChange={event => {
+          setMuted(event.currentTarget.muted);
           if (notice === "muted" && !event.currentTarget.muted) setNotice(null);
         }}><CaptionTracks tracks={clip.tracks} /></video>
-      <div className="shorts-caption"><strong>{clip.author}</strong>{clip.body && <p>{active ? <TopicText body={clip.body} /> : clip.body}</p>}{active && <a href={reportHref("media", clip.id, { media: "1" })}>Signaler ce Short</a>}</div>
+      <div className="shorts-caption"><div className="shorts-byline"><MemberAvatar image={clip.avatar} /><strong>{clip.author}</strong></div>{clip.body && <p>{active ? <TopicText body={clip.body} /> : clip.body}</p>}{active && <a href={reportHref("media", clip.id, { media: "1" })}>Signaler ce Short</a>}</div>
+      {active && <div className="shorts-interactions" role="group" aria-label="Actions du Short">
+        {clip.reaction && <ReactionPicker publicationId={clip.id} summary={clip.reaction} />}
+        <Link to={"/publications/" + clip.id + "#commentaires"} aria-label="Commentaires du Short" title="Commentaires"><MessageCircle size={23} aria-hidden="true" /></Link>
+        <Link to={"/publications/" + clip.id} aria-label="Options de partage du Short" title="Options de partage"><Share2 size={23} aria-hidden="true" /></Link>
+        <button type="button" aria-label={muted ? "Activer le son" : "Couper le son"} onClick={() => {
+          if (!video.current) return;
+          if (video.current.muted) enableSound(); else video.current.muted = true;
+        }}>{muted ? <VolumeX size={23} aria-hidden="true" /> : <Volume2 size={23} aria-hidden="true" />}</button>
+      </div>}
       {active && notice && <div className="shorts-notice">
         <p role="status">{notice === "unavailable" ? "Cette vidéo est indisponible."
           : notice === "manual" ? "Le navigateur bloque la lecture automatique." : shortsSoundBlocked}</p>
@@ -125,6 +140,7 @@ export function ShortsView({ clips, autoplay, friendsAvailable, previousLink, on
             <button type="button" className="button button-outline" onClick={() => move(1)} disabled={active >= clips.length - 1} aria-label="Short suivant"><ArrowDown size={18} aria-hidden="true" /></button>
             {previousLink && active === clips.length - 1 && <Link className="button button-outline" replace to={previousLink} state={location.state}>Shorts précédents</Link>}
           </div>
+          {active < clips.length - 1 && <p className="shorts-swipe">Balaye vers le haut pour voir le Short suivant</p>}
           {!friendsAvailable && <p className="shorts-source-warning" role="status">Les Shorts de tes amis sont momentanément indisponibles.</p>}
         </>}
     </main>

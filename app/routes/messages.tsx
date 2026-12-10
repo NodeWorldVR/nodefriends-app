@@ -1,3 +1,4 @@
+import { MemberAvatar, SecondaryActions } from "../member/visual-components";
 import { useRestoredDraft, useClearDraft, useMarkUncertainDraft } from "../recovery/draft-boundary";
 import { draftActorMatches } from "../recovery/drafts";
 import { blockHref } from "../privacy/blocks";
@@ -129,8 +130,9 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
 
   return <section className="conversation-panel" aria-label="Conversation sélectionnée">
     <Link to="/messages" className="messages-mobile-back">Retour aux conversations</Link>
-    <h2>{label}</h2>
-    {state !== "readonly" && <Link to={blockHref(peer, "/messages?avec=" + peer)}>Bloquer ce compte</Link>}
+    <header className="conversation-heading"><MemberAvatar /><h2>{label}</h2>
+      {state !== "readonly" && <SecondaryActions label="Actions de la conversation"><Link to={blockHref(peer, "/messages?avec=" + peer)}>Bloquer ce compte</Link></SecondaryActions>}
+    </header>
     {firstId && history.hasMore && <Link to={`/messages?avec=${peer}&avant=${firstId}`}>Messages précédents</Link>}
     {!history.messages.length && <p>Aucun message dans cette conversation.</p>}
     <ol className="conversation-messages" ref={lastList} aria-label="Historique de la conversation">
@@ -153,11 +155,11 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
       <input type="hidden" name="intent" value="send" />
       {state === "request" && <p>Le premier message sera une demande de conversation.</p>}
       <label htmlFor="message-body">Écrire un message</label>
-      <textarea id="message-body" name="body" value={body} rows={3} maxLength={messageMaxLength} readOnly={busy || uncertain || !canSend}
+      <div className="message-input-row"><textarea id="message-body" name="body" value={body} rows={2} placeholder="Écris ton message…" maxLength={messageMaxLength} readOnly={busy || uncertain || !canSend}
         onChange={event => setBody(event.target.value)} />
       <button type="submit" className="button button-primary" disabled={busy || uncertain || !canSend || !messageText(body)}>
         {busy ? "Envoi en cours…" : "Envoyer"}
-      </button>
+      </button></div>
       {uncertain ? <div>
         <p role="status">Envoi non confirmé. Le texte est conservé. Vérifie la conversation avant un nouvel envoi.</p>
         <button type="button" className="button button-outline" onClick={() => revalidator.revalidate()}>Actualiser la conversation</button>{" "}
@@ -206,12 +208,11 @@ export default function Messages({ loaderData, actionData }: Route.ComponentProp
           {!conversations.length && <p>Aucune conversation à afficher.</p>}
           <ul>{conversations.map(entry => <li key={entry.id}>
             <Link to={"/messages?avec=" + entry.user.id} aria-current={selected?.peer === entry.user.id ? "page" : undefined}>
-              <strong>{entry.user.username}</strong>
-              {entry.preview && <small>{entry.preview}</small>}
+              <MemberAvatar /><span><strong>{entry.user.username}</strong>{entry.preview && <small>{entry.preview}</small>}</span>
             </Link>
           </li>)}</ul>
           {incoming.length > 0 && <section aria-label="Demandes de message"><h3>Demandes de message</h3>
-            <ul>{incoming.map(entry => <li key={entry.id}><Link to={"/messages?avec=" + entry.user.id}><strong>{entry.user.username}</strong><small>{entry.preview}</small></Link></li>)}</ul>
+            <ul>{incoming.map(entry => <li key={entry.id}><Link to={"/messages?avec=" + entry.user.id}><MemberAvatar /><span><strong>{entry.user.username}</strong><small>{entry.preview}</small></span></Link></li>)}</ul>
           </section>}
           {!error && <Form method="post" action="/messages" className="conversation-search">
             <label>Nouveau message · lien du profil NodeWorld <input type="url" name="profile" required /></label>

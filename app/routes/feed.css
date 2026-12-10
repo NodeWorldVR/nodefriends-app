@@ -4,30 +4,9 @@
 .feed-post { border-block-end: 1px solid var(--line); padding-block: 16px; }
 .feed-post p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .feed-post a { text-decoration: underline; }
-.feed-post-actions {
-  display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 4px; row-gap: 0;
-}
-.feed-post-actions > :is(.publication-reactions, .share-actions, .save-publication) { margin: 0; }
-.feed-post-actions > .publication-reactions { flex-shrink: 0; }
-.feed-post-actions .reaction-trigger, .feed-post-actions .share-actions summary, .feed-post-actions .save-publication button {
-  min-width: 44px; min-height: 44px;
-}
-.feed-post-actions .reaction-panel { max-width: min(calc(100vw - 32px), 300px); }
-.feed-post-actions .share-actions:has(details[open]) { flex: 1 0 100%; }
-.feed-post-actions > .save-publication { margin-inline-start: auto; }
-@media (max-width: 700px) {
-  .feed-post-actions :is(.reaction-trigger > span:not([aria-hidden]), .share-actions summary > span, .save-publication button > span) {
-    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
-  }
-  .feed-post-actions .save-publication button {
-    justify-content: center; padding-inline: 8px; border-color: transparent; background: transparent;
-  }
-  .feed-post-actions .reaction-trigger, .feed-post-actions .share-actions summary { justify-content: center; }
-}
-.feed-logout { margin-block-start: 24px; }
 .feed-post .published-carousel { margin-block: 12px; }
 .feed-post .published-carousel img { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 6px; background: var(--extra-shade); }
-.feed-post .published-carousel-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 8px; }
+.feed-post .published-carousel-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-block: 8px; }
 .feed-post .published-carousel-controls button { color: inherit; }
 .feed-post .published-carousel-controls button:disabled { opacity: .55; cursor: not-allowed; }
 .feed-post .published-carousel :is(video, audio) { display: block; width: 100%; max-height: 65vh; }
@@ -119,7 +98,7 @@
 }
 .feed-new-publications .button { min-height: 44px; background: var(--canvas); white-space: normal; }
 @media (max-width: 700px) {
-  .feed-new-publications { inset-block-end: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .feed-new-publications { inset-block-end: calc(var(--member-bottom-height) + 14px); }
 }
 .feed-new-publications-status {
   position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
@@ -130,3 +109,43 @@
 .feed-unavailable button { min-height: 44px; }
 .feed-shorts-unavailable { display: grid; align-content: safe center; justify-items: center; padding: 3rem 1rem; text-align: center; overflow: auto; }
 .feed-shorts-unavailable .shorts-header a { pointer-events: auto; background: #0a142e; color: #fff; }
+
+.feed-compose-entry { display: flex; align-items: center; gap: 10px; min-height: 52px; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; margin-block: 12px; padding: 8px 14px; color: var(--link); }
+.feed-post { border: 1px solid var(--line); padding: 12px; border-radius: 12px; margin-block: 12px; background: var(--panel); }
+.feed-post .published-carousel img { max-height: min(52dvh, 550px); }
+.feed-post a.feed-post-details { display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline: 8px; text-decoration: none; }
+.feed-post-details:hover { background: var(--hover); border-radius: 8px; }
+.feed-mosaic { grid-auto-rows: clamp(110px, 17.4vw, 248px); gap: 6px; }
+@media (max-width: 700px) {
+  .feed-gallery { margin-inline: -8px; }
+  .feed-mosaic { grid-auto-rows: calc((100vw - 24px) / 3); gap: 3px; }
+  .feed-mosaic a { border-radius: 5px; }
+  .feed-post .published-carousel img { max-height: 39dvh; }
+  .feed-post-details span { display: none; }
+}
+
+.shorts-byline { display: flex; align-items: center; gap: 8px; }
+.shorts-byline .shared-avatar { background: #121b34; }
+.shorts-caption { padding-inline-end: 60px; max-height: 40%; }
+.shorts-interactions { position: absolute; inset: auto 8px 53px auto; display: grid; gap: 7px; }
+.shorts-interactions :is(button, a) { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; background: #0a142eea; border: 1px solid #ffffff5e; cursor: pointer; }
+.shorts-swipe { display: none; }
+@media (max-width: 700px) {
+  .shorts-navigation { inset: max(66px, calc(env(safe-area-inset-top) + 52px)) 8px auto auto; }
+  .shorts-swipe { display: block; position: absolute; inset: auto 58px 42px 10px; margin: 0; color: white; font-size: .78rem; text-shadow: 0 1px 5px #000; pointer-events: none; }
+  .shorts-caption { inset-block-end: 59px; }
+}
+
+.shorts-interactions .publication-reactions { display: grid; margin: 0; gap: 1px; }
+.shorts-interactions .reaction-trigger { min-width: 44px; padding: 0; }
+.shorts-interactions .reaction-trigger span:not([aria-hidden]) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.shorts-interactions .reaction-total { text-align: center; font-size: .68rem; max-width: 44px; line-height: 1.15; color: white; }
+.shorts-interactions .reaction-panel { inset-inline: auto 0; max-width: min(calc(100vw - 42px), 300px); }
+.shorts-interactions .reaction-panel button.reaction-remove { width: 100%; }
+
+.feed-post > .published-carousel .published-media-frame.is-photo { overflow: visible; }
+.feed-post > .published-carousel .published-media-frame.is-photo img { width: 100%; aspect-ratio: 2.45; height: auto; max-height: 52dvh; object-fit: cover; object-position: center; }
+.feed-post > .published-carousel .published-media-frame.is-photo .published-carousel-controls { inset: 0; padding: 8px; }
+@media (max-width: 700px) { .feed-post > .published-carousel .published-media-frame.is-photo img { aspect-ratio: 1.35; max-height: 37dvh; } }
+
+.feed-modes a[aria-current="page"] { text-decoration: underline; text-underline-offset: .24em; }

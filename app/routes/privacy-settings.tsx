@@ -1,3 +1,4 @@
+import { UsersRound, Eye, ShieldBan } from "lucide-react";
 import { clearFollowsBetween } from "../follows/repository.server";
 import { ContactRules } from "../privacy/contact-rules";
 import { nodeWorldVerifiedPublicationIdentity } from "../publications/repository.server";
@@ -89,19 +90,19 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function PrivacySettings({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
-  return <MemberNavigation><main className="member-feed">
-    <p>Paramètres</p>
+  return <MemberNavigation><main className="member-feed settings-page">
+    <p className="appearance-section-label">Paramètres</p>
     <h1>Confidentialité</h1>
     <section aria-labelledby="profile-privacy-heading">
       <h2 id="profile-privacy-heading">Profil</h2>
       {loaderData.hideProfileDetails !== null ? <Form method="post" action={privacyPath} key={String(loaderData.hideProfileDetails)}>
         <input type="hidden" name="intent" value="save-profile-details" />
-        <label htmlFor="profile-details-visibility">Qui peut voir les détails de ton profil ?</label>{" "}
+        <div className="settings-line settings-value-control"><Eye size={20} aria-hidden="true" /><label htmlFor="profile-details-visibility">Qui peut voir les détails de ton profil ?</label>{" "}
         <select id="profile-details-visibility" name="profileDetails"
           defaultValue={loaderData.hideProfileDetails ? "private" : "friends"} aria-describedby="profile-details-help">
           <option value="friends">Mes amis</option>
           <option value="private">Moi uniquement</option>
-        </select>
+        </select></div>
         <p id="profile-details-help">Ce réglage concerne ta couverture, ta bio, ta ville, tes centres d’intérêt et la date d’inscription. Ton nom d’affichage, ton pseudo et ton avatar restent publics. L’audience de tes publications ne change pas.</p>
         <button type="submit" className="button button-primary" disabled={busy}>Enregistrer la visibilité du profil</button>
         {loaderData.profileSaved && !actionData?.error && <p role="status">Visibilité du profil enregistrée.</p>}
@@ -111,19 +112,19 @@ export default function PrivacySettings({ loaderData, actionData }: Route.Compon
       <h2 id="publication-privacy-heading">Publications</h2>
       {loaderData.defaultAudience ? <Form method="post" action={privacyPath} key={loaderData.defaultAudience}>
         <input type="hidden" name="intent" value="save-default-audience" />
-        <label htmlFor="default-publication-audience">Audience par défaut des publications</label>{" "}
+        <div className="settings-line settings-value-control"><UsersRound size={20} aria-hidden="true" /><label htmlFor="default-publication-audience">Audience par défaut des publications</label>{" "}
         <select id="default-publication-audience" name="defaultAudience" defaultValue={loaderData.defaultAudience}
           aria-describedby="default-audience-help">
           <option value="FRIENDS">{audienceLabels.FRIENDS}</option>
           <option value="PUBLIC">{audienceLabels.PUBLIC}</option>
-        </select>
+        </select></div>
         <p id="default-audience-help">« Public » permet aussi la lecture sans compte. Ce choix présélectionne uniquement l’audience des nouvelles publications personnelles. Tu peux la changer avant de publier.</p>
         <button type="submit" className="button button-primary" disabled={busy}>Enregistrer l’audience par défaut</button>
         {loaderData.audienceSaved && !actionData?.error && <p role="status">Audience par défaut enregistrée.</p>}
       </Form> : <p role="alert">Impossible de charger l’audience par défaut. <Link reloadDocument to={privacyPath}>Réessayer</Link></p>}
     </section>
     <ContactRules />
-    <h2>Comptes bloqués</h2>
+    <h2 className="settings-title-row"><ShieldBan size={23} aria-hidden="true" /> Comptes bloqués</h2>
     <p>Cette liste est partagée avec NodeWorld VR et Messenger.</p>
     {loaderData.result && !actionData?.error && <p role="status">{loaderData.result}</p>}
     {actionData?.error && <p role="alert">{actionData.error}</p>}

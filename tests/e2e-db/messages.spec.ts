@@ -108,8 +108,7 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
     expect(new Set(entries.map(row => row.eventId)).size).toBe(3);
     expect(JSON.stringify(entries)).not.toContain("Deux envois identiques.");
     await bobSecondTab.goto(base + "/parametres/notifications");
-    await bobSecondTab.getByLabel("Messenger", { exact: true }).selectOption("off");
-    await bobSecondTab.getByRole("button", { name: "Enregistrer : Messenger" }).click();
+    await bobSecondTab.getByRole("switch", { name: "Messenger" }).click();
     await expect(bobSecondTab.getByRole("status")).toContainText("Préférence enregistrée : Messenger.");
     expect((await fixture("external", "alice", "bob", "Sans nouvelle alerte.")).status).toBe(200);
     await expect(bob.getByRole("list", { name: "Historique de la conversation" }).getByText("Sans nouvelle alerte.")).toBeVisible();

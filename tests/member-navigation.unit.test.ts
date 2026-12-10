@@ -18,7 +18,9 @@ describe("T-02.01 · navigation membre", () => {
     expect(markup.match(/href="\/amis"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/amis"/g)).toHaveLength(2);
     expect(markup).toContain('href="/groupes"');
     expect(markup).toContain('href="/messages"');
-    expect(markup.match(/href="\/profil"/g)).toHaveLength(2);
+    expect(markup.match(/href="\/profil"/g)).toHaveLength(3);
+    expect(markup).toContain('aria-label="Mon profil"');
+    expect(markup).toMatch(/<form(?=[^>]*action="\/auth\/logout")(?=[^>]*method="post")[^>]*>/i);
     expect(markup).not.toContain('aria-disabled="true"');
   });
 

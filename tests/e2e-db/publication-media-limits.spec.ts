@@ -92,7 +92,14 @@ test("T-04.02 · dix photos ordonnées et limite de 10 Mo", async ({ browser }) 
     await alice.getByLabel("Audience").selectOption("PUBLIC");
     await alice.getByLabel("Texte de la publication").fill("Carrousel des dix photos de recette.");
     const add = (name: string) => alice.getByRole("button", { name: "Ajouter " + name, exact: true });
+    const formatPicker = alice.getByRole("group", { name: "Filtrer les médias par format" });
+    for (const format of ["Photo", "Musique", "Vidéo", "Short"])
+      await expect(formatPicker.getByRole("button", { name: format, exact: true })).toBeVisible();
+    await formatPicker.getByRole("button", { name: "Musique", exact: true }).press("Space");
+    await expect(add(names[0])).toHaveCount(0);
+    await formatPicker.getByRole("button", { name: "Photo", exact: true }).press("Space");
     for (const name of names.slice(0, 10)) await add(name).click();
+    await expect(alice.getByRole("list", { name: "Aperçu des médias sélectionnés" }).getByRole("listitem")).toHaveCount(10);
     await expect(add(names[10])).toBeDisabled();
 
     const rejected = new FormData();

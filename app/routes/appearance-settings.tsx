@@ -1,3 +1,4 @@
+import { Palette, BookOpen } from "lucide-react";
 import { data, Form, redirect, useNavigation } from "react-router";
 import { appearanceInput, appearancePath, densityLabels, textLabels, themeLabels } from "../appearance/preferences";
 import { readAppearance, saveAppearance } from "../appearance/preferences.server";
@@ -39,14 +40,14 @@ export default function AppearanceSettings({ loaderData, actionData }: Route.Com
       <p className="appearance-intro">Adapte l’interface à ta façon de lire et de naviguer.</p>
       <Form method="post" action={appearancePath} key={JSON.stringify(appearance)}>
         <fieldset className="appearance-themes">
-          <legend>Thème</legend>
+          <legend><Palette size={18} aria-hidden="true" /> Thème</legend>
           <div className="appearance-choices">
             {Object.entries(themeLabels).map(([theme, title]) =>
               <label key={theme}><input type="radio" name="theme" value={theme} defaultChecked={theme === appearance.appearanceTheme} />{title}</label>)}
           </div>
         </fieldset>
         <fieldset className="appearance-reading">
-          <legend>Lecture</legend>
+          <legend><BookOpen size={18} aria-hidden="true" /> Lecture</legend>
           <div className="appearance-field">
             <label htmlFor="appearance-text">Taille du texte</label>
             <select id="appearance-text" name="text" defaultValue={appearance.appearanceText}>

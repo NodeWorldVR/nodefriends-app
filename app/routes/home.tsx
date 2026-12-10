@@ -1,3 +1,4 @@
+import { CodeXml, GitPullRequest, HeartHandshake } from "lucide-react";
 import { SkipContent } from "../accessibility/skip-content";
 import { redirect } from "react-router";
 import { accountStatusPath } from "../moderation/decisions";
@@ -65,19 +66,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <a className="button button-primary hero-signup" href={nodeWorldAccountLinks.signUp}>Créer un compte</a>
           <p className="note">Aucun casque VR nécessaire</p>
         </div>
-        <figure className="preview" aria-label="Aperçu de la maquette du fil NodeFriends">
+        <div className="home-preview-wrap"><figure className="preview" aria-label="Aperçu de la maquette du fil NodeFriends">
           <picture>
             <source media="(max-width: 700px)" srcSet={mobilePreview} />
             <img src={desktopPreview} alt="" />
           </picture>
-        </figure>
+        </figure></div>
       </main>
 
       <footer id="open-source">
         <a className="external-link mobile-nodeworld" href={nodeWorldUrl}>NodeWorld VR <ArrowUpRight aria-hidden="true" focusable="false" size={14} /></a>
-        <span className="desktop-footer">Code source ouvert</span>
-        <span className="desktop-footer">Développement public</span>
-        <span className="desktop-footer">Contributions bienvenues</span>
+        <span className="desktop-footer"><CodeXml size={19} aria-hidden="true" /> Code source ouvert</span>
+        <span className="desktop-footer"><GitPullRequest size={19} aria-hidden="true" /> Développement public</span>
+        <span className="desktop-footer"><HeartHandshake size={19} aria-hidden="true" /> Contributions bienvenues</span>
         <a className="button button-outline external-link" href={gitHubUrl}>
           <svg className="github-logo" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
             <path d={siGithub.path} />

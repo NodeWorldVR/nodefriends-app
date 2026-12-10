@@ -127,6 +127,7 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     const edit = post + "/modifier", remove = post + "/retirer";
     expect((await bob.request.get(edit)).status()).toBe(404);
     expect((await bob.request.post(edit, { headers: origin, form: { revision: "0", body: "Modification tierce", audience: "PUBLIC" } })).status()).toBe(404);
+    await alice.getByLabel("Gérer la publication").click();
     await alice.getByRole("link", { name: "Modifier la publication", exact: true }).click();
     await expect(alice).toHaveURL(edit);
     await alice.getByLabel("Texte de la publication").fill("Publication mise à jour");

@@ -21,3 +21,7 @@
 .reaction-remove:hover { background: var(--hover-strong); }
 .reaction-error { width: 100%; color: var(--error-text); margin: 0; }
 .public-post .publication-reactions { grid-column: 1 / -1; }
+
+.reaction-panel { padding: 5px; gap: 2px; border-radius: 26px; }
+.reaction-option { background: var(--panel); border: 1px solid var(--line); }
+.reaction-tooltip { inset-block-end: calc(100% + 7px); }

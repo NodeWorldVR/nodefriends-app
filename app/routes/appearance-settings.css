@@ -23,3 +23,14 @@
   .appearance-field { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .appearance-field label { overflow-wrap: anywhere; }
 }
+
+.appearance-page legend svg { vertical-align: -.13em; color: var(--link); margin-inline-end: 5px; }
+.appearance-choices label { border-color: transparent; background: transparent; }
+.appearance-choices label:has(input:checked) { border-color: transparent; background: transparent; }
+.appearance-motion { align-items: center; justify-content: space-between; }
+.appearance-motion input { appearance: none; position: relative; flex: 0 0 46px; width: 46px; height: 24px; border: 1px solid var(--control-border); background: var(--panel); border-radius: 20px; margin: 0; order: 2; }
+.appearance-motion input::after { content: ""; display: block; position: absolute; width: 16px; height: 16px; inset: 3px auto auto 4px; border-radius: 50%; background: var(--text-muted); }
+.appearance-motion input:checked { background: var(--primary-active); }
+.appearance-motion input:checked::after { inset-inline-start: 24px; background: white; }
+@media (forced-colors: active) { .appearance-motion input { appearance: auto; } }
+@media (max-width: 700px) { .appearance-reset { flex: 1 1 10ch; text-align: start; } }

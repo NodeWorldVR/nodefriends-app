@@ -163,6 +163,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       await expect(awaitList(alice, "Demandes envoyées")).toContainText("Aucune demande envoyée.");
       await expect(awaitList(alice, "Mes amis")).toContainText("@bob");
     });
+    await bob.getByLabel("Actions pour @alice", { exact: true }).click();
     await bob.getByRole("button", { name: "Retirer cet ami" }).click();
     await expect(bob.getByRole("status")).toHaveText("Ami retiré.");
     await alice.reload();
@@ -175,6 +176,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
     await alice.reload();
     await expect(awaitList(alice, "Mes amis")).toContainText("@bob");
     await test.step("CA-19.6 · retirer une amitié l’enlève des deux listes", async () => {
+      await alice.getByLabel("Actions pour @bob", { exact: true }).click();
       await alice.getByRole("button", { name: "Retirer cet ami" }).click();
       await expect(alice.getByRole("status")).toHaveText("Ami retiré.");
       await expect(awaitList(alice, "Mes amis")).not.toContainText("@bob");
@@ -696,7 +698,8 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
           const post = alice.getByRole("article");
           await expect(post.getByRole("button", { name: "Réagir", exact: true })).toBeVisible();
           await expect(post.getByRole("button", { name: "Enregistrer", exact: true })).toBeVisible();
-          await expect(post.getByText("Partager", { exact: true })).toBeVisible();
+          await expect(post.getByLabel("Partager", { exact: true })).toBeVisible();
+          await post.getByLabel("Gérer la publication").click();
           await expect(post.getByRole("link", { name: "Modifier la publication", exact: true })).toBeVisible();
           const back = alice.getByRole("link", { name: "Retour à la Galerie", exact: true });
           await expect(back).toHaveAttribute("href", "/fil?mode=galerie");
@@ -737,7 +740,10 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(reader.getByRole("article")).toHaveCount(1);
         await expect(reader.locator("article")).toHaveCount(2);
         await expect(reader.getByLabel("Deuxième Short pour le lecteur.")).toHaveAttribute("data-attempts", "son;muet;");
-        await expect(bob.getByRole("status")).toContainText("Le navigateur bloque la lecture automatique avec le son");
+        await expect(reader.locator(".shorts-notice").getByRole("status")).toContainText("Le navigateur bloque la lecture automatique avec le son");
+        const shortActions = reader.getByRole("group", { name: "Actions du Short" });
+        await expect(shortActions.getByRole("link", { name: "Commentaires du Short" })).toHaveAttribute("href", /#commentaires$/);
+        await expect(shortActions.getByRole("button", { name: "Réagir", exact: true })).toBeVisible();
         const first = reader.locator("video").nth(0);
         const second = reader.locator("video").nth(1);
         firstShortMedia = base + (await first.getAttribute("src"));
@@ -751,7 +757,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await second.evaluate(node => { node.dataset.allowSound = "true"; });
         await bob.getByRole("button", { name: "Lire avec le son" }).click();
         await expect(second).toHaveAttribute("data-attempts", "son;muet;son;");
-        await expect(bob.getByRole("status")).toHaveCount(0);
+        await expect(reader.locator(".shorts-notice")).toHaveCount(0);
 
         await bob.getByRole("button", { name: "Fermer Shorts" }).click();
         await expect(bob).toHaveURL(base + "/fil");
@@ -763,6 +769,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await bob.getByRole("button", { name: "Fermer Shorts" }).click();
         await expect(bob).toHaveURL(base + "/fil");
         await expect.poll(() => bob.evaluate(() => window.scrollY)).toBe(position);
+        if (await bob.locator(".member-bottom").isVisible()) await bob.getByLabel("Actions", { exact: true }).click();
         await bob.getByRole("link", { name: "Paramètres" }).click();
         const preference = bob.getByLabel("Lecture automatique des Shorts");
         await expect(preference).toHaveValue("on");
@@ -774,7 +781,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await bob.goto(base + "/fil?mode=shorts");
         await expect(reader.locator("video[data-attempts]")).toHaveCount(0);
         await expect(reader.locator("video[controls]")).toHaveCount(1);
-        await expect(bob.getByRole("status")).toHaveCount(0);
+        await expect(reader.locator(".shorts-notice")).toHaveCount(0);
 
         await alice.goto(base + "/parametres/compte");
         await expect(alice.getByLabel("Lecture automatique des Shorts")).toHaveValue("on");
@@ -996,7 +1003,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         });
         await bob.goto(base + "/fil");
         const card = bob.getByRole("article").filter({ hasText: friendsBody });
-        await card.getByText("Partager", { exact: true }).click();
+        await card.getByLabel("Partager", { exact: true }).click();
         await card.getByRole("button", { name: "Copier le lien" }).click();
         await expect(bob.locator("html")).toHaveAttribute("data-copied-url", friendsUrl.href);
         await card.getByRole("button", { name: "Partager via une autre application" }).click();
@@ -1009,7 +1016,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
 
         const quote = "À voir, entre amis.";
         await bob.goto(friendsUrl.href);
-        await bob.getByText("Partager", { exact: true }).click();
+        await bob.getByLabel("Partager", { exact: true }).click();
         await bob.getByLabel("Texte du repartage (facultatif)").fill(quote);
         await bob.getByRole("button", { name: "Repartager dans le fil" }).click();
         await expect(bob.getByText("Publication repartagée dans le fil.")).toBeVisible();
@@ -1022,7 +1029,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         // Bob voit le Public de ce membre ; Alice est bloquée, même si Bob le repartage.
         const blockedQuote = "Repartage non visible en cas de blocage de l’original.";
         await bob.goto(reverse.href);
-        await bob.getByText("Partager", { exact: true }).click();
+        await bob.getByLabel("Partager", { exact: true }).click();
         await bob.getByLabel("Texte du repartage (facultatif)").fill(blockedQuote);
         await bob.getByRole("button", { name: "Repartager dans le fil" }).click();
         await expect(bob.getByText("Publication repartagée dans le fil.")).toBeVisible();
@@ -1033,7 +1040,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
 
         await test.step("les liens copiés Amis et Public gardent leurs droits", async () => {
           await bob.goto(publicUrl.href);
-          await bob.getByText("Partager", { exact: true }).click();
+          await bob.getByLabel("Partager", { exact: true }).click();
           await bob.getByRole("button", { name: "Copier le lien", exact: true }).click();
           await expect(bob.locator("html")).toHaveAttribute("data-copied-url", publicUrl.href);
           const copied = (await bob.locator("html").getAttribute("data-copied-url"))!;
@@ -1113,6 +1120,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       });
 
       await bob.goto(base + "/amis");
+      await bob.getByLabel("Actions pour @alice", { exact: true }).click();
       await awaitList(bob, "Mes amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Retirer cet ami" }).click();
       await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
       expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);

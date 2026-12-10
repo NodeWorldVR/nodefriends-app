@@ -1,3 +1,4 @@
+import { Plus, Search, Mail } from "lucide-react";
 import { data, Form, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { GroupCover } from "../groups/group-cover";
@@ -27,29 +28,28 @@ export default function Groups({ loaderData }: Route.ComponentProps) {
   }
   return <MemberNavigation>
     <main className="member-feed">
-      <div className="group-toolbar"><h1>Groupes</h1><Link to="/groupes/creer" className="button button-primary">Créer un groupe</Link></div>
-      <p><Link to="/groupes/invitations">Invitations</Link></p>
+      <div className="group-toolbar"><h1>Groupes</h1><div className="group-actions"><Link to="/groupes/creer" className="button button-primary"><Plus size={18} aria-hidden="true" /> Créer un groupe</Link></div></div>
       <nav className="group-tabs" aria-label="Vues des groupes">
         <Link to={indexHref(true)} aria-current={mine ? "page" : undefined}>Mes groupes</Link>
         <Link to={indexHref(false)} aria-current={!mine ? "page" : undefined}>Découvrir</Link>
       </nav>
       <Form className="group-search" method="get" action="/groupes">
         {!mine && <input type="hidden" name="vue" value="decouvrir" />}
-        <label htmlFor="group-search">Rechercher un groupe</label>
-        <input id="group-search" type="search" name="q" defaultValue={query} key={query} />
-        <button type="submit" className="button button-outline">Rechercher</button>
+        <label className="visual-sr" htmlFor="group-search">Rechercher un groupe</label>
+        <input id="group-search" type="search" name="q" placeholder="Rechercher un groupe…" defaultValue={query} key={query} />
+        <button type="submit" className="button button-outline" aria-label="Rechercher"><Search size={19} aria-hidden="true" /></button>
       </Form>
       {!groups.length && <p>{query ? "Aucun groupe ne correspond à cette recherche." : mine ? "Tu n’as rejoint aucun groupe." : "Aucun groupe à découvrir pour le moment."}</p>}
-      <ul className="group-grid" aria-label={mine ? "Mes groupes" : "Découvrir les groupes"}>
+      <ul className="group-directory" aria-label={mine ? "Mes groupes" : "Découvrir les groupes"}>
         {groups.map(group => <li key={group.id}>
           <GroupCover src={group.cover} lazy />
-          <h2>{group.name}</h2>
+          <div className="group-directory-text"><h2>{group.name}</h2>
           <p>{groupVisibilityLabels[group.visibility]} · {group.memberCount} {group.memberCount === 1 ? "membre" : "membres"}</p>
-          {group.description && <p>{group.description}</p>}
+          {group.description && <p>{group.description}</p>}</div>
           <Link to={`/groupes/${group.id}`} aria-label={`Ouvrir ${group.name}`} className="button button-outline">Ouvrir</Link>
         </li>)}
       </ul>
-      <div className="group-actions">
+      <div className="group-actions"><Link to="/groupes/invitations" className="button button-outline"><Mail size={18} aria-hidden="true" /> Invitations</Link>
         {page > 1 && <Link to={indexHref(mine, page - 1)}>Page précédente</Link>}
         {more && <Link to={indexHref(mine, page + 1)}>Page suivante</Link>}
       </div>

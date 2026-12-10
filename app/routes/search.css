@@ -32,3 +32,7 @@
 }
 
 .global-search-tabs a[aria-current="page"] { text-decoration: underline; text-underline-offset: .24em; }
+
+.global-search-results li { padding-block: 13px; }
+.global-search-tabs a { min-height: 44px; }
+.global-search-tabs a[aria-current="page"] { text-underline-offset: .24em; }

@@ -1,3 +1,6 @@
+import { MessageCircle } from "lucide-react";
+import { PostActionBar, PostHeading } from "../publications/post-chrome";
+import { SecondaryActions } from "../member/visual-components";
 import { useEffect } from "react";
 import { observeViewedContent, useFeedPersonalizationScope } from "../feed/use-personalization";
 import { TopicText } from "../search/topic-text";
@@ -68,7 +71,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
       ]) : [null, false] as const;
       return data({
         kind: "personal", connected: Boolean(session), signInHref, ...visiblePost,
-        authorHref, editedAt: editedAt?.toISOString() ?? null, canEditPublication: access === "author" && (!post.group || Boolean(post.group.role) && !post.group.readOnly),
+        authorHref, authorProfile: session && (access === "author" || access === "friend" || access === "other") ? profile : null, editedAt: editedAt?.toISOString() ?? null, canEditPublication: access === "author" && (!post.group || Boolean(post.group.role) && !post.group.readOnly),
         publicationId: params.id, reaction, saved, comments,
         reportAuthorId: session && (access === "friend" || access === "other") ? authorId : null,
         canManageComments: (!post.group || Boolean(post.group.role) && !post.group.readOnly) && access === "author",
@@ -148,15 +151,30 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
       {available ? (
         <article className={hasImage ? "public-post public-post-with-image" : "public-post"}
           aria-label={loaderData.kind === "preview" ? "Publication publique de test" : "Publication"}>
-          <div className="post-heading">
+          {loaderData.connected && loaderData.kind === "personal" ? <div className="post-heading">
+            <PostHeading author={loaderData.authorHref ? <Link to={loaderData.authorHref}>{loaderData.authorProfile?.displayName ?? loaderData.author}</Link> : loaderData.author}
+              image={loaderData.authorProfile?.avatar} meta={<>
+                {loaderData.authorProfile && <span>@{loaderData.authorProfile.username}</span>}
+                <time dateTime={loaderData.createdAt}>{loaderData.timeLabel}</time>
+                <span aria-hidden="true">·</span><span className="post-audience">{group ? group.name : audienceLabels[loaderData.audience]}</span>
+                {loaderData.editedAt && <><span aria-hidden="true">·</span><time dateTime={loaderData.editedAt}>Modifié</time></>}
+              </>}>
+              {(loaderData.canEditPublication || loaderData.reportAuthorId) && <SecondaryActions label="Gérer la publication">
+                {loaderData.canEditPublication && <>
+                  <Link to={publicationEditHref(loaderData.publicationId)}>Modifier la publication</Link>
+                  <Link to={publicationRemoveHref(loaderData.publicationId)}>Retirer la publication</Link>
+                </>}
+                {loaderData.reportAuthorId && <>
+                  <Link to={reportHref("profile", loaderData.reportAuthorId)}>Signaler le profil</Link>
+                  <Link to={blockHref(loaderData.reportAuthorId, "/publications/" + loaderData.publicationId)}>Bloquer ce compte</Link>
+                </>}
+              </SecondaryActions>}
+            </PostHeading>
+          </div> : <div className="post-heading">
             <div className="post-avatar"><UserRound size={23} strokeWidth={1.7} aria-hidden="true" /></div>
             <div>
               <div className="post-author">{loaderData.kind === "personal" && loaderData.authorHref
                 ? <Link to={loaderData.authorHref}>{loaderData.author}</Link> : loaderData.author}</div>
-              {loaderData.kind === "personal" && loaderData.reportAuthorId && <>
-                <Link to={reportHref("profile", loaderData.reportAuthorId)}>Signaler le profil</Link>{" · "}
-                <Link to={blockHref(loaderData.reportAuthorId, "/publications/" + loaderData.publicationId)}>Bloquer ce compte</Link>
-              </>}
               <div className="post-meta">
                 <time dateTime={loaderData.createdAt}>{loaderData.timeLabel}</time>
                 <span aria-hidden="true">·</span>
@@ -168,24 +186,21 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
                   <span aria-hidden="true">·</span><time dateTime={loaderData.editedAt}>Modifié</time>
                 </>}
               </div>
-              {loaderData.kind === "personal" && loaderData.canEditPublication && <nav className="post-owner-actions" aria-label="Gérer la publication">
-                <Link to={publicationEditHref(loaderData.publicationId)}>Modifier la publication</Link>
-                <Link to={publicationRemoveHref(loaderData.publicationId)}>Retirer la publication</Link>
-              </nav>}
             </div>
-          </div>
+          </div>}
           {fixtureImage && (
             <img className="post-picture" src={lisbonPreview} alt="Un tram jaune dans une rue de Lisbonne au coucher du soleil" />
           )}
           {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} reportPublication={loaderData.connected && loaderData.kind === "personal" ? loaderData.publicationId : undefined} reportRevision={loaderData.kind === "personal" ? loaderData.revision : undefined} />}
           {loaderData.body && <p className="post-body">{loaderData.connected ? <TopicText body={loaderData.body} /> : loaderData.body}</p>}
           {loaderData.kind === "personal" && loaderData.reaction &&
-            <div className="post-interactions">
+            <PostActionBar className="post-interactions">
               {!group?.readOnly && <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />}
+              <a className="feed-post-details" href="#commentaires"><MessageCircle size={20} aria-hidden="true" /><span>Commentaires</span></a>
               <ShareActions id={loaderData.publicationId} restricted={loaderData.audience !== "PUBLIC"} repostAllowed={!group} />
               <SaveButton id={loaderData.publicationId} saved={loaderData.saved} />
               <Link to={reportHref("publication", loaderData.publicationId)}>Signaler la publication</Link>
-            </div>}
+            </PostActionBar>}
           {loaderData.kind === "personal" && (loaderData.connected || loaderData.comments.items.length > 0) &&
             <PublicationComments id={loaderData.publicationId} policy={loaderData.commentPolicy}
               canWrite={loaderData.canWriteComment} canManage={loaderData.canManageComments} group={Boolean(group)} {...loaderData.comments} />}

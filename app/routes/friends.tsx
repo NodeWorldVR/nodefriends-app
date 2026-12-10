@@ -1,7 +1,8 @@
+import { MemberAvatar, SecondaryActions } from "../member/visual-components";
 import { friendMutationError, mutateFriends } from "../friends/mutate.server";
 import { blockHref } from "../privacy/blocks";
 import { reportHref } from "../moderation/reports";
-import { CircleUserRound, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { data, Form, Link, redirect, useFetcher, useNavigation } from "react-router";
 import { nodeWorldFriends, NodeWorldFriendsError, friendUsername, parseFriendsAction, type Friend } from "../friends/nodeworld-friends.server";
@@ -80,15 +81,16 @@ export async function action({ request }: Route.ActionArgs) {
   }
 }
 
-function Person({ person }: { person: Friend }) {
+function Person({ person, actions = true }: { person: Friend; actions?: boolean }) {
   return (
-    <span className="friends-person">
-      {person.profileImageUrl ? <img src={person.profileImageUrl} alt="" referrerPolicy="no-referrer" width={44} height={44} />
-        : <CircleUserRound aria-hidden="true" size={36} />}
-      <strong>@{person.username}</strong>
-      <Link to={reportHref("profile", person.id)}>Signaler le profil</Link>
-      <Link to={blockHref(person.id, "/amis")} aria-label={"Bloquer " + person.username}>Bloquer</Link>
-    </span>
+    <div className="friends-person">
+      <MemberAvatar image={person.profileImageUrl} />
+      <span><strong>{person.username}</strong><small>@{person.username}</small></span>
+      {actions && <SecondaryActions label={"Actions pour @" + person.username}>
+        <Link to={reportHref("profile", person.id)}>Signaler le profil</Link>
+        <Link to={blockHref(person.id, "/amis")} aria-label={"Bloquer " + person.username}>Bloquer</Link>
+      </SecondaryActions>}
+    </div>
   );
 }
 
@@ -187,10 +189,14 @@ export default function FriendsPage({ loaderData, actionData }: Route.ComponentP
                   value={friendQuery} onChange={event => setFriendQuery(event.currentTarget.value)} />
               </div>
               {matchingFriends.length === 0 ? <p aria-live="polite">{query ? "Aucun ami ne correspond à cette recherche." : "Aucun ami pour le moment."}</p> : (
-                <ul>{matchingFriends.map(person => <li key={person.id}>
-                  <Person person={person} />
+                <ul>{matchingFriends.map(person => <li key={person.id} className="friend-member-row">
+                  <Person person={person} actions={false} />
                   <Link className="button button-outline" to={"/messages?avec=" + person.id}>Message</Link>
-                  <Update id={person.id} label="Retirer cet ami" intent="remove" disabled={busy} />
+                  <SecondaryActions label={"Actions pour @" + person.username}>
+                    <Link to={reportHref("profile", person.id)}>Signaler le profil</Link>
+                    <Link to={blockHref(person.id, "/amis")} aria-label={"Bloquer " + person.username}>Bloquer</Link>
+                    <Update id={person.id} label="Retirer cet ami" intent="remove" disabled={busy} />
+                  </SecondaryActions>
                 </li>)}</ul>
               )}
             </section>

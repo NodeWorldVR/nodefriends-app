@@ -1,3 +1,4 @@
+import { Mail, UserRound } from "lucide-react";
 import { readAccountIdentity } from "../sessions/account-identity.server";
 import { listManagedSessions, revokeManagedSession } from "../sessions/management.server";
 import { SessionManagement } from "../sessions/management-view";
@@ -80,13 +81,13 @@ export async function action({ request }: Route.ActionArgs) {
 export default function AccountSettings({ loaderData, actionData }: Route.ComponentProps) {
   return (
     <MemberNavigation>
-      <main className="member-feed">
+      <main className="member-feed settings-page">
         <h1>Paramètres</h1>
         <section aria-labelledby="account-identity-title">
           <h2 id="account-identity-title">Compte NodeWorld VR</h2>
-          {loaderData.identity ? <dl>
-            <dt>Nom d’utilisateur</dt><dd>{loaderData.identity.username}</dd>
-            <dt>Adresse e-mail</dt><dd>{loaderData.identity.email ?? "Non renseignée"}</dd>
+          {loaderData.identity ? <dl className="settings-values">
+            <div className="settings-line"><dt><UserRound aria-hidden="true" size={20} /> Nom d’utilisateur</dt><dd>{loaderData.identity.username}</dd></div>
+            <div className="settings-line"><dt><Mail aria-hidden="true" size={20} /> Adresse e-mail</dt><dd>{loaderData.identity.email ?? "Non renseignée"}</dd></div>
           </dl> : <p>Les identifiants du compte commun sont momentanément indisponibles.</p>}
           <p>Le mot de passe et la sécurité du compte commun restent gérés par NodeWorld VR.</p>
           <a href="https://app.nodeworldvr.com" rel="noreferrer">Ouvrir mon compte NodeWorld VR</a>

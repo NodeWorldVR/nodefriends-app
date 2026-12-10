@@ -1,3 +1,5 @@
+import { MemberAccount } from "./member/visual-components";
+import { miniProfile } from "./profiles/public-profile.server";
 import { FEED_PATH } from "./sessions/return-path";
 import { verifyPendingMentions } from "./notifications/mentions.server";
 import { DraftBoundary } from "./recovery/draft-boundary";
@@ -35,15 +37,15 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export async function loader({ request }: Route.LoaderArgs) {
   const feedPersonalizationEnabled = process.env.NODEFRIENDS_FEED_PERSONALIZATION === "1";
-  const fallback = { live: false, unread: 0, actor: null, appearance: defaultAppearance, feedPersonalizationEnabled };
+  const fallback = { memberProfile: null, live: false, unread: 0, actor: null, appearance: defaultAppearance, feedPersonalizationEnabled };
   const hasCookie = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
   if (!hasCookie) return fallback;
   try {
     const session = await messengerSession(request);
     if (session) await verifyPendingMentions(session).catch(() => {});
-    const [unread, appearance] = session ? await Promise.all([unreadCount(session.viewer.userId), readAppearance(session.viewer.userId)])
-      : [0, defaultAppearance] as const;
-    return data({ live: Boolean(session), unread, actor: session?.viewer.userId ?? null, appearance, feedPersonalizationEnabled }, { headers: messengerHeaders });
+    const [unread, appearance, memberProfile] = session ? await Promise.all([unreadCount(session.viewer.userId), readAppearance(session.viewer.userId), miniProfile(session.viewer.userId).catch(() => null)])
+      : [0, defaultAppearance, null] as const;
+    return data({ live: Boolean(session), unread, memberProfile, actor: session?.viewer.userId ?? null, appearance, feedPersonalizationEnabled }, { headers: messengerHeaders });
   } catch (error) {
     // Une panne de la session/du décor global ne doit pas masquer le 503 du fil.
     // Les autres routes gardent leur comportement et aucune session n’est effacée.
@@ -108,5 +110,5 @@ export default function App({ loaderData }: Route.ComponentProps) {
   }, [live]);
   useEffect(() => { refresh.current?.(); }, [live, key, unread]);
 
-  return <UnreadAlerts.Provider value={live ? observed ?? unread : 0}><DraftBoundary actor={actor}><Outlet /></DraftBoundary></UnreadAlerts.Provider>;
+  return <UnreadAlerts.Provider value={live ? observed ?? unread : 0}><MemberAccount.Provider value={loaderData.memberProfile}><DraftBoundary actor={actor}><Outlet /></DraftBoundary></MemberAccount.Provider></UnreadAlerts.Provider>;
 }

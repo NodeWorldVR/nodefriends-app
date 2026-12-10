@@ -151,7 +151,6 @@ export function PublicationComments({ id, policy, canWrite, canManage, items, pr
     <section className="publication-comments" id="commentaires" aria-labelledby="publication-comments-title">
       <h2 id="publication-comments-title">Commentaires</h2>
       {canManage && <CommentSettings id={id} policy={policy} group={group} />}
-      {canWrite && <CommentComposer id={id} />}
       {items.length > 0
         ? <ol>{items.map(comment => <li key={comment.id} id={`commentaire-${comment.id}`}>
           <CommentContent id={id} comment={comment} allowReply={canWrite && !comment.removed} />
@@ -162,6 +161,7 @@ export function PublicationComments({ id, policy, canWrite, canManage, items, pr
         </li>)}</ol>
         : <p>Aucun commentaire pour le moment.</p>}
       {previous && <Link to={pageHref({ commentaires: previous }, "commentaires")}>Commentaires précédents</Link>}
+      {canWrite && <CommentComposer id={id} /> }
     </section>
   );
 }

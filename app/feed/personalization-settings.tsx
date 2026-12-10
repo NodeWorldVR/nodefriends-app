@@ -1,3 +1,4 @@
+import { ChevronDown, Info } from "lucide-react";
 import { Cpu, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -103,7 +104,7 @@ export function LocalAiPreferences({ actor }: { actor: string }) {
         <Download size={18} aria-hidden="true" /> Télécharger le modèle
       </button>
       {availability !== null && <details className="local-ai-conditions" key={compatible ? "compatible" : "unavailable"} open={!compatible}>
-        <summary>Conditions de compatibilité</summary>
+        <summary><Info size={20} aria-hidden="true" /> Conditions de compatibilité <ChevronDown size={20} className="conditions-chevron" aria-hidden="true" /></summary>
         <ul>
           <li>Navigateur : Chrome 148 ou ultérieur.</li>
           <li>Système : Windows 10/11, macOS 13+, Linux ou Chromebook Plus compatible.</li>

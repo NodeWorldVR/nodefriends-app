@@ -22,3 +22,12 @@
 .group-feed-post { border-block-end: 1px solid var(--line); padding-block: 12px; }
 .group-feed-post p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .group-feed-post .published-carousel :is(img, video, audio) { display: block; width: 100%; max-height: 65vh; object-fit: contain; }
+
+.group-directory { list-style: none; padding: 0; display: grid; gap: 12px; }
+.group-directory > li { display: grid; grid-template-columns: clamp(72px, 16vw, 178px) minmax(0, 1fr) auto; align-items: center; gap: clamp(8px, 2vw, 22px); background: var(--extra-surface); border: 1px solid var(--line); padding: 10px; border-radius: 12px; }
+.group-directory .group-cover { aspect-ratio: 1.8; }
+.group-directory h2 { font-size: 1.13rem; margin: 0; overflow-wrap: anywhere; }
+.group-directory p { color: var(--text-muted); overflow-wrap: anywhere; margin: 4px 0; }
+.group-search { display: flex; align-items: center; gap: 6px; }
+.group-search input { flex: 1; min-width: 0; min-height: 44px; padding-inline: 14px; }
+@media (max-width: 420px) { .group-directory li { grid-template-columns: 64px minmax(0, 1fr); } .group-directory li > a { grid-column: 2; justify-self: start; } }

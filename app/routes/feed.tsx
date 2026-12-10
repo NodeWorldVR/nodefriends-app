@@ -1,6 +1,8 @@
+import { PostActionBar, PostHeading } from "../publications/post-chrome";
+import { MessageCircle, Plus } from "lucide-react";
 import { TopicText } from "../search/topic-text";
 import { useCallback, useEffect, useRef } from "react";
-import { data, Form, Link, redirect, useLocation } from "react-router";
+import { data, Link, redirect, useLocation } from "react-router";
 import { Music2, Play } from "lucide-react";
 import { classicEntry, feedModes, galleryEntry, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
 import { NewPublications } from "../feed/new-publications";
@@ -52,9 +54,10 @@ export async function loader({ request }: Route.LoaderArgs) {
         readPersonalFeed(viewer, auth.nodeWorldApi, before, mode),
         readShortsAutoplay(viewer.userId),
       ]);
+      const reactions = await readReactionSummaries(feed.posts.map(post => post.id), viewer.userId);
       const clips = feed.posts.flatMap(post => {
         const media = post.media.find(item => item.kind === "SHORT");
-        return media ? [{ id: post.id, author: post.author, body: post.body, url: media.url, tracks: media.tracks }] : [];
+        return media ? [{ id: post.id, author: post.author, avatar: post.avatar, body: post.body, url: media.url, tracks: media.tracks, reaction: post.group?.readOnly ? null : reactions.get(post.id) ?? emptyReactionSummary }] : [];
       });
       return data({ mode, clips, autoplay, interests, friendsAvailable: feed.friendsAvailable, previousLink: feed.previousLink, before, unavailable: false } as const, { headers: privateHeaders });
     }
@@ -132,16 +135,16 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
           </section>
         ) : loaderData.mode === "classique" ? (
           <section aria-label="Classique">
-            <p><Link className="button button-primary" to="/publications/creer">Créer une publication</Link></p>
+            <Link className="feed-compose-entry" to="/publications/creer"><Plus aria-hidden="true" size={20} /> Créer une publication</Link>
             {!loaderData.friendsAvailable && <p>Les publications de tes amis sont momentanément indisponibles.</p>}
             {loaderData.posts.length === 0 && loaderData.friendsAvailable && <p>Aucune publication pour le moment.</p>}
             {classic.map(post => (
               <article className="feed-post" key={post.id} data-publication={post.id}>
-                <header>
-                  <strong>{post.author}</strong>{post.repost ? " a repartagé · " : " · "}
+                <PostHeading author={post.author} image={post.avatar} meta={<>
+                  {post.repost && <span>a repartagé ·</span>}
                   <time dateTime={post.createdAt}>{post.timeLabel}</time>{post.modified && <span> · Modifié</span>}
                   {!post.repost && <>{" · "}{post.group ? <Link to={"/groupes/" + post.group.id}>{post.group.name}</Link> : audienceLabels[post.audience]}</>}
-                </header>
+                </>} />
                 {post.repost ? <>
                   {post.body && <p className="repost-quote"><TopicText body={post.body} /></p>}
                   <div className="reposted-original">
@@ -151,14 +154,15 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                     <p><Link to={"/publications/" + post.repost.originalId} state={classicEntry(post.repost.originalId, loaderData.classicViewer)}>{post.repost.isShort ? "Ouvrir le Short d’origine" : "Ouvrir la publication d’origine"}</Link></p>
                   </div>
                 </> : <>
+                  {post.body && post.media.length === 0 && <p><TopicText body={post.body} /></p>}
                   {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
-                  <div className="feed-post-actions" role="group" aria-label="Actions de la publication">
+                  <PostActionBar>
                     {!post.group?.readOnly && <ReactionPicker publicationId={post.id} summary={post.reaction} />}
+                    <Link className="feed-post-details" to={"/publications/" + post.id} state={classicEntry(post.id, loaderData.classicViewer)} aria-label="Ouvrir la publication" title="Ouvrir la publication et voir le média en entier"><MessageCircle size={20} aria-hidden="true" /><span>Ouvrir la publication</span></Link>
                     <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} repostAllowed={!post.group} />
                     <SaveButton id={post.id} saved={post.saved} />
-                  </div>
-                  {post.body && <p><TopicText body={post.body} /></p>}
-                  <Link to={"/publications/" + post.id} state={classicEntry(post.id, loaderData.classicViewer)}>Ouvrir la publication</Link>
+                  </PostActionBar>
+                  {post.body && post.media.length > 0 && <p><TopicText body={post.body} /></p>}
                 </>}
               </article>
             ))}
@@ -166,9 +170,6 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
           </section>
         ) : null}
         </>}
-        {!loaderData.unavailable && <Form method="post" action="/auth/logout" className="feed-logout">
-          <button type="submit" className="button button-outline">Se déconnecter</button>
-        </Form>}
       </main>
     </MemberNavigation>
   );

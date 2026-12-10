@@ -95,3 +95,13 @@ footer { justify-content: space-between; gap: 16px; width: min(100%, 1032px); ma
 
 .publication-topic { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 .publication-topic:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.home-preview-wrap { position: relative; isolation: isolate; }
+.home-preview-wrap::before, .home-preview-wrap::after { content: ""; position: absolute; z-index: -1; width: min(12vw, 165px); top: 16%; bottom: 8%; opacity: .7; border-radius: 30px; border-block: 1px solid var(--line-accent); transform: skewY(-21deg); pointer-events: none; }
+.home-preview-wrap::before { inset-inline-start: 1%; }
+.home-preview-wrap::after { inset-inline-end: 1%; transform: skewY(21deg); }
+.desktop-footer svg { vertical-align: -.22em; margin-inline-end: 5px; color: var(--link); }
+@media (max-width: 700px) {
+  .hero h1 { font-size: clamp(1.6875rem, 9.1vw, 3.4375rem); }
+  .hero .note { margin-block-start: 9px; }
+}

@@ -146,6 +146,11 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
     await bob.goto(base + "/groupes");
     await expect(bob.getByRole("list", { name: "Mes groupes" }).getByRole("listitem")).toHaveCount(1);
     await expect(bob.getByRole("link", { name: "Ouvrir Atelier ouvert" })).toBeVisible();
+    const groupRow = bob.getByRole("list", { name: "Mes groupes" }).getByRole("listitem").first();
+    await expect(groupRow).toHaveCSS("display", "grid");
+    const coverBox = await groupRow.locator(".group-cover").boundingBox();
+    const openBox = await groupRow.getByRole("link", { name: "Ouvrir Atelier ouvert" }).boundingBox();
+    expect(coverBox && openBox && coverBox.x + coverBox.width <= openBox.x).toBeTruthy();
 
     await test.step("T-08.02 · invitation nominative par profil hors amis, révocation et acceptation", async () => {
       const manage = hidden + "/invitations";
@@ -296,7 +301,7 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
       await expect(bob.getByRole("button", { name: "Réagir · J’aime" })).toBeVisible();
       await bob.getByRole("button", { name: "Enregistrer", exact: true }).click();
       await expect(bob.getByRole("button", { name: "Retirer des enregistrés" })).toBeVisible();
-      await bob.getByText("Partager", { exact: true }).click();
+      await bob.getByLabel("Partager", { exact: true }).click();
       await expect(bob.getByRole("button", { name: "Copier le lien" })).toBeVisible();
       await expect(bob.getByRole("button", { name: "Repartager dans le fil" })).toHaveCount(0);
       const rejectedRepost = await bob.request.post(openPost + "/repartages", {

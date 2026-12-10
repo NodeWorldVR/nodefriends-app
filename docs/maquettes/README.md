@@ -36,3 +36,11 @@ Les maquettes de recherche ont été validées le 9 décembre 2026 ; elles illus
 
 25. [Apparence en thème clair PC](NodeFriends-apparence-claire-PC.webp)
 26. [Apparence en thème clair mobile](NodeFriends-apparence-claire-mobile.webp)
+
+## Recette par composant
+
+- Le menu latéral est visible sur ordinateur jusqu’en bas de l’écran ; la navigation fixe du bas est réservée au mobile. Sur mobile, le menu d’actions donne aussi accès aux réglages et aux publications enregistrées.
+- Le fil Classique et le détail connecté partagent la présentation de l’auteur et des interactions. Le carrousel n’apparaît que si la publication contient des médias ; le détail conserve l’image entière. Galerie conserve une tuile par publication. Shorts conserve son lecteur vertical et les commandes natives pour la lecture et les sous-titres.
+- Les lignes Groupes, Amis et Messagerie sont à vérifier avec plusieurs entrées et avec les états vides. En l’absence de photo ou de couverture, vérifier le visuel neutre. Ne pas ajouter de commande d’appel fictive à la Messagerie.
+- Dans le composeur, vérifier les filtres par format, les vignettes dans l’ordre choisi, la réorganisation au clavier et les deux actions près de la navigation du bas, y compris à 320 px avec le texte agrandi.
+- Vérifier les interrupteurs de notifications, la confirmation d’enregistrement et le retour d’erreur. Les réglages propres au compte NodeWorld VR et les canaux exclus du MVP ne sont pas ajoutés pour reproduire une maquette. L’accordéon IA reste fermé par défaut si le navigateur est compatible, ouvert sinon, sans badge.

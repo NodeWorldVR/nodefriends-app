@@ -16,3 +16,8 @@
 .friends-list-heading h2 { margin: 0; }
 .friends-list-heading input { width: min(100%, 16rem); }
 .friends-list-heading input::placeholder { color: var(--text-muted-alt); }
+
+.friends-person { flex-wrap: nowrap; min-width: 0; overflow-wrap: anywhere; }
+.friends-person small { display: block; color: var(--text-muted); }
+.friends-page li.friend-member-row { justify-content: flex-end; gap: 8px; }
+.friend-member-row > .friends-person { flex: 1 1 8rem; }

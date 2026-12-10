@@ -49,3 +49,13 @@
 .post-owner-actions { display: flex; flex-wrap: wrap; gap: .35rem .85rem; margin-top: .55rem; }
 
 .published-transcript p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.member-content .post-interactions { padding-block: 5px; border-block: 1px solid var(--line); }
+.member-content .post-body { font-size: clamp(1rem, 1.5vw, 1.22rem); margin-block: 12px; }
+@media (max-width: 700px) { .member-content .post-view .published-carousel img { max-height: 45dvh; } }
+
+.member-content .post-heading .post-byline { width: 100%; }
+.member-content .post-view .published-carousel { margin-block: 4px; }
+.member-content .post-interactions .feed-post-details { display: inline-flex; gap: 5px; align-items: center; min-height: 44px; min-width: 44px; }
+.member-content .post-interactions > a:last-child { padding: 5px 0; min-height: 44px; display: inline-flex; align-items: center; color: var(--link); }
+@media (max-width: 700px) { .member-content .post-interactions .feed-post-details span { position: absolute; clip-path: inset(50%); } }

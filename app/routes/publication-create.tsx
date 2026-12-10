@@ -1,3 +1,5 @@
+import { Image, Music2, Video, Film } from "lucide-react";
+import { MemberAvatar } from "../member/visual-components";
 import { randomUUID } from "node:crypto";
 import { AlternativeEditor, needsAlternative } from "../publications/alternatives-editor";
 import { storedAlternatives, type Alternatives } from "../publications/alternatives";
@@ -50,6 +52,10 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export function action({ request }: Route.ActionArgs) { return createPublicationAction(request); }
 
+const formatOptions = [
+  ["PHOTO", "Photo", Image], ["MUSIC", "Musique", Music2], ["VIDEO", "Vidéo", Video], ["SHORT", "Short", Film],
+] as const;
+
 function Composer({ loaderData, actionData }: Route.ComponentProps) {
   const busy = useNavigation().state !== "idle";
   const navigate = useNavigate();
@@ -66,6 +72,8 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
   const [publishError, setPublishError] = useState("");
   const publishing = useRef(false);
   const [ids, setIds] = useState(resumed?.media ? (resumed.uncertain && resumed.submission ? resumed.media : retainedSelection(resumed.media, library.map(item => item.id))) : draft?.mediaIds ?? []);
+  const [format, setFormat] = useState<(typeof formatOptions)[number][0] | null>(null);
+  const visibleLibrary = format ? library.filter(item => item.kind === format) : library;
   const locked = pending || uncertain;
   const [alternatives, setAlternatives] = useState<Alternatives>(() => storedAlternatives(resumed?.alternatives ?? draft?.mediaAlternatives));
   const [notice, setNotice] = useState("");
@@ -146,8 +154,6 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
       <main className="member-feed publication-compose">
         <Link to={group ? "/groupes/" + group.id : "/fil"}>{group ? "‹ Retour au groupe" : "‹ Fil d’actualité"}</Link>
         <h1>Créer une publication</h1>
-        <p>{loaderData.author}</p>
-        <p><Link to="/bibliotheque-medias">Ma bibliothèque de médias</Link></p>
         {draft && <p>Brouillon privé enregistré. Tu peux reprendre les modifications ici.</p>}
         <Form data-draft-kind="publication" data-draft-key={draftKey} method="post"
           action={group ? createPath + "?groupe=" + group.id : createPath} onSubmit={submit}>
@@ -155,25 +161,45 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
           <div inert={locked} className="compose-fields">
           <input type="hidden" name="mediaAlternatives" value={JSON.stringify(Object.fromEntries(ids.flatMap(id => alternatives[id] ? [[id, alternatives[id]]] : [])))} />
           {draft && <><input type="hidden" name="draftId" value={draft.id} /><input type="hidden" name="revision" value={revision} /></>}
+          <div className="compose-author"><MemberAvatar /><strong>{loaderData.author}</strong><div className="compose-audience">
           {group ? <p>Dans {group.name} · {group.visibility === "OPEN" ? "Visible par les membres NodeFriends connectés" : "Visible par les membres du groupe"}</p> : <>
           <label htmlFor="publication-audience">Audience</label>
           <select id="publication-audience" name="audience" defaultValue={resumed?.audience ?? draft?.audience ?? loaderData.defaultAudience ?? undefined}>
             <option value="FRIENDS">{audienceLabels.FRIENDS}</option>
             <option value="PUBLIC">{audienceLabels.PUBLIC}</option>
           </select></>}
+          </div></div>
           <label htmlFor="publication-body">Texte de la publication</label>
-          <textarea id="publication-body" name="body" rows={8} defaultValue={resumed?.body ?? draft?.body} />
+          <textarea id="publication-body" name="body" rows={4} placeholder="Quoi de neuf ?" defaultValue={resumed?.body ?? draft?.body} />
           <fieldset>
             <legend>Médias</legend>
             <p>Jusqu’à 10 photos, une musique et une vidéo classique. Un Short reste seul.</p>
-            {library.length ? <ul className="compose-library-list">{library.map(item => (
+            <div className="compose-formats" role="group" aria-label="Filtrer les médias par format">
+              {formatOptions.map(([kind, label, Icon]) => <button key={kind} type="button" className="button button-outline"
+                aria-pressed={format === kind} onClick={() => setFormat(format === kind ? null : kind)}>
+                <Icon size={18} aria-hidden="true" /> {label}
+              </button>)}
+              <Link to="/bibliotheque-medias">Ma bibliothèque de médias</Link>
+            </div>
+            {!!ids.length && <ul className="compose-preview-strip" aria-label="Aperçu des médias sélectionnés">
+              {ids.map(id => {
+                const item = assets.get(id);
+                return item ? <li key={id} title={item.fileName}>
+                  {item.kind === "PHOTO" ? <img src={"/bibliotheque-medias/" + id} alt={item.fileName} /> :
+                    <span><Film size={20} aria-hidden="true" />{item.fileName}</span>}
+                </li> : null;
+              })}
+            </ul>}
+            {visibleLibrary.length ? <ul className="compose-library-list">{visibleLibrary.map(item => (
               <li key={item.id}>
                 <button type="button" className="button button-outline" disabled={ids.includes(item.id) || mediaSelectionError([...kinds, item.kind]) !== null}
                   onClick={() => { setIds([...ids, item.id]); setNotice(mediaLabels[item.kind] + " ajouté en position " + (ids.length + 1) + "."); }}>
-                  Ajouter {item.fileName}
+                  {item.kind === "PHOTO" ? <img loading="lazy" src={"/bibliotheque-medias/" + item.id} alt="" /> :
+                    <span className="compose-media-icon" aria-hidden="true">{item.kind === "MUSIC" ? <Music2 /> : <Video />}</span>}
+                  <span>Ajouter {item.fileName}</span>
                 </button> <small>{mediaLabels[item.kind]}</small>
               </li>
-            ))}</ul> : <p>Aucun média dans ta bibliothèque.</p>}
+            ))}</ul> : <p>{format && library.length ? "Aucun média de ce format dans ta bibliothèque." : "Aucun média dans ta bibliothèque."}</p>}
             {ids.length > 0 && <>
               <h2>Réorganiser les médias</h2>
               <ol className="compose-selected" aria-label={onlyPhotos ? "Photos sélectionnées" : "Médias sélectionnés"}>{ids.map((id, index) => {
