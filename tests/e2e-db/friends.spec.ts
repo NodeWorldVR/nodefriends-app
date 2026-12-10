@@ -1037,7 +1037,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         expect(saved).toHaveLength(2);
       });
 
-      await test.step("T-06.02 · enregistrer des posts dans une liste privée et les retirer", async () => {
+      await test.step("T-25.01 · enregistrer des posts dans une liste privée et les retirer", async () => {
         await bob.goto(friendsUrl.href);
         await bob.getByRole("button", { name: "Enregistrer", exact: true }).click();
         await expect(bob.getByRole("button", { name: "Retirer des enregistrés" })).toHaveAttribute("aria-pressed", "true");
@@ -1055,13 +1055,32 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(list.getByRole("listitem").last()).toContainText(friendsBody);
         await bob.reload();
         await expect(list.getByRole("listitem")).toHaveCount(2);
-        await list.getByRole("listitem").filter({ hasText: publicBody }).getByRole("button", { name: "Retirer des enregistrés" }).click();
-        await expect(list.getByRole("listitem")).toHaveCount(1);
+        const entry = list.getByRole("listitem").filter({ hasText: publicBody });
+        const open = entry.getByRole("link", { name: "Ouvrir la publication", exact: true });
+        await expect(open).toHaveAttribute("href", publicUrl.pathname);
 
-        await alice.goto(base + "/fil");
-        await alice.getByRole("link", { name: "Enregistrés", exact: true }).click();
-        await expect(alice).toHaveURL(base + "/enregistres");
-        await expect(alice.getByRole("list", { name: "Publications enregistrées" }).getByRole("listitem")).toHaveCount(0);
+        const savedPath = base + "/enregistres";
+        await alice.goto(savedPath);
+        const ownList = alice.getByRole("list", { name: "Publications enregistrées" });
+        await expect(ownList.getByRole("listitem")).toHaveCount(0);
+        await alice.goto(publicUrl.href);
+        await alice.getByRole("button", { name: "Enregistrer", exact: true }).click();
+        await expect(alice.getByRole("button", { name: "Retirer des enregistrés" })).toBeVisible();
+
+        await entry.getByRole("button", { name: "Retirer des enregistrés" }).click();
+        await expect(list.getByRole("listitem")).toHaveCount(1);
+        await expect(list).toContainText(friendsBody);
+        await alice.goto(savedPath);
+        await expect(ownList.getByRole("listitem")).toHaveCount(1);
+        await expect(ownList).toContainText(publicBody);
+        await ownList.getByRole("link", { name: "Ouvrir la publication", exact: true }).click();
+        await expect(alice).toHaveURL(publicUrl.href);
+        await expect(alice.getByRole("article")).toContainText(publicBody);
+        const publicId = publicUrl.pathname.split("/").at(-1)!;
+        const savedAccounts = await db.nodeFriendsSavedPublication.findMany({
+          where: { publicationId: publicId }, select: { userId: true },
+        });
+        expect(savedAccounts).toEqual([{ userId: people.alice.id }]);
         const unauth = await guest.request.get(base + "/enregistres", { maxRedirects: 0 });
         expect(unauth.status()).toBe(302);
         expect(unauth.headers().location).toBe("/?next=%2Fenregistres");

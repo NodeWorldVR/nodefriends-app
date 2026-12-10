@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 64]
+  terminees[Terminé · Réalisation ou cadrage · 65]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -178,6 +178,7 @@ kanban
     t06_01[T-06.01 · Intégrer le sélecteur avec aperçu et confirmation séparés]
     t06_02[T-06.02 · Raccorder l’envoi de commentaire et les actions du détail]
     t06_03[T-06.03 · Recetter annulation de réaction et commentaire non envoyé]
+    t25_01[T-25.01 · Enregistrements privés et retrait indépendant vérifiés]
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
@@ -238,8 +239,7 @@ kanban
   acces[À faire · Identité et accès · 2]
     t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
     t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
-  social[À faire · Publications et échanges · 9]
-    t25_01[T-25.01 · Raccorder Enregistrer et retirer un enregistrement]
+  social[À faire · Publications et échanges · 8]
     t25_02[T-25.02 · Préparer le partage qui conserve l’audience de l’original]
     t25_03[T-25.03 · Recetter un lien ou favori après retrait ou changement d’audience]
     t26_01[T-26.01 · Définir les états d’adhésion, demande, invitation et sortie]
