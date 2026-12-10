@@ -1,3 +1,4 @@
+import { verifyPendingMentions } from "./notifications/mentions.server";
 import { DraftBoundary } from "./recovery/draft-boundary";
 import { defaultAppearance } from "./appearance/preferences";
 import { readAppearance } from "./appearance/preferences.server";
@@ -35,6 +36,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const hasCookie = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
   if (!hasCookie) return { live: false, unread: 0, actor: null, appearance: defaultAppearance };
   const session = await messengerSession(request);
+  if (session) await verifyPendingMentions(session).catch(() => {});
   const [unread, appearance] = session ? await Promise.all([unreadCount(session.viewer.userId), readAppearance(session.viewer.userId)])
     : [0, defaultAppearance] as const;
   return data({ live: Boolean(session), unread, actor: session?.viewer.userId ?? null, appearance }, { headers: messengerHeaders });

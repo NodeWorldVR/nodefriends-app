@@ -13,3 +13,7 @@ Chaque nouveau message reçu pendant que NodeFriends est connecté peut donner u
 Les alertes sont uniquement affichées dans NodeFriends. Il n’y a ni e-mails ni notifications du navigateur pour le moment.
 
 [Revenir au guide utilisateur](README.md)
+
+### Mentions
+
+Utilise `@pseudo` dans une nouvelle publication ou un nouveau commentaire. Le membre mentionné ne reçoit une alerte que si NodeFriends peut vérifier qu’il peut lire le contenu à sa prochaine activité. Une mention ne change pas l’audience ; ajouter un pseudo lors d’une modification ne renvoie pas d’alerte. Le réglage **Commentaires et mentions** couvre ces alertes internes.

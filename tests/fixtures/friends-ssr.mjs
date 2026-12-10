@@ -11,6 +11,7 @@ import express from "express";
 import { createRequestHandler } from "@react-router/express";
 
 const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user, { id: randomUUID(), username: user, profileImageUrl: null }]));
+const mentionsFixture = process.env.NODEFRIENDS_MENTIONS_FIXTURE === "1";
 const searchFixture = process.env.NODEFRIENDS_SEARCH_FIXTURE === "1";
 let searchOutage = false;
 let searchDelay = 0;
@@ -158,8 +159,8 @@ globalThis.fetch = async (input, init) => {
       return json({ user: { ...readerSubject, createdAt: me === "alice" ? "2024-01-19T14:00:00.000Z" : "2025-03-19T00:00:00.000Z",
         email: "private-profile@test.invalid" }, restricted: false, relation: "self" });
     }
-    if (me === "attente" && target === "alice") return missing();
-    const relation = isSharedBlock(me, target) || dmFixture?.relation(me, target) || me === "alice" && target === "attente" ? "blocked"
+    if (!mentionsFixture && me === "attente" && target === "alice") return missing();
+    const relation = isSharedBlock(me, target) || dmFixture?.relation(me, target) || !mentionsFixture && me === "alice" && target === "attente" ? "blocked"
       : friends.has(pair(me, target)) ? "friends"
       : requestFor(me, target) ? "requestSent" : requestFor(target, me) ? "requestReceived" : "none";
     if (profileFixture && relation === "friends") {

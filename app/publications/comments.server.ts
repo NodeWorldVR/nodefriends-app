@@ -1,3 +1,4 @@
+import { queueMentions } from "../notifications/mentions.server";
 import { canReadCommentCap, newCommentCap } from "./lifecycle";
 import { closedProfiles } from "../closure/repository.server";
 import { consumeActionBudget } from "../abuse/limits.server";
@@ -118,6 +119,8 @@ export async function appendComment(publication: AuthorizedPublication, authorId
     const event = { eventId: id, targetId: publication.id, actorId: authorId };
     await publishAlert(tx, parentAuthor, { ...event, kind: "reply" });
     if (publication.authorId !== parentAuthor) await publishAlert(tx, publication.authorId, { ...event, kind: "comment" });
+    await queueMentions(tx, { ...event, body, actorId: authorId, kind: "mention_comment", groupId: publication.groupId,
+      friendsOnly: audienceCap === "FRIENDS", alreadyAlerted: [parentAuthor, publication.authorId] });
     return "saved";
   });
 }

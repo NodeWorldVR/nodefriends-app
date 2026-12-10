@@ -1,3 +1,4 @@
+import { mentionDestination } from "./mentions.server";
 import { canReadCommentCap } from "../publications/lifecycle";
 import { messengerSession } from "../messages/messenger.server";
 import { authorizedPublication, nodeWorldPublicationIdentity } from "../publications/repository.server";
@@ -9,7 +10,7 @@ import type { NodeFriendsNotification } from "../generated/prisma/client";
 type Session = NonNullable<Awaited<ReturnType<typeof messengerSession>>>;
 
 export function unreadCount(userId: string) {
-  return getNodeFriendsDb()!.nodeFriendsNotification.count({ where: { recipientId: userId, readAt: null } });
+  return getNodeFriendsDb()!.nodeFriendsNotification.count({ where: { recipientId: userId, readAt: null, mentionPending: false } });
 }
 
 /** Résout seulement des chemins internes. L’accès est revérifié, sans récupérer de message. */
@@ -22,6 +23,9 @@ export async function alertDestination(alert: NodeFriendsNotification, session: 
     if (current.access === "blocked" || current.access === "unverified") return null;
   }
   switch (alert.kind) {
+    case "mention_post":
+    case "mention_comment":
+      return mentionDestination(alert, session);
     case "friend_request":
     case "friend_accepted": {
       const current = await nodeWorldFriends(auth.nodeWorldApi, viewer.idToken).read().catch(() => null);

@@ -1,3 +1,4 @@
+import { queueMentions } from "../notifications/mentions.server";
 import { alternativeColumns, storedAlternatives, validateAlternativeKinds, type Alternatives } from "./alternatives";
 import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { checkPublicationBudget, consumeActionBudget } from "../abuse/limits.server";
@@ -120,9 +121,12 @@ export async function publishPersonal(authorId: string, input: Draft, attempt?: 
       where: { authorId, id: input.id, groupId: input.groupId, updatedAt: input.version! },
     })).count) throw new DraftConflict();
     await consumeActionBudget(tx, authorId, "publication");
-    return (await tx.nodeFriendsPublication.create({
+    const { id } = await tx.nodeFriendsPublication.create({
       data: { authorId, submissionId, body: input.body, audience: input.audience, groupId: input.groupId, ...(prepared.length ? { publishedMedia: { createMany: { data: prepared } } } : {}) },
       select: { id: true },
-    })).id;
+    });
+    await queueMentions(tx, { body: input.body, actorId: authorId, eventId: id, targetId: id, kind: "mention_post",
+      groupId: input.groupId, friendsOnly: !input.groupId && input.audience === "FRIENDS" });
+    return id;
   });
 }

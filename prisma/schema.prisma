@@ -408,10 +408,14 @@ model NodeFriendsNotification {
   actorId     String?   @map("actor_id") @db.Uuid
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+  mentionName String? @map("mention_name")
+  mentionPending Boolean @default(false) @map("mention_pending")
+  mentionFriendsOnly Boolean @default(false) @map("mention_friends_only")
 
   @@unique([recipientId, kind, eventId], map: "nodefriends_notifications_event_key")
   @@index([recipientId, createdAt, id], map: "nodefriends_notifications_order_idx")
   @@index([recipientId, readAt], map: "nodefriends_notifications_read_idx")
+  @@index([recipientId, mentionPending, createdAt, id], map: "nodefriends_notifications_pending_idx")
   @@map("nodefriends_notifications")
 }
 

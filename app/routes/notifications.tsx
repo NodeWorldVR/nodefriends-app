@@ -1,3 +1,4 @@
+import { verifyPendingMentions } from "../notifications/mentions.server";
 import { data, Form, Link, redirect, useRevalidator } from "react-router";
 import { useEffect, useRef } from "react";
 import { MemberNavigation } from "../member/navigation";
@@ -19,8 +20,9 @@ export function meta() { return [{ title: "Notifications · NodeFriends" }]; }
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await messengerSession(request);
   if (!session) throw redirect(signIn, { headers: messengerHeaders });
+  await verifyPendingMentions(session).catch(() => {});
   const url = new URL(request.url);
-  const scope = { recipientId: session.viewer.userId };
+  const scope = { recipientId: session.viewer.userId, mentionPending: false };
   const id = url.searchParams.get("avant");
   const db = getNodeFriendsDb()!;
   const cursor = id && uuid.test(id) ? await db.nodeFriendsNotification.findFirst({
@@ -53,7 +55,7 @@ export async function action({ request }: Route.ActionArgs) {
   const id = form.get("id"), intent = form.get("intent");
   const fail = () => data({ error: "Notification introuvable." }, { status: 404, headers: messengerHeaders });
   if (typeof id !== "string" || !uuid.test(id) || (intent !== "open" && intent !== "read")) return fail();
-  const where = { id, recipientId: session.viewer.userId };
+  const where = { id, recipientId: session.viewer.userId, mentionPending: false };
   const db = getNodeFriendsDb()!;
   const alert = await db.nodeFriendsNotification.findFirst({ where });
   if (!alert) return fail();

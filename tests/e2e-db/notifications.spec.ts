@@ -15,7 +15,7 @@ test("T-28 · cloche, réception en direct et lecture indépendante", async ({ b
   const key = Buffer.alloc(32, 96);
   const child = fork("tests/fixtures/friends-ssr.mjs", [], {
     stdio: ["ignore", "inherit", "inherit", "ipc"],
-    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_DM_FIXTURE: "1",
+    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_DM_FIXTURE: "1", NODEFRIENDS_MENTIONS_FIXTURE: "1",
       NODEFRIENDS_DATABASE_URL: database.href, NODEFRIENDS_SESSION_KEY: key.toString("base64url"),
       NODEFRIENDS_OIDC_TRANSACTION_SECONDS: "60", COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS: "600",
       COGNITO_CLIENT_AUTH_METHOD: "none", COGNITO_CLIENT_SECRET: "", COGNITO_ISSUER: "https://nodeworld.example/issuer",
@@ -130,6 +130,97 @@ test("T-28 · cloche, réception en direct et lecture indépendante", async ({ b
     await expect(bob.getByRole("status")).toContainText("n’est plus disponible");
     await expect(bob.locator("body")).not.toContainText("ne doit pas fuiter");
     expect((await fixture("snapshot")).unread).toBe(1);
+
+    // Les mentions sont enregistrées au premier envoi, mais ni visibles ni comptées sans contrôle.
+    const admitted = once(child, "message");
+    child.send("admit");
+    await admitted;
+    const mentionHandle = "qa_" + people.attente.id.slice(0, 8);
+    const ownerHandle = "qa_" + people.alice.id.slice(0, 8);
+    const recipient = people.attente.id;
+    const setMentionName = (userId: string, username: string) =>
+      db.nodeFriendsPublicIdentity.upsert({ where: { userId }, create: { userId, username }, update: { username } });
+    await setMentionName(recipient, mentionHandle);
+    const compose = base + "/publications/creer";
+    const publish = async (body: string, audience: "PUBLIC" | "FRIENDS") => {
+      const result = await alice.request.post(compose, { headers: { Origin: base }, form: { intent: "publish", body, audience }, maxRedirects: 0 });
+      expect(result.status()).toBe(303);
+      return result.headers().location.split("/").at(-1)!;
+    };
+    const pending = { recipientId: people.attente.id, mentionPending: true };
+    const privateId = await publish("Texte privé @" + mentionHandle, "FRIENDS");
+    const publicId = await publish("Texte public @" + mentionHandle + " @" + mentionHandle.toUpperCase(), "PUBLIC");
+    expect(await db.nodeFriendsNotification.count({ where: { ...pending, targetId: publicId } })).toBe(1);
+    expect(await db.nodeFriendsNotification.count({ where: { ...pending, targetId: privateId } })).toBe(1);
+    const queued = await db.nodeFriendsNotification.findFirstOrThrow({ where: { ...pending, targetId: publicId } });
+    expect((await eve.request.post(base + "/notifications", {
+      headers: { Origin: base }, form: { id: queued.id, intent: "open" },
+    })).status()).toBe(404);
+
+    const counts = await eve.request.get(base + "/notifications/compteur");
+    expect(await counts.json()).toEqual({ unread: 1 });
+    expect(await db.nodeFriendsNotification.count({ where: { recipientId: people.attente.id, targetId: privateId } })).toBe(0);
+    await eve.goto(base + "/notifications");
+    const eveList = eve.getByRole("list", { name: "Tes notifications" });
+    await expect(eveList.getByText("Tu as été mentionné dans une publication")).toHaveCount(1);
+    await expect(eveList).not.toContainText("Texte public");
+    await expect(eveList).not.toContainText("Texte privé");
+
+    const contextPost = await db.nodeFriendsPublication.create({ data: {
+      authorId: people.alice.id, audience: "PUBLIC", body: "Contexte public de la mention", commentPolicy: "MEMBERS",
+    } });
+    await setMentionName(people.alice.id, ownerHandle);
+    const targetComments = base + "/publications/" + contextPost.id + "/commentaires";
+    expect((await bob.request.post(targetComments, {
+      headers: { Origin: base }, form: { intent: "comment", body: "Salut @" + mentionHandle + " et @" + ownerHandle },
+    })).ok()).toBe(true);
+    const comment = await db.nodeFriendsPublicationComment.findFirstOrThrow({ where: { publicationId: contextPost.id } });
+    expect(await db.nodeFriendsNotification.count({ where: { recipientId: people.alice.id, eventId: comment.id } })).toBe(1);
+    expect(await db.nodeFriendsNotification.count({ where: { ...pending, eventId: comment.id } })).toBe(1);
+    await eve.reload();
+    await expect(eveList.getByText("Tu as été mentionné dans un commentaire")).toHaveCount(1);
+    await expect(eveList).not.toContainText("Salut @" + mentionHandle);
+
+    const edit = await bob.request.post(targetComments, { headers: { Origin: base },
+      form: { intent: "edit", commentId: comment.id, body: "Hello @" + mentionHandle + " et @" + ownerHandle } });
+    expect(edit.ok()).toBe(true);
+    expect(await db.nodeFriendsNotification.count({ where: { recipientId: people.attente.id, eventId: comment.id } })).toBe(1);
+    const initiallyPlain = await publish("Texte sans mention", "PUBLIC");
+    const updated = await alice.request.post(base + "/publications/" + initiallyPlain + "/modifier", {
+      headers: { Origin: base }, form: { revision: "0", audience: "PUBLIC", body: "Nouvelle mention en édition @" + mentionHandle }, maxRedirects: 0,
+    });
+    expect(updated.status()).toBe(303);
+    expect(await db.nodeFriendsNotification.count({ where: { targetId: initiallyPlain } })).toBe(0);
+
+    await db.nodeFriendsPublication.update({ where: { id: contextPost.id }, data: { audience: "FRIENDS" } });
+    const commentMention = eveList.getByRole("listitem").filter({ hasText: "Tu as été mentionné dans un commentaire" });
+    await commentMention.getByRole("button", { name: "Ouvrir", exact: true }).click();
+    await expect(eve.getByRole("status")).toContainText("n’est plus disponible");
+    await expect(eve.locator("body")).not.toContainText("Contexte public de la mention");
+
+    // Le groupe privé donne ses propres droits, même entre des personnes non amies.
+    await eve.goto("about:blank");
+    const outsider = "qa_" + people.bob.id.slice(0, 8);
+    await setMentionName(people.bob.id, outsider);
+    const group = await db.nodeFriendsGroup.create({ data: {
+      name: "Groupe des mentions", visibility: "PRIVATE", members: { create: [{ userId: people.alice.id, role: "OWNER" }, { userId: recipient }] },
+    } });
+    const inGroup = async () => {
+      const response = await alice.request.post(compose + "?groupe=" + group.id, {
+        headers: { Origin: base }, form: { intent: "publish", body: "Contenu du groupe @" + mentionHandle + " @" + outsider }, maxRedirects: 0,
+      });
+      expect(response.status()).toBe(303);
+      return response.headers().location.split("/").at(-1)!;
+    };
+    const accepted = await inGroup();
+    expect(await db.nodeFriendsNotification.count({ where: { ...pending, targetId: accepted } })).toBe(1);
+    expect(await db.nodeFriendsNotification.count({ where: { recipientId: people.bob.id, targetId: accepted } })).toBe(0);
+    await eve.request.get(base + "/notifications/compteur");
+    expect(await db.nodeFriendsNotification.count({ where: { recipientId: recipient, targetId: accepted, mentionPending: false } })).toBe(1);
+    const lostMembership = await inGroup();
+    await db.nodeFriendsGroupMember.delete({ where: { groupId_userId: { groupId: group.id, userId: recipient } } });
+    await eve.request.get(base + "/notifications/compteur");
+    expect(await db.nodeFriendsNotification.count({ where: { recipientId: recipient, targetId: lostMembership } })).toBe(0);
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
     if (child.connected) child.disconnect();

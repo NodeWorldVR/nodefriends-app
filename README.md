@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 44]
+  terminees[Terminé · Réalisation ou cadrage · 45]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -126,6 +126,7 @@ kanban
     t39_02[T-39.02 · Retour Galerie après actualisation, sans provenance dans le lien]
     t39_03[T-39.03 · Perte d’accès et panne distinguées en recette locale]
     t40_01[T-40.01 · Consulter un profil sans envoyer une demande]
+    t40_02[T-40.02 · Mentions et alertes internes sans élargir l’audience]
     t22_01[T-22.01 · Brouillons privés accessibles sur tous les appareils du même compte]
     t22_02[T-22.02 · Relance de publication sans doublon vérifiée]
     t22_03[T-22.03 · Refus, correction et conservation du brouillon vérifiés]
@@ -249,7 +250,7 @@ kanban
     t32_01[T-32.01 · Clavier et focus vérifiés en local ; recette complète à poursuivre]
     t32_02[T-32.02 · Reprise après expiration vérifiée localement ; autres états à recetter]
     t32_03[T-32.03 · Alternatives médias intégrées ; recette élargie à poursuivre]
-  regles[À faire · Règles transversales · 13]
+  regles[À faire · Règles transversales · 12]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
     t34_02[T-34.02 · Définir envoi et retrait d’un commentaire et sort de ses réponses]
     t34_03[T-34.03 · Recetter le refus, la perte d’accès et les réessais d’interaction]
@@ -258,7 +259,6 @@ kanban
     t35_03[T-35.03 · Couvrir fil vide, nouvel élément, reprise et perte de visibilité]
     t36_01[T-36.01 · Valider les règles d’éligibilité d’un Short]
     t36_03[T-36.03 · Recetter changement de vidéo, refus du format et retrait d’accès]
-    t40_02[T-40.02 · Cadrer mentions et alertes sans modification des droits]
     t40_03[T-40.03 · Étudier abonnements et sujets comme extensions séparées]
     t41_01[T-41.01 · Cadrer le premier usage IA et son lot sans l’imposer]
     t41_02[T-41.02 · Distinguer modèle absent, téléchargement, préparation et prêt]
