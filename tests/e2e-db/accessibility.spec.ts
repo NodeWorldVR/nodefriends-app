@@ -132,6 +132,33 @@ test("T-32.01 · navigation au clavier, focus et repli mobile", async ({ browser
       expect(bounds && bar && bounds.y + bounds.height <= bar.y).toBeTruthy();
     }
 
+    await test.step("T-02.02 · la rubrique Paramètres reste active sur ses sous-pages", async () => {
+      for (const [page, compact] of [[desktop, false], [mobile, true]] as const) {
+        const nav = page.getByRole("navigation", { name: "Navigation principale", exact: true });
+        const parent = (compact ? page.getByRole("banner") : nav).getByRole("link", { name: "Paramètres", exact: true });
+        await page.goto(base + "/parametres/compte");
+        await expect(nav).toHaveCount(1);
+        await expect(parent).toHaveAttribute("aria-current", "page");
+        const submenu = page.getByRole("navigation", { name: "Paramètres", exact: true });
+        await expect(submenu).toHaveCount(1);
+        await expect(submenu.getByRole("link", { name: "Compte", exact: true })).toHaveAttribute("aria-current", "page");
+        await submenu.getByRole("link", { name: "Apparence", exact: true }).press("Enter");
+        await expect(page).toHaveURL(base + "/parametres/apparence");
+        await expect(parent).toHaveAttribute("aria-current", "location");
+        await expect(submenu.getByRole("link", { name: "Apparence", exact: true })).toHaveAttribute("aria-current", "page");
+        await expect(submenu.getByRole("link", { name: "Compte", exact: true })).not.toHaveAttribute("aria-current", "page");
+        if (compact) {
+          await expect(page.locator(".member-rail")).toBeHidden();
+          await expect(nav.getByRole("link")).toHaveCount(5);
+        } else {
+          await expect(page.locator(".member-bottom")).toBeHidden();
+        }
+        await page.goto(base + "/fil");
+        await expect(submenu).toHaveCount(0);
+        await expect(parent).not.toHaveAttribute("aria-current");
+      }
+    });
+
     const guest = await browser.newContext({ ignoreHTTPSErrors: true });
     contexts.push(guest);
     const home = await guest.newPage();

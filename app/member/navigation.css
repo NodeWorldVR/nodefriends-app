@@ -17,7 +17,7 @@
 .member-rail-inner { display: grid; align-content: start; gap: 5px; }
 .member-nav-entry { min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; white-space: nowrap; }
 .member-nav-entry svg { flex: 0 0 auto; }
-.member-nav-entry[aria-current="page"] { background: var(--primary-active); color: #fff; font-weight: 650; }
+.member-nav-entry[aria-current="page"], .member-nav-entry[aria-current="location"] { background: var(--primary-active); color: #fff; font-weight: 650; }
 a.member-nav-entry:not([aria-current]):hover { background: var(--hover); }
 .member-nav-unavailable { color: var(--text-soft); }
 .member-world-link { border-top: 1px solid var(--line); border-radius: 0; margin-top: 8px; }
@@ -143,4 +143,10 @@ a.member-nav-entry:not([aria-current]):hover { background: var(--hover); }
 @media (max-width: 700px) {
   .member-actions summary span { display: none; }
   .member-actions + .member-mobile-shortcuts { margin-inline-start: 0; }
+}
+
+.member-mobile-settings:is([aria-current="page"], [aria-current="location"]) {
+  border-radius: 10px;
+  background: var(--accent-panel);
+  color: var(--link);
 }

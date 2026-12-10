@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { draftListPath } from "../publications/draft-list";
 import { publicationCreatePath } from "../publications/publish-attempt";
 import { searchPath } from "../search/search";
+import { settingsNavigationCurrent } from "./navigation-state";
 import "./navigation.css";
 
 const destinations = {
@@ -24,9 +25,10 @@ type Destination = keyof typeof destinations;
 const desktop: Destination[] = ["feed", "friends", "groups", "messages", "saved", "profile", "settings"];
 const mobile: Destination[] = ["feed", "friends", "groups", "messages", "profile"];
 
-function Entry({ name, compact = false }: { name: Destination; compact?: boolean }) {
+function Entry({ name, compact = false, settingsCurrent }: { name: Destination; compact?: boolean; settingsCurrent?: "page" | "location" }) {
   const { label, mobileLabel, href, icon: Icon } = destinations[name];
   const content = <><Icon size={20} aria-hidden="true" /><span>{compact ? mobileLabel : label}</span></>;
+  if (name === "settings") return <Link to={href} aria-current={settingsCurrent} className="member-nav-entry">{content}</Link>;
   return href ? (
     <NavLink to={href} end={name !== "groups" && name !== "profile" && name !== "friends"} className="member-nav-entry">{content}</NavLink>
   ) : (
@@ -67,7 +69,7 @@ function MemberActions() {
 
 export function MemberNavigation({ children }: { children: ReactNode }) {
   const unread = useContext(UnreadAlerts);
-  const inSettings = useLocation().pathname.startsWith("/parametres/");
+  const settingsCurrent = settingsNavigationCurrent(useLocation().pathname);
   return (
     <div className="member-shell">
       <SkipContent />
@@ -92,21 +94,21 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
         <MemberActions />
         <div className="member-mobile-shortcuts">
           <NavLink className="member-mobile-settings" aria-label="Enregistrés" to="/enregistres"><Bookmark size={19} aria-hidden="true" /></NavLink>
-          <NavLink className="member-mobile-settings" aria-label="Paramètres" to="/parametres/compte"><Settings size={19} aria-hidden="true" /></NavLink>
+          <Link className="member-mobile-settings" aria-label="Paramètres" aria-current={settingsCurrent} to={destinations.settings.href}><Settings size={19} aria-hidden="true" /></Link>
         </div>
       </header>
       <nav className="member-rail" aria-label="Navigation principale">
         <div className="member-rail-inner">
           {desktop.map(name => <Fragment key={name}>
-            <Entry name={name} />
-            {name === "settings" && inSettings && <SettingsMenu />}
+            <Entry name={name} settingsCurrent={settingsCurrent} />
+            {name === "settings" && settingsCurrent && <SettingsMenu />}
           </Fragment>)}
           <a className="member-nav-entry member-world-link" href="https://nodeworldvr.com">
             <Gamepad2 size={20} aria-hidden="true" /><span>NodeWorld VR</span><ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
       </nav>
-      <div id={memberContentId} tabIndex={-1} className="member-content">{inSettings && <SettingsMenu mobile />}{children}</div>
+      <div id={memberContentId} tabIndex={-1} className="member-content">{settingsCurrent && <SettingsMenu mobile />}{children}</div>
       <nav className="member-bottom" aria-label="Navigation principale">
         {mobile.map(name => <Entry key={name} name={name} compact />)}
       </nav>
