@@ -162,10 +162,43 @@ test("démo Render : accès privé et vrai login sur un même lien mobile", asyn
         await expect.poll(idList).toEqual([...before].reverse());
         await expect.poll(() => page.evaluate(name => localStorage.getItem("test-ranked-" + name), mode)).toBe(String(count));
       }
-      await page.goto(origin + "/parametres/fil");
-      await page.getByRole("checkbox", { name: "Personnaliser le fil", exact: true }).uncheck();
-      await page.getByRole("button", { name: "Effacer l’historique sur cet appareil" }).click();
-      expect(await page.evaluate(key => localStorage.getItem(key), prefix)).toBeNull();
+      // Capture the chronological order, then leave both ranking paths open during erasure.
+      const classicIds = (view: typeof page) => view.locator("article.feed-post")
+        .evaluateAll(rows => rows.map(row => row.getAttribute("data-publication")));
+      const feedUrl = origin + "/fil";
+      await page.evaluate(key => {
+        localStorage.setItem(key + ":choices", JSON.stringify({ enabled: false, refine: false }));
+      }, prefix);
+      await page.goto(feedUrl);
+      const chronological = await classicIds(page);
+      expect(chronological).toHaveLength(5);
+      await page.evaluate(key => {
+        const history = JSON.parse(localStorage.getItem(key) ?? "[]") as { id: string; viewedAt: number }[];
+        localStorage.setItem(key, JSON.stringify(history.map(view => ({ ...view, topics: ["fictif"] }))));
+        localStorage.setItem(key + ":choices", JSON.stringify({ enabled: true, refine: true }));
+      }, prefix);
+
+      const simpleFeed = await context.newPage(); // No injected model in this tab.
+      await simpleFeed.goto(feedUrl);
+      await expect(simpleFeed.locator("article.feed-post").first()).toContainText("Ce contenu est fictif.");
+      const baselineOrder = await classicIds(simpleFeed);
+      expect(baselineOrder).not.toEqual(chronological);
+
+      await page.goto(feedUrl);
+      await expect.poll(() => classicIds(page)).toEqual([...baselineOrder].reverse());
+
+      const settings = await context.newPage();
+      await settings.goto(origin + "/parametres/fil");
+      const choice = settings.getByRole("checkbox", { name: "Personnaliser le fil", exact: true });
+      await expect(choice).toBeChecked();
+      await settings.getByRole("button", { name: "Effacer l’historique sur cet appareil" }).click();
+      await expect(choice).toBeChecked();
+      await expect(settings.getByText("0/10 contenus distincts consultés. Le fil reste chronologique.", { exact: true })).toBeVisible();
+      expect(await settings.evaluate(key => localStorage.getItem(key), prefix)).toBeNull();
+      await expect.poll(() => classicIds(simpleFeed)).toEqual(chronological);
+      await expect.poll(() => classicIds(page)).toEqual(chronological);
+      await settings.close();
+      await simpleFeed.close();
       expect(external).toEqual([]);
     } finally { await context.close(); }
   } finally { if (child.connected) child.disconnect(); await done; }
