@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 58]
+  terminees[Terminé · Réalisation ou cadrage · 59]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -156,6 +156,7 @@ kanban
     t29_03[T-29.03 · Recetter doublon, accès retiré et protection de l’identité du déclarant]
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
     t01_01[T-01.01 · Accueil public et inscription principale vérifiés]
+    t01_02[T-01.02 · Formats de partage et lien GitHub en pied de page vérifiés]
     t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
     t19_01[T-19.01 · Définir les états et actions d’une demande réciproque]
     t20_01[T-20.01 · Matrice des audiences personnelles et de groupe vérifiée]
@@ -223,8 +224,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 10]
-    t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
+  interfaces[À faire · Interfaces · 9]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
     t02_03[T-02.03 · Recetter les sous-pages et l’exception plein écran]
     t03_01[T-03.01 · Créer les trois onglets principaux du fil]

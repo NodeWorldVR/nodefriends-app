@@ -65,6 +65,18 @@ test("l’accueil affiche la flèche NodeWorld VR et le logo GitHub en SVG", asy
   await expect(gitHub.locator("svg.lucide-arrow-up-right")).toHaveCount(0);
 });
 
+test("T-01.02 · les formats de partage sont lisibles et GitHub reste en pied de page", async ({ page }) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  await expect(main.getByText(/médias.*photos, musique et vidéos/i)).toBeVisible();
+  await expect(main.getByRole("link", { name: "GitHub", exact: true })).toHaveCount(0);
+  const links = page.getByRole("link", { name: "GitHub", exact: true });
+  await expect(links).toHaveCount(1);
+  const footerLink = page.getByRole("contentinfo").getByRole("link", { name: "GitHub", exact: true });
+  await expect(footerLink).toHaveAttribute("href", "https://github.com/NodeWorldVR/nodefriends-app");
+  await expect(footerLink).not.toHaveClass(/button-primary/);
+});
+
 test.describe("T-01.03 · orientations de l’accueil aux seuils responsives", () => {
   test.use({ isMobile: false, hasTouch: false });
 
