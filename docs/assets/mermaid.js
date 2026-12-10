@@ -87,9 +87,10 @@ function makeViewer(svg, index) {
   caption.append(hint, controls);
   viewer.append(caption, viewport);
 
-  function point(event) {
-    return { x: event.clientX, y: event.clientY, type: event.pointerType };
-  }
+  const directTouch = "ontouchstart" in window;
+  const point = (event) => ({ x: event.clientX, y: event.clientY });
+  const pointerKey = (id) => `pointer:${id}`;
+  const touchKey = (id) => `touch:${id}`;
 
   function pinchGeometry() {
     const [first, second] = pointers.values();
@@ -100,22 +101,21 @@ function makeViewer(svg, index) {
     };
   }
 
-  viewport.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || pointers.size >= 2 || event.target.closest("a")) return;
+  function begin(key, event, type) {
+    if (pointers.size >= 2 || pointers.has(key)) return false;
     const active = pointers.values().next().value;
-    if (active && (active.type !== "touch" || event.pointerType !== "touch")) return;
-    viewport.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, point(event));
+    if (active && (active.type !== "touch" || type !== "touch")) return false;
+    pointers.set(key, { ...point(event), type });
     viewport.classList.add("is-dragging");
-  });
+    return true;
+  }
 
-  viewport.addEventListener("pointermove", (event) => {
-    const previous = pointers.get(event.pointerId);
-    if (!previous) return;
-
-    const current = point(event);
+  function move(changes) {
+    if (!changes.length) return;
     if (pointers.size === 1) {
-      pointers.set(event.pointerId, current);
+      const [[key, current]] = changes;
+      const previous = pointers.get(key);
+      pointers.set(key, { ...previous, ...current });
       x += current.x - previous.x;
       y += current.y - previous.y;
       interacted = true;
@@ -123,25 +123,67 @@ function makeViewer(svg, index) {
       return;
     }
 
-    // Keep the content under the midpoint as the two fingers spread or move together.
+    // One touch event can move both fingers. Apply their combined change at once.
     const before = pinchGeometry();
-    pointers.set(event.pointerId, current);
+    for (const [key, current] of changes) {
+      pointers.set(key, { ...pointers.get(key), ...current });
+    }
     const after = pinchGeometry();
     const rect = viewport.getBoundingClientRect();
     const multiplier = before.distance >= 1 && after.distance >= 1
       ? after.distance / before.distance : 1;
     zoomAt(multiplier, before.x - rect.left, before.y - rect.top,
       after.x - rect.left, after.y - rect.top);
-  });
+  }
 
-  function stop(event) {
-    if (pointers.delete(event.pointerId) && pointers.size === 0) {
+  function stop(key) {
+    if (pointers.delete(key) && pointers.size === 0) {
       viewport.classList.remove("is-dragging");
     }
   }
 
+  viewport.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || (directTouch && event.pointerType === "touch") || event.target.closest("a")) return;
+    if (begin(pointerKey(event.pointerId), event, event.pointerType)) {
+      viewport.setPointerCapture(event.pointerId);
+    }
+  });
+
+  viewport.addEventListener("pointermove", (event) => {
+    const key = pointerKey(event.pointerId);
+    if (pointers.has(key)) move([[key, point(event)]]);
+  });
+
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    viewport.addEventListener(type, stop);
+    viewport.addEventListener(type, (event) => stop(pointerKey(event.pointerId)));
+  }
+
+  if (directTouch) {
+    viewport.addEventListener("touchstart", (event) => {
+      if (event.target.closest("a")) return;
+      let started = false;
+      for (const touch of event.changedTouches) {
+        if (begin(touchKey(touch.identifier), touch, "touch")) started = true;
+      }
+      if (started && event.cancelable) event.preventDefault();
+    }, { passive: false });
+
+    viewport.addEventListener("touchmove", (event) => {
+      const changes = [];
+      for (const touch of event.changedTouches) {
+        const key = touchKey(touch.identifier);
+        if (pointers.has(key)) changes.push([key, point(touch)]);
+      }
+      if (!changes.length) return;
+      if (event.cancelable) event.preventDefault();
+      move(changes);
+    }, { passive: false });
+
+    for (const type of ["touchend", "touchcancel"]) {
+      viewport.addEventListener(type, (event) => {
+        for (const touch of event.changedTouches) stop(touchKey(touch.identifier));
+      });
+    }
   }
 
   viewport.addEventListener("keydown", (event) => {
