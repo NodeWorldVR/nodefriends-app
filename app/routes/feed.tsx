@@ -135,9 +135,11 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   </div>
                 </> : <>
                   {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
-                  {!post.group?.readOnly && <ReactionPicker publicationId={post.id} summary={post.reaction} />}
-                  <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} repostAllowed={!post.group} />
-                  <SaveButton id={post.id} saved={post.saved} />
+                  <div className="feed-post-actions" role="group" aria-label="Actions de la publication">
+                    {!post.group?.readOnly && <ReactionPicker publicationId={post.id} summary={post.reaction} />}
+                    <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} repostAllowed={!post.group} />
+                    <SaveButton id={post.id} saved={post.saved} />
+                  </div>
                   {post.body && <p><TopicText body={post.body} /></p>}
                   <Link to={"/publications/" + post.id} state={classicEntry(post.id, loaderData.classicViewer)}>Ouvrir la publication</Link>
                 </>}

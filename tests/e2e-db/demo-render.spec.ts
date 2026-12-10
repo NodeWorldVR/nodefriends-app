@@ -55,6 +55,21 @@ test("démo Render : accès privé et vrai login sur un même lien mobile", asyn
       expect(new URL(page.url()).origin).toBe(origin);
       await page.goto(origin + "/fil");
       await expect(page.getByText("Bienvenue dans la démo NodeFriends ! Ce contenu est fictif.")).toBeVisible();
+      const post = page.locator("article.feed-post").last();
+      const actions = post.getByRole("group", { name: "Actions de la publication" });
+      const react = actions.getByRole("button", { name: "Réagir" });
+      const share = actions.locator("summary").filter({ hasText: "Partager" });
+      const save = actions.getByRole("checkbox", { name: "Enregistrer" })
+        .or(actions.getByRole("button", { name: "Enregistrer" }));
+      for (const control of [react, share, save]) await expect(control).toBeVisible();
+      const boxes = await Promise.all([react, share, save].map(control => control.boundingBox()));
+      expect(boxes.every(box => box && box.width >= 44 && box.height >= 44)).toBe(true);
+      expect(Math.max(...boxes.map(box => box!.y)) - Math.min(...boxes.map(box => box!.y))).toBeLessThan(3);
+      await react.click();
+      await expect(actions.getByRole("group", { name: "Choisir une réaction" })).toBeVisible();
+      await page.keyboard.press("Escape");
+      await share.click();
+      await expect(actions.getByRole("button", { name: "Copier le lien" })).toBeVisible();
       expect(external).toEqual([]);
     } finally { await context.close(); }
   } finally { if (child.connected) child.disconnect(); await done; }

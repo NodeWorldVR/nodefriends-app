@@ -9,7 +9,7 @@ export function SaveButton({ id, saved }: { id: string; saved: boolean }) {
       <button type="submit" className="button button-outline" name="choice" value={saved ? "remove" : "save"}
         aria-pressed={saved} disabled={fetcher.state !== "idle"}>
         <Bookmark size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
-        {saved ? "Retirer des enregistrés" : "Enregistrer"}
+        <span>{saved ? "Retirer des enregistrés" : "Enregistrer"}</span>
       </button>
       {fetcher.state === "idle" && fetcher.data?.error && <span role="alert">{fetcher.data.error}</span>}
     </fetcher.Form>

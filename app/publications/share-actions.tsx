@@ -65,7 +65,7 @@ export function ShareActions({ id, restricted, repostAllowed = true }: { id: str
   return (
     <div className="share-actions">
       <details ref={panel}>
-        <summary><Share2 size={18} aria-hidden="true" /> Partager</summary>
+        <summary><Share2 size={18} aria-hidden="true" /><span>Partager</span></summary>
         <div className="share-panel">
           <div className="share-buttons">
             <button type="button" className="button button-outline" disabled={!url} onClick={() => void copyLink()}>Copier le lien</button>

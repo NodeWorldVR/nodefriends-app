@@ -4,6 +4,26 @@
 .feed-post { border-block-end: 1px solid var(--line); padding-block: 16px; }
 .feed-post p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .feed-post a { text-decoration: underline; }
+.feed-post-actions {
+  display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 4px; row-gap: 0;
+}
+.feed-post-actions > :is(.publication-reactions, .share-actions, .save-publication) { margin: 0; }
+.feed-post-actions > .publication-reactions { flex-shrink: 0; }
+.feed-post-actions .reaction-trigger, .feed-post-actions .share-actions summary, .feed-post-actions .save-publication button {
+  min-width: 44px; min-height: 44px;
+}
+.feed-post-actions .reaction-panel { max-width: min(calc(100vw - 32px), 300px); }
+.feed-post-actions .share-actions:has(details[open]) { flex: 1 0 100%; }
+.feed-post-actions > .save-publication { margin-inline-start: auto; }
+@media (max-width: 700px) {
+  .feed-post-actions :is(.reaction-trigger > span:not([aria-hidden]), .share-actions summary > span, .save-publication button > span) {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+  }
+  .feed-post-actions .save-publication button {
+    justify-content: center; padding-inline: 8px; border-color: transparent; background: transparent;
+  }
+  .feed-post-actions .reaction-trigger, .feed-post-actions .share-actions summary { justify-content: center; }
+}
 .feed-logout { margin-block-start: 24px; }
 .feed-post .published-carousel { margin-block: 12px; }
 .feed-post .published-carousel img { display: block; width: 100%; max-height: 65vh; object-fit: contain; border-radius: 6px; background: var(--extra-shade); }
@@ -78,7 +98,9 @@
 }
 
 .feed-modes { flex-wrap: wrap; }
-.feed-modes a[aria-current="page"] { text-decoration: underline; text-underline-offset: .24em; }
+@media (forced-colors: active) {
+  .feed-modes a[aria-current="page"] { text-decoration: underline; text-underline-offset: .24em; }
+}
 .shorts-header { flex-wrap: wrap; }
 .shorts-header button { white-space: normal; }
 .shorts-caption a { pointer-events: auto; display: inline-block; min-height: 24px; text-decoration: underline; }
