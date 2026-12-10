@@ -22,6 +22,8 @@ RUN npm ci --no-audit --no-fund
 COPY app/ app/
 COPY public/ public/
 COPY prisma/ prisma/
+# The home route imports both WebP previews at build time.
+COPY docs/maquettes/NodeFriends-bureau-public-medias.webp docs/maquettes/NodeFriends-mobile-public-medias.webp docs/maquettes/
 COPY prisma.config.ts react-router.config.ts tsconfig.json vite.config.ts ./
 RUN npm run build
 COPY scripts/demo-nodeworld-config.mjs scripts/demo-render-gate.mjs scripts/start-demo-render.mjs scripts/
