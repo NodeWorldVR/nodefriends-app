@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
 - **Type :** Réalisation / intégration
-- **Lot indicatif :** Socle bêta ; Public et défaut Amis validés, règles complémentaires ouvertes
-- **État :** Appliqué et testé au détail des publications texte ; fil, aperçus et médias non recettés
+- **Lot indicatif :** Socle bêta
+- **État :** Vérifié en local sur le détail, le fil, la Galerie et les liens de média ; recette réelle en attente
 - **Références :** [SPEC-20 · Droits et audiences des contenus](../specs/spec-20-droits-et-audiences.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -29,13 +29,15 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-20.1** — Étant donné la création du post Lisbonne réglée sur « Amis », quand le détail du même exemple s’affiche, alors il indique « Amis ».
-- [ ] **CA-20.2** — Étant donné un post « Amis » et un ami admissible, quand cet ami ouvre le même post depuis la Galerie puis depuis son lien, alors le post est accessible dans les deux cas.
-- [ ] **CA-20.4** — Étant donné un post « Amis » et un lecteur non autorisé, quand ce lecteur ouvre le post ou un lien de média joint, alors ni le média ni l’aperçu du post ne lui sont présentés.
+- [x] **CA-20.1** — Une publication de recette réglée sur « Amis » affiche « Amis » dans le détail ; cette vérification est fonctionnelle.
+- [x] **CA-20.2** — Étant donné un post « Amis » et un ami admissible, quand cet ami ouvre le même post depuis la Galerie puis depuis son lien, alors le post est accessible dans les deux cas.
+- [x] **CA-20.4** — Étant donné un post « Amis » et un lecteur non autorisé, quand ce lecteur ouvre le post ou un lien de média joint, alors ni le média ni l’aperçu du post ne lui sont présentés.
 
-- [ ] **Recette de l’arbitrage** — Un lien et son média ne révèlent pas un post Amis hors session ; le cas Public ne force pas de connexion.
+- [x] **Recette de l’arbitrage** — Un lien et son média ne révèlent pas un post Amis hors session ; le cas Public ne force pas de connexion.
 
-Recette locale SSR + PostgreSQL : un visiteur et un non-ami, y compris avec demande en attente, ne reçoivent pas le contenu Amis ; l’ami confirmé le reçoit puis perd l’accès après retrait. Le blocage masque le post Public entre les comptes concernés, dans les deux sens, sans retirer le droit Public du visiteur anonyme. Cette preuve ne couvre ni les galeries, ni les médias, ni le vrai service NodeWorld.
+Recette locale SSR + PostgreSQL et identité NodeWorld simulée : un ami confirmé accède au même post avec photo depuis la Galerie et via le lien direct. Le visiteur et le non-ami avec une demande en attente obtiennent un détail neutre sans contenu ni aperçu et un média 404 sans octets. Le non-ami ne voit ni la carte dans Classique ni la tuile dans la Galerie. Un visiteur peut toujours ouvrir un post personnel Public. Le groupe ouvert reste réservé aux comptes connectés, et le groupe privé à ses adhérents. Le blocage masque le post Public entre les comptes concernés sans changer sa visibilité hors session.
+
+La recette ne décide ni de l’indexation ni de l’activation d’aperçus externes. Le raccordement au service NodeWorld réel n’a pas été testé.
 
 ## Livrable attendu
 

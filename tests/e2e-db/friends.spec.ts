@@ -542,6 +542,22 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       await expect(awaitList(alice, "Demandes envoyées")).toContainText("@bob");
       expect((await bob.goto(friendsUrl.href))?.status()).toBe(404);
       await expect(bob.getByText(friendsBody)).toHaveCount(0);
+      await test.step("CA-20.4 · aucun aperçu ni média Amis pour une demande en attente", async () => {
+        const protectedDetail = savedFriendsPhotoUrl.replace(/\/media\/1$/, "");
+        for (const browserPage of [guestPage, bob]) {
+          const denied = await browserPage.request.get(protectedDetail);
+          expect(denied.status()).toBe(404);
+          expect(denied.headers()["cache-control"]).toContain("no-store");
+          expect(await denied.text()).not.toContain("Brouillon confidentiel.");
+          const media = await browserPage.request.get(savedFriendsPhotoUrl);
+          expect(media.status()).toBe(404);
+          expect((await media.body()).byteLength).toBe(0);
+        }
+        await bob.goto(base + "/fil");
+        await expect(bob.getByText("Brouillon confidentiel.", { exact: true })).toHaveCount(0);
+        await bob.goto(base + "/fil?mode=galerie");
+        await expect(bob.getByRole("link", { name: /Brouillon confidentiel/ })).toHaveCount(0);
+      });
       await bob.goto(base + "/amis");
       await awaitList(bob, "Demandes d’amis").getByRole("listitem").filter({ hasText: "@alice" }).getByRole("button", { name: "Accepter" }).click();
       await expect(awaitList(bob, "Mes amis")).toContainText("@alice");
