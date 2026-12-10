@@ -1,3 +1,4 @@
+import { archiveModerationAction } from "./audit.server";
 import { publishAlert } from "../notifications/repository.server";
 import { appealDeadline } from "./appeals";
 import type { Prisma } from "../generated/prisma/client";
@@ -115,11 +116,15 @@ export async function transferGroupReport(access: ReviewAccess, id: string) {
     if (!group || !await tx.nodeFriendsGroupMember.findFirst({
       where: { groupId, userId: actor, role: "OWNER" }, select: { userId: true },
     })) return false;
+    const now = new Date();
     const result = await tx.nodeFriendsReport.updateMany({
       where: { id, ...groupReviewFilter(groupId), decidedAt: null, closedAt: null },
-      data: { transferredAt: new Date(), transferredBy: actor },
+      data: { transferredAt: now, transferredBy: actor },
     });
-    return result.count === 1;
+    if (result.count !== 1) return false;
+    const source = await tx.nodeFriendsReport.findUniqueOrThrow({ where: { id } });
+    await archiveModerationAction(tx, source, actor, "transfer", now);
+    return true;
   });
 }
 
@@ -178,8 +183,9 @@ export async function applyReportDecision(access: ReviewAccess, id: string, inpu
         data: { liftedAt: now, liftedBy: actor, liftReason: input.reason },
       });
       if (lifted.count !== 1) return false;
-      const report = await tx.nodeFriendsReport.findUnique({ where: { id }, select: { subjectId: true } });
-      await publishAlert(tx, report?.subjectId, { kind: "moderation_lift", eventId: id, targetId: id });
+      const report = await tx.nodeFriendsReport.findUniqueOrThrow({ where: { id } });
+      await publishAlert(tx, report.subjectId, { kind: "moderation_lift", eventId: id, targetId: id });
+      await archiveModerationAction(tx, report, actor, "lift", now, input.reason);
       return true;
     }
     const report = await tx.nodeFriendsReport.findFirst({
@@ -226,6 +232,7 @@ export async function applyReportDecision(access: ReviewAccess, id: string, inpu
         if (hidden.count !== 1) throw new StaleDecision();
       }
     }
+    await archiveModerationAction(tx, report, actor, input.kind, now, input.reason);
     return true;
   }).catch((error: unknown) => {
     if (error instanceof StaleDecision) return false;

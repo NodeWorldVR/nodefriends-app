@@ -1,5 +1,6 @@
 import { createDecipheriv, createHmac, randomUUID } from "node:crypto";
 import { reportHref } from "../../app/moderation/reports";
+import { pruneModerationAudit } from "../../app/moderation/audit.server";
 import { purgeExpiredMessengerEvidence } from "../../app/moderation/reports.server";
 import { fork } from "node:child_process";
 import { once } from "node:events";
@@ -17,7 +18,7 @@ test("T-29 · cibles, confirmation, sélection privée et purge des extraits", a
   const key = Buffer.alloc(32, 96);
   const child = fork("tests/fixtures/friends-ssr.mjs", [], {
     stdio: ["ignore", "inherit", "inherit", "ipc"],
-    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_DM_FIXTURE: "1",
+    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_DM_FIXTURE: "1", NODEFRIENDS_MODERATION_FIXTURE: "1",
       NODEFRIENDS_DATABASE_URL: database.href, NODEFRIENDS_SESSION_KEY: key.toString("base64url"),
       NODEFRIENDS_OIDC_TRANSACTION_SECONDS: "60", COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS: "600",
       COGNITO_CLIENT_AUTH_METHOD: "none", COGNITO_CLIENT_SECRET: "", COGNITO_ISSUER: "https://nodeworld.example/issuer",
@@ -160,11 +161,49 @@ test("T-29 · cibles, confirmation, sélection privée et purge des extraits", a
       reader.setAuthTag(Buffer.from(tag, "base64url"));
       const proof = JSON.parse(Buffer.concat([reader.update(Buffer.from(body, "base64url")), reader.final()]).toString("utf8"));
       expect(proof.messages.map((m: { body: string }) => m.body)).toEqual(["Extrait principal synthétique.", "Contexte retenu synthétique."]);
+      const journal = base + "/moderation/journal";
+      const acting = waiting.request;
+      const submit = (confirmer: string) => acting.post(reviewUrl, {
+        headers: { Origin: base }, form: { intent: "dismiss", motif: "Motif interne synthétique", confirmer }, maxRedirects: 0,
+      });
+      const entries = { reportId: row.id };
+      expect((await submit("non")).status()).toBe(400);
+      expect(await db.nodeFriendsModerationAudit.count({ where: entries })).toBe(0);
+      expect((await submit("oui")).status()).toBe(303);
+      expect((await submit("oui")).status()).toBe(409);
+      const event = await db.nodeFriendsModerationAudit.findFirstOrThrow({ where: entries });
+      expect(await db.nodeFriendsModerationAudit.count({ where: entries })).toBe(1);
+      expect(event).toMatchObject({ actorId: people.attente.id, targetKind: "message", reasonCode: "privacy", action: "dismiss" });
+      expect(event.encryptedEvidence).not.toContain("Extrait principal synthétique");
+      const archive = journal + "?entree=" + event.id;
+      expect((await guest.request.get(archive)).status()).toBe(404);
+      // Bob est propriétaire du groupe, mais ne reçoit pas pour autant l’accès de plateforme.
+      expect((await bob.request.get(archive)).status()).toBe(404);
+      const list = await waiting.request.get(journal);
+      expect(list.headers()["cache-control"]).toContain("no-store");
+      expect(await list.text()).not.toContain("Extrait principal synthétique.");
+      await waiting.goto(archive);
+      const archived = waiting.getByRole("region", { name: "Pièces archivées" });
+      await expect(archived).toContainText("Extrait principal synthétique.");
+      await expect(archived).toContainText("Contexte retenu synthétique.");
+      await expect(archived).toContainText("Motif interne synthétique");
+      await expect(archived).not.toContainText("Contexte non sélectionné.");
       const at = new Date("2026-12-09T12:00:00.000Z");
       await db.nodeFriendsReport.update({ where: { id: row.id }, data: { closedAt: at } });
       expect(await purgeExpiredMessengerEvidence(new Date("2027-01-08T11:59:59.999Z"), db)).toBe(0);
       expect(await purgeExpiredMessengerEvidence(new Date("2027-01-08T12:00:00.000Z"), db)).toBe(1);
       expect((await db.nodeFriendsReport.findUniqueOrThrow({ where: { id: row.id } })).privateData).toBeNull();
+      await db.nodeFriendsReport.delete({ where: { id: row.id } });
+      // L’admin NodeWorld peut lire l’archive même sans le dossier d’origine.
+      await alice.goto(archive);
+      await expect(alice.getByRole("region", { name: "Pièces archivées" })).toContainText("Contexte retenu synthétique.");
+      await db.nodeFriendsModerator.delete({ where: { userId: people.attente.id } });
+      expect((await acting.get(archive)).status()).toBe(404);
+      await pruneModerationAudit(db, new Date(event.expiresAt.getTime() - 1));
+      expect(await db.nodeFriendsModerationAudit.count({ where: entries })).toBe(1);
+      await pruneModerationAudit(db, event.expiresAt);
+      expect(await db.nodeFriendsModerationAudit.count({ where: entries })).toBe(0);
+      expect((await alice.request.get(archive)).status()).toBe(404);
       await bob.goto(base + "/messages?avec=" + aliceId);
       await expect(bob.getByRole("region", { name: "Conversation sélectionnée" })).toContainText("Extrait principal synthétique.");
     });

@@ -506,3 +506,20 @@ model NodeFriendsPublicIdentity {
 
   @@map("nodefriends_public_identities")
 }
+
+/// Snapshot sensible indépendant du dossier et inaccessible hors équipe plateforme.
+model NodeFriendsModerationAudit {
+  id                String   @id @db.Uuid
+  reportId          String   @map("report_id") @db.Uuid
+  actorId           String   @map("actor_id") @db.Uuid
+  targetKind        String   @map("target_kind")
+  reasonCode        String   @map("reason_code")
+  action            String
+  encryptedEvidence String?  @map("encrypted_evidence")
+  occurredAt        DateTime @map("occurred_at") @db.Timestamptz(3)
+  expiresAt         DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([occurredAt(sort: Desc), id(sort: Desc)], map: "nodefriends_moderation_audit_order_idx")
+  @@index([expiresAt], map: "nodefriends_moderation_audit_expiry_idx")
+  @@map("nodefriends_moderation_audit")
+}

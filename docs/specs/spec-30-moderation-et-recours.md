@@ -55,7 +55,7 @@ Organiser l’examen des signalements et les suites données sans confondre une 
 ## Points à valider
 
 - Règles du service et alertes hors écran d’état du compte.
-- Rétention générale des dossiers hors extraits Messenger. Les extraits Messenger sont effacés 30 jours après clôture définitive.
+- Rétention générale des dossiers hors extraits Messenger. Les extraits Messenger sont effacés du dossier courant 30 jours après clôture définitive. Les extraits déjà joints et archivés lors d’une action restent un an à compter de cette action dans le [journal séparé](spec-38-roles-et-exploitation.md), accessible uniquement à l’équipe de plateforme.
 
 
 ## Références

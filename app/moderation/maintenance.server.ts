@@ -1,3 +1,4 @@
+import { pruneModerationAudit } from "./audit.server";
 import { purgeExpiredActionUsage } from "../abuse/limits.server";
 import { runModerationMaintenance } from "./appeals.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
@@ -12,7 +13,7 @@ export function startModerationMaintenance() {
     if (!db || running) return;
     running = true;
     try {
-      const tasks = await Promise.allSettled([runModerationMaintenance(db), purgeExpiredActionUsage(db)]);
+      const tasks = await Promise.allSettled([runModerationMaintenance(db), purgeExpiredActionUsage(db), pruneModerationAudit(db)]);
       if (tasks.some(task => task.status === "rejected")) console.warn("Maintenance NodeFriends incomplète ; nouvel essai prévu.");
     }
     finally { running = false; }

@@ -1,3 +1,4 @@
+import { moderationAuditPath } from "../moderation/audit";
 import { resolveAppeal } from "../moderation/appeals.server";
 import { appealText } from "../moderation/appeals";
 import { data, Form, Link, redirect } from "react-router";
@@ -76,7 +77,7 @@ export default function Moderation({ loaderData, actionData }: Route.ComponentPr
     <main className="member-feed">
       <Link to={group ? "/groupes/" + group.id : "/parametres/compte"}>{group ? "Retour au groupe" : "Retour aux paramètres"}</Link>
       <h1>{group ? "Modération du groupe" : "Modération NodeFriends"}</h1>
-      {group && <p>{group.name}</p>}
+      {group ? <p>{group.name}</p> : <p><Link to={moderationAuditPath}>Journal de modération</Link></p>}
       <nav aria-label="Files de modération"><Link to={path} aria-current={processed || appeals ? undefined : "page"}>À revoir</Link>{" · "}
         <Link to={path + "?file=decisions"} aria-current={processed ? "page" : undefined}>Décisions</Link>{!group && <>{" · "}<Link to={path + "?file=recours"} aria-current={appeals ? "page" : undefined}>Recours</Link></>}</nav>
       {actionData?.error && <p role="alert">{actionData.error}</p>}

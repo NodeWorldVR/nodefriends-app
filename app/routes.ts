@@ -50,6 +50,7 @@ export default [
   route("messages", "routes/messages.tsx"),
   route("amis", "routes/friends.tsx"),
   route("signalement", "routes/report.tsx"),
+  route("moderation/journal", "routes/moderation-audit.tsx"),
   route("moderation/:groupe?", "routes/moderation.tsx"),
   route("fermeture-du-profil", "routes/account-closure.tsx"),
   route("etat-du-compte", "routes/account-status.tsx"),

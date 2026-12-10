@@ -17,7 +17,7 @@ function key(purpose: string) {
   return createHmac("sha256", readSessionKey(process.env.NODEFRIENDS_SESSION_KEY)).update("nodefriends-report-v1:" + purpose).digest();
 }
 
-function sealReport(reportId: string, value: unknown) {
+export function sealReport(reportId: string, value: unknown) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key("storage"), iv);
   cipher.setAAD(Buffer.from(reportId));
@@ -26,7 +26,7 @@ function sealReport(reportId: string, value: unknown) {
 }
 
 // Accès exclusivement depuis la revue après relecture de ses habilitations.
-export function openReportData(reportId: string, value: string): { details: string; messages: EvidenceMessage[] } | null {
+export function openReportData(reportId: string, value: string): { details: string; messages: EvidenceMessage[]; moderationReason?: string } | null {
   try {
     const [version, iv, tag, body, extra] = value.split(".");
     const nonce = Buffer.from(iv, "base64url");
