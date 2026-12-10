@@ -16,7 +16,7 @@ Rendre prévisible qui peut voir une publication et ses médias, indépendamment
 
 | ID | Niveau | Comportement observable |
 | --- | --- | --- |
-| EF-20.1 | Confirmé | Pour un nouveau post personnel, le sélecteur présélectionne « Amis ». L’auteur peut modifier ce choix, dont sélectionner « Public », avant publication. Le détail indique l’audience choisie. |
+| EF-20.1 | Confirmé | Pour un nouveau post personnel, le sélecteur présélectionne « Amis » en l’absence de préférence. Le membre peut enregistrer « Amis » ou « Public » comme valeur par défaut et choisir une autre audience au moment de publier. Le détail indique l’audience réellement choisie. |
 | EF-20.2 | Confirmé | Une publication « Amis » est accessible à son auteur et aux amis autorisés, pas à une demande en attente. Un post explicitement « Public » est lisible sans compte par lien direct ; le lien ne change pas les droits du post. |
 | EF-20.3 | Proposition MVP | Les médias joints, légendes, commentaires et réactions d’une publication non accessible ne sont pas présentés au lecteur concerné, y compris via un aperçu de lien. |
 | EF-20.4 | Proposition MVP | Après retrait de l’amitié ou restriction d’audience, une nouvelle consultation applique le droit courant et ne confirme pas le succès d’une interaction devenue interdite. |
@@ -41,9 +41,11 @@ Rendre prévisible qui peut voir une publication et ses médias, indépendamment
 | En dehors d’un groupe privé | Les posts du groupe ne sont pas visibles. | Aucun accès aux posts du groupe privé déduit de l’audience générale. |
 
 
+Voir la [matrice de lecture personnelle et de groupe](../taches/t-20-01-definir-la-matrice-auteur-ami-autre-membre-invite-et-groupe.md).
+
 ## Critères d’acceptation
 
-- **CA-20.1 [EF-20.1, confirmé]** Étant donné une nouvelle publication, quand l’auteur ouvre le compositeur, alors « Amis » est présélectionné ; s’il choisit « Public » avant publication, le détail indique « Public ».
+- **CA-20.1 [EF-20.1, confirmé]** Étant donné une nouvelle publication personnelle sans préférence d’audience, quand l’auteur ouvre le compositeur, alors « Amis » est présélectionné ; s’il choisit « Public » avant publication, le détail indique « Public ». Une préférence enregistrée change seulement la présélection des nouveaux posts personnels.
 - **CA-20.2 [EF-20.2, confirmé]** Étant donné un post « Amis » et un ami admissible, quand cet ami ouvre le même post depuis la Galerie puis depuis son lien, alors le post est accessible dans les deux cas.
 - **CA-20.3 [EF-20.2, confirmé]** Étant donné une demande d’ami en attente, quand le destinataire ouvre un lien vers un post « Amis » de l’autre membre, alors la demande ne lui donne pas accès.
 - **CA-20.4 [EF-20.3, proposition MVP]** Étant donné un post « Amis » et un lecteur non autorisé, quand ce lecteur ouvre le post ou un lien de média joint, alors ni le média ni l’aperçu du post ne lui sont présentés.
@@ -55,7 +57,7 @@ Rendre prévisible qui peut voir une publication et ses médias, indépendamment
 ## Points à valider
 
 - Indexation, aperçus externes et actions d’un visiteur ; l’accord couvre la lecture, non leur activation.
-- Audiences supplémentaires et changements après publication.
+- Audiences supplémentaires, au-delà d’Amis et Public. L’édition d’un post personnel peut déjà changer son audience ; elle ne modifie pas le plafond de lecture des commentaires existants (ADR-015).
 
 
 ## Références

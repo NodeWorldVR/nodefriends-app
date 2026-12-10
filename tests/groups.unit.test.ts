@@ -29,11 +29,16 @@ describe("Groupes ouverts et privés", () => {
   });
 });
 
-it("contrôle l’accès aux posts de groupe sans exception pour un ancien auteur ou un compte bloqué", () => {
-  expect(canReadGroupPublication("OPEN", null, "other")).toBe(true);
-  expect(canReadGroupPublication("PRIVATE", null, "author")).toBe(false);
-  expect(canReadGroupPublication("PRIVATE", "MEMBER", "other")).toBe(true);
-  expect(canReadGroupPublication("OPEN", "MEMBER", "blocked")).toBe(false);
-  expect(canReadGroupPublication("OPEN", null, "guest")).toBe(false);
-  expect(canReadGroupPublication("OPEN", "MEMBER", "unverified")).toBe(false);
+it.each([
+  ["author", null, true, false],
+  ["author", "OWNER", true, true],
+  ["friend", null, true, false],
+  ["other", null, true, false],
+  ["other", "MEMBER", true, true],
+  ["guest", null, false, false],
+  ["blocked", "MEMBER", false, false],
+  ["unverified", "MEMBER", false, false],
+] as const)("T-20.01 · droits d’un lecteur %s avec rôle %s", (reader, role, open, privateGroup) => {
+  expect(canReadGroupPublication("OPEN", role, reader)).toBe(open);
+  expect(canReadGroupPublication("PRIVATE", role, reader)).toBe(privateGroup);
 });

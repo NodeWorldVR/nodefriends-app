@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 51]
+  terminees[Terminé · Réalisation ou cadrage · 52]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -157,6 +157,7 @@ kanban
     t16_01[T-16.01 · Reprendre les repères visuels d’inscription et de connexion NodeWorld]
     t01_03[T-01.03 · Recetter les orientations visiteur sur PC et mobile]
     t19_01[T-19.01 · Définir les états et actions d’une demande réciproque]
+    t20_01[T-20.01 · Matrice des audiences personnelles et de groupe vérifiée]
     t02_01[T-02.01 · Poser le rail PC et la barre mobile selon la maquette]
     t04_01[T-04.01 · Construire le compositeur texte et le choix d’audience]
     t03_02[T-03.02 · Afficher la liste Classique et la mosaïque Galerie distinctement]
@@ -231,10 +232,9 @@ kanban
     t15_01[T-15.01 · Afficher le réglage IA locale et les conditions près du bouton]
     t15_02[T-15.02 · Reproduire les vues compatible et indisponible sans badge]
     t15_03[T-15.03 · Recetter l’usage du réseau lorsque l’IA est inaccessible]
-  acces[À faire · Identité et accès · 5]
+  acces[À faire · Identité et accès · 4]
     t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
     t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
-    t20_01[T-20.01 · Définir la matrice auteur, ami, autre membre, invité et groupe]
     t20_02[T-20.02 · Appliquer le droit de lecture aux contenus et aperçus sur toutes les surfaces]
     t20_03[T-20.03 · Recetter la restriction d’audience et la perte d’un droit auparavant accordé]
   social[À faire · Publications et échanges · 12]
