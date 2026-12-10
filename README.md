@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 61]
+  terminees[Terminé · Réalisation ou cadrage · 62]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -169,6 +169,7 @@ kanban
     t05_01[T-05.01 · Détail et carrousel vérifiés sur ordinateur et mobile]
     t05_02[T-05.02 · Index et ordre du carrousel mixte vérifiés]
     t05_03[T-05.03 · Commandes et retours du détail vérifiés]
+    t03_01[T-03.01 · Classique, Galerie et Shorts vérifiés dans le fil]
     t03_02[T-03.02 · Afficher la liste Classique et la mosaïque Galerie distinctement]
     t03_03[T-03.03 · Relier la Galerie au détail et Shorts à son lecteur]
     t36_02[T-36.02 · Intégrer le lecteur vertical avec une sortie explicite]
@@ -226,8 +227,7 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 7]
-    t03_01[T-03.01 · Créer les trois onglets principaux du fil]
+  interfaces[À faire · Interfaces · 6]
     t13_01[T-13.01 · Présenter les catégories d’alertes internes]
     t13_02[T-13.02 · Distinguer permission navigateur et préférences dans NodeFriends]
     t13_03[T-13.03 · Présenter le récapitulatif e-mail uniquement dans le lot retenu]

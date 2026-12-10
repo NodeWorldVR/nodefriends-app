@@ -13,6 +13,8 @@ import { createRenewableSessionStore } from "../../app/sessions/renewable-store.
 const key = Buffer.alloc(32, 87);
 
 test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées", async ({ browser }) => {
+  // Ce parcours cumule les téléversements, ffmpeg et plusieurs sessions navigateur.
+  test.setTimeout(60_000);
   const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
   if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
     !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
@@ -641,7 +643,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(posts.first().locator("img")).toHaveCount(0);
         await expect(bob.getByText("Autre publication publique.", { exact: true })).toHaveCount(0);
         const modes = bob.getByRole("navigation", { name: "Modes du fil" });
-        await expect(modes.getByRole("link")).toHaveCount(3);
+        await expect(modes.getByRole("link")).toHaveText(["Classique", "Galerie", "Shorts"]);
         await expect(modes.getByRole("link", { name: "Classique" })).toHaveAttribute("aria-current", "page");
         await modes.getByRole("link", { name: "Galerie" }).click();
         const desktopGallery = bob.getByRole("region", { name: "Galerie" });
@@ -710,7 +712,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(tiles).toHaveCount(4);
 
         await alice.goto(base + "/fil");
-        await expect(alice.getByRole("navigation", { name: "Modes du fil" }).getByRole("link")).toHaveCount(3);
+        await expect(alice.getByRole("navigation", { name: "Modes du fil" }).getByRole("link")).toHaveText(["Classique", "Galerie", "Shorts"]);
         await expect(alice.getByRole("article").first()).toContainText(publicBody);
         await alice.getByRole("navigation", { name: "Modes du fil" }).getByRole("link", { name: "Shorts" }).click();
         await expect(alice.locator(".member-bottom")).toHaveCount(0);
@@ -777,8 +779,17 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await alice.goto(base + "/parametres/compte");
         await expect(alice.getByLabel("Lecture automatique des Shorts")).toHaveValue("on");
         await alice.goto(base + "/fil?mode=shorts");
-        await expect(alice.getByRole("region", { name: "Lecteur vertical des Shorts" })).toBeVisible();
+        const mobileReader = alice.getByRole("region", { name: "Lecteur vertical des Shorts" });
+        await expect(mobileReader).toBeVisible();
+        await expect(mobileReader.getByRole("article").filter({ hasText: "Deuxième Short pour le lecteur." })).toBeVisible();
         await expect(alice.locator(".member-bottom")).toHaveCount(0);
+        await expect(alice.getByRole("navigation", { name: "Modes du fil" })).toHaveCount(0);
+        const nextOnMobile = alice.getByRole("button", { name: "Short suivant", exact: true });
+        await nextOnMobile.tap();
+        await expect(nextOnMobile).toBeDisabled();
+        await expect(mobileReader.getByRole("article").filter({ hasText: "Deuxième Short pour le lecteur." })).toHaveCount(0);
+        await expect(mobileReader.getByRole("article")).toHaveCount(1);
+        await expect.poll(() => mobileReader.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
       });
 
       await test.step("T-06.01 · prévisualiser, choisir, remplacer et retirer une réaction", async () => {
