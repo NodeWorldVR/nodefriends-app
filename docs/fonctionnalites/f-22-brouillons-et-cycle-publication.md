@@ -1,7 +1,7 @@
 # F-22 — Brouillons et cycle de publication
 
 - **Lot indicatif :** Socle bêta
-- **État :** Partiel : conservation du brouillon et publication sans doublon vérifiées localement ; liste privée raccordée depuis Actions ; conservation sans expiration et retrait manuel vérifiés localement.
+- **État :** Partiel : conservation du brouillon et publication sans doublon vérifiées localement ; liste privée raccordée depuis Actions ; conservation sans expiration, retrait manuel et accès depuis deux sessions du même compte vérifiés localement.
 - **Source de vérité :** [SPEC-22 · Brouillons et cycle de publication](../specs/spec-22-brouillons-et-cycle-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -43,7 +43,7 @@ Les brouillons ne sont pas purgés par ancienneté. La liste est paginée, sans 
 
 **Décisions liées :** [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
-**Bloqué par arbitrage :** portée multiappareil. Sans arbitrage, ne pas annoncer de synchronisation ni de sauvegarde automatique. Le cycle après publication est traité séparément.
+**Portée validée :** les brouillons enregistrés sont accessibles sur tous les appareils connectés au même compte. La saisie non enregistrée reste dans son onglet. Aucun enregistrement automatique ni fusion des rédactions.
 
 ## Validation de la fonctionnalité
 

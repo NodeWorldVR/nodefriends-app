@@ -2,6 +2,15 @@ import { publicationId } from "./audience";
 
 import { maxAttachments } from "./media";
 
+export function parseDraftRevision(form: FormData) {
+  const values = form.getAll("revision");
+  const [value] = values;
+  if (values.length !== 1 || typeof value !== "string"
+    || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return null;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString() === value ? date : null;
+}
+
 export function parseDraftInput(form: FormData, groupId: string | null = null) {
   const draft = form.get("draftId");
   const body = form.get("body");

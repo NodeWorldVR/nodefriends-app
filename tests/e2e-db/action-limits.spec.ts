@@ -52,8 +52,8 @@ test("T-31 · limites atomiques par membre et par action, sans bloquer la lectur
     const author = people.alice.id;
     const compact = { headers: { Origin: base }, maxRedirects: 0 };
     const compose = base + "/publications/creer";
-    const memberPost = (page: typeof alice, body: string, url = compose, draftId?: string) =>
-      page.request.post(url, { ...compact, form: { intent: "publish", audience: "PUBLIC", body, ...(draftId ? { draftId } : {}) } });
+    const memberPost = (page: typeof alice, body: string, url = compose, draft?: { id: string; updatedAt: Date }) =>
+      page.request.post(url, { ...compact, form: { intent: "publish", audience: "PUBLIC", body, ...(draft ? { draftId: draft.id, revision: draft.updatedAt.toISOString() } : {}) } });
     const usage = (kind: string, userId = author) => db.nodeFriendsActionUsage.count({ where: { userId, kind } });
 
     // Requêtes concurrentes, distinctes : exactement cinq publications, sans dépendre de l’interface.
@@ -74,7 +74,7 @@ test("T-31 · limites atomiques par membre et par action, sans bloquer la lectur
     const draftResponse = await alice.request.post(compose, { ...compact, form: { intent: "save", audience: "PUBLIC", body: "Mon texte en cours" } });
     expect(draftResponse.status()).toBe(303);
     const draft = await db.nodeFriendsPublicationDraft.findFirstOrThrow({ where: { authorId: author } });
-    expect((await memberPost(alice, draft.body, compose, draft.id)).status()).toBe(429);
+    expect((await memberPost(alice, draft.body, compose, draft)).status()).toBe(429);
     expect(await db.nodeFriendsPublicationDraft.count({ where: { id: draft.id } })).toBe(1);
     await alice.goto(base + draftResponse.headers().location);
     await alice.getByLabel("Texte de la publication").fill("Texte à conserver même après un refus");
@@ -84,7 +84,7 @@ test("T-31 · limites atomiques par membre et par action, sans bloquer la lectur
     expect((await alice.request.get(base + "/fil")).status()).toBe(200);
 
     await db.nodeFriendsActionUsage.updateMany({ where: { userId: author, kind: "publication" }, data: { occurredAt: new Date(Date.now() - 601_000) } });
-    expect((await memberPost(alice, draft.body, compose, draft.id)).status()).toBe(303);
+    expect((await memberPost(alice, draft.body, compose, draft)).status()).toBe(303);
     expect(await db.nodeFriendsPublicationDraft.count({ where: { id: draft.id } })).toBe(0);
 
     const other = await db.nodeFriendsPublication.create({ data: {

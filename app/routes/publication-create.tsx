@@ -58,6 +58,8 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
   const { draft, library, group } = loaderData;
   const draftKey = "publication:create:" + (group?.id ?? "") + ":" + (draft?.id ?? "");
   const resumed = useRestoredDraft(draftKey);
+  const [revision, setRevision] = useState(resumed?.revision ?? draft?.updatedAt.toISOString());
+  const [conflict, setConflict] = useState(false);
   const [submission] = useState(resumed?.submission ?? loaderData.submission);
   const [uncertain, setUncertain] = useState(resumed?.uncertain === true && Boolean(resumed.submission));
   const [pending, setPending] = useState(false);
@@ -84,28 +86,34 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     const button = (event.nativeEvent as SubmitEvent).submitter;
-    if (button instanceof HTMLButtonElement && button.value === "save") {
-      if (locked) event.preventDefault();
-      return;
-    }
+    const saving = button instanceof HTMLButtonElement && button.value === "save";
+    if (saving && locked) { event.preventDefault(); return; }
+    if (saving && !draft) return;
     event.preventDefault();
     if (publishing.current) return;
     const form = event.currentTarget;
     const fields = new FormData(form);
-    fields.set("intent", "publish");
+    fields.set("intent", saving ? "save" : "publish");
     // Pas de navigation/revalidation du routeur sur un échec réseau : la saisie
     // et l’identifiant restent dans l’onglet, même si le serveur a fini son travail.
     publishing.current = true;
     setPending(true);
     setPublishError("");
-    markUncertain(draftKey, true);
+    setConflict(false);
+    if (saving) setNotice("");
+    else markUncertain(draftKey, true);
     try {
       const result = await fetch(publicationSendPath + new URL(form.action).search, {
         method: "POST", body: fields, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { [publicationResponseHeader]: publicationResponseMode },
       });
-      const payload = await result.json() as { error?: unknown };
+      const payload = await result.json() as { error?: unknown; draftVersion?: unknown };
       if (!form.isConnected) return;
+      if (saving && result.ok && typeof payload.draftVersion === "string") {
+        setRevision(payload.draftVersion);
+        setNotice("Brouillon enregistré.");
+        return;
+      }
       const destination = result.ok ? publicationDestination(payload) : null;
       if (destination) {
         clearDraft(draftKey);
@@ -114,14 +122,19 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
       }
       if (result.status >= 400 && result.status < 500 && typeof payload.error === "string") {
         setPublishError(payload.error);
+        if (result.status === 409 && draft) setConflict(true);
         // Une réponse de refus au premier clic est définitive ; après une
         // panne antérieure elle ne prouve pas l'absence de publication.
-        if (!uncertain) markUncertain(draftKey, false);
+        if (!saving && !uncertain) markUncertain(draftKey, false);
         return;
       }
-      setUncertain(true);
+      if (saving) setPublishError("L’enregistrement du brouillon n’a pas pu être confirmé.");
+      else setUncertain(true);
     } catch {
-      if (form.isConnected) setUncertain(true);
+      if (form.isConnected) {
+        if (saving) setPublishError("L’enregistrement du brouillon n’a pas pu être confirmé.");
+        else setUncertain(true);
+      }
     } finally {
       publishing.current = false;
       if (form.isConnected) setPending(false);
@@ -141,7 +154,7 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
           <input type="hidden" name={publicationSubmissionField} value={submission} />
           <div inert={locked} className="compose-fields">
           <input type="hidden" name="mediaAlternatives" value={JSON.stringify(Object.fromEntries(ids.flatMap(id => alternatives[id] ? [[id, alternatives[id]]] : [])))} />
-          {draft && <input type="hidden" name="draftId" value={draft.id} />}
+          {draft && <><input type="hidden" name="draftId" value={draft.id} /><input type="hidden" name="revision" value={revision} /></>}
           {group ? <p>Dans {group.name} · {group.visibility === "OPEN" ? "Visible par les membres NodeFriends connectés" : "Visible par les membres du groupe"}</p> : <>
           <label htmlFor="publication-audience">Audience</label>
           <select id="publication-audience" name="audience" defaultValue={resumed?.audience ?? draft?.audience ?? loaderData.defaultAudience ?? undefined}>
@@ -182,7 +195,8 @@ function Composer({ loaderData, actionData }: Route.ComponentProps) {
           {ids.some(id => { const part = assets.get(id); return part && needsAlternative(part.kind, alternatives[id]); }) && <p className="media-alternative-reminder">Certains médias n’ont pas encore de texte alternatif, de transcription ou de sous-titres. Tu peux les ajouter avant de publier, ou continuer sans.</p>}
           </div>
           {(actionData?.error || publishError) && <p role="alert">{publishError || actionData?.error}</p>}
-          {pending && <p role="status">Publication en cours…</p>}
+          {conflict && draft && <Link to={createPath + "?" + new URLSearchParams({ brouillon: draft.id, ...(group ? { groupe: group.id } : {}) })} target="_blank" rel="noopener">Ouvrir la dernière version dans un autre onglet</Link>}
+          {pending && <p role="status">Traitement en cours…</p>}
           {uncertain && !pending && <p role="status">Publication non confirmée. Ta saisie est conservée. Rien ne sera renvoyé automatiquement.</p>}
           <div className="compose-actions">
             <button type="submit" name="intent" value="publish" className="button button-primary" disabled={busy || pending}>{uncertain ? "Réessayer sans doublon" : "Publier"}</button>

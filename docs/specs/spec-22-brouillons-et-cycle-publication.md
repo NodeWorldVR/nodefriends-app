@@ -23,6 +23,7 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 | État | Déclencheur | Résultat observable proposé |
 | --- | --- | --- |
 | Saisie non enregistrée | Enregistrer | Confirmation, puis brouillon reprenable |
+| Brouillon ouvert dans deux éditeurs | Enregistrer ou publier une ancienne version | Le nouveau brouillon est préservé ; la saisie reste dans l’onglet et la dernière version peut être ouverte à part |
 | Brouillon | Publier, contenu valide | Traitement puis détail publié |
 | Traitement | Échec | Saisie conservée ; distinguer un refus confirmé d’une réponse perdue |
 | Non confirmé | Réessayer sans doublon | Même tentative, même publication si elle existe, aucun renvoi automatique |
@@ -32,13 +33,13 @@ Auteur connecté avec accès au formulaire de création ; lecteur soumis à l’
 
 ## Critères d’acceptation
 - **CA-22.1 (EF-22.1)** Étant donné un texte sans média, quand l’auteur le publie avec une audience, alors le post est visible aux lecteurs autorisés.
-- **CA-22.2 (EF-22.2)** Étant donné un brouillon avec trois médias, quand l’auteur le reprend, alors texte, audience et ordre sont conservés.
+- **CA-22.2 (EF-22.2)** Étant donné un brouillon avec trois médias, quand l’auteur le reprend sur un autre appareil du même compte, alors texte, audience et ordre sont conservés.
 - **CA-22.3 (EF-22.2)** Étant donné un brouillon, quand un tiers explore fil, galerie et profil, alors il n’y figure pas.
 - **CA-22.4 (EF-22.3)** Étant donné une publication en traitement, quand l’auteur répète l’action, alors un seul post et aucun brouillon résiduel sont visibles après succès.
 - **CA-22.5 (EF-22.4)** Étant donné un échec d’envoi, quand l’auteur revient au formulaire, alors il retrouve le contenu et peut corriger ou réessayer.
 
 ## Points à valider
-**Bloqué par arbitrage :** portée multiappareil. Sans arbitrage, ne pas annoncer de synchronisation ni de sauvegarde automatique. Le cycle après publication est traité séparément.
+**Portée validée :** les brouillons enregistrés sont accessibles sur tous les appareils connectés au même compte. La saisie non enregistrée reste dans son onglet. Aucun enregistrement automatique ni fusion des rédactions. Le cycle après publication est traité séparément.
 
 ## Références
 Maquettes validées « Créer une publication » et « Détail d’une publication » sur PC et mobile ; [médias](spec-23-medias-et-accessibilite.md) ; [partage](spec-25-enregistres-et-partage.md).

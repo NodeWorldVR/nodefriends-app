@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseDraftInput, reorderMedia } from "../app/publications/draft";
+import { parseDraftInput, parseDraftRevision, reorderMedia } from "../app/publications/draft";
 
 import { maxAttachments, mediaSelectionError } from "../app/publications/media";
 
@@ -54,4 +54,15 @@ it("impose l’audience du groupe et ignore un choix Public soumis côté client
   const groupId = id(20);
   expect(parseDraftInput(submission([], "Texte du groupe", "PUBLIC"), groupId)).toMatchObject({ audience: "FRIENDS", groupId });
   expect(parseDraftInput(submission([], "Texte du groupe", "PUBLIC"), "../groupe")).toBeNull();
+});
+
+it("n’accepte qu’une seule révision de brouillon au format UTC canonique", () => {
+  const values = new FormData();
+  expect(parseDraftRevision(values)).toBeNull();
+  values.set("revision", "2026-02-31T12:00:00.000Z");
+  expect(parseDraftRevision(values)).toBeNull();
+  values.set("revision", "2026-02-28T12:00:00.000Z");
+  expect(parseDraftRevision(values)?.toISOString()).toBe("2026-02-28T12:00:00.000Z");
+  values.append("revision", "2026-02-28T12:00:01.000Z");
+  expect(parseDraftRevision(values)).toBeNull();
 });

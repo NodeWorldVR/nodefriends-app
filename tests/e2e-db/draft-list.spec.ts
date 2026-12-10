@@ -33,7 +33,7 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
     const { port, people } = fixtureReady as { port: number; people: Record<"alice" | "bob" | "attente", { id: string }> };
     const base = `https://127.0.0.1:${port}`;
     const store = createRenewableSessionStore(db, key);
-    async function member(name: "alice" | "bob" | "attente") {
+    async function member(name: "alice" | "bob" | "attente", mobile = name === "bob") {
       const { id } = people[name];
       await db.nodeFriendsBetaInvite.upsert({ where: { userId: id }, create: { userId: id }, update: {} });
       const cookie = await store.issue(id, {
@@ -42,7 +42,7 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
         idTokenExpiresAt: new Date(Date.now() + 120_000),
       }, new Date(Date.now() + 180_000));
       const context = await browser.newContext({ ignoreHTTPSErrors: true,
-        ...(name === "bob" ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true } : {}),
+        ...(mobile ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true } : {}),
       });
       contexts.push(context);
       const header = await nodeFriendsSessionCookie.serialize(cookie);
@@ -101,6 +101,47 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
     await expect(alice.getByLabel("Audience", { exact: true })).toHaveValue("PUBLIC");
     const media = alice.getByRole("list", { name: "Photos sélectionnées" }).getByRole("listitem");
     for (const [i, n] of [3, 1, 2].entries()) await expect(media.nth(i)).toContainText("photo-brouillon-" + n + ".jpg");
+
+    const mobile = await member("alice", true);
+    await mobile.goto(path);
+    await mobile.getByRole("link", { name: "Brouillon privé : le projet lune", exact: true }).click();
+    const mobileText = mobile.getByLabel("Texte de la publication");
+    const aliceText = alice.getByLabel("Texte de la publication");
+    const save = "Enregistrer le brouillon";
+    await expect(mobileText).toHaveValue("Brouillon privé : le projet lune");
+    await expect(mobile.getByLabel("Audience", { exact: true })).toHaveValue("PUBLIC");
+    const mobileMedia = mobile.getByRole("list", { name: "Photos sélectionnées" }).getByRole("listitem");
+    for (const [i, n] of [3, 1, 2].entries()) await expect(mobileMedia.nth(i)).toContainText("photo-brouillon-" + n + ".jpg");
+    await mobileText.fill("Texte non enregistré sur mobile");
+    await expect(aliceText).toHaveValue("Brouillon privé : le projet lune");
+    await aliceText.fill("Brouillon du PC plus récent");
+    await alice.getByLabel("Audience", { exact: true }).selectOption("FRIENDS");
+    await alice.getByRole("button", { name: "Monter photo-brouillon-1.jpg", exact: true }).click();
+    await alice.getByRole("button", { name: save, exact: true }).click();
+    await expect(alice.getByText("Brouillon enregistré.", { exact: true })).toBeVisible();
+    await mobile.getByRole("button", { name: save, exact: true }).click();
+    await expect(mobile.getByRole("alert")).toContainText("Ce brouillon a changé");
+    await expect(mobileText).toHaveValue("Texte non enregistré sur mobile");
+    const rejected = mobile.waitForResponse(r => r.url().endsWith("/publications/envoi") && r.request().method() === "POST");
+    await mobile.getByRole("button", { name: "Publier", exact: true }).click();
+    expect((await rejected).status()).toBe(409);
+    await expect(mobileText).toHaveValue("Texte non enregistré sur mobile");
+    expect(await db.nodeFriendsPublication.count({ where: { authorId: aliceId } })).toBe(0);
+    const latestTab = mobile.context().waitForEvent("page");
+    await mobile.getByRole("link", { name: "Ouvrir la dernière version dans un autre onglet" }).click();
+    const latest = await latestTab;
+    await expect(latest.getByLabel("Texte de la publication")).toHaveValue("Brouillon du PC plus récent");
+    await expect(latest.getByLabel("Audience", { exact: true })).toHaveValue("FRIENDS");
+    await expect(latest.getByRole("list", { name: "Photos sélectionnées" }).getByRole("listitem").first()).toContainText("photo-brouillon-1.jpg");
+    await expect(mobileText).toHaveValue("Texte non enregistré sur mobile");
+    // Enregistrer encore depuis le même éditeur valide que sa révision a bien avancé.
+    await aliceText.fill("Brouillon privé : le projet lune");
+    await alice.getByLabel("Audience", { exact: true }).selectOption("PUBLIC");
+    await alice.getByRole("button", { name: "Monter photo-brouillon-3.jpg", exact: true }).click();
+    await alice.getByRole("button", { name: save, exact: true }).click();
+    await expect(alice.getByText("Brouillon enregistré.", { exact: true })).toBeVisible();
+    await mobile.reload();
+    await expect(mobileText).toHaveValue("Brouillon privé : le projet lune");
 
     await bob.goto(base + "/fil");
     await actions(bob).click();

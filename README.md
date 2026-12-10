@@ -117,7 +117,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 ```mermaid
 kanban
   terminees[Terminé · Réalisation ou cadrage · 35]
-    t22_01[T-22.01 · Mes brouillons privés accessibles depuis Actions]
+    t22_01[T-22.01 · Brouillons privés accessibles sur tous les appareils du même compte]
     t22_02[T-22.02 · Relance de publication sans doublon vérifiée]
     t22_03[T-22.03 · Refus, correction et conservation du brouillon vérifiés]
     t12_01[T-12.01 · Confidentialité du profil et liens de contact vérifiés]

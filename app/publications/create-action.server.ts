@@ -6,8 +6,8 @@ import { refreshPublicProfile } from "../profiles/public-profile.server";
 import { draftActorMatches } from "../recovery/drafts";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import { InvalidAlternative, parseAlternatives } from "./alternatives";
-import { parseDraftInput } from "./draft";
-import { DraftMissing, NotGroupMember, publishGroupForMember, publishPersonal, saveDraft, SubmissionScopeMismatch } from "./draft.server";
+import { parseDraftInput, parseDraftRevision } from "./draft";
+import { DraftConflict, DraftMissing, NotGroupMember, publishGroupForMember, publishPersonal, saveDraft, SubmissionScopeMismatch } from "./draft.server";
 import { publicationCreatePath, publicationSubmission } from "./publish-attempt";
 
 export const publicationPrivateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
@@ -30,7 +30,6 @@ export async function createPublicationAction(request: Request, sendResult = fal
   const form = await request.formData();
   if (!draftActorMatches(form, session.userId)) return error("Ce compte ne correspond pas à la rédaction.", 403);
   const intent = form.get("intent");
-  if (sendResult && intent !== "publish") return error("Action de publication non valide.", 400);
   const attempt = publicationSubmission(form);
   if (intent === "publish" && (attempt === null || (sendResult && !attempt))) return error("Cette tentative de publication n’est pas valide.", 400);
   const groupId = new URL(request.url).searchParams.get("groupe");
@@ -41,13 +40,15 @@ export async function createPublicationAction(request: Request, sendResult = fal
   if (!input || (intent !== "save" && intent !== "publish")) return error("Ajoute du texte ou un média et choisis une audience valide.", 400);
   try {
     const alternatives = parseAlternatives(form, input.mediaIds);
+    const version = parseDraftRevision(form);
     if (intent === "save") {
-      const id = await saveDraft(session.userId, { ...input, alternatives });
+      const { id, updatedAt } = await saveDraft(session.userId, { ...input, alternatives, version });
+      if (sendResult) return Response.json({ draftVersion: updatedAt.toISOString() }, { headers: publicationPrivateHeaders });
       const params = new URLSearchParams({ brouillon: id });
       if (groupId) params.set("groupe", groupId);
       return redirect(publicationCreatePath + "?" + params, { status: 303, headers: publicationPrivateHeaders });
     }
-    const post = await publishPersonal(session.userId, { ...input, alternatives }, attempt ?? undefined);
+    const post = await publishPersonal(session.userId, { ...input, alternatives, version }, attempt ?? undefined);
     if (!input.groupId && input.audience === "PUBLIC") await refreshPublicProfile(session, runtime.nodeWorldApi).catch(() => {});
     return sendResult
       ? Response.json({ publishedId: post }, { headers: publicationPrivateHeaders })
@@ -56,6 +57,7 @@ export async function createPublicationAction(request: Request, sendResult = fal
     if (issue instanceof ActionLimitReached) return error(issue.message, 429, { "Retry-After": String(issue.retryAfter) });
     if (issue instanceof SubmissionScopeMismatch) return error("Cette tentative appartient à un autre espace.", 409);
     if (issue instanceof NotGroupMember) return error("Il faut être membre de ce groupe pour y publier.", 403);
+    if (issue instanceof DraftConflict) return error("Ce brouillon a changé depuis son ouverture. Ta saisie est toujours ici. Tu peux ouvrir la dernière version dans un autre onglet.", 409);
     if (issue instanceof DraftMissing) return error("Brouillon introuvable.", 404);
     if (issue instanceof InvalidAlternative) return error(issue.message, 400);
     if (issue instanceof MediaSelectionInvalid) return error(issue.message, 400);

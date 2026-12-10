@@ -7,9 +7,10 @@ import type { Prisma } from "../generated/prisma/client.js";
 import { publicationId } from "./audience";
 import type { parseDraftInput } from "./draft";
 
-const selection = { id: true, body: true, audience: true, mediaIds: true, mediaAlternatives: true } as const;
-type Draft = NonNullable<ReturnType<typeof parseDraftInput>> & { alternatives?: Alternatives };
+const selection = { id: true, body: true, audience: true, mediaIds: true, mediaAlternatives: true, updatedAt: true } as const;
+type Draft = NonNullable<ReturnType<typeof parseDraftInput>> & { alternatives?: Alternatives; version: Date | null };
 export class DraftMissing extends Error {}
+export class DraftConflict extends Error {}
 export class SubmissionScopeMismatch extends Error {}
 export class NotGroupMember extends Error {}
 
@@ -43,18 +44,32 @@ export async function saveDraft(authorId: string, input: Draft) {
   if (!db) throw new Error("Base indisponible.");
   return db.$transaction(async tx => {
     await ensureGroupMembership(tx, input.groupId, authorId);
+    const scope = input.id ? { authorId, id: input.id, groupId: input.groupId } : null;
+    if (scope) {
+      const current = await tx.nodeFriendsPublicationDraft.findFirst({ where: scope, select: { updatedAt: true } });
+      if (!current) throw new DraftMissing();
+      requireDraftVersion(input.version, current.updatedAt);
+    }
     const owned = await validatedMediaSelection(tx.nodeFriendsMedia, authorId, input.mediaIds);
     validateAlternativeKinds(owned, input.alternatives);
     const fields = { body: input.body, audience: input.audience, mediaIds: [...input.mediaIds], ...(input.alternatives ? { mediaAlternatives: input.alternatives } : {}) };
-    if (!input.id) {
-      return (await tx.nodeFriendsPublicationDraft.create({
-        data: { authorId, groupId: input.groupId, ...fields }, select: { id: true },
-      })).id;
+    if (!scope) {
+      return tx.nodeFriendsPublicationDraft.create({
+        data: { authorId, groupId: input.groupId, ...fields }, select: { id: true, updatedAt: true },
+      });
     }
-    const result = await tx.nodeFriendsPublicationDraft.updateMany({ where: { authorId, id: input.id, groupId: input.groupId }, data: fields });
-    if (!result.count) throw new DraftMissing();
-    return input.id;
+    const version = input.version!;
+    const updatedAt = new Date(Math.max(Date.now(), version.getTime() + 1));
+    const result = await tx.nodeFriendsPublicationDraft.updateMany({
+      where: { ...scope, updatedAt: version }, data: { ...fields, updatedAt },
+    });
+    if (!result.count) throw new DraftConflict();
+    return { id: scope.id, updatedAt };
   });
+}
+
+function requireDraftVersion(version: Date | null, current: Date) {
+  if (!version || version.getTime() !== current.getTime()) throw new DraftConflict();
 }
 
 type PublicationTable = Prisma.TransactionClient["nodeFriendsPublication"];
@@ -92,6 +107,7 @@ export async function publishPersonal(authorId: string, input: Draft, attempt?: 
     if (committed) return committed;
     throw new DraftMissing();
   }
+  if (draft) requireDraftVersion(input.version, draft.updatedAt);
   const alternatives = input.alternatives ?? storedAlternatives(draft?.mediaAlternatives);
   if (input.mediaIds.length) await checkPublicationBudget(db, authorId);
   const prepared = (await preparePublishedMedia(authorId, input.mediaIds, alternatives)).map(item => ({ ...item, ...alternativeColumns(alternatives[item.mediaId]) }));
@@ -101,8 +117,8 @@ export async function publishPersonal(authorId: string, input: Draft, attempt?: 
     const committed = await committedAttempt(tx.nodeFriendsPublication, authorId, submissionId, input.groupId);
     if (committed) return committed;
     if (input.id && !(await tx.nodeFriendsPublicationDraft.deleteMany({
-      where: { authorId, id: input.id, groupId: input.groupId },
-    })).count) throw new DraftMissing();
+      where: { authorId, id: input.id, groupId: input.groupId, updatedAt: input.version! },
+    })).count) throw new DraftConflict();
     await consumeActionBudget(tx, authorId, "publication");
     return (await tx.nodeFriendsPublication.create({
       data: { authorId, submissionId, body: input.body, audience: input.audience, groupId: input.groupId, ...(prepared.length ? { publishedMedia: { createMany: { data: prepared } } } : {}) },

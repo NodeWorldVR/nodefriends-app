@@ -28,7 +28,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [x] **CA-22.2** — Étant donné un brouillon avec trois médias, quand l’auteur le reprend, alors texte, audience et ordre sont conservés.
 - [ ] **CA-22.3** — Étant donné un brouillon, quand un tiers explore fil, galerie et profil, alors il n’y figure pas.
 
-- [E2E-31](../qualite/e2e/e2e-31.md) : navigation PC/mobile, reprise, refus d’un accès tiers, groupe devenu inaccessible et pagination.
+- [E2E-31](../qualite/e2e/e2e-31.md) : navigation PC/mobile du même compte, isolation de la saisie non enregistrée, refus des sauvegardes et publications obsolètes, refus d’un accès tiers, groupe devenu inaccessible et pagination.
 
 ## Livrable attendu
 

@@ -62,7 +62,9 @@ Ces informations restent propres à la publication. Le fichier original n’est 
 
 ## Retrouver tes brouillons
 
-Ouvre **Actions → Mes brouillons** dans l’en-tête, sur ordinateur ou sur mobile. Choisis un brouillon enregistré pour reprendre son texte, son audience et ses médias dans le même ordre. Seul ton compte voit la liste. Un brouillon de groupe n’y apparaît que tant que tu peux rédiger dans ce groupe. Ouvrir un brouillon ne le publie pas.
+Ouvre **Actions → Mes brouillons** dans l’en-tête, sur ordinateur ou sur mobile. Choisis un brouillon enregistré pour reprendre son texte, son audience et ses médias dans le même ordre. Tu retrouves tes brouillons enregistrés sur tous les appareils connectés à ton compte. Ce que tu n’as pas enregistré reste dans son onglet. Un brouillon de groupe n’y apparaît que tant que tu peux rédiger dans ce groupe. Ouvrir un brouillon ne le publie pas.
+
+Si tu modifies le même brouillon dans deux onglets ou sur deux appareils, une ancienne version ne peut pas écraser ni publier la plus récente. Ta saisie reste affichée ; tu peux ouvrir la dernière version dans un autre onglet pour les comparer.
 
 Un brouillon enregistré n’expire pas. Tu peux conserver plusieurs pages de brouillons : la pagination ne limite pas le nombre de brouillons enregistrés. Il reste dans la liste tant que tu ne le publies pas ou ne le supprimes pas. Pour le retirer, sélectionne **Supprimer** à côté du brouillon, puis **Confirmer la suppression**. Cela ne touche ni tes publications ni les fichiers de ta bibliothèque.
 
