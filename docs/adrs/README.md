@@ -1,6 +1,6 @@
 # Décisions d’architecture (ADR)
 
-[Documentation](../README.md) · [Racine du projet](../../README.md)
+[Documentation](../README.md) · [Racine du projet](https://github.com/NodeWorldVR/nodefriends-app/tree/implementation/nodefriends)
 
 Ce registre consigne uniquement des décisions explicites. Une validation d’interface n’impose aucune technologie. Les identifiants sont stables et n’ont pas à être consécutifs. Chaque ADR contient le statut, la date, le contexte, la décision, un diagramme Mermaid, les alternatives étudiées, les conséquences, les points ouverts et les références.
 

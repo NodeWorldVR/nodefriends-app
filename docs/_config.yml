@@ -1,0 +1,10 @@
+title: Documentation NodeFriends
+lang: fr
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+readme_index:
+  enabled: true
+  remove_originals: true

@@ -37,8 +37,11 @@ Les extraits Messenger restent disponibles à l’équipe habilitée au plus 30 
 flowchart LR
   G{"Type de groupe"} -->|Ouvert| O["Adhésion directe"]
   G -->|Privé| P["Demande ou invitation"]
-  O --> L["Lecture : membre NodeFriends connecté"]\n  O --> M["Publication et fil réservés aux adhérents"]
-  P --> N["Invitation nominative via profil ou lien révocable à usage unique"]\n  N --> O2["Acceptation explicite du membre connecté"]\n  P --> M
+  O --> L["Lecture : membre NodeFriends connecté"]
+  O --> M["Publication et fil réservés aux adhérents"]
+  P --> N["Invitation nominative via profil ou lien révocable à usage unique"]
+  N --> O2["Acceptation explicite du membre connecté"]
+  P --> M
   D["Messenger : message signalé et contexte choisi"] --> R{"Signalement"}
   R -->|Contenu ordinaire du groupe| H["Responsable du groupe"]
   H -->|Transfert manuel| T["Équipe NodeFriends"]

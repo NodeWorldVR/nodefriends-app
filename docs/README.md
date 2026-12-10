@@ -1,8 +1,8 @@
 # Documentation NodeFriends
 
-[Retour à la racine](../README.md)
+[Dépôt NodeFriends](https://github.com/NodeWorldVR/nodefriends-app/tree/implementation/nodefriends)
 
-[Tester la démo locale NodeFriends et NodeWorld VR](demo-nodeworld.md)
+[Tester la démo locale NodeFriends et NodeWorld VR](demo-nodeworld.md) · [Publication de la documentation](publication-pages.md)
 
 | Dossier | À quoi il sert |
 | --- | --- |
@@ -25,4 +25,4 @@
 
 ## Portée de cette version
 
-Documentation et références graphiques uniquement. Le guide décrit le produit prévu, pas un service disponible aujourd’hui. Les diagrammes s’affichent dans un lecteur compatible Mermaid, par exemple le rendu Markdown de GitHub.
+Documentation et références graphiques uniquement. Le guide décrit le produit prévu, pas un service disponible aujourd’hui. Les diagrammes sont lisibles sur GitHub et s’affichent aussi sur le site généré par le workflow Pages.

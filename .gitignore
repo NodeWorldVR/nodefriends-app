@@ -10,3 +10,10 @@ coverage/
 
 !.env.local
 /app/generated/prisma/
+
+# Documentation GitHub Pages
+/.bundle/
+/.jekyll-cache/
+/docs/.jekyll-cache/
+/docs/kanban.md
+/_site/
