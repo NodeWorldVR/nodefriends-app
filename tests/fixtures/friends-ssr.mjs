@@ -21,7 +21,7 @@ if (demo && (!process.send || validateDatabase(process.env.NODEFRIENDS_DEMO_DATA
   throw Error("La démo est réservée à son processus et sa base locale.");
 }
 const profiles = demo
-  ? demoAccounts.map(({ id, username, label }) => ({ id, username, displayName: label, createdAt: "2025-01-15T12:00:00Z", email: username + "@example.test", profileImageUrl: null }))
+  ? demoAccounts.map(({ id, username, label }) => ({ id, username, displayName: label, createdAt: "2025-01-15T12:00:00.000Z", email: username + "@example.test", profileImageUrl: null }))
   : ["alice", "bob", "attente"].map(username => ({ id: randomUUID(), username, profileImageUrl: null }));
 const people = Object.fromEntries(profiles.map(person => [person.username, person]));
 const demoFrontPath = demo && process.env.NODEWORLD_DEMO_FRONT_DIR;
@@ -90,10 +90,15 @@ process.on("message", command => {
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
 const pair = (a, b) => [a, b].sort().join(":");
-if (demo) friends.add(pair("alice", "bob"));
+if (demo) {
+  friends.add(pair("alice", "bob"));
+  if ((hosted && !hostedTest) || process.env.NODEFRIENDS_DEMO_VISUAL_PROFILE === "1")
+    requests.set("0da71e55-05c3-4f90-b2a7-cb89a7cb660d", { id: "0da71e55-05c3-4f90-b2a7-cb89a7cb660d", from: "lina", to: "alice" });
+}
 const dmFixture = process.env.NODEFRIENDS_DM_FIXTURE === "1"
   ? await (await import("./messenger-upstream.mjs")).makeMessengerFixture(demo ? Object.fromEntries(Object.keys(people).map(name => [name, mockIdentity(name)])) : people, (a, b) => friends.has(pair(a, b)), isSharedBlock, fixtureUsername) : null;
 if (demo && dmFixture) {
+  dmFixture.command({ op: "external", from: "bob", to: "alice", body: "Tu as d’autres photos de la randonnée ?" });
   dmFixture.command({ op: "external", from: "alice", to: "bob", body: "Salut Bob, ceci est un message de démonstration." });
   dmFixture.command({ op: "external", from: "bob", to: "alice", body: "Salut Alice ! Je teste NodeFriends en local." });
 }
@@ -281,10 +286,11 @@ globalThis.fetch = async (input, init) => {
   return missing();
 };
 
+const demoData = demo ? await import("./demo-nodeworld.mjs") : null;
 const blobs = new Map();
-if (demo) {
-  const { demoMultimedia } = await import("./demo-nodeworld.mjs");
-  for (const entry of demoMultimedia(process.env.NODEFRIENDS_DEMO_RANKING_CASE === "1")) {
+if (demoData) {
+  blobs.set("/nf-fixture/" + demoData.demoCover(people.alice.id), demoData.demoArtwork("alpes-demo"));
+  for (const entry of demoData.demoMultimedia(process.env.NODEFRIENDS_DEMO_RANKING_CASE === "1")) {
     blobs.set("/nf-fixture/" + entry.originalKey, entry.bytes);
     blobs.set("/nf-fixture/" + entry.publishedKey, entry.bytes);
   }
@@ -295,7 +301,7 @@ if (profileCoverKey) {
     await sharp({ create: { width: 21, height: 12, channels: 3, background: "blue" } }).webp().toBuffer());
 }
 const s3 = createHttp(async (request, response) => {
-  if (!(request.url?.startsWith("/nf-fixture/nodefriends/media/") || request.url?.startsWith("/nf-fixture/nodefriends/published/photo-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/published/av-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/groupes/") || request.url?.startsWith("/nf-fixture/nodefriends/export/") || (profileFixture && request.url?.startsWith("/nf-fixture/nodefriends/profils/"))) || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
+  if (!(request.url?.startsWith("/nf-fixture/nodefriends/media/") || request.url?.startsWith("/nf-fixture/nodefriends/published/photo-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/published/av-v1/") || request.url?.startsWith("/nf-fixture/nodefriends/groupes/") || request.url?.startsWith("/nf-fixture/nodefriends/export/") || ((profileFixture || demo) && request.url?.startsWith("/nf-fixture/nodefriends/profils/"))) || !request.headers.authorization?.startsWith("AWS4-HMAC-SHA256 ")) {
     response.writeHead(403).end();
     return;
   }
@@ -340,7 +346,7 @@ Object.assign(process.env, {
 
 const build = await import("../../build/server/index.js");
 const app = express();
-const stopDemo = demo ? await (await import("./demo-nodeworld.mjs")).makeDemoSelector(app, people, { useRealFront: Boolean(provider), validateDatabase }) : null;
+
 
 const directory = mkdtempSync(join(tmpdir(), "nf-friends-tls-"));
 const key = join(directory, "local.key");
@@ -360,6 +366,7 @@ if (!hosted) {
 }
 const origin = hosted || `https://127.0.0.1:${server.address().port}`;
 process.env.COGNITO_REDIRECT_URI = origin + "/auth/callback";
+if (demoData) for (const name of ["alice", "bob", "lina"]) people[name].profileImageUrl = origin + "/demo-art/" + name + ".webp";
 if (provider) {
   try {
     const gate = hosted && (await import("../../scripts/demo-render-gate.mjs")).makeRenderGate({
@@ -390,6 +397,10 @@ if (provider) {
     process.exit(1);
   }
 }
+const stopDemo = demoData ? await demoData.makeDemoSelector(app, people, { useRealFront: Boolean(provider), validateDatabase }) : null;
+if (demoData) for (const name of ["alice", "bob", "lina"]) app.get("/demo-art/" + name + ".webp", (_req, res) =>
+  res.set({ "Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff" })
+    .type("image/webp").send(demoData.demoArtwork(name)));
 app.use(express.static("build/client", hosted ? { cacheControl: false } : undefined));
 app.all("/{*splat}", createRequestHandler({ build, mode: "production" }));
 if (hosted) {

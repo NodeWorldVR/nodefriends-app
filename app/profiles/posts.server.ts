@@ -31,13 +31,14 @@ async function readProfilePostPage(owner: string, mediaOnly: boolean, before: st
     orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: size + 1,
     select: {
       id: true, body: true, audience: true, createdAt: true, editedAt: true,
-      group: { select: { id: true, name: true, visibility: true } },
+      group: { select: { id: true, name: true, visibility: true, closureOwnerId: true } },
       publishedMedia: { where: visibleMedia, orderBy: { position: "asc" }, select: mediaPresentationSelection },
     },
   });
   const now = Date.now();
   const items = rows.slice(0, size).map(({ publishedMedia, editedAt, ...row }) => ({
-    ...row, modified: Boolean(editedAt), createdAt: row.createdAt.toISOString(), timeLabel: publicationTime(row.createdAt.toISOString(), now),
+    ...row, group: row.group ? { id: row.group.id, name: row.group.name, visibility: row.group.visibility, readOnly: Boolean(row.group.closureOwnerId) } : null,
+    modified: Boolean(editedAt), createdAt: row.createdAt.toISOString(), timeLabel: publicationTime(row.createdAt.toISOString(), now),
     media: publishedMedia.map(part => presentedMedia(row.id, part)),
   }));
   return { items, previous: rows.length > size ? items[size - 1].id : null };

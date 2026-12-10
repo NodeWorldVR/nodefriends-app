@@ -4,7 +4,7 @@ export const messageMaxLength = 2000;
 export type Person = { id: string; username: string };
 export type Thread = { id: string; status: "PENDING" | "ACCEPTED" | "REJECTED"; requesterId: string };
 export type Message = { id: string; body: string; sender: Person; createdAt: string };
-export type Conversation = { id: string; user: Person; preview: string; status: Thread["status"] };
+export type Conversation = { id: string; user: Person; preview: string; lastMessageAt?: string; status: Thread["status"] };
 export type Incoming = { id: string; user: Person; preview: string; status: "PENDING" };
 export type History = { thread: Thread | null; messages: Message[]; hasMore: boolean };
 export type ComposerState = "direct" | "request" | "waiting" | "incoming" | "readonly";
@@ -57,8 +57,10 @@ export function parseInbox(data: unknown, requests: unknown, actor: string): { c
     const threadId = id(row?.id);
     const user = person(row?.user);
     const state = status(row?.status);
+    const date = record(row?.lastMessage)?.createdAt;
+    const knownTime = typeof date === "string" && Number.isFinite(Date.parse(date)) ? date : undefined;
     return threadId && user && user.id !== actor && state
-      ? [{ id: threadId, user, status: state, preview: preview(row?.lastMessage) }] : [];
+      ? [{ id: threadId, user, status: state, preview: preview(row?.lastMessage), ...(knownTime ? { lastMessageAt: knownTime } : {}) }] : [];
   });
   const incoming = incomingList.flatMap(item => {
     const row = record(item);

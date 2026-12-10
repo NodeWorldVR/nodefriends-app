@@ -120,8 +120,9 @@ test("T-32.02 · reprise privée après expiration", async ({ browser }) => {
     expect((await fixture("snapshot")).messages?.filter(message => message === "Message au retour perdu")).toHaveLength(1);
 
 
-    await page.getByRole("listitem").filter({ hasText: "Message principal de la fixture." })
-      .getByRole("link", { name: "Signaler ce message" }).click();
+    const messageToReport = page.getByRole("listitem").filter({ hasText: "Message principal de la fixture." });
+    await messageToReport.getByLabel("Actions du message").click();
+    await messageToReport.getByRole("link", { name: "Signaler ce message" }).click();
     await page.getByRole("checkbox", { name: /Contexte conservé/ }).check();
     await page.getByRole("checkbox", { name: /Contexte retiré/ }).check();
     await page.getByLabel("Motif du signalement").selectOption("privacy");

@@ -44,3 +44,5 @@ Les maquettes de recherche ont été validées le 9 décembre 2026 ; elles illus
 - Les lignes Groupes, Amis et Messagerie sont à vérifier avec plusieurs entrées et avec les états vides. En l’absence de photo ou de couverture, vérifier le visuel neutre. Ne pas ajouter de commande d’appel fictive à la Messagerie.
 - Dans le composeur, vérifier les filtres par format, les vignettes dans l’ordre choisi, la réorganisation au clavier et les deux actions près de la navigation du bas, y compris à 320 px avec le texte agrandi.
 - Vérifier les interrupteurs de notifications, la confirmation d’enregistrement et le retour d’erreur. Les réglages propres au compte NodeWorld VR et les canaux exclus du MVP ne sont pas ajoutés pour reproduire une maquette. L’accordéon IA reste fermé par défaut si le navigateur est compatible, ouvert sinon, sans badge.
+
+[Recette détaillée d’Amis, Messagerie et Profil](recette-amis-messagerie-profil.md).

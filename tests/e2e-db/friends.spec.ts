@@ -93,6 +93,9 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
 
     const awaitList = (page: typeof alice, section: string) => page.getByRole("region", { name: section });
     const send = async (page: typeof alice, username: string) => {
+      const tool = page.getByRole("button", { name: "Rechercher des personnes", exact: true });
+      if (!await page.getByLabel("Pseudo NodeWorld").isVisible()) await tool.press("Enter");
+      await expect(tool).toHaveAttribute("aria-expanded", "true");
       await page.getByLabel("Pseudo NodeWorld").fill(username);
       await Promise.all([
         page.waitForResponse(response => response.request().method() === "POST"

@@ -200,3 +200,14 @@ a.member-nav-entry:not([aria-current]):hover { background: var(--hover); }
 
 .member-account-profile span:last-child:not(.shared-avatar) { max-width: 10ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 850px) { .member-account-profile > span:last-child { display: none; } }
+
+@media (min-width: 701px) {
+  .member-layout-social { grid-template-columns: clamp(13rem, 24.4vw, 22rem) minmax(0, 1fr); }
+  .member-layout-profile { grid-template-columns: clamp(13rem, 20vw, 19rem) minmax(0, 1fr); }
+  :is(.member-layout-social, .member-layout-profile) .member-rail { padding: clamp(12px, 2vw, 29px) 8px 18px 17px; background: var(--canvas); }
+  :is(.member-layout-social, .member-layout-profile) .member-rail-inner { border-radius: 16px 16px 0 0; min-height: 100%; background: var(--rail); padding: 9px 10px; gap: 7px; }
+  :is(.member-layout-social, .member-layout-profile) .member-nav-entry { min-height: 50px; font-size: 1.03rem; }
+  .member-header-messages { display: grid; min-width: 44px; min-height: 44px; place-content: center; margin-inline-start: auto; }
+  .member-header-messages + .member-notifications { margin-inline-start: 4px; }
+}
+@media (max-width: 700px) { .member-header-messages { display: none; } }

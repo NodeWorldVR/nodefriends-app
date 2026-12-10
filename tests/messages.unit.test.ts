@@ -26,6 +26,15 @@ describe("Messagerie Messenger", () => {
     expect(parseHistory({ thread: null, messages: [message], hasMore: false }, actor, peer)).toBeNull();
   });
 
+  it("n’ajoute à la liste que les heures réellement fournies par Messenger", () => {
+    const row = { ...thread, user: { id: peer, username: "Bob" } };
+    const accepted = parseInbox({ conversations: [{ ...row, lastMessage: message }] }, { requests: [] }, actor)?.conversations[0];
+    const missing = parseInbox({ conversations: [{ ...row, lastMessage: { ...message, createdAt: "inconnue" } }] }, { requests: [] }, actor)?.conversations[0];
+    expect(accepted?.lastMessageAt).toBe(message.createdAt);
+    expect(missing).not.toHaveProperty("lastMessageAt");
+    expect(missing?.preview).toBe(message.body);
+  });
+
   it("valide les textes et ne relaie que les signaux utiles aux conversations", () => {
     expect(messageText("  Bonjour  ")).toBe("Bonjour");
     expect(messageText(" ")).toBeNull();

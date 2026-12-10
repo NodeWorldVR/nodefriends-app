@@ -1,3 +1,5 @@
+import { Search, Send, SquarePen } from "lucide-react";
+import { contactPresentation } from "../profiles/contact-presentation.server";
 import { MemberAvatar, SecondaryActions } from "../member/visual-components";
 import { useRestoredDraft, useClearDraft, useMarkUncertainDraft } from "../recovery/draft-boundary";
 import { draftActorMatches } from "../recovery/drafts";
@@ -25,22 +27,24 @@ export async function loader({ request }: Route.LoaderArgs) {
   const peer = url.searchParams.get("avec");
   const search = url.searchParams.get("q")?.trim() ?? "";
   const before = url.searchParams.get("avant");
-  const empty = { conversations: [], incoming: [] };
+  const empty = { conversations: [], incoming: [], contacts: {} as Awaited<ReturnType<typeof contactPresentation>> };
   if (peer && (!publicationId.test(peer) || peer === id)) {
     return data({ ...empty, actor: id, error: "Conversation introuvable.", search, selected: null }, { status: 404, headers: messengerHeaders });
   }
   try {
     const client = messengerApi(session.auth.nodeWorldApi, session.viewer.idToken);
     const inbox = await client.inbox(id);
+    const contacts = await contactPresentation([...inbox.conversations.map(row => row.user.id), ...inbox.incoming.map(row => row.user.id)])
+      .catch(() => empty.contacts);
     const selected = peer ? await preflight(session, peer, before).then(({ history, identity, state }) => ({
-      peer, label: inbox.conversations.find(item => item.user.id === peer)?.user.username ??
+      peer, avatar: contacts[peer]?.avatar, label: contacts[peer]?.displayName ?? inbox.conversations.find(item => item.user.id === peer)?.user.username ??
         inbox.incoming.find(item => item.user.id === peer)?.user.username ?? identity.label,
       history, state, before: before && publicationId.test(before) ? before : null,
     })).catch((error: unknown) => {
       if (error instanceof MessengerFailure && error.status === 404) return null;
       throw error;
     }) : null;
-    return data({ ...inbox, actor: id, selected, search, error: peer && !selected ? "Conversation introuvable." : null },
+    return data({ ...inbox, contacts, actor: id, selected, search, error: peer && !selected ? "Conversation introuvable." : null },
       { status: peer && !selected ? 404 : 200, headers: messengerHeaders });
   } catch (error) {
     return data({
@@ -100,8 +104,16 @@ export async function action({ request }: Route.ActionArgs) {
   }
 }
 
-function MessagePanel({ peer, label, history, state, actor, before }: {
-  peer: string; label: string; history: History; state: ComposerState; actor: string; before: string | null;
+const clock = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+const fullTimestamp = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
+
+function MessageClock({ stamp }: { stamp: string }) {
+  const date = new Date(stamp);
+  return <time dateTime={stamp} title={fullTimestamp.format(date) + " (UTC)"}>{clock.format(date)}</time>;
+}
+
+function MessagePanel({ peer, label, avatar, history, state, actor, before }: {
+  peer: string; label: string; avatar?: string | null; history: History; state: ComposerState; actor: string; before: string | null;
 }) {
   const composer = useFetcher<Outcome>();
   const response = useFetcher<Outcome>();
@@ -130,16 +142,27 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
 
   return <section className="conversation-panel" aria-label="Conversation sélectionnée">
     <Link to="/messages" className="messages-mobile-back">Retour aux conversations</Link>
-    <header className="conversation-heading"><MemberAvatar /><h2>{label}</h2>
+    <header className="conversation-heading"><MemberAvatar image={avatar} label={label} /><h2>{label}</h2>
       {state !== "readonly" && <SecondaryActions label="Actions de la conversation"><Link to={blockHref(peer, "/messages?avec=" + peer)}>Bloquer ce compte</Link></SecondaryActions>}
     </header>
     {firstId && history.hasMore && <Link to={`/messages?avec=${peer}&avant=${firstId}`}>Messages précédents</Link>}
     {!history.messages.length && <p>Aucun message dans cette conversation.</p>}
     <ol className="conversation-messages" ref={lastList} aria-label="Historique de la conversation">
-      {history.messages.map(item => <li key={item.id} className={item.sender.id === actor ? "message-own" : "message-other"}>
-        <strong>{item.sender.username}</strong><p>{item.body || "Message sans texte"}</p>
-        <Link to={reportHref("message", item.id, { avec: peer, ...(before ? { avant: before } : {}) })}>Signaler ce message</Link>
-      </li>)}
+      {history.messages.map(item => {
+        const mine = item.sender.id === actor;
+        return <li key={item.id} className={mine ? "message-own" : "message-other"}>
+          {!mine && <MemberAvatar image={avatar} label={label} />}
+          <div className="conversation-message-block">
+            <span className="visual-sr">{mine ? "Toi" : label}</span>
+            <p className="conversation-bubble">{item.body || "Message sans texte"}</p>
+            <div className="conversation-message-meta"><MessageClock stamp={item.createdAt} />
+              <SecondaryActions label="Actions du message">
+                <Link to={reportHref("message", item.id, { avec: peer, ...(before ? { avant: before } : {}) })}>Signaler ce message</Link>
+              </SecondaryActions>
+            </div>
+          </div>
+        </li>;
+      })}
     </ol>
     {state === "waiting" && <p>Ta demande est en attente d’acceptation.</p>}
     {state === "readonly" && <p>Conversation en lecture seule.</p>}
@@ -154,11 +177,11 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
       <input type="hidden" name="peer" value={peer} />
       <input type="hidden" name="intent" value="send" />
       {state === "request" && <p>Le premier message sera une demande de conversation.</p>}
-      <label htmlFor="message-body">Écrire un message</label>
-      <div className="message-input-row"><textarea id="message-body" name="body" value={body} rows={2} placeholder="Écris ton message…" maxLength={messageMaxLength} readOnly={busy || uncertain || !canSend}
+      <label className="visual-sr" htmlFor="message-body">Écrire un message</label>
+      <div className="message-input-row"><textarea id="message-body" name="body" value={body} rows={1} placeholder="Écrire un message…" maxLength={messageMaxLength} readOnly={busy || uncertain || !canSend}
         onChange={event => setBody(event.target.value)} />
-      <button type="submit" className="button button-primary" disabled={busy || uncertain || !canSend || !messageText(body)}>
-        {busy ? "Envoi en cours…" : "Envoyer"}
+      <button type="submit" className="button button-primary" disabled={busy || uncertain || !canSend || !messageText(body)} aria-label={busy ? "Envoi en cours…" : "Envoyer"} title="Envoyer">
+        <Send size={20} aria-hidden="true" />
       </button></div>
       {uncertain ? <div>
         <p role="status">Envoi non confirmé. Le texte est conservé. Vérifie la conversation avant un nouvel envoi.</p>
@@ -170,7 +193,8 @@ function MessagePanel({ peer, label, history, state, actor, before }: {
 }
 
 export default function Messages({ loaderData, actionData }: Route.ComponentProps) {
-  const { actor, selected, search, error } = loaderData;
+  const { actor, selected, search, error, contacts } = loaderData;
+  const [composerOpen, setComposerOpen] = useState(false);
   const revalidator = useRevalidator();
   const refresh = useRef(revalidator.revalidate);
   refresh.current = revalidator.revalidate;
@@ -189,36 +213,45 @@ export default function Messages({ loaderData, actionData }: Route.ComponentProp
     };
   }, [connect]);
 
-  const filter = (items: typeof loaderData.conversations | typeof loaderData.incoming) =>
-    items.filter(item => item.user.username.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
+  const filter = <T extends { user: { id: string; username: string } },>(items: readonly T[]) =>
+    items.filter(item => [item.user.username, contacts[item.user.id]?.displayName ?? ""].some(name => name.toLocaleLowerCase().includes(search.toLocaleLowerCase())));
   const conversations = filter(loaderData.conversations);
   const incoming = filter(loaderData.incoming);
-  return <MemberNavigation>
-    <main className="member-feed">
+  return <MemberNavigation layout="social">
+    <main className="messages-page">
       <h1>Messagerie</h1>
       {error && <p role="alert">{error}</p>}
       <div className={`messages-layout${selected ? " has-conversation" : ""}`}>
         <section className="messages-list" aria-label="Conversations">
-          <h2>Conversations</h2>
-          <Form method="get" action="/messages" className="conversation-search">
-            <label htmlFor="conversation-search">Rechercher une conversation</label>
-            <input id="conversation-search" type="search" name="q" defaultValue={search} key={search} />
-            <button type="submit" className="button button-outline">Rechercher</button>
-          </Form>
+          <div className="messages-list-tools">
+            <Form method="get" action="/messages" className="conversation-search">
+              <label htmlFor="conversation-search" className="visual-sr">Rechercher une conversation</label>
+              <button type="submit" aria-label="Rechercher une conversation"><Search size={20} aria-hidden="true" /></button>
+              <input id="conversation-search" type="search" name="q" defaultValue={search} key={search} placeholder="Rechercher une conversation" />
+            </Form>
+            {!error && <button type="button" className="messages-new" aria-label="Nouveau message" title="Nouveau message"
+              aria-expanded={composerOpen} aria-controls="new-messenger-thread" onClick={() => setComposerOpen(value => !value)}>
+              <SquarePen size={23} aria-hidden="true" />
+            </button>}
+          </div>
+          {!error && <div id="new-messenger-thread" hidden={!composerOpen} className="messages-new-panel">
+            <Form method="post" action="/messages">
+              <label>Nouveau message · lien du profil NodeWorld <input type="url" name="profile" required /></label>
+              <button type="submit" name="intent" value="open" className="button button-outline">Ouvrir une conversation</button>
+              {actionData?.message && <p role="alert">{actionData.message}</p>}
+            </Form>
+          </div>}
           {!conversations.length && <p>Aucune conversation à afficher.</p>}
           <ul>{conversations.map(entry => <li key={entry.id}>
             <Link to={"/messages?avec=" + entry.user.id} aria-current={selected?.peer === entry.user.id ? "page" : undefined}>
-              <MemberAvatar /><span><strong>{entry.user.username}</strong>{entry.preview && <small>{entry.preview}</small>}</span>
+              <MemberAvatar image={contacts[entry.user.id]?.avatar} label={contacts[entry.user.id]?.displayName || entry.user.username} />
+              <span className="conversation-preview"><strong>{contacts[entry.user.id]?.displayName || entry.user.username}</strong>{entry.preview && <small>{entry.preview}</small>}</span>
+              {entry.lastMessageAt && <MessageClock stamp={entry.lastMessageAt} />}
             </Link>
           </li>)}</ul>
           {incoming.length > 0 && <section aria-label="Demandes de message"><h3>Demandes de message</h3>
-            <ul>{incoming.map(entry => <li key={entry.id}><Link to={"/messages?avec=" + entry.user.id}><MemberAvatar /><span><strong>{entry.user.username}</strong><small>{entry.preview}</small></span></Link></li>)}</ul>
+            <ul>{incoming.map(entry => <li key={entry.id}><Link to={"/messages?avec=" + entry.user.id}><MemberAvatar image={contacts[entry.user.id]?.avatar} label={entry.user.username} /><span className="conversation-preview"><strong>{contacts[entry.user.id]?.displayName || entry.user.username}</strong><small>{entry.preview}</small></span></Link></li>)}</ul>
           </section>}
-          {!error && <Form method="post" action="/messages" className="conversation-search">
-            <label>Nouveau message · lien du profil NodeWorld <input type="url" name="profile" required /></label>
-            <button type="submit" name="intent" value="open" className="button button-outline">Ouvrir une conversation</button>
-            {actionData?.message && <p role="alert">{actionData.message}</p>}
-          </Form>}
         </section>
         {selected ? <MessagePanel key={selected.peer} {...selected} actor={actor} /> : <p className="messages-placeholder">Sélectionne une conversation.</p>}
       </div>

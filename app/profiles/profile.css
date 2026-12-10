@@ -43,3 +43,45 @@
 .mini-identity > div:last-child { min-width: 0; }
 .mini-avatar { display: grid; place-items: center; width: clamp(4rem, 11vw, 6.5rem); aspect-ratio: 1; flex: 0 0 auto; border: 1px solid var(--line-strong); background: var(--cover-start); border-radius: 50%; overflow: hidden; }
 .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.member-layout-profile .own-profile { width: auto; margin: 0; padding: 22px 22px 28px 30px; }
+.member-layout-profile .own-profile > h1 { font-size: clamp(1.95rem, 3.2vw, 2.45rem); letter-spacing: -.025em; margin-block-end: 14px; }
+.member-layout-profile .own-profile > h1::after { width: 5rem; margin-block-start: 9px; }
+.member-layout-profile .own-cover { height: clamp(136px, 13.35vw, 199px); }
+.member-layout-profile .own-cover img { object-position: center 47%; }
+.member-layout-profile .own-identity { align-items: flex-start; padding: 8px 0 16px 16px; gap: 18px; }
+.member-layout-profile .own-avatar { width: clamp(78px, 11.6vw, 171px); margin-block-start: -4.25rem; }
+.member-layout-profile .own-identity .own-names h2 { font-size: clamp(1.45rem, 2.8vw, 2.25rem); }
+.member-layout-profile .own-names p { font-size: 1.03rem; }
+.member-layout-profile .own-actions { margin-block-start: 19px; align-items: center; }
+.member-layout-profile .own-tabs { gap: 10px 24px; padding-block-end: 5px; margin-block-end: 23px; }
+.member-layout-profile .own-tabs a { gap: 9px; padding-inline: 22px; min-height: 42px; }
+.member-layout-profile .own-tabs a[aria-current="page"] { min-width: 10rem; justify-content: center; font-weight: 600; }
+.member-layout-profile .own-columns { grid-template-columns: minmax(0, 1.72fr) minmax(250px, 1fr); gap: 22px; }
+.member-layout-profile .own-about h2 { font-size: 1.42rem; }
+.member-layout-profile .own-about .own-bio { border-bottom: 1px solid var(--line); margin-block-end: 14px; padding-block-end: 14px; }
+.member-layout-profile .own-post { padding: 16px 18px 7px; }
+.member-layout-profile .own-post .post-author { font-size: 1.22rem; }
+.member-layout-profile .own-post .post-byline .shared-avatar { width: 57px; height: 57px; flex-basis: 57px; }
+.member-layout-profile .own-post .is-photo .post-picture { aspect-ratio: 2.65; object-fit: cover; }
+.member-layout-profile .own-post .published-carousel { margin-block-end: 4px; }
+.member-layout-profile .own-post-action-bar { justify-content: space-between; padding-block-start: 2px; gap: 5px 10px; }
+.profile-comment-link { display: inline-flex; gap: 9px; align-items: center; min-height: 44px; padding-inline: 7px; }
+@media (max-width: 860px) {
+  .member-layout-profile .own-columns { grid-template-columns: minmax(0, 1fr); }
+  .member-layout-profile .own-identity { flex-wrap: wrap; }
+}
+@media (max-width: 700px) {
+  .member-layout-profile .own-profile { padding: 15px 14px 28px; }
+  .member-layout-profile .own-avatar { margin-block-start: -2.35rem; }
+  .member-layout-profile .own-identity { padding-inline: 6px; gap: 10px; }
+  .member-layout-profile .own-tabs { gap: 4px; }
+  .member-layout-profile .own-tabs a, .member-layout-profile .own-tabs a[aria-current="page"] { min-width: 0; padding-inline: 10px; }
+  .member-layout-profile .own-actions { margin-block-start: 0; }
+  .member-layout-profile .own-post { padding-inline: 11px; }
+  .member-layout-profile .own-post .is-photo .post-picture { aspect-ratio: 1.65; }
+}
+@media (min-width: 701px) {
+  .member-layout-profile .own-profile { padding-block-start: 28px; }
+  .member-layout-profile .own-tabs { margin-block-start: 12px; }
+}

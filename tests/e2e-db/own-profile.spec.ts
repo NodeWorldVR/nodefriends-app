@@ -140,6 +140,13 @@ test("T-10 / T-18 · profil personnel, édition et mini-profil", async ({ browse
       const tabs = alice.getByRole("navigation", { name: "Rubriques du profil" });
       await expect(tabs.getByRole("link", { name: "Publications" })).toHaveAttribute("aria-current", "page");
       await expect(alice.getByText("Mon texte sans média")).toBeVisible();
+      const profileCard = alice.getByRole("article").filter({ hasText: "Mon texte sans média" });
+      const actions = profileCard.getByRole("group", { name: "Actions de la publication" });
+      await expect(actions.getByRole("link", { name: "Commenter" })).toHaveAttribute("href", "/publications/" + personal.id + "#commentaires");
+      await actions.getByRole("button", { name: "Réagir", exact: true }).press("Enter");
+      const palette = actions.getByRole("group", { name: "Choisir une réaction" });
+      await palette.getByRole("button", { name: "J’aime", exact: true }).click();
+      await expect(actions.getByRole("button", { name: "Réagir · J’aime", exact: true })).toBeVisible();
       await expect(alice.getByText("Texte réservé au groupe privé")).toBeVisible();
       await expect(alice.getByText("Mon texte dans un groupe ouvert")).toBeVisible();
       await expect(alice.getByText("Texte qui appartient à Bob")).toHaveCount(0);

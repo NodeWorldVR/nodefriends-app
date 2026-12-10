@@ -6,9 +6,19 @@ import { join } from "node:path";
 import { demoAccounts, demoDatabase } from "../../scripts/demo-nodeworld-config.mjs";
 
 const photoPath = new URL("../../app/assets/lisbonne-tram-apercu.webp", import.meta.url);
+export const demoBio = {
+  alice: { displayName: "Alice Moreau", bio: "Photo, randonnées et mondes virtuels.", city: "Grenoble, France", interests: ["Photographie", "Randonnée", "VR"] },
+  bob: { displayName: "Bob Martin", bio: "Ciné, voyages et paysages.", city: "Nice", interests: ["Cinéma", "Voyage"] },
+  lina: { displayName: "Lina Bernard", bio: "Balades et nouvelles découvertes.", city: "Lyon", interests: ["Musique", "Photographie"] },
+};
+export const demoCover = userId => "nodefriends/profils/" + userId + "/4ac8ea09-5536-4887-b16b-9a75a380e0d9.webp";
+export const demoArtwork = name => readFileSync(new URL("./demo-assets/" + name + ".webp", import.meta.url));
+
 const shortPath = new URL("./demo-assets/tram-vertical.mp4", import.meta.url);
 
 export function demoMultimedia(withRecipeEntries = false) {
+  const visualProfile = process.env.NODEFRIENDS_DEMO_VISUAL_PROFILE === "1" ||
+    Boolean(process.env.NODEFRIENDS_HOSTED_ORIGIN && process.env.NODEFRIENDS_HOSTED_TEST !== "1");
   const sources = [
     { postId: "2045b116-dbc8-4ded-a47c-f9d779bf57f1", mediaId: "65f711f0-681a-49e1-9ab2-9abb1c586a5b",
       path: photoPath, file: "demo-lisbonne.webp", kind: "PHOTO", mimeType: "image/webp",
@@ -17,6 +27,12 @@ export function demoMultimedia(withRecipeEntries = false) {
       path: shortPath, file: "tram-vertical.mp4", kind: "SHORT", mimeType: "video/mp4",
       body: "Lisbonne en cinq secondes · Short de démonstration", altText: null },
   ];
+  if (visualProfile && !withRecipeEntries) sources.push({
+    postId: "5c37181b-0690-4ba5-8bed-bfe270c63131", mediaId: "771ff3e1-e00d-4c52-88b6-3fce65a0745b",
+    path: new URL("./demo-assets/alpes-demo.webp", import.meta.url), file: "alpes-demo.webp", kind: "PHOTO",
+    mimeType: "image/webp", body: "Belle rando aujourd’hui ! Le soleil se couche sur les Écrins.",
+    altText: "Un coucher de soleil derrière les crêtes des Écrins", visualProfile: true,
+  });
   if (withRecipeEntries) sources.push(
     { ...sources[0], postId: "051ba30f-7c46-44eb-94f8-13b8593a1c4f", mediaId: "75f711f0-681a-49e1-9ab2-9abb1c586a5b", file: "recette.webp", body: "Recette photo · astronomie" },
     { ...sources[1], postId: "0cd6aa71-edac-44fd-9ca4-d8e2738efc57", mediaId: "75f711f0-681a-49e1-9ab2-9abb1c586a5c", file: "recette.mp4", body: "Recette Short · astronomie" },
@@ -45,7 +61,12 @@ export async function makeDemoSelector(app, people, { useRealFront = false, vali
     for (const person of Object.values(people)) {
       await tx.nodeFriendsBetaInvite.upsert({ where: { userId: person.id }, create: { userId: person.id }, update: {} });
       await tx.nodeFriendsPublicIdentity.upsert({
-        where: { userId: person.id }, create: { userId: person.id, username: person.username }, update: {},
+        where: { userId: person.id }, create: { userId: person.id, username: person.username, avatarUrl: person.profileImageUrl }, update: { avatarUrl: person.profileImageUrl },
+      });
+      const profile = demoBio[person.username];
+      if (profile) await tx.nodeFriendsProfileDetails.upsert({
+        where: { userId: person.id }, update: {}, create: { userId: person.id, ...profile,
+          ...(person.username === "alice" ? { coverKey: demoCover(person.id) } : {}) },
       });
     }
     const groupId = "5434a9ed-d9cc-4706-8382-031eb5da53d4";
@@ -94,7 +115,7 @@ export async function makeDemoSelector(app, people, { useRealFront = false, vali
       // These are separate fictitious posts. Text-only examples remain text-only.
       await tx.nodeFriendsPublication.upsert({
         where: { id: media.postId }, update: {},
-        create: { id: media.postId, authorId: people.alice.id, body, audience: "PUBLIC", commentPolicy: "MEMBERS",
+        create: { id: media.postId, authorId: people.alice.id, body, audience: "PUBLIC", commentPolicy: "MEMBERS", ...(media.visualProfile ? { createdAt: new Date() } : {}),
           publishedMedia: { create: { position: 1, mediaId: media.mediaId, kind,
             objectKey: media.publishedKey, sizeBytes, mimeType, altText } } },
       });

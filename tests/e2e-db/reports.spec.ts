@@ -131,6 +131,7 @@ test("T-29 · cibles, confirmation, sélection privée et purge des extraits", a
       expect((await fixture("external", "bob", "alice", "Contexte non sélectionné.")).status).toBe(200);
       await alice.reload();
       const message = alice.getByRole("listitem").filter({ hasText: "Extrait principal synthétique." });
+      await message.getByLabel("Actions du message").press("Enter");
       await message.getByRole("link", { name: "Signaler ce message" }).click();
       await expect(alice.getByRole("region", { name: "Message signalé" })).toContainText("Extrait principal synthétique.");
       const admitted = once(child, "message");

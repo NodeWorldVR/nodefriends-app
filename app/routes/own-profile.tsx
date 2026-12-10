@@ -1,8 +1,9 @@
+import { readReactionSummaries } from "../publications/reactions.server";
 import { SecondaryActions } from "../member/visual-components";
 import { publicationTrashPath } from "../publications/lifecycle";
 import { editProfilePath } from "../profiles/edit";
 import { useState } from "react";
-import { Pencil, Settings, UserRound } from "lucide-react";
+import { Image, Info, Pencil, Settings, UserRound } from "lucide-react";
 import { data, Link, redirect } from "react-router";
 import { MemberNavigation } from "../member/navigation";
 import { ownProfilePath, profileCoverPath } from "../profiles/own-profile";
@@ -31,14 +32,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   if ((await auth.readNodeWorldIdentity(request))?.userId !== viewer.userId) {
     return redirect("/?next=" + encodeURIComponent(ownProfilePath), { headers: privateHeaders });
   }
-  return data({ ...profile, section, posts }, { headers: privateHeaders });
+  const reactions = posts ? Object.fromEntries(await readReactionSummaries(posts.items.map(post => post.id), viewer.userId)) : {};
+  return data({ ...profile, section, posts, reactions }, { headers: privateHeaders });
 }
 
 export default function OwnProfile({ loaderData }: Route.ComponentProps) {
   const p = loaderData;
   const [missingCover, setMissingCover] = useState(false);
   const [missingAvatar, setMissingAvatar] = useState(false);
-  return <MemberNavigation>
+  return <MemberNavigation layout="profile">
     <main className="member-feed own-profile">
       <h1>Profil</h1>
       <div className="own-cover">{p.hasCover && !missingCover &&
@@ -63,10 +65,10 @@ export default function OwnProfile({ loaderData }: Route.ComponentProps) {
       
       <nav className="own-tabs" aria-label="Rubriques du profil">
         {profileSections.map(section => <Link key={section.id} to={profileSectionHref(section.id)}
-          aria-current={p.section === section.id ? "page" : undefined}>{section.label}</Link>)}
+          aria-current={p.section === section.id ? "page" : undefined}>{section.id === "medias" ? <Image size={20} aria-hidden="true" /> : section.id === "a-propos" ? <Info size={20} aria-hidden="true" /> : null}{section.label}</Link>)}
       </nav>
       <div className={p.section === "publications" ? "own-columns" : undefined}>
-        {p.posts && <ProfilePosts posts={p.posts} mediaOnly={p.section === "medias"} displayName={p.displayName} avatar={p.avatar} />}
+        {p.posts && <ProfilePosts posts={p.posts} mediaOnly={p.section === "medias"} displayName={p.displayName} avatar={p.avatar} ownReactions={p.reactions} />}
         {p.section !== "medias" && <ProfileAbout profile={p} />}
       </div>
     </main>

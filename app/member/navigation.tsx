@@ -75,12 +75,12 @@ function MemberActions({ settingsCurrent }: { settingsCurrent?: "page" | "locati
   </details>;
 }
 
-export function MemberNavigation({ children }: { children: ReactNode }) {
+export function MemberNavigation({ children, layout }: { children: ReactNode; layout?: "social" | "profile" }) {
   const unread = useContext(UnreadAlerts);
   const account = useContext(MemberAccount);
   const settingsCurrent = settingsNavigationCurrent(useLocation().pathname);
   return (
-    <div className="member-shell">
+    <div className={"member-shell" + (layout ? " member-layout-" + layout : "")}>
       <SkipContent />
       <header className="member-header">
         <Link className="brand" to="/fil" aria-label="NodeFriends, fil d’actualité">
@@ -95,6 +95,7 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
           <input type="search" name="q" aria-label="Rechercher des amis, des groupes, des publications…" placeholder="Rechercher des amis, des groupes, des publications…" />
         </form>
         <Link className="member-search-shortcut" to={searchPath} aria-label="Recherche globale"><Search size={20} aria-hidden="true" /></Link>
+        {layout && <Link className="member-header-messages" to="/messages" aria-label="Ouvrir la messagerie"><MessageSquare size={22} aria-hidden="true" /></Link>}
         <NavLink className="member-notifications" to="/notifications"
           aria-label={unread ? `Notifications : ${unread} non lue${unread === 1 ? "" : "s"}` : "Notifications"}>
           <Bell size={22} aria-hidden="true" />

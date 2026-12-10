@@ -67,11 +67,19 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
     await bob.goto(base + "/messages");
     await expect.poll(async () => (await fixture("snapshot")).recipientSockets).toBe(1);
     await alice.goto(base + "/messages");
+    const newMessage = alice.getByRole("button", { name: "Nouveau message", exact: true });
+    await expect(alice.getByLabel("Nouveau message · lien du profil NodeWorld")).toBeHidden();
+    await newMessage.press("Enter");
+    await expect(newMessage).toHaveAttribute("aria-expanded", "true");
     await alice.getByLabel("Nouveau message · lien du profil NodeWorld").fill("https://app.nodeworldvr.com/users/" + people.bob.id);
     await alice.getByRole("button", { name: "Ouvrir une conversation" }).click();
     await expect(alice).toHaveURL(base + "/messages?avec=" + people.bob.id);
 
     const editor = alice.getByLabel("Écrire un message", { exact: true });
+    const pane = alice.getByRole("region", { name: "Conversation sélectionnée" });
+    const box = await editor.boundingBox();
+    const frame = await pane.boundingBox();
+    expect(box && frame && frame.y + frame.height - (box.y + box.height) < 80).toBeTruthy();
     const send = alice.getByRole("button", { name: "Envoyer", exact: true });
     await expect(send).toBeDisabled();
     await expect(alice.getByText("Le premier message sera une demande de conversation.")).toBeVisible();
