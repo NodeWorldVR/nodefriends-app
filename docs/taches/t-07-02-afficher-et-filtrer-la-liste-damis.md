@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-07 · Amis](../fonctionnalites/f-07-amis.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Filtrage de la liste d’amis vérifié localement ; recette NodeWorld réelle en attente
 - **Références :** [SPEC-07 · Amis](../specs/spec-07-amis.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -24,7 +24,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-07.2** — La recherche d’un ami ne montre pas des personnes absentes de la liste des amis.
+- [x] **CA-07.2** — La recherche d’un ami ne montre pas des personnes absentes de la liste des amis.
+
+Le filtre « Rechercher dans mes amis » ne lance pas une recherche globale. Dans la recette, « BÓ » ne trouve pas Bob avant l’amitié ni pendant la demande en attente ; il le trouve après acceptation. Effacer le filtre réaffiche la liste. La recette utilise une API NodeWorld simulée.
 
 ## Livrable attendu
 

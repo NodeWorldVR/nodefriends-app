@@ -229,6 +229,33 @@ test("T-24 · recherche globale : autorisations, pagination et erreur récupéra
     await expect(alice).toHaveURL(base + "/parametres/confidentialite?resultat=debloque");
     await bob.goto(q("requetepage"));
     await expect(posts).toHaveCount(20);
+    await test.step("CA-07.2 · le filtre local ne montre Bob qu’une fois l’amitié confirmée", async () => {
+      await setState("normal");
+      await alice.goto(base + "/amis");
+      const myFriends = alice.getByRole("region", { name: "Mes amis", exact: true });
+      const filter = myFriends.getByRole("searchbox", { name: "Rechercher dans mes amis" });
+      await filter.fill("BÓ");
+      await expect(myFriends).toContainText("Aucun ami ne correspond à cette recherche.");
+      await expect(alice).toHaveURL(base + "/amis");
+
+      const send = (page: typeof alice, username: string) => page.request.post(base + "/amis", {
+        headers: origin, form: { intent: "send", username },
+      });
+      expect((await send(alice, "bob")).ok()).toBe(true);
+      await alice.reload();
+      await expect(alice.getByRole("region", { name: "Demandes envoyées" })).toContainText("@bob");
+      await filter.fill("BÓ");
+      await expect(myFriends.getByText("@bob", { exact: true })).toHaveCount(0);
+
+      expect((await send(bob, "alice")).ok()).toBe(true);
+      await alice.reload();
+      await filter.fill("BÓ");
+      await expect(myFriends.getByText("@bob", { exact: true })).toHaveCount(1);
+      await filter.fill("sans-correspondance");
+      await expect(myFriends).toContainText("Aucun ami ne correspond à cette recherche.");
+      await filter.clear();
+      await expect(myFriends.getByText("@bob", { exact: true })).toHaveCount(1);
+    });
     await db.nodeFriendsClosure.create({ data: { userId: a, closedAt: new Date(), deadline: new Date(Date.now() + 86400000) } });
     await bob.goto(q("requetepage"));
     await expect(bob.getByText("Aucun résultat dans cette catégorie.")).toBeVisible();
