@@ -122,6 +122,26 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
     await expect(editor).toHaveValue("Une seule copie, confirmation perdue.");
     expect((await fixture("snapshot")).messages).toEqual(["Demande de discussion.", "Deux envois identiques.", "Deux envois identiques.", "Sans nouvelle alerte.", "Réponse depuis Messenger simulé.", "Une seule copie, confirmation perdue."]);
 
+    await test.step("T-07.03 · le raccourci Message de Mes amis rouvre l’historique existant", async () => {
+      const before = (await fixture("snapshot")).messages;
+      for (const [page, username] of [[alice, "bob"], [bob, "alice"]] as const) {
+        expect((await page.request.post(base + "/amis", {
+          headers: { Origin: base }, form: { intent: "send", username },
+        })).ok()).toBe(true);
+      }
+      await alice.goto(base + "/amis");
+      const row = alice.getByRole("region", { name: "Mes amis", exact: true })
+        .getByRole("listitem").filter({ hasText: "@bob" });
+      const link = row.getByRole("link", { name: "Message", exact: true });
+      await expect(link).toHaveAttribute("href", "/messages?avec=" + people.bob.id);
+      await link.click();
+      await expect(alice).toHaveURL(base + "/messages?avec=" + people.bob.id);
+      await expect(history.getByText("Demande de discussion.", { exact: true })).toBeVisible();
+      await expect(history.getByText("Réponse depuis Messenger simulé.", { exact: true })).toBeVisible();
+      await expect(history.getByText("Une seule copie, confirmation perdue.", { exact: true })).toHaveCount(1);
+      expect((await fixture("snapshot")).messages).toEqual(before);
+    });
+
     await fixture("block");
     await expect(alice.getByText("Conversation en lecture seule.")).toBeVisible();
     await expect(bob.getByText("Conversation en lecture seule.")).toBeVisible();
