@@ -39,15 +39,27 @@ test("démo Render : accès privé et vrai login sur un même lien mobile", asyn
       expect((await context.request.get(origin + "/NodeWorldLogo_white.png")).status()).toBe(401);
       expect((await context.request.post(origin + "/__demo/cognito", { data: {} })).status()).toBe(401);
       expect((await context.request.post(origin + "/__access", { form: { password } })).status()).toBe(403);
+      await context.addCookies([
+        { url: origin, name: "__Host-nodefriends_session", value: "obsolete", secure: true },
+        { url: origin, name: "__Host-nodefriends_oidc", value: "obsolete", secure: true },
+      ]);
       await page.goto(origin);
+      await page.evaluate(() => {
+        localStorage.setItem("nodefriends:test-retained", "keep");
+        localStorage.setItem("CognitoIdentityServiceProvider.demo-local.LastAuthUser", "obsolete");
+      });
       await page.getByLabel("Code d’accès").fill("code incorrect");
       await page.getByRole("button", { name: "Ouvrir la démo" }).click();
       await expect(page.getByText("Code incorrect.", { exact: true })).toBeVisible();
       await page.getByLabel("Code d’accès").fill(password);
       await page.getByRole("button", { name: "Ouvrir la démo" }).click();
       await expect(page.getByRole("link", { name: "Connexion", exact: true }).first()).toBeVisible();
+      expect((await context.cookies()).find(cookie => cookie.name === "__Host-nodefriends_session")).toBeUndefined();
+      expect((await context.cookies()).find(cookie => cookie.name === "__Host-nodefriends_oidc")).toBeUndefined();
       await page.goto(origin + "/auth/start");
       await expect(page).toHaveURL(/\/login\?/);
+      expect(await page.evaluate(() => localStorage.getItem("nodefriends:test-retained"))).toBe("keep");
+      expect(await page.evaluate(() => localStorage.getItem("CognitoIdentityServiceProvider.demo-local.LastAuthUser"))).toBeNull();
       await page.locator("#email").fill("alice@example.test");
       await page.locator("#password").fill("Demo-NodeFriends-2026!");
       await page.locator("form button[type=submit]").click();

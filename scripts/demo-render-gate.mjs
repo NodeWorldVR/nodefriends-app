@@ -31,7 +31,13 @@ export function makeRenderGate({ origin, password }) {
     if (typeof req.body?.password !== "string" || !timingSafeEqual(digest(req.body.password), answer)) {
       attempts++; return view(res, 401, "Code incorrect.");
     }
-    res.cookie(cookie, token, { secure: true, httpOnly: true, sameSite: "lax", path: "/", maxAge: 8 * 60 * 60 * 1000 });
+    const options = { secure: true, httpOnly: true, sameSite: "lax", path: "/" };
+    // This process uses fresh demo keys. Never pass an old encrypted session to SSR.
+    if (!admitted(req)) {
+      res.clearCookie("__Host-nodefriends_session", options);
+      res.clearCookie("__Host-nodefriends_oidc", options);
+    }
+    res.cookie(cookie, token, { ...options, maxAge: 8 * 60 * 60 * 1000 });
     return res.redirect(303, "/");
   });
   app.use((req, res, next) => {

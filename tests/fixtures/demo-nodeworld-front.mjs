@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { cp, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { createServer } from "node:https";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
@@ -29,6 +30,8 @@ export async function makeDemoFront({ path, tls, auth, api, messenger, callback,
     if (!shared) await once(server, "listening");
     const origin = shared?.origin ?? ("https://127.0.0.1:" + server.address().port);
     const client = shared?.client ?? join(snapshot, "build", "client");
+    const sharedHtml = shared && (await readFile(join(client, "index.html"), "utf8"))
+      .replace("<head>", `<head><script>(()=>{try{const key="nodefriends-demo:nodeworld-generation", stamp=${JSON.stringify(randomUUID())}; if(localStorage.getItem(key)===stamp)return; const prefix=${JSON.stringify("CognitoIdentityServiceProvider." + demoClient + ".")}; for(const name of Object.keys(localStorage)) if(name.startsWith(prefix)) localStorage.removeItem(name); localStorage.setItem(key,stamp);}catch{}})();</script>`);
     app.use((_req, res, next) => {
       res.set({ "X-Robots-Tag": "noindex", "Referrer-Policy": "same-origin",
         "Content-Security-Policy": `default-src 'self'; connect-src 'self' ${origin.replace("https:", "wss:")}; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'` });
@@ -74,7 +77,9 @@ export async function makeDemoFront({ path, tls, auth, api, messenger, callback,
     app.get("/{*splat}", (req, res, next) => {
       if (shared && !["/login", "/gate"].includes(req.path)) return next();
       if (!(req.get("Accept") ?? "").includes("text/html") || req.path.startsWith("/__")) return res.sendStatus(404);
-      res.set("Cache-Control", "no-store").sendFile(join(client, "index.html"));
+      res.set("Cache-Control", "no-store");
+      if (sharedHtml) return res.type("html").send(sharedHtml);
+      return res.sendFile(join(client, "index.html"));
     });
     if (shared) return { origin, close, app };
     // Build an isolated snapshot; never load the checkout's .env files or publish anything from it.
