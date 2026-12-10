@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 56]
+  terminees[Terminé · Réalisation ou cadrage · 57]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -164,6 +164,7 @@ kanban
     t04_03[T-04.03 · Brouillon privé et publication distincts en recette locale]
     t05_01[T-05.01 · Détail et carrousel vérifiés sur ordinateur et mobile]
     t05_02[T-05.02 · Index et ordre du carrousel mixte vérifiés]
+    t05_03[T-05.03 · Commandes et retours du détail vérifiés]
     t03_02[T-03.02 · Afficher la liste Classique et la mosaïque Galerie distinctement]
     t03_03[T-03.03 · Relier la Galerie au détail et Shorts à son lecteur]
     t36_02[T-36.02 · Intégrer le lecteur vertical avec une sortie explicite]
@@ -218,13 +219,12 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 15]
+  interfaces[À faire · Interfaces · 14]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
     t02_03[T-02.03 · Recetter les sous-pages et l’exception plein écran]
     t03_01[T-03.01 · Créer les trois onglets principaux du fil]
-    t05_03[T-05.03 · Intégrer les commandes de post et le retour contextuel]
     t07_01[T-07.01 · Afficher et traiter les demandes reçues]
     t07_02[T-07.02 · Afficher et filtrer la liste d’amis]
     t07_03[T-07.03 · Ouvrir une conversation depuis le raccourci Message]

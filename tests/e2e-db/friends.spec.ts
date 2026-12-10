@@ -607,6 +607,9 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       await expect(guestPage.getByRole("article")).toContainText("Membre NodeFriends");
       await expect(guestPage.getByRole("article")).toContainText(publicBody);
       await expect(guestPage.getByRole("article").locator("img")).toHaveCount(0);
+      await expect(guestPage.getByRole("link", { name: "Retour à l’accueil", exact: true })).toHaveAttribute("href", "/");
+      await expect(guestPage.getByRole("button", { name: "Réagir", exact: true })).toHaveCount(0);
+      await expect(guestPage.getByRole("button", { name: "Enregistrer", exact: true })).toHaveCount(0);
       const blocked = await waiting.goto(publicUrl.href);
       expect(blocked?.status()).toBe(404);
       expect(await blocked?.text()).not.toContain(publicBody);
@@ -676,6 +679,19 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(mobileGallery.getByRole("listitem")).toHaveCount(4);
         await expect(mobileGallery.locator("ul")).toHaveCSS("grid-template-columns", /^(\d+(?:\.\d+)?px ){2}\d+(?:\.\d+)?px$/);
         await expect(alice.locator(".member-bottom")).toBeVisible();
+        await test.step("T-05.03 · les commandes du détail ne changent pas le retour à la Galerie sur mobile", async () => {
+          await mobileGallery.getByRole("link", { name: /Brouillon confidentiel/ }).click();
+          const post = alice.getByRole("article");
+          await expect(post.getByRole("button", { name: "Réagir", exact: true })).toBeVisible();
+          await expect(post.getByRole("button", { name: "Enregistrer", exact: true })).toBeVisible();
+          await expect(post.getByText("Partager", { exact: true })).toBeVisible();
+          await expect(post.getByRole("link", { name: "Modifier la publication", exact: true })).toBeVisible();
+          const back = alice.getByRole("link", { name: "Retour à la Galerie", exact: true });
+          await expect(back).toHaveAttribute("href", "/fil?mode=galerie");
+          await back.click();
+          await expect(alice).toHaveURL(base + "/fil?mode=galerie");
+          await expect(mobileGallery.getByRole("link", { name: /Brouillon confidentiel/ })).toBeVisible();
+        });
         await modes.getByRole("link", { name: "Shorts" }).click();
         await expect(bob.getByRole("heading", { name: "Shorts" })).toBeVisible();
         await expect(bob.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(0);
