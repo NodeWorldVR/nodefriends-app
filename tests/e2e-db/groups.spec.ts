@@ -341,7 +341,24 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
       await bob.goto(privatePost);
       await bob.getByRole("button", { name: "Enregistrer", exact: true }).click();
       await expect(bob.getByRole("button", { name: "Retirer des enregistrés" })).toBeVisible();
-      await leave(bob, hidden);
+      await test.step("CA-26.5 · une vue ouverte applique la perte d’adhésion au rechargement", async () => {
+        await expect(bob.getByRole("article")).toContainText(privateBody);
+        expect((await leave(bob, hidden)).ok()).toBe(true);
+        const reloaded = await bob.reload();
+        expect(reloaded?.status()).toBe(404);
+        expect(await reloaded?.text()).not.toContain(privateBody);
+        await expect(bob.getByRole("heading", { name: "Publication indisponible" })).toBeVisible();
+
+        await bob.goto(hidden);
+        await expect(bob.getByText("Les publications sont réservées aux membres de ce groupe privé.")).toBeVisible();
+        await expect(bob.getByText(privateBody)).toHaveCount(0);
+        await bob.goto(base + "/groupes");
+        await expect(bob.getByRole("list", { name: "Mes groupes", exact: true })
+          .getByRole("link", { name: "Ouvrir Cercle privé", exact: true })).toHaveCount(0);
+        await bob.getByRole("link", { name: "Découvrir", exact: true }).click();
+        await expect(bob.getByRole("list", { name: "Découvrir les groupes", exact: true })
+          .getByRole("link", { name: "Ouvrir Cercle privé", exact: true })).toBeVisible();
+      });
       await bob.goto(base + "/enregistres");
       await expect(bob.getByRole("list", { name: "Publications enregistrées" })).toContainText(openBody);
       await expect(bob.getByText(privateBody)).toHaveCount(0);
