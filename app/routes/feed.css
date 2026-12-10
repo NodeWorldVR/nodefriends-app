@@ -90,3 +90,16 @@
 .shorts-caption a.publication-topic { display: inline; }
 .shorts-caption:focus-within { overflow-y: auto; pointer-events: auto; }
 .shorts-caption:focus-within p { display: block; overflow: visible; }
+
+.feed-new-publications {
+  position: fixed; z-index: 2; inset-inline-end: 16px; inset-block-end: 16px;
+  margin: 0; max-width: calc(100% - 32px);
+}
+.feed-new-publications .button { min-height: 44px; background: var(--canvas); white-space: normal; }
+@media (max-width: 700px) {
+  .feed-new-publications { inset-block-end: calc(74px + env(safe-area-inset-bottom, 0px)); }
+}
+.feed-new-publications-status {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}

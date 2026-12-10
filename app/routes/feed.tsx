@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import { Music2, Play } from "lucide-react";
 import { feedModes, galleryEntry, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
-import { readPersonalFeed } from "../feed/personal-feed.server";
+import { NewPublications } from "../feed/new-publications";
+import { feedSnapshotTime, readPersonalFeed } from "../feed/personal-feed.server";
 import { readShortsAutoplay } from "../feed/shorts-preferences.server";
 import { shortsEntry } from "../feed/shorts";
 import { ShortsView } from "../feed/shorts-view";
@@ -42,11 +43,12 @@ export async function loader({ request }: Route.LoaderArgs) {
     });
     return data({ mode, clips, autoplay, friendsAvailable: feed.friendsAvailable, previousLink: feed.previousLink, before } as const, { headers: privateHeaders });
   }
+  const seenAt = await feedSnapshotTime();
   const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
-  if (mode === "galerie") return data({ mode, galleryViewer: viewer.userId, galleryBefore: before, ...feed } as const, { headers: privateHeaders });
+  if (mode === "galerie") return data({ mode, seenAt, galleryViewer: viewer.userId, galleryBefore: before, ...feed } as const, { headers: privateHeaders });
   const ids = feed.posts.filter(post => !post.repost).map(post => post.id);
   const [reactions, saved] = await Promise.all([readReactionSummaries(ids, viewer.userId), savedIds(viewer.userId, ids)]);
-  return data({ mode, ...feed, posts: feed.posts.map(post => ({
+  return data({ mode, seenAt, ...feed, posts: feed.posts.map(post => ({
     ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary, saved: saved.has(post.id),
   })) } as const, { headers: privateHeaders });
 }
@@ -71,6 +73,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
         <nav className="feed-modes" aria-label="Modes du fil">
           {feedModes.map(mode => <Link key={mode.id} ref={mode.id === "shorts" ? shortsLink : undefined} to={mode.href} state={mode.id === "shorts" ? shortsEntry : undefined} aria-current={loaderData.mode === mode.id ? "page" : undefined}>{mode.label}</Link>)}
         </nav>
+        <NewPublications mode={loaderData.mode} since={loaderData.seenAt} ids={loaderData.posts.map(post => post.id)} />
         {loaderData.mode === "galerie" ? (
           <section className="feed-gallery" aria-label="Galerie">
             {!loaderData.friendsAvailable && <p>Les publications de tes amis sont momentanément indisponibles.</p>}

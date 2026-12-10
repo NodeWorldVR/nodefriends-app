@@ -10,7 +10,7 @@ import { canSeeRepost, newestFirst } from "../publications/sharing";
 import { canReadGroupPublication } from "../groups/groups";
 import { feedPageHref, personalFeedAuthors, type FeedMode } from "./modes";
 
-const pageSize = 30;
+import { feedPageSize } from "./updates";
 const selection = {
   id: true, authorId: true, audience: true, body: true, createdAt: true, editedAt: true,
   group: { select: { id: true, visibility: true, name: true, closureOwnerId: true } },
@@ -26,15 +26,28 @@ function after(cursor: Cursor | null) {
   ] } : {};
 }
 
-export async function readPersonalFeed(session: PublicationViewer, api: URL, before: string | null, mode: FeedMode) {
+export async function feedSnapshotTime() {
   const db = getNodeFriendsDb();
   if (!db) throw new Error("Base indisponible.");
+  const [row] = await db.$queryRaw<{ seenAt: Date }[]>`SELECT CURRENT_TIMESTAMP(3) AS "seenAt"`;
+  return row.seenAt.getTime();
+}
+
+export async function readPersonalFeed(session: PublicationViewer, api: URL, before: string | null, mode: FeedMode,
+  probe?: { since: Date; exclude: readonly string[]; signal: AbortSignal }) {
+  const db = getNodeFriendsDb();
+  if (!db) throw new Error("Base indisponible.");
+  const probeSignal = probe?.signal;
+  const fetcher: typeof fetch = probeSignal ? (input, init) => fetch(input, { ...init,
+    signal: init?.signal ? AbortSignal.any([probeSignal, init.signal]) : probeSignal,
+  }) : fetch;
   const [friendList, profile] = await Promise.all([
-    nodeWorldFriends(api, session.idToken).listConfirmed().catch(() => null),
-    nodeWorldPublicationIdentity(api, session, session.userId),
+    nodeWorldFriends(api, session.idToken, fetcher).listConfirmed().catch(() => null),
+    nodeWorldPublicationIdentity(api, session, session.userId, fetcher),
   ]);
+  probeSignal?.throwIfAborted();
   const authors = personalFeedAuthors(session.userId, friendList ?? []);
-  await reconcileBlockedFollows(session, api);
+  if (!probe) await reconcileBlockedFollows(session, api);
   const follows = (await db.nodeFriendsFollow.findMany({
     where: { followerId: session.userId, acceptedAt: { not: null }, followedId: { notIn: authors } },
     select: { followedId: true },
@@ -55,6 +68,8 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
       }) : null)
     : null;
   const now = Date.now();
+  const bounds = probe ? { createdAt: { gte: probe.since }, id: { notIn: [...probe.exclude] } } : {};
+  const pageSize = probe ? 1 : feedPageSize;
   const format = mode === "shorts" ? { some: { kind: "SHORT" as const, hiddenByReportId: null } }
     : { none: { kind: "SHORT" as const }, ...(mode === "galerie" ? { some: { hiddenByReportId: null } } : {}) };
   type Entry = {
@@ -70,17 +85,18 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
   // Un repartage est limité au réseau de son auteur ET aux droits de l’original.
   // Chercher une page entière de lignes visibles, sans révéler les lignes écartées dans le curseur.
   for (;;) {
-    const limit = pageSize + 1;
+    probeSignal?.throwIfAborted();
+    const limit = probe ? 16 : pageSize + 1;
     const knownDenied = [...identities].filter(([, entry]) => entry.access === "blocked" || entry.access === "unverified").map(([id]) => id);
     const [regular, reposts] = await Promise.all([
       db.nodeFriendsPublication.findMany({
-        where: { AND: [source, after(pageCursor)], publishedMedia: format },
+        where: { AND: [source, after(pageCursor)], ...bounds, publishedMedia: format },
         select: { ...selection, publishedMedia: { ...selection.publishedMedia, ...(mode === "galerie" ? { take: 1 } : {}) } },
         orderBy, take: limit,
       }),
       mode === "classique" ? db.nodeFriendsPublicationRepost.findMany({
         where: {
-          authorId: { in: authors }, ...after(pageCursor),
+          authorId: { in: authors }, ...after(pageCursor), ...bounds,
           original: {
             groupId: null, hiddenByReportId: null, removedAt: null, authorId: { notIn: knownDenied },
             OR: [{ audience: "PUBLIC" }, { authorId: { in: authors } }],
@@ -99,9 +115,10 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
     }))];
     for (let i = 0; i < unknownAuthors.length; i += 8) {
       await Promise.all(unknownAuthors.slice(i, i + 8).map(async id => {
-        identities.set(id, await nodeWorldPublicationIdentity(api, session, id));
+        identities.set(id, await nodeWorldPublicationIdentity(api, session, id, fetcher));
       }));
     }
+    probeSignal?.throwIfAborted();
     for (const row of batch) {
       if (closed.has(row.authorId) || ("original" in row && closed.has(row.original.authorId))) continue;
       const createdAt = row.createdAt.toISOString();
@@ -127,9 +144,9 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
         posts.push({ ...entry, author: identity?.label ?? entry.author, audience: row.audience, group: row.group ? { id: row.group.id, name: row.group.name, visibility: row.group.visibility, readOnly: Boolean(row.group.closureOwnerId) } : null, repost: null,
           media: row.publishedMedia.map(media => presentedMedia(row.id, media)) });
       }
-      if (posts.length > pageSize) break;
+      if (posts.length > pageSize || (probe && posts.length)) break;
     }
-    if (posts.length > pageSize || batch.length < limit) break;
+    if (posts.length > pageSize || (probe && posts.length) || batch.length < limit) break;
     pageCursor = batch[batch.length - 1];
   }
   return {

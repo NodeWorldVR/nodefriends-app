@@ -112,6 +112,70 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
     await alice.goto(base + "/fil?mode=galerie");
     await expect(alice.locator(`main a[href="/publications/${publicPhoto}"]`)).toHaveCount(1);
     await expect(alice.locator(`main a[href="/publications/${privatePhoto}"]`)).toHaveCount(0);
+    await test.step("T-35.03 · les nouveautés attendent le clic et restent filtrées pour chaque vue", async () => {
+      const mobile = await member("alice", true);
+      await db.nodeFriendsPublication.createMany({ data: Array.from({ length: 20 }, (_, i) => ({
+        authorId: a, body: "Ancienne publication " + i, createdAt: new Date("2025-01-01T00:00:00Z"),
+      })) });
+      await alice.clock.install();
+      await mobile.clock.install();
+      await alice.goto(base + "/fil");
+      await mobile.goto(base + "/fil?mode=galerie");
+      const badge = (page: typeof alice) => page.getByRole("button", { name: "Nouvelles publications" });
+      async function probe(page: typeof alice, mode: string) {
+        const response = page.waitForResponse(r => r.url().includes("/fil/nouvelles-publications?mode=" + mode));
+        await page.clock.fastForward(31_000);
+        const result = await response;
+        expect(result.ok()).toBe(true);
+        expect(result.headers()["cache-control"]).toContain("no-store");
+        return result.json();
+      }
+      const guest = await browser.newContext({ ignoreHTTPSErrors: true });
+      contexts.push(guest);
+      expect((await guest.request.get(base + "/fil/nouvelles-publications?mode=classique&depuis=" + Date.now())).status()).toBe(401);
+      const old = await probe(alice, "classique");
+      expect(old).toEqual({ available: false });
+      await expect(badge(alice)).toHaveCount(0);
+
+      await newPost("Nouveauté inaccessible", "FRIENDS", "PHOTO");
+      expect(await probe(alice, "classique")).toEqual({ available: false });
+      expect(await probe(mobile, "galerie")).toEqual({ available: false });
+
+      const text = "Nouveau texte visible au clic";
+      await newPost(text, "PUBLIC");
+      await alice.evaluate(() => window.scrollTo(0, 400));
+      const position = await alice.evaluate(() => window.scrollY);
+      expect(position).toBeGreaterThan(0);
+      expect(await probe(alice, "classique")).toEqual({ available: true });
+      await expect(badge(alice)).toBeVisible();
+      await expect(alice.getByText(text, { exact: true })).toHaveCount(0);
+      expect(await alice.evaluate(() => window.scrollY)).toBe(position);
+      expect(await probe(mobile, "galerie")).toEqual({ available: false });
+      await expect(badge(mobile)).toHaveCount(0);
+      await badge(alice).click();
+      await expect(alice.getByText(text, { exact: true })).toBeVisible();
+      await expect(badge(alice)).toHaveCount(0);
+
+      const photo = await newPost("Nouvelle photo éligible", "PUBLIC", "PHOTO");
+      const newlyPrivate = await newPost("Photo retirée de l’audience avant le clic", "PUBLIC", "PHOTO");
+      expect(await probe(mobile, "galerie")).toEqual({ available: true });
+      await expect(badge(mobile)).toBeVisible();
+      await expect(mobile.locator(`main a[href="/publications/${photo}"]`)).toHaveCount(0);
+      await db.nodeFriendsPublication.update({ where: { id: newlyPrivate }, data: { audience: "FRIENDS" } });
+      await badge(mobile).click();
+      await expect(mobile).toHaveURL(base + "/fil?mode=galerie");
+      await expect(mobile.locator(`main a[href="/publications/${photo}"]`)).toBeVisible();
+      await expect(mobile.locator(`main a[href="/publications/${newlyPrivate}"]`)).toHaveCount(0);
+
+      await mobile.goto(base + "/fil?mode=shorts");
+      const probesInShorts: string[] = [];
+      mobile.on("request", request => {
+        if (request.url().includes("/fil/nouvelles-publications?")) probesInShorts.push(request.url());
+      });
+      await mobile.clock.fastForward(61_000);
+      expect(probesInShorts).toEqual([]);
+      await expect(badge(mobile)).toHaveCount(0);
+    });
     await alice.goto(base + "/fil?mode=shorts");
     await expect(alice.getByLabel("Short public suivi", { exact: true })).toBeVisible();
     await expect(alice.getByLabel("Short réservé aux amis", { exact: true })).toHaveCount(0);

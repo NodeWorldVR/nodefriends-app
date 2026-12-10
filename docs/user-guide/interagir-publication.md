@@ -8,6 +8,8 @@ Dans la **Galerie**, sélectionne un média pour ouvrir le post. Le compteur, pa
 
 Sur **ordinateur**, la légende et les commentaires sont à droite du média. Sur **mobile**, ils se trouvent en dessous. **Retour à la galerie** ramène à la mosaïque.
 
+Dans **Classique** et **Galerie**, **Nouvelles publications** apparaît lorsque de nouveaux posts sont disponibles dans cet onglet. Le fil reste où tu en es. Appuie sur le bouton quand tu veux afficher les nouveautés.
+
 ## Choisir une action
 
 - **Réagir** : utilise **J’aime** ou ouvre le sélecteur des réactions dans le fil **Classique** pour choisir, par exemple, **J’adore**. Survoler cette réaction dans la palette sur ordinateur permet de la repérer, mais ne la sélectionne pas.

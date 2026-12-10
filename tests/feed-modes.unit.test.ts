@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { feedModes, feedPageHref, galleryEntry, galleryPublicationHref, galleryReturnHref, personalFeedAuthors, resolveFeedMode } from "../app/feed/modes";
 
+import { feedUpdateHref, parseFeedUpdateQuery } from "../app/feed/updates";
 describe("Fil d’actualité", () => {
   it("n’a que Classique, Galerie et Shorts et ouvre Classique par défaut", () => {
     expect(feedModes.map(mode => mode.label)).toEqual(["Classique", "Galerie", "Shorts"]);
@@ -39,5 +40,22 @@ describe("Navigation de la Galerie", () => {
     const before = "7da91961-231e-4e56-852d-c02488d03040";
     expect(galleryReturnHref(galleryEntry("id-test", "alice", before), "id-test", "alice")).toBe("/fil?mode=galerie&avant=" + before);
     expect(galleryReturnHref({ gallery: { id: "id-test", viewer: "alice", before: "https://example.test" } }, "id-test", "alice")).toBe("/fil?mode=galerie");
+  });
+});
+
+describe("Détection des nouvelles publications", () => {
+  const id = "7da91961-231e-4e56-852d-c02488d03040";
+  const since = 1796893432123;
+  it("transmet le mode, la date de lecture et les IDs déjà affichés", () => {
+    const url = new URL(feedUpdateHref("galerie", since, [id, id]), "https://nodefriends.example");
+    expect(url.pathname).toBe("/fil/nouvelles-publications");
+    expect(parseFeedUpdateQuery(url.searchParams)).toEqual({ mode: "galerie", since: new Date(since), exclude: [id] });
+  });
+  it("refuse Shorts, les dates invalides et les listes non bornées", () => {
+    for (const query of [
+      "mode=shorts&depuis=" + since, "mode=galerie&depuis=NaN", "mode=classique&depuis=-2",
+      "mode=classique&depuis=" + since + "&affichee=invalide",
+      "mode=classique&depuis=" + since + ("&affichee=" + id).repeat(31),
+    ]) expect(parseFeedUpdateQuery(new URLSearchParams(query))).toBeNull();
   });
 });

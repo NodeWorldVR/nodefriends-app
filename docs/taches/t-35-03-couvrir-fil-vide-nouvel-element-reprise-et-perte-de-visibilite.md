@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-35 · Composition du fil et cohérence des vues](../fonctionnalites/f-35-composition-du-fil.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Bêta puis MVP public proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Bouton « Nouvelles publications » et révocation avant le clic vérifiés en local ; recette de panne et reprise plus large à poursuivre
 - **Références :** [SPEC-35 · Composition du fil et cohérence des vues](../specs/spec-35-composition-du-fil.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -17,7 +17,7 @@ Couvrir fil vide, nouvel élément, reprise et perte de visibilité.
 - **EF-35.3** — **Proposition MVP.** Distinguer les filtres de représentation : Classique peut afficher un post texte seul ; Galerie demande un média éligible ; Shorts demande une vidéo éligible en tant que Short.
 - **EF-35.4** — Voir le périmètre confirmé et les points ouverts dans l’ADR lié.
 
-- Décision appliquée : Au MVP, insertion chronologique des publications éligibles ; ne pas implémenter la mise en avant ultérieure ni définir son seuil.
+- Décision appliquée : au MVP, insertion chronologique des publications éligibles. Classique et Galerie signalent les nouveautés via un bouton, sans défilement ni rechargement automatiques. Ne pas modifier Shorts ni implémenter la mise en avant ultérieure.
 
 ## Dépendances et décisions
 
@@ -33,6 +33,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-35.3** — Étant donné un post avec plusieurs médias, quand la tuile est ouverte, alors elle ouvre le détail du bon post et non une publication différente.
 - [ ] **CA-35.4** — Étant donné un post devenu privé pour le lecteur, quand il recharge Classique, Galerie ou Shorts, alors il n’y figure plus (proposition).
 - [ ] **CA-35.5** — Étant donné une erreur de chargement, quand elle est affichée, alors elle ne se présente pas comme un fil réellement vide (proposition).
+
+- [x] **CA-35.8** — Détecter seulement les nouveautés éligibles par mode. Ne rien insérer avant le clic et préserver la position de lecture pendant l’attente. Revérifier les droits au clic. [Playwright](../../tests/e2e-db/follows.spec.ts).
 
 - [ ] **Recette de l’arbitrage** — Créer plusieurs publications autorisées à des instants distincts ; après rafraîchissement, les plus récentes apparaissent avant les anciennes dans chaque mode éligible.
 

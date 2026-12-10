@@ -21,6 +21,8 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 
 - **EF-35.7** — **Confirmé.** Le partage transmet le lien de la publication d’origine, par copie ou via le menu natif si disponible. Un membre peut aussi repartager dans Classique tel quel ou avec un texte. Le repartage est visible de son auteur et de ses amis seulement s’ils ont déjà le droit de consulter l’original ; si ce droit disparaît, le repartage entier disparaît de leur fil. Le lien et le repartage n’élargissent jamais l’audience d’origine. Les modes Galerie et Shorts ne créent pas un deuxième exemplaire des médias repartagés.
 
+- **EF-35.8** — **Confirmé.** Dans Classique et Galerie, le bouton « Nouvelles publications » signale l’arrivée de nouveaux contenus accessibles et éligibles dans le mode courant. La détection ne recharge pas le fil et ne déplace pas la page. Le clic rafraîchit le mode courant avec les droits alors en vigueur. Shorts est inchangé.
+
 Le réglage IA n’apparaît pas au lancement. Il apparaît quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
 ## Parcours principaux
@@ -48,10 +50,12 @@ Le réglage IA n’apparaît pas au lancement. Il apparaît quand l’affinage l
 - [ ] **CA-35.6** — Étant donné des contenus autorisés de dates connues venant du membre, d’un ami, d’un abonnement accepté, d’un groupe rejoint et d’un auteur public hors réseau, quand les trois modes MVP sont ouverts, alors seuls les contenus éligibles des quatre premières sources apparaissent et chacun suit l’ordre décroissant des dates.
 - [ ] **CA-35.7** — Étant donné une mise en avant activée après le lancement, quand les données sont suffisantes, quand on compare pour chacun des trois modes les résultats complets avec et sans l’affinage IA local, alors aucun contenu éligible à ce mode n’est retiré, aucune audience n’est élargie et aucun mode IA supplémentaire n’apparaît ; seul l’ordre de mise en avant peut varier.
 
+- [x] **CA-35.8** — Le bouton annonce une nouveauté éligible sans changer la lecture ; seul le clic recharge le même mode. Un texte seul ne déclenche pas la Galerie et une perte d’accès avant le clic ne laisse pas apparaître la publication. [Recette locale](../../tests/e2e-db/follows.spec.ts).
+
 ## Points à valider
 
 - Seuil/durée nécessaires, signaux, présentation exacte de la mise en avant et éventuelles préférences ; aucun déploiement de recommandation au lancement.
-- Rafraîchissement et reprise de position dans le fil.
+- Reprise de position dans d’autres parcours que l’arrivée de nouvelles publications.
 
 
 ## Références

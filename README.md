@@ -258,7 +258,7 @@ kanban
     t34_03[T-34.03 · Recetter le refus, la perte d’accès et les réessais d’interaction]
     t35_01[T-35.01 · Décider les sources et l’éligibilité par mode du fil]
     t35_02[T-35.02 · Appliquer les droits au contenu et aux aperçus des trois modes]
-    t35_03[T-35.03 · Couvrir fil vide, nouvel élément, reprise et perte de visibilité]
+    t35_03[T-35.03 · Bouton Nouvelles publications vérifié ; autres états à recetter]
     t36_01[T-36.01 · Valider les règles d’éligibilité d’un Short]
     t36_03[T-36.03 · Recetter changement de vidéo, refus du format et retrait d’accès]
   iapost[Après le lancement · Affinage IA · 2]
