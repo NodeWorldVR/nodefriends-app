@@ -16,7 +16,7 @@ Depuis le profil, sélectionne **Paramètres**. Sur ordinateur, le sous-menu se 
 
 ### Compte
 
-**Compte** rassemble l’adresse e-mail, le nom d’utilisateur, le mot de passe, l’authentification à deux facteurs et les sessions actives. Les choix **Télécharger mes données** et **Supprimer le compte** se trouvent sous **Données et compte**. Tu pourras exporter tes données avant de fermer ton profil NodeFriends et annuler la fermeture pendant 30 jours. Fermer NodeFriends ne supprime ni ton compte NodeWorld VR ni l’historique de Messenger.
+**Compte** donne accès aux **Sessions NodeFriends**. Tu peux repérer **Cette session** et fermer une autre session avec **Fermer cette session**. Cela ne te déconnecte pas ici et ne touche ni à ton mot de passe, ni à ta double authentification, ni à tes sessions NodeWorld VR. Les choix **Télécharger mes données** et **Supprimer le compte** se trouvent sous **Données et compte**. Tu pourras exporter tes données avant de fermer ton profil NodeFriends et annuler la fermeture pendant 30 jours. Fermer NodeFriends ne supprime ni ton compte NodeWorld VR ni l’historique de Messenger.
 
 #### Télécharger mes données
 

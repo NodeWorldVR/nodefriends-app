@@ -1,3 +1,6 @@
+import { listManagedSessions, revokeManagedSession } from "../sessions/management.server";
+import { SessionManagement } from "../sessions/management-view";
+import { sessionsPage } from "../sessions/management";
 import { ExportStatus } from "../exports/status";
 import { closedProfiles, lockClosureUsers } from "../closure/repository.server";
 import { closurePath } from "../closure/state";
@@ -26,11 +29,15 @@ export async function loader({ request }: Route.LoaderArgs) {
   const viewer = auth && await auth.readNodeWorldIdentity(request);
   if (!auth || !viewer) return redirect(signIn, { headers: noStore });
   const db = getNodeFriendsDb();
-  const [autoplay, role, archive] = await Promise.all([
+  const hash = sessionHashForToken(await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")));
+  if (!hash || !db) return redirect(signIn, { headers: noStore });
+  const page = sessionsPage(new URL(request.url).searchParams.get("sessions"));
+  const [autoplay, role, archive, sessions] = await Promise.all([
     readShortsAutoplay(viewer.userId), db && platformModerationRole(db, auth.nodeWorldApi, viewer),
-    db && readExportStatus(db, viewer.userId),
+    db && readExportStatus(db, viewer.userId), listManagedSessions(db, viewer.userId, hash, page),
   ]);
-  return data({ autoplay, archive, exportAvailable: Boolean(configuredMediaStorage()), canManageModerators: role === "nodeworld-admin", canReview: Boolean(role) }, { headers: noStore });
+  if (!sessions) return redirect(signIn, { headers: noStore });
+  return data({ autoplay, archive, sessions, exportAvailable: Boolean(configuredMediaStorage()), canManageModerators: role === "nodeworld-admin", canReview: Boolean(role) }, { headers: noStore });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -41,6 +48,13 @@ export async function action({ request }: Route.ActionArgs) {
   const viewer = await auth.readNodeWorldIdentity(request);
   if (!viewer) return redirect(signIn, { headers: noStore });
   const form = await request.formData();
+  if (form.get("intent") === "revoke-session") {
+    const hash = sessionHashForToken(await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")));
+    const db = getNodeFriendsDb();
+    if (!hash || !db) return redirect(signIn, { headers: noStore });
+    const removed = await revokeManagedSession(db, viewer.userId, hash, form.get("session"));
+    return data({ sessionResult: removed ? "closed" : "unavailable" } as const, { status: removed ? 200 : 404, headers: noStore });
+  }
   if (form.get("intent") === "export") {
     const hash = sessionHashForToken(await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")));
     if (!hash || !configuredMediaStorage())
@@ -71,6 +85,7 @@ export default function AccountSettings({ loaderData, actionData }: Route.Compon
         {loaderData.canManageModerators && <p><Link to={moderatorManagementPath}>Gérer les modérateurs</Link></p>}
         <ExportStatus archive={loaderData.archive} exportAvailable={loaderData.exportAvailable} canRequest
           error={actionData && "exportError" in actionData ? actionData.exportError : undefined} />
+        <SessionManagement sessions={loaderData.sessions} result={actionData && "sessionResult" in actionData ? actionData.sessionResult : undefined} />
         <section aria-labelledby="shorts-settings">
           <h2 id="shorts-settings">Lecture des Shorts</h2>
           <Form method="post">

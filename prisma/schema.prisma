@@ -13,6 +13,7 @@ datasource db {
 
 model NodeFriendsSession {
   tokenHash String   @id @map("token_hash") @db.Char(64)
+  managementId String @unique @default(dbgenerated("gen_random_uuid()")) @map("management_id") @db.Uuid
   /// Identifiant UUID du compte géré par NodeWorld, sans relation inter-base.
   userId    String   @map("user_id") @db.Uuid
   expiresAt DateTime @map("expires_at") @db.Timestamptz(3)

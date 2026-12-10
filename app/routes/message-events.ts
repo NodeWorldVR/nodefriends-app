@@ -1,3 +1,6 @@
+import { managedSessionStillOpen } from "../sessions/management.server";
+import { nodeFriendsSessionCookie, readOpaqueCookie } from "../sessions/cookies.server";
+import { sessionHashForToken } from "../sessions/renewable-store.server";
 import { sharedBlockUpdate } from "../follows/follows";
 import { reconcileBlockedFollows } from "../follows/repository.server";
 import { closedProfiles } from "../closure/repository.server";
@@ -18,6 +21,9 @@ export async function loader({ request }: Route.LoaderArgs) {
   const userId = session.viewer.userId;
   const auth = session.auth;
   const db = getNodeFriendsDb();
+  const tokenHash = sessionHashForToken(await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")));
+  if (!db || !tokenHash) return new Response(null, { status: 401, headers: messengerHeaders });
+  const isOpen = () => managedSessionStillOpen(db, userId, tokenHash);
   if ((connections.get(userId) ?? 0) >= 4) return new Response(null, { status: 429, headers: messengerHeaders });
   const url = new URL("ws", session.auth.nodeWorldApi);
   url.protocol = "wss:";
@@ -41,15 +47,17 @@ export async function loader({ request }: Route.LoaderArgs) {
         if (done || controller.desiredSize === null || controller.desiredSize <= 0) return;
         try { controller.enqueue(encoder.encode(payload)); } catch { stop(); }
       };
-      const ping = setInterval(() => send(": heartbeat\n\n"), 15_000);
+      const ping = setInterval(() => {
+        void isOpen().then(active => { if (!active) stop(); else send(": heartbeat\n\n"); }).catch(stop);
+      }, 15_000);
       const lease = setTimeout(() => stop(), span);
       function onMessage(event: MessageEvent) {
         const refresh = messengerRefreshSignal(event.data);
         const alert = db && parseLiveAlert(event.data, userId);
         const block = sharedBlockUpdate(event.data);
         if (!db || (!refresh && !alert && !block)) return;
-        void closedProfiles([userId], db).then(async closed => {
-          if (done || closed.size) { stop(); return; }
+        void Promise.all([closedProfiles([userId], db), isOpen()]).then(async ([closed, active]) => {
+          if (done || closed.size || !active) { stop(); return; }
           if (block) {
             const current = await auth.readNodeWorldIdentity(request);
             if (!current || current.userId !== userId) { stop(); return; }
