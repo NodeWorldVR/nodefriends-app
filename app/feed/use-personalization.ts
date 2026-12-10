@@ -36,7 +36,10 @@ export function usePersonalizedFeed<T extends { id: string; body: string }>(
       if (!actor) { setSnapshot(null); return; }
       const now = Date.now(), prefs = readChoices(actor);
       let history = emptyViewed;
-      try { if (prefs.enabled) history = readLocalHistory(window.localStorage, actor, now); } catch { /* Storage blocked. */ }
+      try {
+        const retained = readLocalHistory(window.localStorage, actor, now);
+        if (prefs.enabled) history = retained;
+      } catch { /* Storage blocked. */ }
       setSnapshot({ actor, entryKey, prefs, history, now });
     };
     read();

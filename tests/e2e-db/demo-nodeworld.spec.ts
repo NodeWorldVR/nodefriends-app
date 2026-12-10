@@ -36,6 +36,13 @@ test("la démo donne trois comptes, des interactions et un accès admin distinct
       }
       await expect(page).toHaveURL(demo.origin + "/fil");
     }
+    if (process.env.NODEFRIENDS_FEED_PERSONALIZATION === "1") {
+      const feed = alice.locator("article.feed-post:not(.shorts-clip)");
+      await expect(feed).toHaveCount(11);
+      expect(new Set(await feed.evaluateAll(posts => posts.map(post => post.getAttribute("data-publication")))).size).toBe(11);
+      await alice.goto(demo.origin + "/fil?mode=shorts");
+      await expect(alice.locator(".shorts-clip")).toHaveCount(1);
+    }
     const admin = demo.origin + "/parametres/moderateurs";
     await alice.goto(admin);
     await expect(alice.getByRole("heading", { name: "Modérateurs NodeFriends" })).toBeVisible();

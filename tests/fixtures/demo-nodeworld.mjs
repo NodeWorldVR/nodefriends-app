@@ -63,6 +63,24 @@ export async function makeDemoSelector(app, people, { useRealFront = false, vali
       { id: "a93c5f8c-4956-42c5-ab5f-3f020f020d4c", authorId: people.alice.id, audience: "FRIENDS", groupId,
         body: "Premier message dans le groupe de démonstration.", commentPolicy: "MEMBERS" },
     ];
+    // Supply enough different publications to exercise the personalization threshold
+    // directly in the demo, without having to publish or import anything.
+    if (process.env.NODEFRIENDS_FEED_PERSONALIZATION === "1" && process.env.NODEFRIENDS_DEMO_RANKING_CASE !== "1") {
+      const topics = [
+        [people.alice, "Astronomie : quel est ton meilleur souvenir sous les étoiles ? #Astronomie"],
+        [people.bob, "Randonnée : un sentier tranquille au lever du soleil. #Montagne"],
+        [people.alice, "Musique : trois titres pour une soirée karaoké. #Musique"],
+        [people.bob, "Cinéma : on se refait une soirée courts-métrages ? #Cinéma"],
+        [people.alice, "Voyage : carnet de balade dans les rues de Lisbonne. #Voyage"],
+        [people.bob, "Programmation : un défi créatif pour ce week-end. #Programmation"],
+        [people.alice, "VR : quelles ambiances aimerais-tu retrouver dans un monde social ? #VR"],
+      ];
+      for (const [i, [person, body]] of topics.entries()) {
+        demoPosts.push({ id: "7346eca4-76f1-46c7-b685-" + String(i + 1).padStart(12, "0"),
+          authorId: person.id, audience: "PUBLIC", body, commentPolicy: "MEMBERS",
+          createdAt: new Date(Date.UTC(2025, 0, 15, 10, i)) });
+      }
+    }
     for (const post of demoPosts) {
       await tx.nodeFriendsPublication.upsert({ where: { id: post.id }, create: post, update: {} });
     }

@@ -98,6 +98,8 @@ test("démo Render : accès privé et vrai login sur un même lien mobile", asyn
       await personalize.check();
       await page.goto(origin + "/publications/2045b116-dbc8-4ded-a47c-f9d779bf57f1");
       await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? "[]").length, prefix)).toBe(1);
+      await page.goto(origin + "/parametres/fil");
+      await expect(page.getByText("1/10 contenus distincts consultés. Le fil reste chronologique.", { exact: true })).toBeVisible();
 
       await page.goto(origin + "/parametres/intelligence-artificielle");
       await expect(page.getByRole("button", { name: "Télécharger le modèle", exact: true })).toBeDisabled();

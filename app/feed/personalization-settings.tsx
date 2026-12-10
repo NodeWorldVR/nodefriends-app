@@ -1,7 +1,7 @@
 import { Cpu, Download } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { clearLocalHistory } from "./local-history";
+import { clearLocalHistory, minimumViewedContent, readLocalHistory } from "./local-history";
 import { inspectLocalModel, prepareLocalModel, type LocalModelAvailability } from "./local-ai";
 import { localAiPath, personalizationChange, personalizationPath, readPersonalization, storePersonalization, type Personalization } from "./personalization";
 import "./personalization-settings.css";
@@ -35,6 +35,11 @@ function useDeviceChoices(actor: string) {
 export function FeedPreferences({ actor }: { actor: string }) {
   const { values, save, notice, clear } = useDeviceChoices(actor);
   const [cleared, setCleared] = useState(false);
+  const [views, setViews] = useState(0);
+  useEffect(() => {
+    try { setViews(readLocalHistory(window.localStorage, actor, Date.now()).length); }
+    catch { setViews(0); }
+  }, [actor]);
   return (
     <main className="member-feed feed-settings-page">
       <h1>Paramètres</h1>
@@ -47,7 +52,12 @@ export function FeedPreferences({ actor }: { actor: string }) {
       </label>
       <p>Après 10 contenus distincts consultés, les sujets proches de tes intérêts ou de ce que tu as regardé remontent.
         Les consultations restent sur cet appareil pendant 30 jours. Quand le réglage est désactivé, aucune nouvelle consultation n’est enregistrée.</p>
-      <button type="button" className="button button-outline" disabled={!values} onClick={() => setCleared(clear())}>Effacer l’historique sur cet appareil</button>
+      {values?.enabled && <p>{views < minimumViewedContent
+        ? `${views}/${minimumViewedContent} contenus distincts consultés. Le fil reste chronologique.`
+        : "Le fil peut maintenant mettre tes sujets en avant."}</p>}
+      <button type="button" className="button button-outline" disabled={!values} onClick={() => {
+        if (clear()) { setCleared(true); setViews(0); }
+      }}>Effacer l’historique sur cet appareil</button>
       {notice ? <p role="status">{notice}</p> : cleared ? <p role="status">Historique local effacé.</p> : null}
       <p><Link to={localAiPath}>Paramètres de l’intelligence artificielle</Link></p>
     </main>

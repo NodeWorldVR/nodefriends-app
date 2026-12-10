@@ -21,6 +21,7 @@ Depuis le tableau de bord Render, avec un compte autorisé à connecter GitHub :
 - Dans **Paramètres → Intelligence artificielle**, le modèle de Chrome reste facultatif. Sur Android le bouton de téléchargement est désactivé, et l’accordéon explique les prérequis. La mise en avant simple ne dépend pas de Gemini Nano.
 
 - **Connexion** ouvre le vrai formulaire de NodeWorld VR sur la même adresse. Comptes fictifs : `alice@example.test` (admin), `bob@example.test` et `lina@example.test`. Leur mot de passe fictif commun est `Demo-NodeFriends-2026!`.
+- Avec Alice, tu peux tester le seuil sans créer de publication : active le réglage, ouvre dix publications différentes du fil, puis regarde le compteur dans **Paramètres → Fil d’actualité**.
 - Alice et Bob sont amis. Lina permet de vérifier qu’une publication réservée aux amis n’est pas lisible par un autre membre. Les espaces de navigation privée ou des profils distincts permettent de séparer les sessions.
 - Inscription, Discord, récupération de mot de passe et services du jeu VR ne sont pas simulés. Ne clique pas sur les liens vers un service réel pour essayer ces parcours. N’entre ni données personnelles ni secrets.
 - Le plan gratuit veille après 15 minutes sans trafic et la base gratuite expire après 30 jours. Après un redémarrage, ressaisis si nécessaire le code et reconnecte-toi ; les messages et médias simulés en mémoire repartent de l’état initial. Supprime les deux ressources et révoque le jeton lorsque tu as terminé.
