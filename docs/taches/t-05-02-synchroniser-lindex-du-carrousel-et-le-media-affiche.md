@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-05 · Détail d’une publication](../fonctionnalites/f-05-detail-publication.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** Carrousel photo du détail vérifié localement.
+- **État :** Carrousels photo et mixte vérifiés localement sur ordinateur et mobile.
 - **Références :** [SPEC-05 · Détail d’une publication](../specs/spec-05-detail-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -25,10 +25,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-05.1** — Sur PC et mobile, la même publication conserve son auteur, sa légende, son audience et l’ordre des trois médias.
-- [ ] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
+- [x] **CA-05.1** — Sur PC et mobile, la même publication conserve son auteur, sa légende, son audience et l’ordre des trois médias.
+- [x] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
 
-**Recette locale.** Le détail montre la première photo dans l’ordre enregistré, le compteur et les commandes précédente/suivante. Aucun bloc média n’apparaît sur un post texte seul. Le lien du média revérifie ses droits séparément.
+**Recette locale.** À 1440 px et 393 px, le même post affiche le même auteur, la même légende et la même audience. Le scénario avance puis recule au clavier dans l’ordre musique, photo, vidéo. À chaque position, le compteur et le média correspondent ; les boutons aux extrémités sont désactivés. Le carrousel à dix photos est testé séparément. Aucun bloc média n’apparaît sur un post texte seul. Le lien du média revérifie ses droits séparément.
 
 ## Livrable attendu
 

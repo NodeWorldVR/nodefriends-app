@@ -453,6 +453,41 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       await carousel.getByRole("button", { name: "Média suivant" }).click();
       await expect(carousel.locator("video")).toBeVisible();
 
+      await test.step("T-05.02 · même carrousel mixte sur PC et mobile, dans les deux sens", async () => {
+        for (const viewport of [{ width: 1440, height: 900 }, { width: 393, height: 852 }]) {
+          const detail = await alice.context().newPage();
+          try {
+            await detail.setViewportSize(viewport);
+            await detail.goto(postUrl);
+            const article = detail.getByRole("article");
+            await expect(article.locator(".post-author")).toHaveText("alice");
+            await expect(article.locator(".post-audience")).toHaveText("Public");
+            await expect(article.getByText("Publication mixte.", { exact: true })).toBeVisible();
+            const region = article.getByRole("region", { name: "Médias de la publication" });
+            const previous = region.getByRole("button", { name: "Média précédent" });
+            const next = region.getByRole("button", { name: "Média suivant" });
+            const shown = async (position: number, tag: string) => {
+              await expect(region.getByRole("status")).toHaveText(position + "/3");
+              await expect(region.locator("audio, img, video")).toHaveCount(1);
+              await expect(region.locator(tag)).toHaveAttribute("src", new URL(postUrl).pathname + "/media/" + position);
+            };
+            await shown(1, "audio");
+            await expect(previous).toBeDisabled();
+            await next.press("Enter");
+            await shown(2, "img");
+            await next.press("Enter");
+            await shown(3, "video");
+            await expect(next).toBeDisabled();
+            await previous.press("Enter");
+            await shown(2, "img");
+            await previous.press("Enter");
+            await shown(1, "audio");
+          } finally {
+            await detail.close();
+          }
+        }
+      });
+
       for (const [position, fileName, tag, codec] of [
         [1, "synthese.mp3", "Tag prive de test", "mp3"],
         [3, "plan-large.mp4", "Video privee de test", "h264"],
