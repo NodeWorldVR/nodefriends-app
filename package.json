@@ -14,7 +14,8 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "prisma:generate": "prisma generate",
-    "test:e2e:postgres": "npm run build && playwright test --config playwright.postgres.config.ts"
+    "test:e2e:postgres": "npm run build && playwright test --config playwright.postgres.config.ts",
+    "demo:nodeworld": "node scripts/demo-nodeworld.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1161.0",

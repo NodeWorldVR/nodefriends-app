@@ -17,6 +17,10 @@ NodeFriends est le nom de travail d’un réseau social libre et open source pou
 - [22 maquettes validées](docs/maquettes/README.md)
 - [Exigences et tests](docs/qualite/README.md)
 
+## Essayer la démo NodeWorld VR
+
+Sur un PostgreSQL local dédié, `npm run demo:nodeworld` lance NodeFriends avec trois comptes fictifs (un admin et deux membres), des publications, un groupe et une conversation. Aucun service ni compte réel n’est connecté. Voir [le lancement pas à pas](scripts/demo-nodeworld.md).
+
 ## Lancer le premier lot en local
 
 Avec Node.js 24 LTS et npm :

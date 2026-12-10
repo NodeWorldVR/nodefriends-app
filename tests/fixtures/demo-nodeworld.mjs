@@ -1,0 +1,79 @@
+import { createServer } from "vite";
+import { demoAccounts, demoDatabase } from "../../scripts/demo-nodeworld-config.mjs";
+
+export async function makeDemoSelector(app, people) {
+  const dbUrl = demoDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL);
+  if (process.env.NODEFRIENDS_DATABASE_URL !== dbUrl) throw Error("La démo ne peut pas utiliser la base NodeFriends ordinaire.");
+  const vite = await createServer({ configFile: false, envDir: false, appType: "custom",
+    server: { middlewareMode: true, hmr: false, watch: null } });
+  const modules = await Promise.all([
+    vite.ssrLoadModule("/app/sessions/prisma.server.ts"),
+    vite.ssrLoadModule("/app/sessions/renewable-store.server.ts"),
+    vite.ssrLoadModule("/app/sessions/cookies.server.ts"),
+  ]);
+  const [{ createNodeFriendsDb }, { createRenewableSessionStore }, { nodeFriendsSessionCookie, clearOpaqueCookie }] = modules;
+  const db = createNodeFriendsDb(dbUrl);
+  const store = createRenewableSessionStore(db, Buffer.from(process.env.NODEFRIENDS_SESSION_KEY, "base64url"));
+  await db.$transaction(async tx => {
+    for (const person of Object.values(people)) {
+      await tx.nodeFriendsBetaInvite.upsert({ where: { userId: person.id }, create: { userId: person.id }, update: {} });
+      await tx.nodeFriendsPublicIdentity.upsert({
+        where: { userId: person.id }, create: { userId: person.id, username: person.username }, update: {},
+      });
+    }
+    const groupId = "5434a9ed-d9cc-4706-8382-031eb5da53d4";
+    await tx.nodeFriendsGroup.upsert({
+      where: { id: groupId }, update: {}, create: {
+        id: groupId, name: "Coin des explorateurs", visibility: "OPEN", description: "Groupe fictif de démonstration.",
+        members: { create: [{ userId: people.alice.id, role: "OWNER" }, { userId: people.bob.id, role: "MEMBER" }] },
+      },
+    });
+    const demoPosts = [
+      { id: "100bda66-35ec-476d-926b-59ca34aa6972", authorId: people.alice.id, audience: "PUBLIC",
+        body: "Bienvenue dans la démo NodeFriends ! Ce contenu est fictif.", commentPolicy: "MEMBERS" },
+      { id: "b83c6ac7-a606-4aeb-a0c1-8f685dc883ff", authorId: people.bob.id, audience: "FRIENDS",
+        body: "Publication de Bob réservée à ses amis.", commentPolicy: "FRIENDS" },
+      { id: "a93c5f8c-4956-42c5-ab5f-3f020f020d4c", authorId: people.alice.id, audience: "FRIENDS", groupId,
+        body: "Premier message dans le groupe de démonstration.", commentPolicy: "MEMBERS" },
+    ];
+    for (const post of demoPosts) {
+      await tx.nodeFriendsPublication.upsert({ where: { id: post.id }, create: post, update: {} });
+    }
+  });
+  const cards = demoAccounts.map(p => `<form method="post" action="/__demo">`
+    + `<button name="account" value="${p.username}">Continuer avec ${p.label}</button>`
+    + `<p>${p.admin ? "Admin NodeWorld VR fictif" : "Membre fictif"} · UUID : <code>${p.id}</code></p></form>`).join("");
+  app.use("/__demo", (_req, res, next) => {
+    res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; form-action 'self'; frame-ancestors 'none'; style-src 'unsafe-inline'" });
+    next();
+  });
+  app.get("/__demo", (_req, res) => res.type("html").send(`<!doctype html><html lang="fr"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>NodeFriends · Démo locale</title>
+    <style>body{font:1rem system-ui;max-width:42rem;margin:3rem auto;padding:0 1rem;background:#0d1524;color:#fff}
+    a{color:#a7cdff}form{padding:1rem;border-bottom:1px solid #536280}button{font:inherit;padding:.45rem .8rem}code{overflow-wrap:anywhere}</style>
+    <main><h1>NodeFriends · Démo locale</h1><p>Données fictives, sans compte ni connexion NodeWorld VR réelle.</p>
+    ${cards}<form method="post" action="/__demo"><button name="account" value="guest">Consulter en visiteur</button></form>
+    <p>Pour tester deux comptes en parallèle, ouvre deux profils de navigateur distincts.</p></main></html>`));
+  app.post("/__demo", (req, res, next) => {
+    if (req.get("Origin") !== new URL(process.env.COGNITO_REDIRECT_URI).origin) return res.sendStatus(403);
+    next();
+  }, (await import("express")).default.urlencoded({ extended: false, limit: "1kb", parameterLimit: 2 }), async (req, res) => {
+    const name = req.body?.account;
+    if (name === "guest") {
+      res.set("Set-Cookie", await clearOpaqueCookie(nodeFriendsSessionCookie));
+      return res.redirect(303, "/");
+    }
+    if (typeof name !== "string" || !Object.hasOwn(people, name)) return res.sendStatus(404);
+    const person = people[name];
+    const expires = new Date(Date.now() + 8 * 60 * 60 * 1000);
+    const { token, firstLogin } = await store.issueFromLogin(person.id, {
+      issuer: process.env.COGNITO_ISSUER, subject: person.id,
+      idToken: "friend-fixture-" + name, refreshToken: "not-a-real-token", idTokenExpiresAt: expires,
+    }, expires, "/fil");
+    res.set("Set-Cookie", await nodeFriendsSessionCookie.serialize(token));
+    return res.redirect(303, firstLogin ? "/bienvenue" : "/fil");
+  });
+  app.get("/auth/start", (_req, res) => res.redirect(303, "/__demo"));
+  return async () => { await db.$disconnect(); await vite.close(); };
+}

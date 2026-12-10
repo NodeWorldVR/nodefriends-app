@@ -1,4 +1,4 @@
-// Exécuté par Playwright uniquement : SSR réel, API NodeWorld en mémoire.
+// SSR réel pour Playwright et la démo locale, API NodeWorld en mémoire.
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { execFileSync } from "node:child_process";
@@ -10,7 +10,17 @@ import { join } from "node:path";
 import express from "express";
 import { createRequestHandler } from "@react-router/express";
 
-const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user, { id: randomUUID(), username: user, profileImageUrl: null }]));
+const demo = process.env.NODEFRIENDS_DEMO_FIXTURE === "1";
+const { demoAccounts, demoDatabase } = demo ? await import("../../scripts/demo-nodeworld-config.mjs") : {};
+if (demo && (!process.send || demoDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL) !== process.env.NODEFRIENDS_DATABASE_URL ||
+    process.env.NODEWORLD_API_URL !== "https://nodeworld.example/" || process.env.COGNITO_ISSUER !== "https://nodeworld.example/issuer")) {
+  throw Error("La démo est réservée à son processus et sa base locale.");
+}
+const profiles = demo
+  ? demoAccounts.map(({ id, username, label }) => ({ id, username, displayName: label, createdAt: "2025-01-15T12:00:00Z", email: username + "@example.test", profileImageUrl: null }))
+  : ["alice", "bob", "attente"].map(username => ({ id: randomUUID(), username, profileImageUrl: null }));
+const people = Object.fromEntries(profiles.map(person => [person.username, person]));
+const mockIdentity = name => demo ? (({ id, username, displayName, createdAt, profileImageUrl }) => ({ id, username, displayName, createdAt, profileImageUrl }))(people[name]) : people[name];
 const mentionsFixture = process.env.NODEFRIENDS_MENTIONS_FIXTURE === "1";
 const searchFixture = process.env.NODEFRIENDS_SEARCH_FIXTURE === "1";
 let searchOutage = false;
@@ -70,8 +80,13 @@ process.on("message", command => {
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
 const pair = (a, b) => [a, b].sort().join(":");
+if (demo) friends.add(pair("alice", "bob"));
 const dmFixture = process.env.NODEFRIENDS_DM_FIXTURE === "1"
-  ? await (await import("./messenger-upstream.mjs")).makeMessengerFixture(people, (a, b) => friends.has(pair(a, b)), isSharedBlock) : null;
+  ? await (await import("./messenger-upstream.mjs")).makeMessengerFixture(demo ? Object.fromEntries(Object.keys(people).map(name => [name, mockIdentity(name)])) : people, (a, b) => friends.has(pair(a, b)), isSharedBlock) : null;
+if (demo && dmFixture) {
+  dmFixture.command({ op: "external", from: "alice", to: "bob", body: "Salut Bob, ceci est un message de démonstration." });
+  dmFixture.command({ op: "external", from: "bob", to: "alice", body: "Salut Alice ! Je teste NodeFriends en local." });
+}
 if (dmFixture) process.on("message", command => {
   if (command && typeof command === "object" && command.dm) process.send(dmFixture.command(command.dm));
 });
@@ -96,7 +111,10 @@ if (exportFixture) process.on("message", cmd => {
 const externalFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
-  if (url.origin !== "https://nodeworld.example") return externalFetch(input, init);
+  if (url.origin !== "https://nodeworld.example") {
+    if (demo && url.origin !== process.env.NODEFRIENDS_MEDIA_S3_ENDPOINT) throw Error("Appel externe désactivé dans la démo.");
+    return externalFetch(input, init);
+  }
   const auth = new Headers(init.headers).get("Authorization") ?? "";
   const me = auth.replace(/^Bearer friend-fixture-/, "");
   if (!Object.hasOwn(people, me)) return json({}, { status: 401 });
@@ -192,15 +210,15 @@ globalThis.fetch = async (input, init) => {
     }
     const requestId = relation === "requestSent" ? requestFor(me, target)?.id
       : relation === "requestReceived" ? requestFor(target, me)?.id : null;
-    return json({ user: readerSubject, relation, requestId: requestId ?? null });
+    return json({ user: mockIdentity(target), relation, requestId: requestId ?? null });
   }
   if (init.method === "GET") {
-    if (path === "/friends") return friendsOutage ? json({}, { status: 503 }) : json({ friends: Object.values(people).filter(p => friends.has(pair(me, p.username))) });
+    if (path === "/friends") return friendsOutage ? json({}, { status: 503 }) : json({ friends: Object.values(people).filter(p => friends.has(pair(me, p.username))).map(p => mockIdentity(p.username)) });
     if (path === "/friends/requests") return json({ requests: [...requests.values()].filter(r => r.to === me).map(r => ({
-      id: r.id, requester: people[r.from],
+      id: r.id, requester: mockIdentity(r.from),
     })) });
     if (path === "/friends/requests/sent") return json({ requests: [...requests.values()].filter(r => r.from === me).map(r => ({
-      id: r.id, recipient: people[r.to],
+      id: r.id, recipient: mockIdentity(r.to),
     })) });
   }
   if (init.method === "POST" && path === "/friends/request") {
@@ -222,7 +240,7 @@ globalThis.fetch = async (input, init) => {
     const id = randomUUID();
     requests.set(id, { id, from: me, to: username });
     dmFixture?.notifyFriend(username, me, id, false);
-    return json({ request: { id, recipient: people[username] } });
+    return json({ request: { id, recipient: mockIdentity(username) } });
   }
   const action = path.match(/^\/friends\/request\/([a-f0-9-]+)(?:\/(accept|reject))?$/i);
   if (action) {
@@ -302,6 +320,7 @@ Object.assign(process.env, {
 
 const build = await import("../../build/server/index.js");
 const app = express();
+const stopDemo = demo ? await (await import("./demo-nodeworld.mjs")).makeDemoSelector(app, people) : null;
 app.use(express.static("build/client"));
 app.all("/{*splat}", createRequestHandler({ build, mode: "production" }));
 const directory = mkdtempSync(join(tmpdir(), "nf-friends-tls-"));
@@ -318,7 +337,8 @@ try {
 await once(server, "listening");
 process.env.COGNITO_REDIRECT_URI = `https://127.0.0.1:${server.address().port}/auth/callback`;
 process.send({ profileCoverKey, port: server.address().port, people });
-process.once("disconnect", () => {
+process.once("disconnect", async () => {
+  await stopDemo?.();
   dmFixture?.stop();
   server.close(() => process.exit(0));
   server.closeAllConnections();
