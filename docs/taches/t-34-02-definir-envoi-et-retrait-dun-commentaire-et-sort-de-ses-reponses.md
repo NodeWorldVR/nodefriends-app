@@ -13,8 +13,8 @@ Définir envoi et retrait d’un commentaire et sort de ses réponses.
 ## Périmètre et travail
 
 - **EF-34.2** — **Confirmé.** La page de détail montre un champ de commentaire et des actions « J’aime » et « Répondre » sous les commentaires.
-- **EF-34.4** — **Proposition MVP.** Un commentaire est distinct du brouillon saisi. Son auteur peut le retirer ; en cas de réponse déjà présente, décider entre conserver un repère neutre et masquer le fil avant de figer les règles.
-- **EF-34.5** — **Proposition après MVP.** Mentions avec accès conditionné, fils imbriqués au-delà du premier niveau et historique de modification visible. Ni la profondeur ni la palette finale ne sont validées.
+- **EF-34.4** — **Confirmé.** Un commentaire publié est distinct de la saisie non envoyée. Son auteur peut le modifier ou le retirer. S’il a des réponses, « Commentaire supprimé » remplace son texte et les réponses sont conservées. Il n’y a qu’un niveau de réponse.
+- **EF-34.5** — **Proposition après MVP.** Les réponses au-delà du premier niveau et l’historique public des modifications sont hors MVP. Les mentions avec contrôle d’accès sont incluses dès le MVP et détaillées dans SPEC-40.
 
 ## Dépendances et décisions
 

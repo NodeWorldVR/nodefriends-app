@@ -1,6 +1,6 @@
 # Guide utilisateur de NodeFriends
 
-> **Avant-première.** Ce guide décrit le fonctionnement prévu d’après les maquettes validées. Il ne décrit pas un service déjà en ligne. Les exemples, comme le voyage de Camille à Lisbonne, sont fictifs.
+> **Avant-première.** Ce guide décrit le MVP vérifié en local. Il ne décrit pas un service déjà en ligne. Les intégrations externes restent à [valider en conditions réelles](../produit/recette-mvp-local.md). Les exemples, comme le voyage de Camille à Lisbonne, sont fictifs.
 
 ## Sommaire
 
@@ -15,7 +15,7 @@
 | Retrouver une conversation et écrire un message | [Messagerie](messagerie.md) |
 | Retrouver ou régler mes alertes | [Notifications](notifications.md) |
 | Modifier mon profil, mon compte ou mes préférences | [Profil et paramètres](profil-parametres.md) |
-| Comprendre à quoi sert le téléchargement du modèle local | [Intelligence artificielle sur mon appareil](intelligence-artificielle.md) |
+| Comprendre l’IA locale, prévue après le lancement | [Intelligence artificielle sur mon appareil](intelligence-artificielle.md) |
 
 
 [Revenir au sommaire de la documentation](../README.md)

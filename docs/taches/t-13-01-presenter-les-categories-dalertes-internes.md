@@ -12,7 +12,7 @@ Présenter les catégories d’alertes internes.
 
 ## Périmètre et travail
 
-- **EF-13.1** — La maquette montre des réglages distincts dans NodeFriends : messages privés, demandes d’amis, commentaires et mentions, activité des groupes.
+- **EF-13.1** — Au MVP, six catégories internes sont réglables par compte : Amis, Abonnements, Commentaires et mentions, Groupes, Modération et Messenger. La désactivation ne concerne que les futures alertes.
 
 ## Dépendances et décisions
 

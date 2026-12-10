@@ -13,8 +13,8 @@ Recetter le refus, la perte d’accès et les réessais d’interaction.
 ## Périmètre et travail
 
 - **EF-34.1** — **Confirmé.** Le sélecteur Classique montre une réaction en cours (« J’adore » survolée). Ni le survol ni le déplacement du focus ne confirment un choix.
-- **EF-34.3** — **Proposition MVP.** Le membre applique, remplace ou retire sa réaction. Un nouvel essai après échec ne doit pas compter comme une seconde action réussie.
-- **EF-34.4** — **Proposition MVP.** Un commentaire est distinct du brouillon saisi. Son auteur peut le retirer ; en cas de réponse déjà présente, décider entre conserver un repère neutre et masquer le fil avant de figer les règles.
+- **EF-34.3** — **Confirmé.** Parmi les six réactions proposées, un membre autorisé peut en appliquer une par post, la remplacer ou la retirer. Réessayer le même choix ne crée pas une seconde réaction.
+- **EF-34.4** — **Confirmé.** Un commentaire publié est distinct de la saisie non envoyée. Son auteur peut le modifier ou le retirer. S’il a des réponses, « Commentaire supprimé » remplace son texte et les réponses sont conservées. Il n’y a qu’un niveau de réponse.
 
 ## Dépendances et décisions
 

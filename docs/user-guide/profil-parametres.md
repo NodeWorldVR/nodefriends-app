@@ -77,7 +77,7 @@ Dans **Confidentialité → Règles de contact**, retrouve les règles partagée
 
 ### Notifications
 
-Choisis les alertes dans NodeFriends : messages privés, demandes d’amis, commentaires et mentions, activité des groupes. Les notifications du navigateur nécessitent ton autorisation. Le récapitulatif par e-mail se règle séparément, avec notamment l’option **Jamais**.
+Tu peux régler séparément **Amis**, **Abonnements**, **Commentaires et mentions**, **Groupes**, **Modération** et **Messenger**. Désactiver une catégorie n’efface pas les alertes déjà reçues. Il n’y a ni e-mails ni notifications du navigateur au MVP. Voir le [guide des notifications](notifications.md).
 
 ### Apparence
 

@@ -4,6 +4,8 @@ Cette fiche distingue les fonctions présentes dans la branche `implementation/n
 
 ## Vérifié en local
 
+Recette du 10 décembre 2026 ([commit testé `bd246a7`](https://github.com/NodeWorldVR/nodefriends-app/commit/bd246a7479dd43f4307316fe954e876b198c1b8f)) : **254 via Vitest**, **75 via Playwright** (33 PostgreSQL, 38 standard, 4 aperçu), build et vérification TypeScript réussis. Les sauts dépendent des configurations et ne comptent pas parmi les réussites.
+
 | Parcours | Preuve |
 | --- | --- |
 | Accueil, liens du compte commun, admission et reprise du lien, premier accueil, sessions et déconnexion locale | `account-access.spec.ts`, `cognito-oidc.spec.ts`, `nodefriends-session.spec.ts`, `welcome.spec.ts`, `session-management.spec.ts` |

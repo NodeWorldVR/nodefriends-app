@@ -2,7 +2,7 @@
 
 [Sommaire](README.md) · [Exigences](../exigences/ex-27-messagerie-droits-et-envoi.md) · [Critères de la spec](../../specs/spec-27-messagerie-droits-et-envoi.md#critères-dacceptation)
 
-**État : non exécuté.** Les propositions, conditions de staging et cas après MVP ne sont pas des feux verts implicites pour la livraison.
+**État : recette locale partielle avec Messenger simulé.** La recette à deux clients réels reste à faire ; le staging est reporté.
 
 ## CT-27-1
 
@@ -28,8 +28,8 @@
 - **Portée :** Confirmé.
 - **Préconditions :** Préparer : un blocage pendant une rédaction.
 - **Action :** Exécuter : l’expéditeur tente d’envoyer.
-- **Attendu :** le message n’est pas livré ; la conservation du brouillon reste une proposition.
-- **Résultat réel :** non exécuté.
+- **Attendu :** Si un blocage survient pendant la rédaction, le texte non envoyé reste dans l’onglet sans être livré ni renvoyé automatiquement. L’historique reste en lecture seule.
+- **Résultat réel :** vérifié localement avec [Messenger simulé](../../../tests/e2e-db/messages.spec.ts).
 
 ## CT-27-4
 
@@ -45,9 +45,9 @@
 - **Références :** CA-27.5 · EF-27.4, EF-27.5.
 - **Portée :** Proposition MVP.
 - **Préconditions :** Préparer : un envoi dont le résultat est perdu.
-- **Action :** Exécuter : l’expéditeur utilise la reprise.
-- **Attendu :** un seul exemplaire est présent après confirmation.
-- **Résultat réel :** non exécuté.
+- **Action :** Actualiser le fil après la perte de la confirmation d’un envoi déjà accepté.
+- **Attendu :** NodeFriends relit l’historique et retrouve un seul exemplaire, sans nouveau POST. Ce n’est pas une garantie d’idempotence d’un nouvel envoi.
+- **Résultat réel :** vérifié localement avec [Messenger simulé](../../../tests/e2e-db/messages.spec.ts).
 
 ## CT-27-6
 

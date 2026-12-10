@@ -9,7 +9,7 @@ Le lancement doit fournir un fil utile sans dépendre d’un historique. La mise
 
 ## Décision
 
-Au lancement, le Fil d’actualité montre les posts du membre, de ses amis et des groupes rejoints, du plus récent au plus ancien et selon les droits. Classique, Galerie et Shorts partagent ces sources, chacun filtrant selon les formats qui lui sont destinés. La lecture possible d’un post Public n’implique pas son insertion hors réseau.
+Au lancement, le Fil d’actualité montre les posts du membre, de ses amis, des comptes dont l’abonnement est accepté et des groupes rejoints, du plus récent au plus ancien et selon les droits. Classique, Galerie et Shorts partagent ces sources, chacun filtrant selon les formats qui lui sont destinés. La lecture possible d’un post Public n’implique pas son insertion hors réseau. Un abonnement accepté ne crée pas d’amitié et ne donne aucun droit de lire un post réservé aux amis. Voir [SPEC-35](../specs/spec-35-composition-du-fil.md).
 
 Quand les données seront suffisantes, mettre en avant des contenus selon les publications déjà regardées et les centres d’intérêt. Cette mise en avant ne masque ni ne retire les autres contenus éligibles. Si l’utilisateur choisit l’IA dans Paramètres et si le navigateur est compatible, l’API Prompt affine l’ordre **dans les trois modes**. Sans IA, le fil continue, sans aucun repli cloud. Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
@@ -17,7 +17,7 @@ Quand les données seront suffisantes, mettre en avant des contenus selon les pu
 
 ```mermaid
 flowchart LR
-  S["Posts propres, amis, groupes rejoints"] --> D["Droits et format de la vue"]
+  S["Posts propres, amis, abonnements acceptés, groupes rejoints"] --> D["Droits et format de la vue"]
   D --> C["Ordre chronologique · sans réglage IA"]
   D --> R["Mise en avant si assez de données"]
   R --> E{"Affinage local prêt dans les trois modes"}

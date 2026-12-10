@@ -35,7 +35,7 @@ Expéditeur, destinataire et participant à une conversation ; personnes connect
 ## Critères d’acceptation
 - **CA-27.1 (EF-27.1/EF-27.2)** Étant donné une conversation avec un ami, quand l’utilisateur sélectionne **Message** sur sa ligne, alors le destinataire affiché est cette personne.
 - **CA-27.2 (EF-27.3)** Étant donné un compte tiers, quand il tente d’ouvrir l’échange, alors aucun contenu ni participant ne lui est révélé.
-- [ ] **CA-27.3** — Étant donné un blocage pendant une rédaction, quand l’expéditeur tente d’envoyer, alors le message n’est pas livré ; la conservation du brouillon reste une proposition.
+- [x] **CA-27.3 — Vérifié localement.** Si un blocage survient pendant la rédaction, le texte non envoyé reste dans l’onglet sans être livré ni renvoyé automatiquement. L’historique reste en lecture seule. [Scénario Playwright avec Messenger simulé](../../tests/e2e-db/messages.spec.ts).
 - **CA-27.4 (EF-27.4)** Étant donné un texte vide ou seulement composé d’espaces, quand la personne tente d’envoyer, alors aucun message n’est ajouté.
 - **CA-27.5 (EF-27.4/EF-27.5)** Étant donné un envoi dont le résultat est perdu, quand l’expéditeur actualise la conversation, alors aucune seconde écriture n’est effectuée et seul l’historique du service est affiché.
 - [ ] **CA-27.6** — Étant donné la même paire de comptes avec une conversation Messenger, quand un message est envoyé depuis NodeFriends et un autre depuis Messenger, alors ils se retrouvent dans le même fil et le même historique dans les deux applications, après reconnexion également (recette staging à exécuter).

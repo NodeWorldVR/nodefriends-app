@@ -16,7 +16,7 @@ Permettre de consulter les mêmes espaces sociaux sous trois modes principaux di
 - **EF-03.2** — Classique : flux vertical de publications, avec le texte, les médias et les interactions du post. Le compositeur utilise le libellé générique « Médias ».
 - **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une seule tuile par publication, avec son premier média dans l’ordre choisi par l’auteur (photo, vidéo classique ou piste audio). Ouvrir la tuile mène au détail de la publication. Les posts texte seuls n’ont pas de tuile ; les Shorts restent dans leur onglet.
 - **EF-03.4** — Shorts : lecteur immersif plein écran avec une vidéo verticale à la fois et parcours vertical entre les vidéos.
-- **EF-03.5** — **Confirmé.** Au MVP, les trois modes partagent les mêmes sources autorisées : propres posts, amis et groupes rejoints, du plus récent au plus ancien ; chaque mode applique son éligibilité média. Aucun post Public hors réseau ne s’y ajoute automatiquement.
+- **EF-03.5** — **Confirmé.** Au MVP, les trois modes partagent les mêmes sources autorisées : propres posts, amis, comptes dont l’abonnement est accepté et groupes rejoints, du plus récent au plus ancien ; chaque mode applique son éligibilité média. Aucun post Public hors réseau ne s’y ajoute automatiquement.
 
 ## Parcours principaux
 

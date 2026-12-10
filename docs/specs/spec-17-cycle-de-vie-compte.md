@@ -20,7 +20,7 @@ Définir ce qu’un membre peut consulter ou changer au sujet de son compte et r
 | EF-17.2 | Proposition MVP | L’écran distingue les données de compte des données du profil et ne montre au membre que ses propres informations. Une édition décrit ce qui est modifié, indique le succès seulement après prise en compte et affiche les erreurs à côté de la donnée concernée. |
 | EF-17.3 | Confirmé | Avant confirmation, proposer l’export des données NodeFriends et expliquer la coupure de l’accès NodeFriends, le retrait du profil, des posts et des commentaires de l’affichage et les 30 jours pour annuler. Annuler avant confirmation laisse l’état inchangé. |
 | EF-17.4 | Confirmé | La confirmation ferme l’accès ordinaire à NodeFriends et retire profil, posts et commentaires de l’affichage. La fermeture est annulable pendant 30 jours puis devient définitive. Elle ne modifie ni le compte NodeWorld VR ni l’historique partagé Messenger. |
-| EF-17.5 | Confirmé | Donner au titulaire la possibilité d’exporter ses données NodeFriends avant de fermer, indépendamment du compte NodeWorld VR et sans promettre un export de l’historique partagé Messenger. |
+| EF-17.5 | Confirmé | Proposer avant fermeture le ZIP privé défini dans SPEC-33 : données NodeFriends et originaux, ainsi que les messages Messenger encore accessibles et leurs photos visibles si le service peut les fournir. Si Messenger est indisponible, prévenir avant de proposer le ZIP NodeFriends seul. Le compte NodeWorld VR reste inchangé. |
 
 ## Parcours principaux
 

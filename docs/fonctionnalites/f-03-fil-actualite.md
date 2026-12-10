@@ -2,7 +2,7 @@
 
 - **Lot indicatif :** MVP chronologique ; recommandations après lancement
 - **État :** Classique et Galerie raccordés pour les posts personnels et des amis confirmés ; groupes et lecteur Shorts à poursuivre.
-- **Source de vérité :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
+- **Source de vérité :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [Périmètre du MVP](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
 
@@ -19,7 +19,7 @@ Permettre de consulter les mêmes espaces sociaux sous trois modes principaux di
 - **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une seule tuile par publication, avec son premier média dans l’ordre choisi par l’auteur (photo, vidéo classique ou piste audio). Ouvrir la tuile mène au détail de la publication. Les posts texte seuls n’ont pas de tuile ; les Shorts restent dans leur onglet.
 - **EF-03.4** — Shorts : lecteur immersif plein écran avec une vidéo verticale à la fois et parcours vertical entre les vidéos.
 
-> **Arbitrage produit validé.** MVP : fil chronologique du plus récent au plus ancien, provenant de ses propres posts, des amis et des groupes rejoints, sans insertion automatique hors réseau. Les trois modes appliquent les mêmes sources, filtrées selon les droits et les formats.
+> **Arbitrage produit validé.** MVP : fil chronologique du plus récent au plus ancien, provenant de ses propres posts, des amis, des comptes dont l’abonnement est accepté et des groupes rejoints, sans insertion automatique hors réseau. Les trois modes appliquent les mêmes sources, filtrées selon les droits et les formats.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -50,7 +50,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Recette des arbitrages validés (complément de cette vue) :**
 
-- [ ] Au MVP, les trois modes appliquent la chronologie de ses posts, des amis et des groupes rejoints, filtrée selon le mode et les droits ; un post Public hors réseau ne s’y ajoute pas automatiquement.
+- [ ] Au MVP, les trois modes appliquent la chronologie de ses posts, des amis, des comptes dont l’abonnement est accepté et des groupes rejoints, filtrée selon le mode et les droits ; un post Public hors réseau ne s’y ajoute pas automatiquement.
 
 ## Maquettes et références
 

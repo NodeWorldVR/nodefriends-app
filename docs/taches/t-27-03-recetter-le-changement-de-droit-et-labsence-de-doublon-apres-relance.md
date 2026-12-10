@@ -14,7 +14,7 @@ Recetter le changement de droit et l’absence de doublon après relance.
 
 - **EF-27.3** — Proposition MVP.** Seuls les participants autorisés peuvent consulter l’échange. Avant un nouvel envoi, appliquer les règles de contact actuelles et le blocage.
 - **EF-27.4** — Proposition MVP.** Ne pas envoyer un texte vide. Distinguer « en cours », « envoyé » et « échec ». Un statut « envoyé » n’est pas une preuve de lecture par le destinataire.
-- **EF-27.5** — Proposition MVP.** En cas d’échec, conserver le texte et permettre de réessayer sans duplication du même message ; si le contact est interdit, informer sans révéler un réglage privé.
+- **EF-27.5 — Confirmé.** Si la confirmation d’envoi est perdue, garder le texte et afficher « Envoi non confirmé ». Actualiser relit l’historique, sans réémettre le message ni garantir qu’un nouvel envoi serait sans doublon. En cas de blocage, garder la saisie dans l’onglet sans la livrer.
 
 - Décision appliquée : Recetter en staging refus d’envoi par blocage dans les deux sens, historique lisible et réconciliation après interruption. Ne pas promettre un mécanisme de relance non démontré.
 

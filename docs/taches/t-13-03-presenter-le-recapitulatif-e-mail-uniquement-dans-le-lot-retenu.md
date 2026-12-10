@@ -12,7 +12,7 @@ Présenter le récapitulatif e-mail uniquement dans le lot retenu.
 
 ## Périmètre et travail
 
-- **EF-13.2** — Les notifications du navigateur et le récapitulatif e-mail sont présentés séparément. Le navigateur doit autoriser son propre canal.
+- **EF-13.2** — Hors MVP : les canaux navigateur et e-mail des maquettes ne sont pas proposés au lancement. Si le canal navigateur est retenu plus tard, il nécessitera sa propre permission.
 
 ## Dépendances et décisions
 

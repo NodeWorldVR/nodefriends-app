@@ -10,7 +10,7 @@ Quels comptes servent à se connecter ?
 
 ## Décision validée
 
-Compte commun géré par NodeWorld VR ; connexion unique dès le MVP via OIDC/Cognito existant avec un client dédié à NodeFriends ; déconnexion limitée à NodeFriends.
+Compte commun géré par NodeWorld VR ; connexion unique dès le MVP via OIDC/Cognito existant avec le client existant choisi pour NodeFriends ; déconnexion limitée à NodeFriends.
 
 ## Suite et périmètre non décidé
 

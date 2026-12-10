@@ -12,8 +12,8 @@ Choisir les alertes et leurs canaux.
 
 ## Exigences fonctionnelles
 
-- **EF-13.1** — La maquette montre des réglages distincts dans NodeFriends : messages privés, demandes d’amis, commentaires et mentions, activité des groupes.
-- **EF-13.2** — Les notifications du navigateur et le récapitulatif e-mail sont présentés séparément. Le navigateur doit autoriser son propre canal.
+- **EF-13.1** — Au MVP, six catégories internes sont réglables par compte : Amis, Abonnements, Commentaires et mentions, Groupes, Modération et Messenger. La désactivation ne concerne que les futures alertes.
+- **EF-13.2** — Hors MVP : les canaux navigateur et e-mail des maquettes ne sont pas proposés au lancement. Si le canal navigateur est retenu plus tard, il nécessitera sa propre permission.
 
 **MVP raccordé :** seules les alertes internes sont actives. Les catégories sont Amis, Abonnements, Commentaires et mentions, Groupes, Modération et Messenger. La désactivation s’applique aux nouvelles alertes sans effacer l’historique. Messenger reçoit ses alertes en direct, sans rattrapage ni changement de l’état de lecture dans Messenger. Le navigateur et l’e-mail ne sont pas proposés.
 

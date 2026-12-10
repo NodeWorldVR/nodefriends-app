@@ -14,7 +14,7 @@ Définir et raccorder le parcours d’accès retenu.
 
 - **EF-16.2** — **Proposition MVP.** Quand l’accès réussit, le membre voit le fil ou revient à sa destination si elle reste autorisée. Sans session, une destination réservée affiche l’invitation à se connecter sans révéler son contenu.
 - **EF-16.3** — **Proposition MVP.** Un accès refusé ou interrompu laisse la personne hors session, montre un message exploitable et permet de réessayer ou de revenir à l’accueil. Le message ne confirme pas l’existence d’un compte à un tiers.
-- **EF-16.5** — **Confirmé ; à recetter.** Le MVP doit réutiliser une session NodeWorld VR valide sans ressaisir ses identifiants. Le choix OIDC/Cognito avec client dédié doit être vérifié en staging pour les parcours e-mail/mot de passe et Discord.
+- **EF-16.5** — **Confirmé ; à recetter.** Le MVP doit réutiliser une session NodeWorld VR valide sans ressaisir ses identifiants. Le raccordement OIDC au client Cognito existant choisi pour NodeFriends reste à vérifier avec de vrais comptes e-mail/mot de passe et Discord. Aucun staging n’est lancé pour l’instant.
 
 - Décision appliquée : Distinguer compte commun, admission NodeFriends en bêta et admission au jeu. L’invitation NodeFriends ne donne pas accès au jeu.
 

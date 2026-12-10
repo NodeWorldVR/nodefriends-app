@@ -27,7 +27,7 @@ MariaDB/MySQL, Drizzle et le SQL direct sans ORM ont été proposés mais ne son
 
 ## Conséquences et validation
 
-Vérifier, lorsqu’un schéma existera, que les migrations Prisma rendent possible une installation sur une base PostgreSQL vierge et que l’application utilise cette base. Les migrations ne touchent pas aux comptes ni à la configuration d’identité de NodeWorld VR.
+Les migrations Prisma du schéma NodeFriends ont été appliquées sur un PostgreSQL local vierge pour la [recette automatisée](../produit/recette-mvp-local.md). L’infrastructure réelle reste à valider. Les migrations ne touchent pas aux comptes ni à la configuration d’identité de NodeWorld VR.
 
 ## Points ouverts
 

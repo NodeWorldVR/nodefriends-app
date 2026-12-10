@@ -2,7 +2,7 @@
 
 - **Lot indicatif :** MVP : réutilisation Messenger, REST et WebSocket
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
-- **Source de vérité :** [SPEC-27 · Messagerie, droits et envoi](../specs/spec-27-messagerie-droits-et-envoi.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
+- **Source de vérité :** [SPEC-27 · Messagerie, droits et envoi](../specs/spec-27-messagerie-droits-et-envoi.md) · [Périmètre du MVP](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
 
@@ -18,7 +18,7 @@ Expéditeur, destinataire et participant à une conversation ; personnes connect
 - **EF-27.2** — Confirmé.** Depuis **Mes amis**, **Message** permet d’accéder à un échange. Le réglage **Qui peut t’envoyer un message ?** et la gestion de comptes bloqués figurent dans **Confidentialité**.
 - **EF-27.3** — **Confirmé.** Seuls les participants autorisés peuvent consulter l’échange. Les droits d’envoi viennent de Messenger : direct entre amis ; demande entre non-amis ; envoi possible dans une conversation déjà acceptée après la fin de l’amitié tant qu’il n’y a pas de blocage. Le blocage laisse l’historique en lecture seule.
 - **EF-27.4** — Proposition MVP.** Ne pas envoyer un texte vide. Distinguer « en cours », « envoyé » et « échec ». Un statut « envoyé » n’est pas une preuve de lecture par le destinataire.
-- **EF-27.5** — Proposition MVP.** En cas d’échec, conserver le texte et permettre de réessayer sans duplication du même message ; si le contact est interdit, informer sans révéler un réglage privé.
+- **EF-27.5 — Confirmé.** Si la confirmation d’envoi est perdue, garder le texte et afficher « Envoi non confirmé ». Actualiser relit l’historique, sans réémettre le message ni garantir qu’un nouvel envoi serait sans doublon. En cas de blocage, garder la saisie dans l’onglet sans la livrer.
 - **EF-27.6** — Après MVP.** Pièces jointes, messages de groupe, accusés de lecture et appels à cadrer séparément.
 
 > **Arbitrage produit validé.** Conversations, historique et règles partagés avec Messenger au moyen de REST et WebSocket existants, sans seconde base. Amis : envoi direct ; non-amis : demande ; échange déjà accepté après fin d’amitié : envoi possible sans blocage. Dès blocage, ancien historique en lecture seule et aucun envoi dans les deux sens.

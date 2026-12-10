@@ -9,7 +9,7 @@ NodeFriends et NodeWorld VR doivent partager un compte. NodeWorld VR possède d�
 
 ## Décision
 
-NodeWorld VR gère l’inscription, l’authentification et la récupération du compte commun. NodeFriends n’ajoute pas de mot de passe propre. Le MVP prévoit le SSO avec OpenID Connect sur l’instance Cognito existante et un client dédié à NodeFriends. Ce raccordement doit être vérifié en staging avant toute modification en production.
+NodeWorld VR gère l’inscription, l’authentification et la récupération du compte commun. NodeFriends n’ajoute pas de mot de passe propre. Le MVP prévoit le SSO avec OpenID Connect sur l’instance Cognito existante en réutilisant le client existant choisi pour NodeFriends. La recette locale utilise un fournisseur simulé. La vérification réelle reste nécessaire avant toute ouverture ; le staging est reporté.
 
 **Raccordement OIDC validé :** utiliser `openid-client` côté serveur, avec le flux code d’autorisation + PKCE S256. Réutiliser le client Cognito de staging choisi pour NodeFriends et son URL de retour déjà autorisée, fournie par configuration. La vérification d’identité ne crée pas à elle seule une session NodeFriends, ni une admission en bêta.
 
