@@ -29,6 +29,7 @@ export default [
   route("enregistres", "routes/saved-publications.tsx"),
   route("recherche", "routes/search.tsx"),
   route("fil", "routes/feed.tsx"),
+  route("bienvenue", "routes/welcome.tsx"),
   route("notifications/compteur", "routes/notification-count.ts"),
   route("notifications", "routes/notifications.tsx"),
   route("parametres/apparence", "routes/appearance-settings.tsx"),

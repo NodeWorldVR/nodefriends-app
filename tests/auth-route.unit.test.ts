@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { openSession, readSessionKey, sealSession } from "../app/sessions/cipher.server";
-import { postLoginDestination, safeReturnPath } from "../app/sessions/return-path";
+import { parseWelcomeChoice, postLoginDestination, safeReturnPath } from "../app/sessions/return-path";
 
 describe("T-16.02 · retour interne et session chiffrée", () => {
   it.each([
@@ -28,4 +28,18 @@ describe("T-16.02 · retour interne et session chiffrée", () => {
     expect(() => openSession(key, "id-session:autre", envelope)).toThrow(/illisibles/);
     expect(() => openSession(randomBytes(32), "id-session:compte", envelope)).toThrow(/illisibles/);
   });
+});
+
+it("lit un choix de bienvenue sans prendre de destination fournie par le navigateur", () => {
+  const values = new FormData();
+  expect(parseWelcomeChoice(values)).toBeNull();
+  values.set("destination", "/recherche");
+  expect(parseWelcomeChoice(values)).toBeNull();
+  values.set("destination", "resume");
+  expect(parseWelcomeChoice(values)).toBe("resume");
+  values.append("destination", "feed");
+  expect(parseWelcomeChoice(values)).toBeNull();
+  values.delete("destination");
+  values.set("destination", "feed");
+  expect(parseWelcomeChoice(values)).toBe("feed");
 });

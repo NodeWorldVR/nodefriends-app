@@ -24,7 +24,7 @@ import { nodeFriendsSessionCookie, readOpaqueCookie } from "./cookies.server";
 import { createAuthHandlers } from "./http.server";
 import { getNodeFriendsDb } from "./prisma.server";
 import { createRenewableSessionStore } from "./renewable-store.server";
-import { FEED_PATH } from "./return-path";
+import { FEED_PATH, WELCOME_PATH } from "./return-path";
 import { createNodeFriendsSessionStore } from "./store.server";
 
 function seconds(name: string) {
@@ -40,7 +40,7 @@ function settings() {
   const database = process.env.NODEFRIENDS_DATABASE_URL?.trim();
   if (!oidcSettings || !apiBase || !database) return null;
   const path = oidcSettings.redirectUri.pathname.replace(/\/+$/, "")?.toLowerCase() || "/";
-  if (publicProfileId(path) || ["/", FEED_PATH, searchPath, appearancePath, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout", accountStatusPath, closurePath, moderatorManagementPath, ownProfilePath, profileCoverPath, editProfilePath, publicationTrashPath].includes(path)) throw new Error("URL de retour OIDC réservée.");
+  if (publicProfileId(path) || ["/", FEED_PATH, WELCOME_PATH, searchPath, appearancePath, "/amis", "/bibliotheque-medias", "/publications/creer", "/auth/start", "/auth/logout", accountStatusPath, closurePath, moderatorManagementPath, ownProfilePath, profileCoverPath, editProfilePath, publicationTrashPath].includes(path)) throw new Error("URL de retour OIDC réservée.");
   return {
     oidcSettings, apiBase, database,
     key: readSessionKey(process.env.NODEFRIENDS_SESSION_KEY),
@@ -98,7 +98,7 @@ export function getAuthRuntime() {
     transactionStore,
     exchange: (oidcConfig, callback, pending) => exchangeNodeWorldSession(oidcConfig, config.oidcSettings.redirectUri, callback, pending, config.apiBase),
     isInvited: userId => createBetaInviteStore(db).isInvited(userId),
-    issue: renewable.issue,
+    issue: renewable.issueFromLogin,
     syncPublicProfile: (userId, idToken) => refreshPublicProfile({ userId, idToken }, config.apiBase),
     accountStatus: async userId => {
       if (closureState(await readClosure(userId), new Date()) !== "active") return closurePath;

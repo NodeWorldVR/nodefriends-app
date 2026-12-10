@@ -21,10 +21,18 @@ model NodeFriendsSession {
 
   credentialCiphertext String? @map("credential_ciphertext")
   renewableUntil DateTime? @map("renewable_until") @db.Timestamptz(3)
+  welcomeDestination String? @map("welcome_destination")
 
   @@index([userId])
   @@index([expiresAt])
   @@map("nodefriends_sessions")
+}
+
+/// Marque la première connexion membre, indépendamment de la durée d’une session.
+model NodeFriendsFirstLogin {
+  userId String @id @map("user_id") @db.Uuid
+
+  @@map("nodefriends_first_logins")
 }
 
 model NodeFriendsOidcTransaction {

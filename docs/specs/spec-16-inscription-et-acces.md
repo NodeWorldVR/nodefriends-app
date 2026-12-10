@@ -26,7 +26,7 @@ Permettre de rejoindre NodeFriends avec le compte commun géré par NodeWorld VR
 ## Parcours principaux
 
 1. **Créer un compte** : le visiteur ouvre le parcours géré par NodeWorld VR. NodeFriends ne demande pas de créer un second compte.
-2. **Reprendre un lien** : le visiteur ouvre une destination réservée, se connecte et la retrouve si elle lui est accessible. Sinon, proposer un retour au fil sans afficher de données de la destination.
+2. **Reprendre un lien** : à la première connexion membre, l’écran de bienvenue garde le bouton vers le fil et propose aussi de reprendre le lien s’il est autorisé. Ensuite, le visiteur retrouve directement sa destination autorisée ; sinon, il rejoint le fil sans voir les données de la destination.
 3. **Se déconnecter** : le membre quitte sa session et revient dans un état public identifiable. Le retour sur une vue réservée ne rétablit pas automatiquement la session ; une reconnexion volontaire peut réutiliser la session NodeWorld VR.
 
 ## États et cas limites

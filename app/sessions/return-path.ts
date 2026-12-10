@@ -1,4 +1,5 @@
 export const FEED_PATH = "/fil";
+export const WELCOME_PATH = "/bienvenue";
 const internalOrigin = "https://nodefriends.invalid";
 
 export function safeReturnPath(input?: string | null): string | null {
@@ -21,4 +22,10 @@ export async function postLoginDestination(
 ) {
   const local = safeReturnPath(requested);
   return local && await canRead(new URL(local, internalOrigin).pathname) ? local : FEED_PATH;
+}
+
+export function parseWelcomeChoice(form: FormData) {
+  const values = form.getAll("destination");
+  const [choice] = values;
+  return values.length === 1 && (choice === "feed" || choice === "resume") ? choice : null;
 }

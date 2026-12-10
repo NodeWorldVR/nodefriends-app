@@ -78,3 +78,17 @@ footer { justify-content: space-between; gap: 16px; width: min(100%, 1032px); ma
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.welcome-page {
+  display: grid;
+  align-content: center;
+  min-height: 85dvh;
+  gap: 1rem;
+}
+.welcome-actions {
+  justify-content: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-block: 1.25rem;
+}

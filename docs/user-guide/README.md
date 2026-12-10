@@ -19,3 +19,5 @@
 
 
 [Revenir au sommaire de la documentation](../README.md)
+
+Lors de ta première connexion, choisis **Aller au fil d’actualité** dans l’écran de bienvenue. Si tu venais d’un lien et qu’il est toujours accessible, tu peux aussi choisir **Reprendre le lien**. La bienvenue ne revient pas aux connexions suivantes.

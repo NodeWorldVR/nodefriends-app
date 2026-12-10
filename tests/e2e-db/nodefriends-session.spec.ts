@@ -174,6 +174,7 @@ test("T-16.02 · retour autorisé, repli sur le fil et déconnexion sans reconne
         case "/auth/start": answer = await handlers.start(request); break;
         case "/auth/logout": answer = await handlers.logout(request); break;
         case "/auth/callback": answer = await handlers.callback(request); break;
+        case "/bienvenue":
         case "/fil":
         case "/post/permis":
           answer = await handlers.protectedFeed(request) ?? new Response("Destination " + url.pathname);
@@ -221,17 +222,22 @@ test("T-16.02 · retour autorisé, repli sur le fil et déconnexion sans reconne
       } };
     },
     isInvited: id => createBetaInviteStore(db).isInvited(id),
-    issue: renewable.issue,
+    issue: renewable.issueFromLogin,
     read: renewable.read,
     canRead: (_id, path) => path === "/post/permis",
   });
 
   try {
     await page.goto(origin + "/auth/start?next=%2Fpost%2Fpermis%3Ftest%3D1");
-    await expect(page).toHaveURL(origin + "/post/permis?test=1");
+    await expect(page).toHaveURL(origin + "/bienvenue");
     const rows = await db.nodeFriendsSession.findMany({ where: { userId } });
     expect(rows).toHaveLength(1);
     expect(rows[0].credentialCiphertext).not.toContain("fixture-refresh-token");
+    expect(rows[0].welcomeDestination).toBe("/post/permis?test=1");
+    expect(await db.nodeFriendsFirstLogin.count({ where: { userId } })).toBe(1);
+    // Même si le premier écran est abandonné, la connexion suivante n’y revient pas.
+    await page.goto(origin + "/auth/start?next=%2Fpost%2Fpermis%3Ftest%3D2");
+    await expect(page).toHaveURL(origin + "/post/permis?test=2");
     await page.goto(origin + "/auth/start?next=%2Fpost%2Finterdit");
     await expect(page).toHaveURL(origin + "/fil");
 
@@ -244,7 +250,7 @@ test("T-16.02 · retour autorisé, repli sur le fil et déconnexion sans reconne
     await expect(page).toHaveURL(origin + "/?next=%2Ffil");
     await page.reload();
     await expect(page.locator("body")).toHaveText("Accueil");
-    expect(authorizationRequests).toBe(2);
+    expect(authorizationRequests).toBe(3);
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
     await db.$disconnect();

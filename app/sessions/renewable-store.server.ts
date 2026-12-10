@@ -39,20 +39,31 @@ export function createRenewableSessionStore(db: PrismaClient, key: Buffer, now =
     }, { timeout: 20_000 });
   }
 
+  async function issueSession(userId: string, tokens: CognitoSessionTokens, renewableUntil: Date, memberDestination?: string) {
+    if (!tokens.refreshToken || !Number.isFinite(renewableUntil.getTime()) || renewableUntil <= now() ||
+        !Number.isFinite(tokens.idTokenExpiresAt.getTime()) || tokens.idTokenExpiresAt <= now()) {
+      throw new Error("Aucune durée de renouvellement valide pour cette session.");
+    }
+    const token = randomBytes(32).toString("base64url");
+    const tokenHash = hash(token);
+    const credentialCiphertext = sealSession(key, tokenHash + ":" + userId, tokens);
+    const data = { tokenHash, userId, credentialCiphertext, renewableUntil, expiresAt: tokens.idTokenExpiresAt };
+    if (memberDestination === undefined) {
+      await db.nodeFriendsSession.create({ data });
+      return { token, firstLogin: false };
+    }
+    return db.$transaction(async tx => {
+      const { count } = await tx.nodeFriendsFirstLogin.createMany({ data: { userId }, skipDuplicates: true });
+      await tx.nodeFriendsSession.create({ data: { ...data, welcomeDestination: count ? memberDestination : null } });
+      return { token, firstLogin: count === 1 };
+    });
+  }
+
   return {
     async issue(userId: string, tokens: CognitoSessionTokens, renewableUntil: Date) {
-      if (!tokens.refreshToken || !Number.isFinite(renewableUntil.getTime()) || renewableUntil <= now() ||
-          !Number.isFinite(tokens.idTokenExpiresAt.getTime()) || tokens.idTokenExpiresAt <= now()) {
-        throw new Error("Aucune durée de renouvellement valide pour cette session.");
-      }
-      const token = randomBytes(32).toString("base64url");
-      const tokenHash = hash(token);
-      const credentialCiphertext = sealSession(key, tokenHash + ":" + userId, tokens);
-      await db.nodeFriendsSession.create({ data: {
-        tokenHash, userId, credentialCiphertext, renewableUntil, expiresAt: tokens.idTokenExpiresAt,
-      } });
-      return token;
+      return (await issueSession(userId, tokens, renewableUntil)).token;
     },
+    issueFromLogin: issueSession,
 
     async read(token: string | null, oidc: () => Promise<Configuration>) {
       const session = await readSession(sessionHashForToken(token), oidc);

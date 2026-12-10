@@ -4,7 +4,7 @@ import { startCognitoAuthorization, type CognitoAuthorizationTransaction } from 
 import type { CognitoSessionTokens } from "./cognito-renewal.server";
 import type { NodeWorldProfile } from "./beta-access.server";
 import { clearOpaqueCookie, nodeFriendsOidcCookie, nodeFriendsSessionCookie, readOpaqueCookie } from "./cookies.server";
-import { FEED_PATH, postLoginDestination, safeReturnPath } from "./return-path";
+import { FEED_PATH, WELCOME_PATH, postLoginDestination, safeReturnPath } from "./return-path";
 
 type Pending = CognitoAuthorizationTransaction & { returnPath?: string };
 type Runtime = {
@@ -20,7 +20,7 @@ type Runtime = {
   exchange: (configuration: Configuration, callback: URL, pending: Pending) => Promise<{ profile: NodeWorldProfile; tokens: CognitoSessionTokens }>;
   isInvited: (userId: string) => Promise<boolean>;
   syncPublicProfile?: (userId: string, idToken: string) => Promise<void>;
-  issue: (userId: string, tokens: CognitoSessionTokens, renewableUntil: Date) => Promise<string>;
+  issue: (userId: string, tokens: CognitoSessionTokens, renewableUntil: Date, memberDestination?: string) => Promise<{ token: string; firstLogin: boolean }>;
   read: (token: string | null, oidc: () => Promise<Configuration>) => Promise<{ userId: string } | null>;
   canRead: (userId: string, pathname: string, idToken: string) => boolean | Promise<boolean>;
   accountStatus?: (userId: string) => Promise<string | null>;
@@ -36,6 +36,8 @@ export function createAuthHandlers(runtime: Runtime) {
   const now = runtime.now ?? (() => new Date());
 
   return {
+    resolveReturnPath: (requested: string, viewer: { userId: string; idToken: string }) =>
+      postLoginDestination(requested, path => runtime.canRead(viewer.userId, path, viewer.idToken)),
     async start(request: Request) {
       const current = new URL(request.url);
       const target = safeReturnPath(current.searchParams.get("next")) ?? undefined;
@@ -76,10 +78,10 @@ export function createAuthHandlers(runtime: Runtime) {
         const destination = restriction ?? await postLoginDestination(pending.returnPath, path => runtime.canRead(profile.userId, path, tokens.idToken));
         const old = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
         if (old) await runtime.transactionStore.revokeSession(old);
-        const sessionToken = await runtime.issue(profile.userId, tokens, renewableUntil);
+        const { token: sessionToken, firstLogin } = await runtime.issue(profile.userId, tokens, renewableUntil, restriction ? undefined : destination);
         headers.append("Set-Cookie", await nodeFriendsSessionCookie.serialize(sessionToken, { expires: renewableUntil }));
         if (!restriction) await runtime.syncPublicProfile?.(profile.userId, tokens.idToken).catch(() => {});
-        return redirect(destination, { headers });
+        return redirect(firstLogin ? WELCOME_PATH : destination, { headers });
       } catch {
         return new Response("Connexion non confirmée. Réessaie depuis l’accueil.", { status: 502, headers });
       }

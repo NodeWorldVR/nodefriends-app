@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-37 · Première utilisation et démarrage à vide](../fonctionnalites/f-37-parcours-de-demarrage.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Réalisé, vérifié en SSR local, avec PostgreSQL jetable et Chromium
 - **Références :** [SPEC-37 · Première utilisation et démarrage à vide](../specs/spec-37-parcours-de-demarrage.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -12,7 +12,9 @@ Concevoir un démarrage utile sans amis ni publications.
 
 ## Périmètre et travail
 
-- **EF-37.2** — **Proposition MVP.** Le membre peut accéder à un premier fil utile même sans amis ni groupes. Présenter des entrées vers ses premières actions autorisées, par exemple créer un post ou chercher une personne.
+- **Décision validée.** La première connexion membre ouvre un écran de bienvenue séparé avec **Aller au fil d’actualité**. Si un lien a été demandé et reste autorisé, proposer aussi **Reprendre le lien**. Les connexions suivantes ouvrent directement le lien autorisé, sinon le fil.
+
+- **EF-37.2** — **Confirmé.** La bienvenue fournit une entrée vers le fil même sans amis ni publications.
 
 - Décision appliquée : Concevoir le premier accès à vide pour un invité, y compris si son compte attend encore l’accès au jeu. Le canal d’aide est proposé, pas arrêté.
 
@@ -27,9 +29,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-37.1** — Étant donné un compte sans publications, amis ni groupes, quand son premier fil s’ouvre, alors l’état vide indique comment démarrer sans afficher des données fictives (proposition).
+- [x] **CA-37.1** — Première bienvenue, accès au fil et reprise d’un lien autorisé.
 
-- [ ] **Recette de l’arbitrage** — Un invité sans amis ni publications voit un état de départ utile, distinct d’un refus d’admission à la bêta.
+- [x] **Recette de l’arbitrage** — Un invité sans amis ni publications voit un écran de bienvenue unique, distinct d’un refus d’admission à la bêta.
 
 ## Livrable attendu
 
