@@ -84,6 +84,25 @@ test("T-24 · recherche globale : autorisations, pagination et erreur récupéra
     await expect(alice.getByRole("list", { name: "Résultats" }).getByRole("heading")).toHaveText(["À l’écran Cinéclub", "Zèbre Cinéclub"]);
     await expect(alice.getByText("Cinéclub confidentiel brouillon")).toHaveCount(0);
 
+    await alice.goto(q("CINE", "membres"));
+    await alice.getByRole("link", { name: "André Cinéma", exact: true }).click();
+    await expect(alice).toHaveURL(base + "/profils/" + b);
+    await expect(alice.getByRole("button", { name: "Ajouter en ami" })).toBeVisible();
+    expect(await db.nodeFriendsPendingFriendRequest.count({ where: { userId: a } })).toBe(0);
+    await alice.goto(base + "/amis");
+    await expect(alice.getByText("Aucune demande envoyée.")).toBeVisible();
+    await bob.goto(base + "/amis");
+    await expect(bob.getByText("Aucune demande reçue.")).toBeVisible();
+
+    await alice.goto(base + "/profils/" + b);
+    await alice.getByRole("button", { name: "Ajouter en ami" }).click();
+    await expect(alice.getByText("Demande en cours.", { exact: true })).toBeVisible();
+    await bob.reload();
+    await expect(bob.getByRole("button", { name: "Accepter" })).toBeVisible();
+    await alice.goto(base + "/amis");
+    await alice.getByRole("button", { name: "Annuler la demande" }).click();
+    await expect(alice.getByText("Aucune demande envoyée.")).toBeVisible();
+
     await alice.goto(base + "/amis");
     await alice.getByRole("searchbox", { name: "Rechercher dans mes amis" }).fill("bob");
     await expect(alice.getByText("Aucun ami ne correspond à cette recherche.")).toBeVisible();

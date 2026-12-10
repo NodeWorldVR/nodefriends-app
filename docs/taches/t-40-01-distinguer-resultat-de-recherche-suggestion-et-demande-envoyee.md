@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-40 · Découverte sociale et mentions](../fonctionnalites/f-40-decouverte-sociale-et-mentions.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** MVP pour la découverte ; extensions non retenues par défaut
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Vérifié en SSR local, avec NodeWorld simulé
 - **Références :** [SPEC-40 · Découverte sociale et mentions](../specs/spec-40-decouverte-sociale-et-mentions.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -25,8 +25,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-40.1** — Quand le membre clique un résultat de recherche de personne, alors aucune demande d’ami n’est envoyée par simple consultation (proposition).
+- [x] **CA-40.1** — Quand le membre clique un résultat de recherche de personne, alors aucune demande d’ami n’est envoyée par simple consultation.
 
 ## Livrable attendu
 
-Le comportement ciblé est observable sur les surfaces concernées ; les variantes non approuvées restent hors du livrable.
+[Recette Playwright](../../tests/e2e-db/search.spec.ts) : ouvrir le profil depuis un résultat ne crée aucune demande ; seul le clic sur **Ajouter en ami** en crée une. Aucun ajout de suggestions personnalisées, mentions ou abonnements.

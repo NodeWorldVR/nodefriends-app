@@ -30,7 +30,7 @@ Membres connectés ; personne mentionnée ; lecteurs selon les audiences à rete
 
 ## Critères d’acceptation
 
-- [ ] **CA-40.1** — Quand le membre clique un résultat de recherche de personne, alors aucune demande d’ami n’est envoyée par simple consultation (proposition).
+- [x] **CA-40.1** — Quand le membre clique un résultat de recherche de personne, alors aucune demande d’ami n’est envoyée par simple consultation.
 - [ ] **CA-40.2** — Quand une personne est mentionnée dans un post auquel elle n’a pas accès, alors la mention ne lui accorde pas l’accès (proposition).
 - [ ] **CA-40.3** — Quand un contenu mentionné devient inaccessible, alors l’ouverture d’une alerte ne montre pas le contenu masqué (proposition).
 - [ ] **CA-40.4** — Étant donné qu’aucun abonnement n’a été validé, quand le guide du MVP est consulté, alors il ne présente pas le suivi unilatéral comme disponible.
