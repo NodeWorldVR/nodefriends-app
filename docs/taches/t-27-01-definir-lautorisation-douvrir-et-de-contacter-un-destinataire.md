@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-27 · Messagerie, droits et envoi](../fonctionnalites/f-27-messagerie-droits-et-envoi.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** MVP public proposé
-- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
+- **État :** Recette locale sur API REST et WebSocket Messenger simulés ; intégration réelle non recettée
 - **Références :** [SPEC-27 · Messagerie, droits et envoi](../specs/spec-27-messagerie-droits-et-envoi.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -31,11 +31,13 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-27.1** — Étant donné une conversation avec un ami, quand l’utilisateur sélectionne **Message** sur sa ligne, alors le destinataire affiché est cette personne.
-- [ ] **CA-27.2** — Étant donné un compte tiers, quand il tente d’ouvrir l’échange, alors aucun contenu ni participant ne lui est révélé.
-- [ ] **CA-27.5** — Étant donné un envoi dont le résultat est perdu, quand l’expéditeur utilise la reprise, alors un seul exemplaire est présent après confirmation.
+- [x] **CA-27.1** — Étant donné une conversation avec un ami, quand l’utilisateur sélectionne **Message** sur sa ligne, alors le destinataire affiché est cette personne.
+- [x] **CA-27.2** — Étant donné un compte tiers, quand il tente d’ouvrir l’échange, alors aucun contenu ni participant ne lui est révélé.
+- [x] **CA-27.5** — Étant donné un envoi dont le résultat est perdu, quand l’expéditeur utilise la reprise, alors un seul exemplaire est présent après confirmation.
 
 - [ ] **Recette de l’arbitrage** — En staging, reproduire chaque transition dans NodeFriends et vérifier les mêmes droits et l’historique dans Messenger.
+
+**Recette locale.** Le raccourci Message retrouve l’historique de l’ami. Un tiers n’accède ni aux participants ni aux messages avec l’identifiant de cet échange.
 
 ## Livrable attendu
 

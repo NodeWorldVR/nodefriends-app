@@ -136,7 +136,7 @@ export async function makeMessengerFixture(people, areFriends, isSharedBlock = (
       if (values.op === "snapshot") {
         const thread = conversations.get(pair(people[values.from].id, people[values.to].id));
         const reader = people[values.to].id;
-        return { messages: thread?.messages.map(item => item.body) ?? [],
+        return { threadId: thread?.id, messages: thread?.messages.map(item => item.body) ?? [],
           sockets: [...sockets.values()].reduce((acc, set) => acc + set.size, 0),
           recipientSockets: sockets.get(reader)?.size ?? 0,
           unread: thread?.messages.slice(thread.latestReads.get(reader) ?? 0).filter(item => item.sender.id !== reader).length ?? 0 };

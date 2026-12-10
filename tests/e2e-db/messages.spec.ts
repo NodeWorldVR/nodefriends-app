@@ -55,7 +55,7 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
       const pending = once(child, "message");
       child.send({ dm: { op, from, to, body } });
       const [result] = await pending;
-      return result as { sockets?: number; recipientSockets?: number; messages?: string[]; status?: number; armed?: boolean };
+      return result as { sockets?: number; recipientSockets?: number; threadId?: string; messages?: string[]; status?: number; armed?: boolean };
     }
     const guest = await browser.newContext({ ignoreHTTPSErrors: true });
     contexts.push(guest);
@@ -75,6 +75,15 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
     const send = alice.getByRole("button", { name: "Envoyer", exact: true });
     await expect(send).toBeDisabled();
     await expect(alice.getByText("Le premier message sera une demande de conversation.")).toBeVisible();
+    await test.step("T-27.02 · un message composé d’espaces n’est jamais envoyé", async () => {
+      await editor.fill("   ");
+      await expect(send).toBeDisabled();
+      const refused = await alice.request.post(base + "/messages", {
+        headers: { Origin: base }, form: { intent: "send", peer: people.bob.id, body: "   " },
+      });
+      expect(refused.status()).toBe(400);
+      expect((await fixture("snapshot")).messages).toEqual([]);
+    });
     await editor.fill("Demande de discussion.");
     await send.click();
     await expect(alice.getByText("Ta demande est en attente d’acceptation.")).toBeVisible();
@@ -142,21 +151,40 @@ test("T-09/T-27 · historique Messenger partagé, événements WebSocket et conf
       expect((await fixture("snapshot")).messages).toEqual(before);
     });
 
-    await fixture("block");
-    await expect(alice.getByText("Conversation en lecture seule.")).toBeVisible();
-    await expect(bob.getByText("Conversation en lecture seule.")).toBeVisible();
-    await expect(history).toContainText("Demande de discussion.");
-    const attempted = await alice.request.post(base + "/messages", {
-      headers: { Origin: base }, form: { intent: "send", peer: people.bob.id, body: "Envoi bloqué" },
+    await test.step("T-27.03 · le blocage met l’échange en lecture seule et conserve le brouillon", async () => {
+      await editor.fill("Brouillon gardé pendant le blocage.");
+      await fixture("block");
+      await expect(alice.getByText("Conversation en lecture seule.")).toBeVisible();
+      await expect(bob.getByText("Conversation en lecture seule.")).toBeVisible();
+      await expect(history).toContainText("Demande de discussion.");
+      const attempted = await alice.request.post(base + "/messages", {
+        headers: { Origin: base }, form: { intent: "send", peer: people.bob.id, body: "Envoi bloqué" },
     });
     expect(attempted.status()).toBe(403);
     expect((await fixture("snapshot")).messages).toHaveLength(6);
+
+    await expect(editor).toHaveValue("Brouillon gardé pendant le blocage.");
+    await expect(editor).toHaveAttribute("readonly", "");
+    await expect(send).toBeDisabled();
+    });
 
     const admitted = once(child, "message");
     child.send("admit");
     await admitted;
     await waiting.goto(base + "/messages?avec=" + people.alice.id);
     await expect(waiting.getByText("Demande de discussion.")).toHaveCount(0);
+    await test.step("T-27.01 · le lien d’un échange ne l’ouvre pas pour un tiers", async () => {
+      const threadId = (await fixture("snapshot")).threadId;
+      expect(threadId).toBeTruthy();
+      const response = await waiting.goto(base + "/messages?avec=" + threadId);
+      expect(response?.status()).toBe(404);
+      const html = await response?.text();
+      expect(html).not.toContain("Demande de discussion.");
+      expect(html).not.toContain("Réponse depuis Messenger simulé.");
+      expect(html).not.toContain(people.alice.id);
+      expect(html).not.toContain(people.bob.id);
+      await expect(waiting.getByRole("region", { name: "Conversation sélectionnée" })).toHaveCount(0);
+    });
     const source = await (await alice.request.get(base + "/messages?avec=" + people.bob.id)).text();
     expect(source).not.toContain("friend-fixture-");
   } finally {

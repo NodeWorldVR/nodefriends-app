@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-27 · Messagerie, droits et envoi](../fonctionnalites/f-27-messagerie-droits-et-envoi.md)
 - **Type :** Recette
 - **Lot indicatif :** MVP public proposé
-- **État :** Raccordé et vérifié en local avec Messenger simulé ; recette réelle en attente
+- **État :** Recette locale sur API REST et WebSocket Messenger simulés ; intégration réelle non recettée
 - **Références :** [SPEC-27 · Messagerie, droits et envoi](../specs/spec-27-messagerie-droits-et-envoi.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -33,13 +33,15 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-27.3** — Étant donné qu’un destinataire modifie ses droits pendant la rédaction, quand l’expéditeur tente d’envoyer, alors l’envoi interdit n’est pas livré et le texte reste disponible.
-- [ ] **CA-27.4** — Étant donné un texte vide ou seulement composé d’espaces, quand la personne tente d’envoyer, alors aucun message n’est ajouté.
-- [ ] **CA-27.5** — Étant donné un envoi dont le résultat est perdu, quand l’expéditeur utilise la reprise, alors un seul exemplaire est présent après confirmation.
+- [x] **CA-27.3** — Étant donné qu’un destinataire modifie ses droits pendant la rédaction, quand l’expéditeur tente d’envoyer, alors l’envoi interdit n’est pas livré et le texte reste disponible.
+- [x] **CA-27.4** — Étant donné un texte vide ou seulement composé d’espaces, quand la personne tente d’envoyer, alors aucun message n’est ajouté.
+- [x] **CA-27.5** — Étant donné un envoi dont le résultat est perdu, quand l’expéditeur utilise la reprise, alors un seul exemplaire est présent après confirmation.
 
 - [ ] **Recette de l’arbitrage** — Vérifier que le blocage intervenu pendant la rédaction empêche l’envoi, et qu’une coupure du WebSocket n’affiche pas un faux succès lors de la reprise.
 
 **Recette locale.** Le fil et les intentions sont vérifiés via Playwright et PostgreSQL avec une API Messenger simulée et un WebSocket de test. L’envoi non confirmé conserve le texte et ne déclenche pas de second envoi à l’actualisation. Voir [E2E-12](../qualite/e2e/e2e-12.md). La recette réelle reste ouverte.
+
+**Recette locale.** Après une confirmation perdue, actualiser retrouve un seul message déjà enregistré et ne le renvoie pas. Le brouillon reste disponible en lecture seule après blocage. Cette preuve ne garantit pas l’idempotence d’un nouvel envoi auprès de Messenger réel.
 
 ## Livrable attendu
 
