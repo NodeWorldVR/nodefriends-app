@@ -259,7 +259,7 @@ kanban
     t35_03[T-35.03 · Couvrir fil vide, nouvel élément, reprise et perte de visibilité]
     t36_01[T-36.01 · Valider les règles d’éligibilité d’un Short]
     t36_03[T-36.03 · Recetter changement de vidéo, refus du format et retrait d’accès]
-    t40_03[T-40.03 · Étudier abonnements et sujets comme extensions séparées]
+    t40_03[T-40.03 · Abonnements vérifiés ; sujets et mots-dièse à cadrer]
     t41_01[T-41.01 · Cadrer le premier usage IA et son lot sans l’imposer]
     t41_02[T-41.02 · Distinguer modèle absent, téléchargement, préparation et prêt]
     t41_03[T-41.03 · Recetter refus, échec et absence totale de bascule cloud]

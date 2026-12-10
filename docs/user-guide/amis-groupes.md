@@ -22,3 +22,7 @@ Ouvre **Groupes** depuis la navigation.
 Les invitations nominatives et les nouveaux liens d’invitation partagent la même limite. Si tu l’atteins, tu peux continuer à consulter tes groupes et réessayer plus tard.
 
 Voir aussi : [Messagerie](messagerie.md) · [Sommaire du guide](README.md)
+
+## Abonnements
+
+Sur le profil d’un membre, choisis **Demander à suivre**. Il doit accepter avant que ses publications accessibles rejoignent ton fil. Tu ne deviens pas son ami et tu ne vois pas ses publications « Amis » si tu n’as pas déjà ce droit. Dans **Amis → Abonnements**, tu peux gérer tes demandes, te désabonner ou retirer un abonné. Les alertes de demande et d’acceptation sont réglables dans **Paramètres → Notifications**. Après un blocage, il faut une nouvelle demande.

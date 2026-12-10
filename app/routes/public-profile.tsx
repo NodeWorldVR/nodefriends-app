@@ -1,3 +1,5 @@
+import { followStatus } from "../follows/repository.server";
+import { followActions, followsPath } from "../follows/follows";
 import { useState } from "react";
 import { data, Link, redirect, useFetcher } from "react-router";
 import { UserRound } from "lucide-react";
@@ -30,7 +32,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   const viewer = auth && await auth.readNodeWorldIdentity(request);
   if (viewer && owner === viewer.userId) return redirect(ownProfilePath, { headers: privateHeaders });
   const signIn = auth && owner ? "/auth/start?next=" + encodeURIComponent(publicProfileHref(owner)) : nodeWorldAccountLinks.signIn;
-  const absent = () => data({ profile: null, posts: null, details: null, actions: null, owner: null, section: "publications" as const, connected: Boolean(viewer), signIn }, { status: 404, headers: privateHeaders });
+  const absent = () => data({ profile: null, posts: null, details: null, actions: null, following: null, owner: null, section: "publications" as const, connected: Boolean(viewer), signIn }, { status: 404, headers: privateHeaders });
   if (!owner) return absent();
   const relation = await profileRelationship(owner, viewer || null, auth ? auth.nodeWorldApi : undefined);
   const canSeeMini = (access: typeof relation.access) => access === "guest" || access === "friend" || access === "other";
@@ -62,7 +64,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
       const safeSection = !details && section === "a-propos" ? "publications" : section;
       const safePosts = safeSection !== section
         ? await readConnectedProfilePosts(owner, viewer.userId, true, false, before) : posts;
-      return data({ profile: latest, posts: safePosts, owner, section: safeSection, details, actions,
+      return data({ profile: latest, posts: safePosts, owner, section: safeSection, details, actions, following: await followStatus(viewer.userId, owner),
         connected: true, signIn }, { headers: privateHeaders });
     }
   }
@@ -83,7 +85,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   }
   const latest = await miniProfile(owner);
   if (!latest) return absent();
-  return data({ profile: latest, posts, owner, section: miniSection, details: null, actions,
+  return data({ profile: latest, posts, owner, section: miniSection, details: null, actions, following: viewer ? await followStatus(viewer.userId, owner) : null,
     connected: Boolean(viewer), signIn }, { headers: privateHeaders });
 }
 
@@ -121,8 +123,21 @@ function ProfileActions({ actions }: { actions: { friends: RelationshipStatus; c
   </section>;
 }
 
+function FollowProfile({ owner, follow }: { owner: string; follow: { id: string; acceptedAt: Date | null } | null }) {
+  const update = useFetcher<{ ok: boolean; message: string }>();
+  const intent = follow ? follow.acceptedAt ? "unfollow" : "cancel" : "request";
+  return <section aria-label="Abonnement à ce profil">
+    {follow && <p>{follow.acceptedAt ? "Tu suis ce compte." : "Demande d’abonnement en attente."}</p>}
+    <update.Form method="post" action={followsPath}>
+      <input type="hidden" name="id" value={follow?.id ?? owner} />
+      <button className="button button-outline" name="intent" value={intent} disabled={update.state !== "idle"}>{followActions[intent]}</button>
+    </update.Form>
+    {update.data?.message && <p role={update.data.ok ? "status" : "alert"}>{update.data.message}</p>}
+  </section>;
+}
+
 export default function PublicProfile({ loaderData }: Route.ComponentProps) {
-  const { profile, posts, owner, section, details, actions } = loaderData;
+  const { profile, posts, owner, section, details, actions, following } = loaderData;
   const [missingAvatar, setMissingAvatar] = useState(false);
   const [missingCover, setMissingCover] = useState(false);
   const content = <main className={"own-profile mini-profile " + (loaderData.connected ? "member-feed" : "post-view")}>
@@ -138,7 +153,8 @@ export default function PublicProfile({ loaderData }: Route.ComponentProps) {
         </div>
         <div><h2>{profile.displayName}</h2><p>@{profile.username}</p></div>
       </header>
-      {actions && <ProfileActions key={owner} actions={actions} />}
+      {actions && <ProfileActions key={"relation:" + owner} actions={actions} />}
+      {loaderData.connected && <FollowProfile key={"abonnement:" + owner} owner={owner} follow={following} />}
       {loaderData.connected && <nav className="own-tabs" aria-label="Rubriques du profil">
         {profileSections.filter(tab => tab.id !== "a-propos" || details).map(tab => <Link key={tab.id} aria-current={tab.id === section ? "page" : undefined}
           to={sectionHref(owner, tab.id)}>{tab.label}</Link>)}

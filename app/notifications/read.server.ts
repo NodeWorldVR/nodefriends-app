@@ -1,3 +1,4 @@
+import { followsPath } from "../follows/follows";
 import { mentionDestination } from "./mentions.server";
 import { canReadCommentCap } from "../publications/lifecycle";
 import { messengerSession } from "../messages/messenger.server";
@@ -23,6 +24,14 @@ export async function alertDestination(alert: NodeFriendsNotification, session: 
     if (current.access === "blocked" || current.access === "unverified") return null;
   }
   switch (alert.kind) {
+    case "follow_request":
+    case "follow_accepted": {
+      if (!actorId) return null;
+      const where = alert.kind === "follow_request"
+        ? { followerId: actorId, followedId: viewer.userId, acceptedAt: null }
+        : { followerId: viewer.userId, followedId: actorId, acceptedAt: { not: null } };
+      return await db.nodeFriendsFollow.findFirst({ where: { id: targetId, ...where }, select: { id: true } }) ? followsPath : null;
+    }
     case "mention_post":
     case "mention_comment":
       return mentionDestination(alert, session);

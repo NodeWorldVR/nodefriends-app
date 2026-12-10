@@ -49,6 +49,7 @@ export default [
   route("messages/evenements", "routes/message-events.ts"),
   route("messages", "routes/messages.tsx"),
   route("amis", "routes/friends.tsx"),
+  route("amis/abonnements", "routes/follows.tsx"),
   route("signalement", "routes/report.tsx"),
   route("moderation/journal", "routes/moderation-audit.tsx"),
   route("moderation/:groupe?", "routes/moderation.tsx"),

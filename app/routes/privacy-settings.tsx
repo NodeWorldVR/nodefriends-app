@@ -1,3 +1,4 @@
+import { clearFollowsBetween } from "../follows/repository.server";
 import { ContactRules } from "../privacy/contact-rules";
 import { nodeWorldVerifiedPublicationIdentity } from "../publications/repository.server";
 import { reconcilePendingBlock } from "../friends/pending-block.server";
@@ -76,6 +77,7 @@ export async function action({ request }: Route.ActionArgs) {
     if (!self.username) return fail("Impossible de vérifier les demandes locales. Le blocage reste en place.", 503);
     // Fermer d’abord la reprise locale pendant que le blocage NodeWorld est encore actif.
     await reconcilePendingBlock({ id: session.viewer.userId, username: self.username }, target, async () => true);
+    await clearFollowsBetween(session.viewer.userId, target.id);
     await service.unblock(id);
   } catch (issue) {
     return issue instanceof BlocksUnavailable && issue.status === 404

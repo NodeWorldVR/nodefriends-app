@@ -1,3 +1,4 @@
+import { clearFollowsBetween } from "../follows/repository.server";
 import { reconcilePendingBlock } from "../friends/pending-block.server";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { MemberNavigation } from "../member/navigation";
@@ -50,6 +51,7 @@ export async function action({ request }: Route.ActionArgs) {
       }
     });
     if (!confirmed) return fail("Blocage non confirmé. Les demandes locales concernées ne seront pas renvoyées automatiquement.", 503);
+    await clearFollowsBetween(session.viewer.userId, target.id);
   }
   catch (error) {
     if (error instanceof BlocksUnavailable && error.status < 500)

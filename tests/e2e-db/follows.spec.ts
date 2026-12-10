@@ -1,0 +1,167 @@
+import { randomUUID } from "node:crypto";
+import { fork } from "node:child_process";
+import { once } from "node:events";
+import { expect, test } from "@playwright/test";
+import { createNodeFriendsDb } from "../../app/sessions/prisma.server";
+import { nodeFriendsSessionCookie } from "../../app/sessions/cookies.server";
+import { createRenewableSessionStore } from "../../app/sessions/renewable-store.server";
+
+test("T-40.03 · abonnement avec consentement, audiences et révocation", async ({ browser }) => {
+  const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
+  if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
+    !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
+    throw new Error("Un PostgreSQL jetable local nodefriends_test_* est requis.");
+  }
+  const key = Buffer.alloc(32, 113);
+  const child = fork("tests/fixtures/friends-ssr.mjs", [], {
+    stdio: ["ignore", "inherit", "inherit", "ipc"],
+    env: { ...process.env, NODE_ENV: "production",
+      NODEFRIENDS_DATABASE_URL: database.href, NODEFRIENDS_SESSION_KEY: key.toString("base64url"),
+      NODEFRIENDS_OIDC_TRANSACTION_SECONDS: "60", COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS: "600",
+      COGNITO_CLIENT_AUTH_METHOD: "none", COGNITO_CLIENT_SECRET: "", COGNITO_ISSUER: "https://nodeworld.example/issuer",
+      COGNITO_WEB_CLIENT_ID: "welcome-local", NODEWORLD_API_URL: "https://nodeworld.example/" },
+  });
+  const db = createNodeFriendsDb(database.href);
+  const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
+  const childExit = once(child, "exit");
+  let users: string[] = [], groupId: string | undefined;
+  try {
+    const [ready] = await Promise.race([
+      once(child, "message"), childExit.then(([exitCode]) => { throw new Error("SSR arrêté : " + exitCode); }),
+    ]);
+    const { port, people } = ready as { port: number; people: Record<"alice" | "bob" | "attente", { id: string }> };
+    const base = `https://127.0.0.1:${port}`;
+    const store = createRenewableSessionStore(db, key);
+    users = Object.values(people).map(person => person.id);
+    await db.nodeFriendsBetaInvite.createMany({ data: users.map(userId => ({ userId })) });
+
+    async function member(name: keyof typeof people, mobile = false) {
+      const session = await store.issue(people[name].id, {
+        issuer: "https://nodeworld.example/issuer", subject: name,
+        idToken: "friend-fixture-" + name, refreshToken: "local-only",
+        idTokenExpiresAt: new Date(Date.now() + 120_000),
+      }, new Date(Date.now() + 180_000));
+      const context = await browser.newContext({ ignoreHTTPSErrors: true,
+        ...(mobile ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true } : {}),
+      });
+      contexts.push(context);
+      const header = await nodeFriendsSessionCookie.serialize(session);
+      const value = header.split(";", 1)[0].slice(nodeFriendsSessionCookie.name.length + 1);
+      await context.addCookies([{ name: nodeFriendsSessionCookie.name, value, url: base, secure: true, httpOnly: true }]);
+      return context.newPage();
+    }
+    const a = people.alice.id, b = people.bob.id;
+    await db.nodeFriendsPublicIdentity.createMany({ data: [{ userId: a, username: "alice" }, { userId: b, username: "bob" }] });
+    const alice = await member("alice"), bob = await member("bob", true), outsider = await member("attente");
+    const follows = base + "/amis/abonnements", notices = base + "/notifications";
+    const act = (who: typeof alice, intent: string, id: string) => who.request.post(follows,
+      { headers: { Origin: base }, form: { intent, id }, maxRedirects: 0 });
+    const scope = { followerId: a, followedId: b };
+    const newPost = async (label: string, audience: "PUBLIC" | "FRIENDS", kind?: "PHOTO" | "SHORT") => {
+      const post = await db.nodeFriendsPublication.create({ data: { authorId: b, body: label, audience } });
+      if (kind) {
+        const mimeType = kind === "PHOTO" ? "image/jpeg" : "video/mp4";
+        const original = await db.nodeFriendsMedia.create({ data: {
+          ownerId: b, kind, mimeType, objectKey: randomUUID(), fileName: "fixture", ready: true, sizeBytes: 10,
+        } });
+        await db.nodeFriendsPublishedMedia.create({ data: { publicationId: post.id, position: 1, kind, mediaId: original.id,
+          objectKey: randomUUID(), mimeType } });
+      }
+      return post.id;
+    };
+    const publicText = "Texte public du compte suivi";
+    const publicPhoto = await newPost("Photo publique suivie", "PUBLIC", "PHOTO");
+    await newPost(publicText, "PUBLIC");
+    const privatePhoto = await newPost("Photo réservée aux amis", "FRIENDS", "PHOTO");
+    await newPost("Short public suivi", "PUBLIC", "SHORT");
+    await newPost("Short réservé aux amis", "FRIENDS", "SHORT");
+    const group = await db.nodeFriendsGroup.create({ data: { name: "Groupe pas rejoint", visibility: "OPEN",
+      members: { create: { userId: b, role: "OWNER" } } } });
+    groupId = group.id;
+    await db.nodeFriendsPublication.create({ data: {
+      groupId, authorId: b, body: "Contenu du groupe non rejoint",
+    } });
+    const requestFollow = async () => {
+      await alice.goto(base + "/profils/" + b);
+      await alice.getByRole("button", { name: "Demander à suivre" }).click();
+      await expect(alice.getByText("Demande d’abonnement en attente.")).toBeVisible();
+      return db.nodeFriendsFollow.findFirstOrThrow({ where: scope });
+    };
+
+    let pending = await requestFollow();
+    expect(pending.acceptedAt).toBeNull();
+    expect((await act(alice, "request", b)).status()).toBe(404);
+    expect((await act(alice, "accept", pending.id)).status()).toBe(404);
+    expect((await act(outsider, "remove", pending.id)).status()).toBe(404);
+    await alice.goto(base + "/fil");
+    await expect(alice.getByText(publicText, { exact: true })).toHaveCount(0);
+
+    await bob.goto(notices);
+    await bob.getByRole("listitem").filter({ hasText: "Nouvelle demande d’abonnement" }).getByRole("button", { name: "Ouvrir", exact: true }).click();
+    await expect(bob).toHaveURL(follows);
+    await expect(bob.locator(".member-bottom").getByRole("link", { name: "Amis", exact: true })).toHaveAttribute("aria-current", "page");
+    await bob.getByRole("button", { name: "Accepter l’abonnement" }).click();
+    await expect(bob.getByRole("status")).toContainText("Abonnement accepté.");
+    await alice.goto(notices);
+    await expect(alice.getByText("Demande d’abonnement acceptée")).toHaveCount(1);
+
+    await alice.goto(base + "/fil");
+    await expect(alice.getByText(publicText, { exact: true })).toBeVisible();
+    await expect(alice.getByText("Photo réservée aux amis", { exact: true })).toHaveCount(0);
+    await expect(alice.getByText("Contenu du groupe non rejoint", { exact: true })).toHaveCount(0);
+    await alice.goto(base + "/fil?mode=galerie");
+    await expect(alice.locator(`main a[href="/publications/${publicPhoto}"]`)).toHaveCount(1);
+    await expect(alice.locator(`main a[href="/publications/${privatePhoto}"]`)).toHaveCount(0);
+    await alice.goto(base + "/fil?mode=shorts");
+    await expect(alice.getByLabel("Short public suivi", { exact: true })).toBeVisible();
+    await expect(alice.getByLabel("Short réservé aux amis", { exact: true })).toHaveCount(0);
+    expect((await alice.request.get(base + "/publications/" + privatePhoto)).status()).toBe(404);
+
+    await bob.goto(follows);
+    await bob.getByRole("button", { name: "Retirer cet abonné" }).click();
+    await expect(bob.getByRole("status")).toContainText("Abonné retiré.");
+    await alice.goto(base + "/fil");
+    await expect(alice.getByText(publicText, { exact: true })).toHaveCount(0);
+
+    pending = await requestFollow();
+    expect((await act(bob, "reject", pending.id)).status()).toBe(200);
+    pending = await requestFollow();
+    expect((await act(alice, "cancel", pending.id)).status()).toBe(200);
+    pending = await requestFollow();
+    expect((await act(bob, "accept", pending.id)).status()).toBe(200);
+    expect((await act(bob, "request", a)).status()).toBe(200);
+
+    // L’amitié est une source indépendante : une publication d’un ami suivi ne se duplique pas.
+    for (const [page, username] of [[alice, "bob"], [bob, "alice"]] as const) {
+      expect((await page.request.post(base + "/amis", { headers: { Origin: base }, form: { intent: "send", username } })).ok()).toBe(true);
+    }
+    await alice.goto(base + "/fil");
+    await expect(alice.getByText(publicText, { exact: true })).toHaveCount(1);
+
+    const block = base + "/confidentialite/bloquer?membre=" + b;
+    expect((await alice.request.post(block, { headers: { Origin: base }, form: { intent: "block" }, maxRedirects: 0 })).status()).toBe(303);
+    expect(await db.nodeFriendsFollow.count({ where: { OR: [scope, { followerId: b, followedId: a }] } })).toBe(0);
+    const unblock = base + "/parametres/confidentialite?debloquer=" + b;
+    expect((await alice.request.post(unblock, { headers: { Origin: base }, form: { intent: "unblock" }, maxRedirects: 0 })).status()).toBe(303);
+    await alice.goto(base + "/fil");
+    await expect(alice.getByText(publicText, { exact: true })).toHaveCount(0);
+    const again = await requestFollow();
+    expect(again.acceptedAt).toBeNull();
+    expect(again.id).not.toBe(pending.id);
+  } finally {
+    for (const context of contexts) await context.close();
+    if (users.length) {
+      await db.nodeFriendsFollow.deleteMany({ where: { followerId: { in: users } } });
+      await db.nodeFriendsNotification.deleteMany({ where: { recipientId: { in: users } } });
+      await db.nodeFriendsPublication.deleteMany({ where: { authorId: { in: users } } });
+      await db.nodeFriendsMedia.deleteMany({ where: { ownerId: { in: users } } });
+      if (groupId) await db.nodeFriendsGroup.delete({ where: { id: groupId } });
+      await db.nodeFriendsPublicIdentity.deleteMany({ where: { userId: { in: users } } });
+      await db.nodeFriendsSession.deleteMany({ where: { userId: { in: users } } });
+      await db.nodeFriendsBetaInvite.deleteMany({ where: { userId: { in: users } } });
+    }
+    child.disconnect();
+    await childExit;
+    await db.$disconnect();
+  }
+});

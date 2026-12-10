@@ -1,7 +1,8 @@
+import { reconcileBlockedFollows } from "../follows/repository.server";
 import { closedProfiles } from "../closure/repository.server";
 import { nodeWorldFriends } from "../friends/nodeworld-friends.server";
 import { publicationTime } from "../publication-preview-model";
-import { publicationId } from "../publications/audience";
+import { canReadPersonalPublication, publicationId } from "../publications/audience";
 import { genericAuthor, nodeWorldPublicationIdentity, type PublicationViewer } from "../publications/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { mediaPresentationSelection, presentedMedia, type PublishedMedia } from "../publications/media";
@@ -33,11 +34,18 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
     nodeWorldPublicationIdentity(api, session, session.userId),
   ]);
   const authors = personalFeedAuthors(session.userId, friendList ?? []);
+  await reconcileBlockedFollows(session, api);
+  const follows = (await db.nodeFriendsFollow.findMany({
+    where: { followerId: session.userId, acceptedAt: { not: null }, followedId: { notIn: authors } },
+    select: { followedId: true },
+  })).map(row => row.followedId);
+  const followedSet = new Set(follows);
   const labels = new Map((friendList ?? []).map(friend => [friend.id, friend.username]));
   const authorLabel = (id: string) => id === session.userId ? profile.label : labels.get(id) ?? genericAuthor;
   const cursorSelection = { id: true, createdAt: true } as const;
   const source = { hiddenByReportId: null, removedAt: null, OR: [
     { groupId: null, authorId: { in: authors } },
+    { groupId: null, audience: "PUBLIC" as const, authorId: { in: follows } },
     { group: { ready: true, members: { some: { userId: session.userId } } } },
   ] };
   const cursor = before && publicationId.test(before)
@@ -85,7 +93,7 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
     const batch = [...regular, ...reposts].sort(newestFirst).slice(0, limit);
     const closed = await closedProfiles(batch.flatMap(row => "original" in row ? [row.authorId, row.original.authorId] : [row.authorId]), db);
     const unknownAuthors = [...new Set(batch.flatMap(row => {
-      const id = "original" in row ? row.original.authorId : row.group ? row.authorId : null;
+      const id = "original" in row ? row.original.authorId : row.group || followedSet.has(row.authorId) ? row.authorId : null;
       if (!id) return [];
       return authorsSet.has(id) || identities.has(id) ? [] : [id];
     }))];
@@ -114,7 +122,8 @@ export async function readPersonalFeed(session: PublicationViewer, api: URL, bef
         if (row.group) {
           const access = row.authorId === session.userId ? "author" : authorsSet.has(row.authorId) ? "friend" : identity?.access ?? "unverified";
           if (!canReadGroupPublication(row.group.visibility, "MEMBER", access)) continue;
-        }
+        } else if (followedSet.has(row.authorId) &&
+          !canReadPersonalPublication(row.audience, identity?.access ?? "unverified")) continue;
         posts.push({ ...entry, author: identity?.label ?? entry.author, audience: row.audience, group: row.group ? { id: row.group.id, name: row.group.name, visibility: row.group.visibility, readOnly: Boolean(row.group.closureOwnerId) } : null, repost: null,
           media: row.publishedMedia.map(media => presentedMedia(row.id, media)) });
       }

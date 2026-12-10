@@ -527,3 +527,17 @@ model NodeFriendsModerationAudit {
   @@index([expiresAt], map: "nodefriends_moderation_audit_expiry_idx")
   @@map("nodefriends_moderation_audit")
 }
+
+/// Consentement local au fil ; ne constitue ni une amitié ni un droit de lecture.
+model NodeFriendsFollow {
+  id         String    @id @default(uuid()) @db.Uuid
+  followerId String    @map("follower_id") @db.Uuid
+  followedId String    @map("followed_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz(3)
+
+  @@unique([followerId, followedId], map: "nodefriends_follows_pair_key")
+  @@index([followedId, createdAt, id], map: "nodefriends_follows_target_idx")
+  @@index([followerId, createdAt, id], map: "nodefriends_follows_owner_idx")
+  @@map("nodefriends_follows")
+}

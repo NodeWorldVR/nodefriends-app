@@ -1,3 +1,5 @@
+import { sharedBlockUpdate } from "../follows/follows";
+import { reconcileBlockedFollows } from "../follows/repository.server";
 import { closedProfiles } from "../closure/repository.server";
 import { parseLiveAlert } from "../notifications/events";
 import { publishAlert } from "../notifications/repository.server";
@@ -14,6 +16,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const session = await messengerSession(request);
   if (!session) return new Response(null, { status: 401, headers: messengerHeaders });
   const userId = session.viewer.userId;
+  const auth = session.auth;
   const db = getNodeFriendsDb();
   if ((connections.get(userId) ?? 0) >= 4) return new Response(null, { status: 429, headers: messengerHeaders });
   const url = new URL("ws", session.auth.nodeWorldApi);
@@ -43,9 +46,15 @@ export async function loader({ request }: Route.LoaderArgs) {
       function onMessage(event: MessageEvent) {
         const refresh = messengerRefreshSignal(event.data);
         const alert = db && parseLiveAlert(event.data, userId);
-        if (!db || (!refresh && !alert)) return;
+        const block = sharedBlockUpdate(event.data);
+        if (!db || (!refresh && !alert && !block)) return;
         void closedProfiles([userId], db).then(async closed => {
           if (done || closed.size) { stop(); return; }
+          if (block) {
+            const current = await auth.readNodeWorldIdentity(request);
+            if (!current || current.userId !== userId) { stop(); return; }
+            await reconcileBlockedFollows(current, auth.nodeWorldApi);
+          }
           if (refresh) send("event: refresh\ndata: 1\n\n");
           if (alert) {
             await publishAlert(db, userId, alert);

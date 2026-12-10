@@ -120,6 +120,7 @@ export default function FriendsPage({ loaderData, actionData }: Route.ComponentP
       <main className="friends-page">
         <Link to="/fil">‹ Fil d’actualité</Link>
         <h1>Amis</h1>
+        <p><Link to="/amis/abonnements">Abonnements</Link></p>
         {actionData?.message && <p role={actionData.ok ? "status" : "alert"}>{actionData.message}</p>}
         {replay.data?.message && <p role={replay.data.ok ? "status" : "alert"}>{replay.data.message}</p>}
         {(loaderData.state === "forbidden" || loaderData.state === "unavailable") && (

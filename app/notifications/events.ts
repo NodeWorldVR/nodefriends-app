@@ -1,12 +1,14 @@
 import { publicationId as uuid } from "../publications/audience";
 
 export const categories = {
-  friends: "Amis", comments: "Commentaires et mentions", groups: "Groupes", moderation: "Modération", messenger: "Messenger",
+  friends: "Amis", follows: "Abonnements", comments: "Commentaires et mentions", groups: "Groupes", moderation: "Modération", messenger: "Messenger",
 } as const;
 export type Category = keyof typeof categories;
 export const kinds = {
   friend_request: ["friends", "Nouvelle demande d’amitié"],
   friend_accepted: ["friends", "Demande d’amitié acceptée"],
+  follow_request: ["follows", "Nouvelle demande d’abonnement"],
+  follow_accepted: ["follows", "Demande d’abonnement acceptée"],
   comment: ["comments", "Nouveau commentaire"],
   reply: ["comments", "Nouvelle réponse à ton commentaire"],
   mention_post: ["comments", "Tu as été mentionné dans une publication"],
