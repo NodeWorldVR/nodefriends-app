@@ -102,6 +102,10 @@ test("T-30.01 · files distinctes, transfert et révocation du périmètre", asy
     await admin.goto(caseUrl(global, local.id));
     await expect(admin.getByText("Transmis par un responsable de groupe.")).toBeVisible();
 
+    const decide = (id: string) => owner.request.post(caseUrl(own, id), {
+      headers: { Origin: base }, form: { intent: "dismiss", motif: "Décision de contrôle", confirmer: "oui" },
+    });
+    expect((await decide(foreign.id)).status()).toBe(409);
     await owner.goto(caseUrl(own, second.id));
     await expect(owner.getByRole("region", { name: "Dossier sélectionné" })).toBeVisible();
     await db.nodeFriendsGroupMember.update({
@@ -109,6 +113,11 @@ test("T-30.01 · files distinctes, transfert et révocation du périmètre", asy
     });
     expect((await owner.request.post(transfer(second.id), { headers: { Origin: base }, form: {} })).status()).toBe(404);
     expect((await db.nodeFriendsReport.findUniqueOrThrow({ where: { id: second.id } })).transferredAt).toBeNull();
+    expect((await decide(second.id)).status()).toBe(404);
+    for (const id of [second.id, foreign.id]) {
+      expect((await db.nodeFriendsReport.findUniqueOrThrow({ where: { id } })).decidedAt).toBeNull();
+      expect(await db.nodeFriendsModerationAudit.count({ where: { reportId: id } })).toBe(0);
+    }
 
     await db.nodeFriendsModerator.create({ data: { userId: regularId } });
     expect((await ordinary.request.get(caseUrl(global, local.id))).status()).toBe(200);
