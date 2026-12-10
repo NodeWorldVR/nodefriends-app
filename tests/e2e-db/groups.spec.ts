@@ -115,6 +115,27 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
     await bob.reload();
     await expect(bob.getByRole("button", { name: "Quitter le groupe" })).toBeVisible();
     await expect(bob.getByText("Les publications sont réservées aux membres de ce groupe privé.")).toHaveCount(0);
+    await test.step("T-26.02 · l’adhérent publie mais seul le responsable traite les demandes", async () => {
+      const composePath = base + "/publications/creer?groupe=" + hiddenId;
+      expect((await bob.request.get(composePath)).status()).toBe(200);
+      const candidate = people.attente.id;
+      const request = { groupId: hiddenId, userId: candidate };
+      await db.nodeFriendsGroupRequest.create({ data: request });
+      await bob.reload();
+      await expect(bob.getByRole("region", { name: "Demandes d’adhésion" })).toHaveCount(0);
+      await expect(bob.getByRole("link", { name: "Modérer le groupe", exact: true })).toHaveCount(0);
+      expect((await bob.request.post(hidden, {
+        headers: { Origin: base }, form: { intent: "approve", target: candidate },
+      })).status()).toBe(403);
+      expect(await db.nodeFriendsGroupRequest.count({ where: request })).toBe(1);
+      expect(await db.nodeFriendsGroupMember.count({ where: request })).toBe(0);
+      await alice.reload();
+      const queue = alice.getByRole("region", { name: "Demandes d’adhésion" });
+      await queue.getByRole("button", { name: "Refuser", exact: true }).click();
+      await expect(queue).toContainText("Aucune demande en attente.");
+      expect(await db.nodeFriendsGroupRequest.count({ where: request })).toBe(0);
+    });
+
     await bob.getByRole("button", { name: "Quitter le groupe" }).click();
     await expect(bob.getByText("Les publications sont réservées aux membres de ce groupe privé.")).toBeVisible();
 
