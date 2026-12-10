@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 67]
+  terminees[Terminé · Réalisation ou cadrage · 68]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -184,6 +184,7 @@ kanban
     t08_01[T-08.01 · Afficher Mes groupes et Découvrir comme vues distinctes]
     t08_02[T-08.02 · Intégrer la recherche et la liste des invitations]
     t08_03[T-08.03 · Présenter l’entrée de création sans présumer des droits]
+    t26_01[T-26.01 · Adhésion, demande et invitation sans doublon vérifiées]
   recetteLocale[Raccordé · Recette réelle en attente · 35]
     t14_01[T-14.01 · Thèmes clair, sombre et système intégrés]
     t14_02[T-14.02 · Lecture, mouvement et synchronisation vérifiés localement]
@@ -241,8 +242,7 @@ kanban
   acces[À faire · Identité et accès · 2]
     t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
     t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
-  social[À faire · Publications et échanges · 6]
-    t26_01[T-26.01 · Définir les états d’adhésion, demande, invitation et sortie]
+  social[À faire · Publications et échanges · 5]
     t26_02[T-26.02 · Définir les actions de membre et responsable selon la matrice retenue]
     t26_03[T-26.03 · Recetter l’accès avant et après départ du groupe]
     t27_01[T-27.01 · Définir l’autorisation d’ouvrir et de contacter un destinataire]

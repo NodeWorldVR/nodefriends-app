@@ -149,12 +149,24 @@ test("T-08 · création, couverture, découverte et adhésion réelle en Postgre
         headers: { Origin: base }, form: { intent: "accept", id: revoked.id },
       });
       expect(stale.status()).toBe(404);
+      const membership = { groupId: hiddenId, userId: people.bob.id };
+      expect(await db.nodeFriendsGroupMember.count({ where: membership })).toBe(0);
 
       await send();
+      const offered = await db.nodeFriendsGroupInvitation.findFirstOrThrow({ where: { groupId: hiddenId, invitedUserId: people.bob.id } });
       await bob.goto(base + "/groupes/invitations");
       await bob.getByRole("button", { name: "Accepter l’invitation" }).click();
       await expect(bob).toHaveURL(hidden);
       await expect(bob.getByRole("button", { name: "Quitter le groupe" })).toBeVisible();
+      const repeat = await bob.request.post(base + "/groupes/invitations", {
+        headers: { Origin: base }, form: { intent: "accept", id: offered.id },
+      });
+      expect(repeat.status()).toBe(404);
+      expect(await db.nodeFriendsGroupInvitation.count({ where: { id: offered.id } })).toBe(0);
+      expect(await db.nodeFriendsGroupMember.count({ where: membership })).toBe(1);
+      await bob.goto(base + "/groupes");
+      await expect(bob.getByRole("list", { name: "Mes groupes" }).getByRole("link", { name: "Ouvrir Cercle privé", exact: true })).toHaveCount(1);
+      await bob.goto(hidden);
       await bob.getByRole("button", { name: "Quitter le groupe" }).click();
       await expect(bob.getByRole("button", { name: "Demander à rejoindre" })).toBeVisible();
     });
