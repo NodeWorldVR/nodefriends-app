@@ -35,8 +35,8 @@ Visiteur non connecté ; membre autorisé ; membre sans droit ; auteur d’un li
 
 - [x] **CA-39.1** — Quand le post est ouvert depuis Galerie, alors l’action de retour y mène.
 - [x] **CA-39.2** — Étant donné un post réservé à une audience, quand un lecteur hors audience suit son lien, alors il ne voit ni contenu, ni extrait de légende, ni miniature (proposition).
-- [ ] **CA-39.3** — Étant donné un changement d’audience pendant une consultation, quand le lecteur tente de commenter, alors l’action ne réussit pas sans droit (proposition).
-- [ ] **CA-39.4** — Étant donné un service temporairement indisponible, quand l’écran reçoit une erreur, alors il n’affirme pas que l’auteur a supprimé la publication (proposition).
+- [x] **CA-39.3** — Étant donné un changement d’audience pendant une consultation, quand le lecteur tente de commenter, alors l’action ne réussit pas sans droit (proposition).
+- [x] **CA-39.4** — Étant donné un service temporairement indisponible, quand l’écran reçoit une erreur, alors il n’affirme pas que l’auteur a supprimé la publication (proposition).
 - [x] **CA-39.5** — Étant donné un lien Public et un lien Amis, quand un visiteur anonyme les ouvre, alors seul le premier donne accès au post.
 - [ ] **CA-39.6** — Étant donné un post Public d’un membre qui a bloqué un autre compte, quand ce compte ouvre le lien connecté, alors le post est masqué ; un lecteur anonyme peut néanmoins ouvrir le même post.
 

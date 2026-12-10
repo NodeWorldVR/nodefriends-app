@@ -145,6 +145,27 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     await expect(publicPage.getByText("Nouveau commentaire public")).toBeVisible();
     await expect(publicPage.getByText("Réponse toujours protégée")).toHaveCount(0);
 
+    // Bob a encore la page ouverte quand l’auteur réduit l’audience.
+    await bob.reload();
+    await expect(bob.getByText("Nouveau commentaire public")).toBeVisible();
+    await alice.goto(edit);
+    await alice.getByLabel("Audience").selectOption("FRIENDS");
+    await alice.getByRole("button", { name: "Enregistrer la modification" }).click();
+    await expect(alice).toHaveURL(post);
+    const failed = await comment(bob, { intent: "comment", body: "Écriture après perte d’accès" });
+    expect(failed.status()).toBe(404);
+    expect(await db.nodeFriendsPublicationComment.count({ where: { publicationId: id, body: "Écriture après perte d’accès" } })).toBe(0);
+    const formerLink = await bob.request.get(post);
+    expect(formerLink.status()).toBe(404);
+    expect(await formerLink.text()).not.toContain("Publication mise à jour");
+    expect(await formerLink.text()).not.toContain("Nouveau commentaire public");
+    expect((await bob.request.get(media)).status()).toBe(404);
+    expect(await neutralScreen(post)).toBe(denied);
+    await alice.goto(edit);
+    await alice.getByLabel("Audience").selectOption("PUBLIC");
+    await alice.getByRole("button", { name: "Enregistrer la modification" }).click();
+    await expect(alice).toHaveURL(post);
+
     await alice.goto(remove);
     await alice.getByRole("link", { name: "Annuler", exact: true }).click();
     await expect(alice).toHaveURL(post);
@@ -176,5 +197,42 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     child.kill();
     await childExit;
     await db.$disconnect();
+  }
+});
+
+test("T-39.03 · une base indisponible ne ressemble pas à un retrait", async ({ browser }) => {
+  const database = new URL(process.env.NODEFRIENDS_TEST_DATABASE_URL ?? "postgresql://no-test-database.invalid");
+  if (database.protocol !== "postgresql:" || !["127.0.0.1", "localhost"].includes(database.hostname) ||
+    !/^\/nodefriends_test_[a-z0-9_]+$/.test(database.pathname) || database.search || database.hash) {
+    throw new Error("Un PostgreSQL jetable local nodefriends_test_* est requis.");
+  }
+  // Rien n’est arrêté ni modifié : cette base de fixture n’existe pas.
+  database.pathname = "/nodefriends_test_absent_" + randomUUID().replaceAll("-", "");
+  const child = fork("tests/fixtures/friends-ssr.mjs", [], {
+    stdio: ["ignore", "inherit", "inherit", "ipc"],
+    env: { ...process.env, NODE_ENV: "production",
+      NODEFRIENDS_DATABASE_URL: database.href, NODEFRIENDS_SESSION_KEY: Buffer.alloc(32, 114).toString("base64url"),
+      NODEFRIENDS_OIDC_TRANSACTION_SECONDS: "60", COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS: "600",
+      COGNITO_CLIENT_AUTH_METHOD: "none", COGNITO_CLIENT_SECRET: "", COGNITO_ISSUER: "https://nodeworld.example/issuer",
+      COGNITO_WEB_CLIENT_ID: "publication-outage-local", NODEWORLD_API_URL: "https://nodeworld.example/" },
+  });
+  const childExit = once(child, "exit");
+  const guest = await browser.newContext({ ignoreHTTPSErrors: true });
+  try {
+    const [ready] = await Promise.race([
+      once(child, "message"), childExit.then(([exitCode]) => { throw new Error("SSR arrêté : " + exitCode); }),
+    ]);
+    const { port } = ready as { port: number };
+    const page = await guest.newPage();
+    const response = await page.goto(`https://127.0.0.1:${port}/publications/${randomUUID()}`);
+    expect(response?.status()).toBe(503);
+    expect(response?.headers()["cache-control"]).toContain("no-store");
+    await expect(page.getByText("La publication ne peut pas être chargée pour le moment. Réessaie dans un instant.")).toBeVisible();
+    await expect(page.getByText("Cette publication est inaccessible ou introuvable.")).toHaveCount(0);
+    await expect(page.locator("main :is(article, img, video, audio, time)")).toHaveCount(0);
+  } finally {
+    await guest.close();
+    if (child.connected) child.disconnect();
+    await childExit;
   }
 });
