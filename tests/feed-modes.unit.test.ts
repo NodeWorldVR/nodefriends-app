@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedModes, feedPageHref, galleryEntry, galleryPublicationHref, galleryReturnHref, personalFeedAuthors, resolveFeedMode } from "../app/feed/modes";
+import { classicEntry, hasClassicOrigin, feedModes, feedPageHref, galleryEntry, galleryPublicationHref, galleryReturnHref, personalFeedAuthors, resolveFeedMode } from "../app/feed/modes";
 
 import { feedUpdateHref, parseFeedUpdateQuery } from "../app/feed/updates";
 describe("Fil d’actualité", () => {
@@ -57,5 +57,19 @@ describe("Détection des nouvelles publications", () => {
       "mode=classique&depuis=" + since + "&affichee=invalide",
       "mode=classique&depuis=" + since + ("&affichee=" + id).repeat(31),
     ]) expect(parseFeedUpdateQuery(new URLSearchParams(query))).toBeNull();
+  });
+});
+
+describe("Retour dans Classique", () => {
+  const post = "7da91961-231e-4e56-852d-c02488d03040";
+  it("reconnaît uniquement l’entrée locale du même post et membre", () => {
+    const origin = classicEntry(post, "alice");
+    expect(hasClassicOrigin(origin, post, "alice")).toBe(true);
+    expect(hasClassicOrigin(origin, post, "bob")).toBe(false);
+    expect(hasClassicOrigin(origin, post, null)).toBe(false);
+    expect(hasClassicOrigin(origin, "8da91961-231e-4e56-852d-c02488d03040", "alice")).toBe(false);
+    expect(hasClassicOrigin(galleryEntry(post, "alice", null), post, "alice")).toBe(false);
+    expect(hasClassicOrigin({ classique: true }, post, "alice")).toBe(false);
+    expect(hasClassicOrigin(null, post, "alice")).toBe(false);
   });
 });

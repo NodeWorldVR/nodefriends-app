@@ -14,6 +14,7 @@ const people = Object.fromEntries(["alice", "bob", "attente"].map(user => [user,
 const mentionsFixture = process.env.NODEFRIENDS_MENTIONS_FIXTURE === "1";
 const searchFixture = process.env.NODEFRIENDS_SEARCH_FIXTURE === "1";
 let searchOutage = false;
+let friendsOutage = false;
 let searchDelay = 0;
 const profileFixture = process.env.NODEFRIENDS_PROFILE_FIXTURE === "1";
 let updatedProfileUsername;
@@ -50,6 +51,10 @@ process.on("message", command => {
     searchOutage = command.search === "unavailable";
     searchDelay = command.search === "delay" ? 350 : 0;
     process.send("search-fixture-updated");
+  }
+  if (typeof command?.friendsOutage === "boolean") {
+    friendsOutage = command.friendsOutage;
+    process.send("friends-outage-updated");
   }
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
@@ -172,7 +177,7 @@ globalThis.fetch = async (input, init) => {
     return json({ user: readerSubject, relation, requestId: requestId ?? null });
   }
   if (init.method === "GET") {
-    if (path === "/friends") return json({ friends: Object.values(people).filter(p => friends.has(pair(me, p.username))) });
+    if (path === "/friends") return friendsOutage ? json({}, { status: 503 }) : json({ friends: Object.values(people).filter(p => friends.has(pair(me, p.username))) });
     if (path === "/friends/requests") return json({ requests: [...requests.values()].filter(r => r.to === me).map(r => ({
       id: r.id, requester: people[r.from],
     })) });

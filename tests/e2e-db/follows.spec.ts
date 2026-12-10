@@ -89,6 +89,35 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
       return db.nodeFriendsFollow.findFirstOrThrow({ where: scope });
     };
 
+    await test.step("T-35.03 · distinguer un fil vide du service Amis indisponible", async () => {
+      const modes = [
+        ["/fil", /Aucune publication pour le moment/, /Les publications de tes amis sont momentanément indisponibles/],
+        ["/fil?mode=galerie", /Aucune publication avec des médias pour le moment/, /Les publications de tes amis sont momentanément indisponibles/],
+        ["/fil?mode=shorts", /Aucun Short pour le moment/, /Les Shorts de tes amis sont momentanément indisponibles/],
+      ] as const;
+      const simulate = async (friendsOutage: boolean) => {
+        const updated = once(child, "message");
+        child.send({ friendsOutage });
+        expect((await updated)[0]).toBe("friends-outage-updated");
+      };
+      for (const [url, empty, warning] of modes) {
+        await alice.goto(base + url);
+        await expect(alice.getByText(empty)).toBeVisible();
+        await expect(alice.getByText(warning)).toHaveCount(0);
+      }
+      await simulate(true);
+      for (const [url, empty, warning] of modes) {
+        await alice.goto(base + url);
+        await expect(alice.getByText(warning)).toBeVisible();
+        await expect(alice.getByText(empty)).toHaveCount(0);
+      }
+      await simulate(false);
+      for (const [url, empty, warning] of modes) {
+        await alice.goto(base + url);
+        await expect(alice.getByText(empty)).toBeVisible();
+        await expect(alice.getByText(warning)).toHaveCount(0);
+      }
+    });
     let pending = await requestFollow();
     expect(pending.acceptedAt).toBeNull();
     expect((await act(alice, "request", b)).status()).toBe(404);
@@ -113,6 +142,54 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
     await alice.goto(base + "/fil?mode=galerie");
     await expect(alice.locator(`main a[href="/publications/${publicPhoto}"]`)).toHaveCount(1);
     await expect(alice.locator(`main a[href="/publications/${privatePhoto}"]`)).toHaveCount(0);
+    await test.step("T-35.03 · reprendre Classique au même endroit dans l’onglet d’origine", async () => {
+      const mobile = await member("alice", true);
+      await db.nodeFriendsPublication.createMany({ data: Array.from({ length: 44 }, (_, i) => ({
+        authorId: a, body: "Publication de la recette Retour au fil " + i,
+        createdAt: new Date(Date.UTC(2025, 0, 1, 0, i)),
+      })) });
+      await alice.goto(base + "/fil");
+      await mobile.goto(base + "/fil");
+      await mobile.getByRole("link", { name: "Voir les publications précédentes" }).click();
+      await expect(mobile).toHaveURL(/\?avant=[a-f0-9-]+$/);
+
+      for (const [page, refresh] of [[alice, true], [mobile, false]] as const) {
+        const feed = page.url();
+        const open = page.getByRole("link", { name: "Ouvrir la publication", exact: true }).nth(8);
+        await open.scrollIntoViewIfNeeded();
+        const position = await page.evaluate(() => window.scrollY);
+        expect(position).toBeGreaterThan(200);
+        const detail = await open.getAttribute("href");
+        await open.click();
+        await expect(page).toHaveURL(base + detail);
+        if (refresh) await page.reload();
+        await page.getByRole("link", { name: "Retour au fil" }).press("Enter");
+        await expect(page).toHaveURL(feed);
+        await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - position)).toBeLessThanOrEqual(2);
+      }
+
+      const soonPrivate = await db.nodeFriendsPublication.findFirstOrThrow({ where: { authorId: b, body: publicText } });
+      await alice.getByRole("article").filter({ hasText: publicText }).getByRole("link", { name: "Ouvrir la publication" }).click();
+      await expect(alice).toHaveURL(base + "/publications/" + soonPrivate.id);
+      await db.nodeFriendsPublication.update({ where: { id: soonPrivate.id }, data: { audience: "FRIENDS" } });
+      expect((await alice.reload())?.status()).toBe(404);
+      await expect(alice.getByRole("heading", { name: "Publication indisponible" })).toBeVisible();
+      await alice.getByRole("link", { name: "Retour au fil" }).click();
+      await expect(alice).toHaveURL(base + "/fil");
+      await expect(alice.getByText(publicText, { exact: true })).toHaveCount(0);
+      await db.nodeFriendsPublication.update({ where: { id: soonPrivate.id }, data: { audience: "PUBLIC" } });
+
+      const otherTab = await alice.context().newPage();
+      try {
+        await otherTab.goto(base + "/fil?mode=galerie");
+        await otherTab.goto(base + "/publications/" + publicPhoto + "?depuis=classique");
+        await otherTab.getByRole("link", { name: "Retour au fil" }).click();
+        await expect(otherTab).toHaveURL(base + "/fil");
+        expect(await otherTab.evaluate(() => window.scrollY)).toBe(0);
+      } finally {
+        await otherTab.close();
+      }
+    });
     await test.step("T-35.03 · les nouveautés attendent le clic et restent filtrées pour chaque vue", async () => {
       const mobile = await member("alice", true);
       await db.nodeFriendsPublication.createMany({ data: Array.from({ length: 20 }, (_, i) => ({

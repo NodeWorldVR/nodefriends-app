@@ -23,6 +23,8 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 
 - **EF-35.8** — **Confirmé.** Dans Classique et Galerie, le bouton « Nouvelles publications » signale l’arrivée de nouveaux contenus accessibles et éligibles dans le mode courant. La détection ne recharge pas le fil et ne déplace pas la page. Le clic rafraîchit le mode courant avec les droits alors en vigueur. Shorts est inchangé.
 
+- **EF-35.9** — **Confirmé.** Après avoir ouvert un post depuis Classique, « Retour au fil » reprend la page et la position précédentes dans le même onglet et avec le même compte. L’ouverture directe ou partagée n’a pas cette provenance. Les droits sont recalculés au retour.
+
 Le réglage IA n’apparaît pas au lancement. Il apparaît quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
 ## Parcours principaux
@@ -46,16 +48,18 @@ Le réglage IA n’apparaît pas au lancement. Il apparaît quand l’affinage l
 - [x] **CA-35.2** — Étant donné un post texte seul visible, quand le membre ouvre la Galerie, alors aucune tuile n’est présentée pour ce post.
 - [x] **CA-35.3** — Étant donné un post avec plusieurs médias, quand la Galerie s’affiche, alors il n’y a qu’une tuile pour ce post, représentant le premier média dans l’ordre de publication ; cette tuile ouvre le détail du bon post.
 - [x] **CA-35.4** — Étant donné un post devenu privé pour le lecteur, quand il recharge Classique, Galerie ou Shorts, alors il n’y figure plus. La perte d’adhésion à un groupe privé et le refus par lien direct sont vérifiés en [recette locale](../../tests/e2e-db/follows.spec.ts).
-- [ ] **CA-35.5** — Étant donné une erreur de chargement, quand elle est affichée, alors elle ne se présente pas comme un fil réellement vide (proposition).
+- [x] **CA-35.5** — La panne simulée du service Amis affiche une indisponibilité, pas un fil vide, dans les trois modes. La panne totale n’est pas comprise dans cette recette locale.
 - [ ] **CA-35.6** — Étant donné des contenus autorisés de dates connues venant du membre, d’un ami, d’un abonnement accepté, d’un groupe rejoint et d’un auteur public hors réseau, quand les trois modes MVP sont ouverts, alors seuls les contenus éligibles des quatre premières sources apparaissent et chacun suit l’ordre décroissant des dates.
 - [ ] **CA-35.7** — Étant donné une mise en avant activée après le lancement, quand les données sont suffisantes, quand on compare pour chacun des trois modes les résultats complets avec et sans l’affinage IA local, alors aucun contenu éligible à ce mode n’est retiré, aucune audience n’est élargie et aucun mode IA supplémentaire n’apparaît ; seul l’ordre de mise en avant peut varier.
 
 - [x] **CA-35.8** — Le bouton annonce une nouveauté éligible sans changer la lecture ; seul le clic recharge le même mode. Un texte seul ne déclenche pas la Galerie et une perte d’accès avant le clic ne laisse pas apparaître la publication. [Recette locale](../../tests/e2e-db/follows.spec.ts).
 
+- [x] **CA-35.9** — Sur ordinateur et mobile, un post ouvert depuis Classique permet de revenir à la position et à la page d’origine. Un rechargement du détail dans l’onglet d’origine conserve ce retour ; un lien direct ne l’imite pas. [Recette locale](../../tests/e2e-db/follows.spec.ts).
+
 ## Points à valider
 
 - Seuil/durée nécessaires, signaux, présentation exacte de la mise en avant et éventuelles préférences ; aucun déploiement de recommandation au lancement.
-- Reprise de position dans d’autres parcours que l’arrivée de nouvelles publications.
+- Reprise de position dans les autres parcours non couverts par le retour depuis un post de Classique.
 
 
 ## Références

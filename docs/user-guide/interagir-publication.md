@@ -8,6 +8,8 @@ Dans la **Galerie**, sélectionne un média pour ouvrir le post. Le compteur, pa
 
 Sur **ordinateur**, la légende et les commentaires sont à droite du média. Sur **mobile**, ils se trouvent en dessous. **Retour à la galerie** ramène à la mosaïque.
 
+Si tu ouvres un post depuis **Classique**, appuie sur **Retour au fil** pour reprendre où tu en étais, dans le même onglet. Un lien partagé ouvre le post sans ta position de lecture.
+
 Dans **Classique** et **Galerie**, **Nouvelles publications** apparaît lorsque de nouveaux posts sont disponibles dans cet onglet. Le fil reste où tu en es. Appuie sur le bouton quand tu veux afficher les nouveautés.
 
 ## Choisir une action

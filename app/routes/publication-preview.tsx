@@ -7,9 +7,9 @@ import { ownProfilePath } from "../profiles/own-profile";
 import { blockHref } from "../privacy/blocks";
 import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { data, Link, useLocation } from "react-router";
+import { data, Link, useLocation, useNavigate } from "react-router";
 import { reportHref } from "../moderation/reports";
-import { galleryReturnHref } from "../feed/modes";
+import { galleryReturnHref, hasClassicOrigin } from "../feed/modes";
 import { MemberNavigation } from "../member/navigation";
 import { canWriteComment } from "../publications/comments";
 import { readComments } from "../publications/comments.server";
@@ -42,12 +42,14 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   const auth = configuredAuth() && getAuthRuntime();
   const signInHref = publicationSignInHref(params.id, Boolean(auth));
   let connected = false;
+  let viewerId: string | null = null;
   const unavailable = (status: 404 | 503) => data({
-    kind: "unavailable", connected, signInHref, temporary: status === 503,
+    kind: "unavailable", connected, signInHref, temporary: status === 503, viewerId, publicationId: params.id,
   } as const, { status, headers: noStore });
   try {
     const session = auth ? await auth.readNodeWorldIdentity(request) : null;
     connected = Boolean(session);
+    viewerId = session?.userId ?? null;
     if (publicationId.test(params.id)) {
       const post = await readPersonalPublication(params.id, session, auth ? auth.nodeWorldApi : undefined);
       if (!post) return unavailable(404);
@@ -69,7 +71,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         reportAuthorId: session && (access === "friend" || access === "other") ? authorId : null,
         canManageComments: (!post.group || Boolean(post.group.role) && !post.group.readOnly) && access === "author",
         canWriteComment: !post.group?.readOnly && canWriteComment(post.commentPolicy, post.audience, access, post.group ? Boolean(post.group.role) : undefined),
-        galleryViewer: session?.userId ?? null,
+        viewerId,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => presentedMedia(params.id, entry)),
       } as const, { headers: noStore });
@@ -108,6 +110,7 @@ export function meta(_: Route.MetaArgs) {
 
 const historySubscribe = () => () => {};
 const noGalleryOrigin = () => null;
+const noClassicOrigin = () => false;
 
 export default function PublicationPreview({ loaderData }: Route.ComponentProps) {
   const available = loaderData.kind !== "unavailable";
@@ -115,15 +118,25 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
   const fixtureImage = available && loaderData.imageKey === "lisbonne";
   const hasImage = fixtureImage || items.length > 0;
   const { state } = useLocation();
+  const navigate = useNavigate();
   // Le serveur ne connaît pas la provenance locale. Après hydratation, le routeur
   // fournit l’état de cette entrée d’historique, y compris après actualisation.
   const gallery = useSyncExternalStore(historySubscribe, () => loaderData.kind === "personal"
-    ? galleryReturnHref(state, loaderData.publicationId, loaderData.galleryViewer) : null, noGalleryOrigin);
+    ? galleryReturnHref(state, loaderData.publicationId, loaderData.viewerId) : null, noGalleryOrigin);
+  const classic = useSyncExternalStore(historySubscribe, () => loaderData.kind !== "preview" &&
+    hasClassicOrigin(state, loaderData.publicationId, loaderData.viewerId), noClassicOrigin);
   const group = loaderData.kind === "personal" ? loaderData.group : null;
   const article = (
     <main className="post-view" id="publication-contenu" tabIndex={-1}>
-      <a className="back-link" href={gallery ?? (group ? "/groupes/" + group.id : loaderData.connected ? "/fil" : "/")}>
-        <ArrowLeft size={17} aria-hidden="true" /> {gallery ? "Retour à la Galerie" : group ? "Retour au groupe" : loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
+      <a className="back-link" href={gallery ?? (group && !classic ? "/groupes/" + group.id : loaderData.connected ? "/fil" : "/")}
+        onClick={event => {
+          if (!classic || event.defaultPrevented || event.button !== 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          // Revient à l’entrée réellement visitée, avec sa pagination et sa position.
+          void navigate(-1);
+        }}>
+        <ArrowLeft size={17} aria-hidden="true" /> {gallery ? "Retour à la Galerie" : group && !classic ? "Retour au groupe" : loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
       </a>
       <h1>{available ? "Publication" : "Publication indisponible"}</h1>
       {available ? (

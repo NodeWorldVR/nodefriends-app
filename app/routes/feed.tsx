@@ -2,7 +2,7 @@ import { TopicText } from "../search/topic-text";
 import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import { Music2, Play } from "lucide-react";
-import { feedModes, galleryEntry, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
+import { classicEntry, feedModes, galleryEntry, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
 import { NewPublications } from "../feed/new-publications";
 import { feedSnapshotTime, readPersonalFeed } from "../feed/personal-feed.server";
 import { readShortsAutoplay } from "../feed/shorts-preferences.server";
@@ -48,7 +48,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   if (mode === "galerie") return data({ mode, seenAt, galleryViewer: viewer.userId, galleryBefore: before, ...feed } as const, { headers: privateHeaders });
   const ids = feed.posts.filter(post => !post.repost).map(post => post.id);
   const [reactions, saved] = await Promise.all([readReactionSummaries(ids, viewer.userId), savedIds(viewer.userId, ids)]);
-  return data({ mode, seenAt, ...feed, posts: feed.posts.map(post => ({
+  return data({ mode, seenAt, classicViewer: viewer.userId, ...feed, posts: feed.posts.map(post => ({
     ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary, saved: saved.has(post.id),
   })) } as const, { headers: privateHeaders });
 }
@@ -118,7 +118,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                     <strong>{post.repost.author}</strong>{" · "}{audienceLabels[post.audience]}
                     {post.repost.body && <p><TopicText body={post.repost.body} /></p>}
                     {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
-                    <p><Link to={"/publications/" + post.repost.originalId}>{post.repost.isShort ? "Ouvrir le Short d’origine" : "Ouvrir la publication d’origine"}</Link></p>
+                    <p><Link to={"/publications/" + post.repost.originalId} state={classicEntry(post.repost.originalId, loaderData.classicViewer)}>{post.repost.isShort ? "Ouvrir le Short d’origine" : "Ouvrir la publication d’origine"}</Link></p>
                   </div>
                 </> : <>
                   {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
@@ -126,7 +126,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} repostAllowed={!post.group} />
                   <SaveButton id={post.id} saved={post.saved} />
                   {post.body && <p><TopicText body={post.body} /></p>}
-                  <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
+                  <Link to={"/publications/" + post.id} state={classicEntry(post.id, loaderData.classicViewer)}>Ouvrir la publication</Link>
                 </>}
               </article>
             ))}

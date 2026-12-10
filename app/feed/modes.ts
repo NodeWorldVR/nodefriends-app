@@ -38,3 +38,14 @@ export function galleryReturnHref(state: unknown, id: string, viewer: string | n
     ? entry.before : null;
   return before ? feedPageHref("galerie", before) : feedModes[1].href;
 }
+
+export function classicEntry(id: string, viewer: string) {
+  return { classique: { id, viewer } };
+}
+
+export function hasClassicOrigin(state: unknown, id: string, viewer: string | null) {
+  if (!viewer || !publicationId.test(id) || !state || typeof state !== "object" || !("classique" in state)) return false;
+  const entry = state.classique;
+  return Boolean(entry && typeof entry === "object" && "id" in entry && entry.id === id &&
+    "viewer" in entry && entry.viewer === viewer);
+}
