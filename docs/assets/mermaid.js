@@ -9,7 +9,7 @@ function makeViewer(svg, index) {
   caption.className = "mermaid-toolbar";
   const hint = document.createElement("span");
   hint.id = `mermaid-help-${index}`;
-  hint.textContent = "Glisser pour déplacer · Flèches, + et − au clavier";
+  hint.textContent = "Glisser pour déplacer · Pincer pour zoomer · Clavier : flèches, + et −";
   const controls = document.createElement("div");
   controls.className = "mermaid-controls";
 
@@ -32,7 +32,7 @@ function makeViewer(svg, index) {
   let minZoom = 0.25;
   let x = 0;
   let y = 0;
-  let drag = null;
+  const pointers = new Map();
   let interacted = false;
 
   function draw() {
@@ -59,16 +59,18 @@ function makeViewer(svg, index) {
     draw();
   }
 
-  function zoom(multiplier) {
+  function zoomAt(multiplier, fromX, fromY, toX = fromX, toY = fromY) {
     const next = Math.min(maximum(), Math.max(minZoom, scale * multiplier));
-    if (next === scale) return;
-    const centerX = viewport.clientWidth / 2;
-    const centerY = viewport.clientHeight / 2;
-    x = centerX - (centerX - x) * next / scale;
-    y = centerY - (centerY - y) * next / scale;
+    if (next === scale && fromX === toX && fromY === toY) return;
+    x = toX - (fromX - x) * next / scale;
+    y = toY - (fromY - y) * next / scale;
     scale = next;
     interacted = true;
     draw();
+  }
+
+  function zoom(multiplier) {
+    zoomAt(multiplier, viewport.clientWidth / 2, viewport.clientHeight / 2);
   }
 
   function button(symbol, label, multiplier) {
@@ -85,25 +87,57 @@ function makeViewer(svg, index) {
   caption.append(hint, controls);
   viewer.append(caption, viewport);
 
+  function point(event) {
+    return { x: event.clientX, y: event.clientY, type: event.pointerType };
+  }
+
+  function pinchGeometry() {
+    const [first, second] = pointers.values();
+    return {
+      x: (first.x + second.x) / 2,
+      y: (first.y + second.y) / 2,
+      distance: Math.hypot(first.x - second.x, first.y - second.y),
+    };
+  }
+
   viewport.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || drag || event.target.closest("a")) return;
+    if (event.button !== 0 || pointers.size >= 2 || event.target.closest("a")) return;
+    const active = pointers.values().next().value;
+    if (active && (active.type !== "touch" || event.pointerType !== "touch")) return;
     viewport.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, startX: event.clientX - x, startY: event.clientY - y };
+    pointers.set(event.pointerId, point(event));
     viewport.classList.add("is-dragging");
   });
 
   viewport.addEventListener("pointermove", (event) => {
-    if (!drag || drag.id !== event.pointerId) return;
-    interacted = true;
-    x = event.clientX - drag.startX;
-    y = event.clientY - drag.startY;
-    draw();
+    const previous = pointers.get(event.pointerId);
+    if (!previous) return;
+
+    const current = point(event);
+    if (pointers.size === 1) {
+      pointers.set(event.pointerId, current);
+      x += current.x - previous.x;
+      y += current.y - previous.y;
+      interacted = true;
+      draw();
+      return;
+    }
+
+    // Keep the content under the midpoint as the two fingers spread or move together.
+    const before = pinchGeometry();
+    pointers.set(event.pointerId, current);
+    const after = pinchGeometry();
+    const rect = viewport.getBoundingClientRect();
+    const multiplier = before.distance >= 1 && after.distance >= 1
+      ? after.distance / before.distance : 1;
+    zoomAt(multiplier, before.x - rect.left, before.y - rect.top,
+      after.x - rect.left, after.y - rect.top);
   });
 
   function stop(event) {
-    if (!drag || drag.id !== event.pointerId) return;
-    drag = null;
-    viewport.classList.remove("is-dragging");
+    if (pointers.delete(event.pointerId) && pointers.size === 0) {
+      viewport.classList.remove("is-dragging");
+    }
   }
 
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
