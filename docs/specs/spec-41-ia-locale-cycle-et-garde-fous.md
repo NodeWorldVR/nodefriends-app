@@ -39,7 +39,8 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 - [ ] **CA-41.5** — Étant donné un modèle en préparation, quand le téléchargement atteint sa fin mais que le modèle n’est pas prêt, alors l’interface ne prétend pas qu’il est déjà utilisable (proposition).
 - [ ] **CA-41.6** — Étant donné un lot où l’opt-in et la recommandation sont disponibles, quand un membre active l’affinage local sur un navigateur compatible, alors chacun des trois modes conserve ses contenus éligibles ; en désactivant le réglage, le fil reste utilisable sans affinage local.
 
-- [ ] **CA-41.7 (EF-41.4)** — Au lancement, « Intelligence artificielle » n’apparaît pas dans Paramètres et aucun téléchargement de modèle n’est proposé. Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
+- [x] **CA-41.7 (EF-41.4), lancement** — Ni réglage ni téléchargement IA dans les paramètres ; le fil reste utilisable dans ses trois modes sans appel à l’API Prompt, même quand un navigateur simulé l’expose. [Recette Playwright locale](../../tests/e2e-db/welcome.spec.ts).
+- [ ] **CA-41.7 (EF-41.4), lot ultérieur** — Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
 
 ## Points à valider
 

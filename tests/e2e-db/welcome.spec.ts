@@ -107,6 +107,34 @@ test("T-37 · bienvenue unique avec le fil et, si permis, le lien d’origine", 
     await expect(normal.page.getByText("Aucun Short pour le moment.")).toBeVisible();
     await checkPermissions();
 
+    await test.step("T-41.01 · le lancement n’expose aucun modèle, même si le navigateur en propose un", async () => {
+      // Installer un espion dans un contexte où la Prompt API pourrait annoncer « disponible ».
+      const supported = await signIn("alice", "/fil");
+      await supported.page.context().addInitScript(() => {
+        const calls: string[] = [];
+        Object.defineProperty(window, "__promptApiCalls", { value: calls });
+        Object.defineProperty(window, "LanguageModel", { value: {
+          availability: async () => { calls.push("availability"); return "available"; },
+          create: async () => { calls.push("create"); throw new Error("Un modèle ne doit pas être chargé."); },
+        } });
+      });
+      // Vérifier aussi les pages des paramètres, pas seulement la bienvenue.
+      for (const path of ["/parametres/compte", "/parametres/confidentialite", "/parametres/apparence", "/parametres/notifications"]) {
+        await supported.page.goto(base + path);
+        await expect(supported.page.getByRole("navigation", { name: "Paramètres" })).toBeVisible();
+        await expect(supported.page.getByText(/Intelligence artificielle|Télécharger le modèle/i)).toHaveCount(0);
+        expect(await supported.page.evaluate(() => Reflect.get(window, "__promptApiCalls"))).toEqual([]);
+      }
+      await supported.page.goto(base + "/fil");
+      await expect(supported.page.getByRole("navigation", { name: "Modes du fil" }).getByRole("link")).toHaveText(["Classique", "Galerie", "Shorts"]);
+      const modes = supported.page.getByRole("navigation", { name: "Modes du fil" });
+      await modes.getByRole("link", { name: "Galerie" }).click();
+      await expect(supported.page.getByText("Aucune publication avec des médias pour le moment.")).toBeVisible();
+      await modes.getByRole("link", { name: "Shorts" }).click();
+      await expect(supported.page.getByText("Aucun Short pour le moment.")).toBeVisible();
+      expect(await supported.page.evaluate(() => Reflect.get(window, "__promptApiCalls"))).toEqual([]);
+    });
+
     const post = await db.nodeFriendsPublication.create({ data: {
       authorId: people.bob.id, audience: "PUBLIC", body: "Contenu local de la recette",
     } });
