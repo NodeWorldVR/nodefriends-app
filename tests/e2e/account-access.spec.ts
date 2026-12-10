@@ -33,6 +33,22 @@ for (const { name, selector, path } of [
   });
 }
 
+test("T-01.01 · le CTA d’inscription domine sans remplacer Connexion", async ({ page }) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { name: /Retrouve tes amis/ })).toBeVisible();
+  const register = main.getByRole("link", { name: "Créer un compte", exact: true });
+  const signIn = page.getByRole("banner").getByRole("link", { name: "Connexion", exact: true });
+  await expect(register).toBeVisible();
+  await expect(register).toHaveClass(/button-primary/);
+  await expect(register).toHaveAttribute("href", account + "/register");
+  await expect(signIn).toBeVisible();
+  await expect(signIn).toHaveClass(/button-outline/);
+  await expect(signIn).toHaveAttribute("href", account + "/login");
+  await expect(page.getByRole("link", { name: "Voir le code source", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Voir le code source", exact: true })).toHaveCount(0);
+});
+
 test("l’accueil affiche la flèche NodeWorld VR et le logo GitHub en SVG", async ({ page }) => {
   await page.goto("/");
   const nodeWorld = page.getByRole("link", { name: "NodeWorld VR", exact: true });
