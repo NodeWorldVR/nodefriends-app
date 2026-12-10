@@ -161,8 +161,17 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     await expect(publicPage.getByText("Nouveau commentaire public")).toBeVisible();
     await expect(publicPage.getByText("Réponse toujours protégée")).toHaveCount(0);
 
+    const independent = await db.nodeFriendsPublication.create({ data: {
+      authorId: owner, audience: "PUBLIC", body: "Autre enregistrement toujours accessible.",
+    } });
+    const independentUrl = base + "/publications/" + independent.id;
+    await bob.goto(independentUrl);
+    await bob.getByRole("button", { name: "Enregistrer", exact: true }).click();
+    await expect(bob.getByRole("button", { name: "Retirer des enregistrés" })).toBeVisible();
+    const savedList = () => bob.getByRole("list", { name: "Publications enregistrées", exact: true });
+
     // Bob a encore la page ouverte quand l’auteur réduit l’audience.
-    await bob.reload();
+    await bob.goto(post);
     await expect(bob.getByText("Nouveau commentaire public")).toBeVisible();
     await alice.goto(edit);
     await alice.getByLabel("Audience").selectOption("FRIENDS");
@@ -190,6 +199,19 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     expect(await formerLink.text()).not.toContain("Nouveau commentaire public");
     expect((await bob.request.get(media)).status()).toBe(404);
     expect(await neutralScreen(post)).toBe(denied);
+    await test.step("CA-25.5 · une restriction masque un favori mais pas les autres", async () => {
+      const response = await bob.goto(base + "/enregistres");
+      expect(response?.headers()["cache-control"]).toContain("no-store");
+      expect(await response?.text()).not.toContain("Publication mise à jour");
+      await expect(savedList().getByRole("listitem")).toHaveCount(1);
+      await expect(savedList()).toContainText("Autre enregistrement toujours accessible.");
+      const other = savedList().getByRole("link", { name: "Ouvrir la publication", exact: true });
+      await expect(other).toHaveAttribute("href", new URL(independentUrl).pathname);
+      await other.click();
+      await expect(bob).toHaveURL(independentUrl);
+      expect(await db.nodeFriendsSavedPublication.count({ where: { userId: reader, publicationId: id } })).toBe(1);
+    });
+
     await alice.goto(edit);
     await alice.getByLabel("Audience").selectOption("PUBLIC");
     await alice.getByRole("button", { name: "Enregistrer la modification" }).click();
@@ -207,6 +229,8 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     expect((await guest.request.get(media)).status()).toBe(404);
     expect((await bob.request.post(trash, { headers: origin, form: { intent: "restore", publication: id } })).status()).toBe(404);
     await bob.goto(base + "/enregistres");
+    await expect(savedList().getByRole("listitem")).toHaveCount(1);
+    await expect(savedList()).toContainText("Autre enregistrement toujours accessible.");
     await expect(bob.getByText("Publication mise à jour")).toHaveCount(0);
     await alice.getByRole("button", { name: "Restaurer la publication" }).click();
     await expect(alice).toHaveURL(post);
