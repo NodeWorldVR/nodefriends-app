@@ -99,27 +99,51 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       ]);
     };
 
-    await send(alice, "bob");
-    await expect(alice.getByRole("status")).toHaveText("Demande d’amitié envoyée.");
-    await expect(awaitList(alice, "Demandes envoyées")).toContainText("@bob");
-    await send(alice, "bob");
-    await expect(alice.getByRole("alert")).toBeVisible();
-    await expect(awaitList(alice, "Demandes envoyées").getByText("@bob", { exact: true })).toHaveCount(1);
-
-    await bob.reload();
-    await expect(awaitList(bob, "Demandes d’amis")).toContainText("@alice");
+    await test.step("CA-19.2 · deux envois simultanés donnent une seule demande reçue", async () => {
+      const senderTab = await alice.context().newPage();
+      try {
+        await senderTab.goto(base + "/amis");
+        await Promise.all([send(alice, "bob"), send(senderTab, "bob")]);
+        await alice.reload();
+        await bob.reload();
+        await expect(awaitList(alice, "Demandes envoyées").getByRole("listitem")).toHaveCount(1);
+        await expect(awaitList(bob, "Demandes d’amis").getByRole("listitem")).toHaveCount(1);
+        await expect(awaitList(bob, "Demandes d’amis")).toContainText("@alice");
+        expect(await db.nodeFriendsPendingFriendRequest.count({ where: { userId: people.alice.id } })).toBe(0);
+      } finally {
+        await senderTab.close();
+      }
+    });
     await alice.getByRole("button", { name: "Annuler la demande" }).click();
     await expect(alice.getByRole("status")).toHaveText("Demande annulée.");
     await bob.getByRole("button", { name: "Accepter" }).click();
     await expect(bob.getByRole("alert")).toBeVisible();
     await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
 
-    await send(alice, "bob");
-    await expect(alice.getByRole("status")).toHaveText("Demande d’amitié envoyée.");
-    await bob.reload();
-    await bob.getByRole("button", { name: "Refuser" }).click();
-    await expect(bob.getByRole("status")).toHaveText("Demande refusée.");
-    await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
+    await test.step("CA-19.4 · l’ancien onglet ne peut pas accepter une demande refusée", async () => {
+      await send(alice, "bob");
+      await expect(alice.getByRole("status")).toHaveText("Demande d’amitié envoyée.");
+      await bob.reload();
+      const oldTab = await bob.context().newPage();
+      try {
+        await oldTab.goto(base + "/amis");
+        await expect(oldTab.getByRole("button", { name: "Accepter", exact: true })).toBeVisible();
+        await bob.getByRole("button", { name: "Refuser" }).click();
+        await expect(bob.getByRole("status")).toHaveText("Demande refusée.");
+        await expect(awaitList(bob, "Demandes d’amis")).toContainText("Aucune demande reçue.");
+
+        await oldTab.getByRole("button", { name: "Accepter", exact: true }).click();
+        await expect(oldTab.getByRole("alert")).toBeVisible();
+        await expect(awaitList(oldTab, "Mes amis")).not.toContainText("@alice");
+        await oldTab.reload();
+        await expect(awaitList(oldTab, "Demandes d’amis")).toContainText("Aucune demande reçue.");
+        await alice.reload();
+        await expect(awaitList(alice, "Mes amis")).not.toContainText("@bob");
+        await expect(awaitList(alice, "Demandes envoyées")).toContainText("Aucune demande envoyée.");
+      } finally {
+        await oldTab.close();
+      }
+    });
 
     await send(alice, "bob");
     await expect(alice.getByRole("status")).toHaveText("Demande d’amitié envoyée.");
@@ -138,10 +162,13 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
     await expect(awaitList(bob, "Mes amis")).toContainText("@alice");
     await alice.reload();
     await expect(awaitList(alice, "Mes amis")).toContainText("@bob");
-    await alice.getByRole("button", { name: "Retirer cet ami" }).click();
-    await expect(alice.getByRole("status")).toHaveText("Ami retiré.");
-    await bob.reload();
-    await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
+    await test.step("CA-19.6 · retirer une amitié l’enlève des deux listes", async () => {
+      await alice.getByRole("button", { name: "Retirer cet ami" }).click();
+      await expect(alice.getByRole("status")).toHaveText("Ami retiré.");
+      await expect(awaitList(alice, "Mes amis")).not.toContainText("@bob");
+      await bob.reload();
+      await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
+    });
 
     await send(alice, "comptebloque");
     await expect(alice.getByRole("alert")).toBeVisible();
