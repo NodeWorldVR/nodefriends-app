@@ -15,23 +15,22 @@ async function send(response, res) {
   else res.end();
 }
 
-export async function makeDemoFront({ path, tls, auth, api, messenger, callback }) {
-  const checkout = resolve(path);
-  const snapshot = await mkdtemp(join(tmpdir(), "nf-demo-front-"));
+export async function makeDemoFront({ path, tls, auth, api, messenger, callback, shared }) {
+  const checkout = path && resolve(path);
+  const snapshot = !shared && await mkdtemp(join(tmpdir(), "nf-demo-front-"));
   const app = express();
   app.disable("x-powered-by");
-  const server = createServer(tls, app).listen(0, "127.0.0.1");
+  const server = shared?.server ?? createServer(tls, app).listen(0, "127.0.0.1");
   const close = async () => {
-    server.close();
-    server.closeAllConnections();
-    await rm(snapshot, { recursive: true, force: true });
+    if (!shared) { server.close(); server.closeAllConnections(); }
+    if (snapshot) await rm(snapshot, { recursive: true, force: true });
   };
   try {
-    await once(server, "listening");
-    const origin = "https://127.0.0.1:" + server.address().port;
-    const client = join(snapshot, "build", "client");
+    if (!shared) await once(server, "listening");
+    const origin = shared?.origin ?? ("https://127.0.0.1:" + server.address().port);
+    const client = shared?.client ?? join(snapshot, "build", "client");
     app.use((_req, res, next) => {
-      res.set({ "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer",
+      res.set({ "X-Robots-Tag": "noindex", "Referrer-Policy": "same-origin",
         "Content-Security-Policy": `default-src 'self'; connect-src 'self' ${origin.replace("https:", "wss:")}; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'` });
       next();
     });
@@ -68,14 +67,16 @@ export async function makeDemoFront({ path, tls, auth, api, messenger, callback 
     });
     if (messenger) server.on("upgrade", (req, socket) => {
       const request = new URL(req.url ?? "/", origin);
-      if (request.pathname !== "/ws" || req.headers.origin !== origin) return socket.destroy();
+      if (request.pathname !== "/ws" || req.headers.origin !== origin || (shared && !shared.admitted(req))) return socket.destroy();
       messenger.upgrade(req, socket, request.searchParams.get("token"));
     });
-    app.use(express.static(client, { index: false, redirect: false }));
-    app.get("/{*splat}", (req, res) => {
+    app.use(express.static(client, { index: false, redirect: false, cacheControl: !shared }));
+    app.get("/{*splat}", (req, res, next) => {
+      if (shared && !["/login", "/gate"].includes(req.path)) return next();
       if (!(req.get("Accept") ?? "").includes("text/html") || req.path.startsWith("/__")) return res.sendStatus(404);
       res.set("Cache-Control", "no-store").sendFile(join(client, "index.html"));
     });
+    if (shared) return { origin, close, app };
     // Build an isolated snapshot; never load the checkout's .env files or publish anything from it.
     for (const name of ["src", "public", "package.json", "tsconfig.json", "vite.config.ts", "react-router.config.ts"]) {
       await cp(join(checkout, name), join(snapshot, name), { recursive: true, dereference: true });
@@ -92,7 +93,7 @@ export async function makeDemoFront({ path, tls, auth, api, messenger, callback 
     });
     const [exit] = await once(build, "exit");
     if (exit !== 0) throw Error("Le build du front NodeWorld local a échoué. Vérifie que npm ci a été lancé dans son checkout.");
-    return { origin, close };
+    return { origin, close, app };
   } catch (error) {
     await close();
     throw error;

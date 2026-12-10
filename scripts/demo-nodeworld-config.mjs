@@ -13,3 +13,22 @@ export function demoDatabase(raw) {
   }
   return url.href;
 }
+
+export function renderDemoDatabase(raw) {
+  let url;
+  try { url = new URL(raw); } catch { /* Do not echo credentials. */ }
+  if (!url || url.protocol !== "postgresql:" ||
+      !/^dpg-[a-z0-9]+-[a-z]$/.test(url.hostname) || url.pathname !== "/nodefriends_demo_render" ||
+      !url.username || !url.password || (url.port && url.port !== "5432") || url.search || url.hash) {
+    throw Error("Utilise l’URL interne du PostgreSQL Render dédié nodefriends_demo_render.");
+  }
+  return url.href;
+}
+
+export function renderDemoOrigin(raw) {
+  let url;
+  try { url = new URL(raw); } catch { /* Generic configuration error. */ }
+  if (!url || !/^https:\/\/[a-z0-9][a-z0-9-]*\.onrender\.com$/.test(url.origin) ||
+      url.href !== url.origin + "/") throw Error("HTTPS Render requis.");
+  return url.origin;
+}

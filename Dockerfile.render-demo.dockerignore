@@ -1,0 +1,10 @@
+.git
+.github
+node_modules
+build
+.env*
+nodeworld_front_token
+**/.env*
+**/node_modules
+**/test-results
+**/secrets

@@ -1,10 +1,14 @@
 import { createServer } from "vite";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { demoAccounts, demoDatabase } from "../../scripts/demo-nodeworld-config.mjs";
 
-export async function makeDemoSelector(app, people, { useRealFront = false } = {}) {
-  const dbUrl = demoDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL);
+export async function makeDemoSelector(app, people, { useRealFront = false, validateDatabase = demoDatabase } = {}) {
+  const dbUrl = validateDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL);
   if (process.env.NODEFRIENDS_DATABASE_URL !== dbUrl) throw Error("La démo ne peut pas utiliser la base NodeFriends ordinaire.");
-  const vite = await createServer({ configFile: false, envDir: false, appType: "custom",
+  const cacheDir = await mkdtemp(join(tmpdir(), "nf-demo-vite-"));
+  const vite = await createServer({ configFile: false, envDir: false, appType: "custom", cacheDir,
     server: { middlewareMode: true, hmr: false, watch: null } });
   const modules = await Promise.all([
     vite.ssrLoadModule("/app/sessions/prisma.server.ts"),
@@ -40,7 +44,12 @@ export async function makeDemoSelector(app, people, { useRealFront = false } = {
       await tx.nodeFriendsPublication.upsert({ where: { id: post.id }, create: post, update: {} });
     }
   });
-  if (useRealFront) return async () => { await db.$disconnect(); await vite.close(); };
+  const stop = async () => {
+    await db.$disconnect();
+    await vite.close();
+    await rm(cacheDir, { recursive: true, force: true });
+  };
+  if (useRealFront) return stop;
   const cards = demoAccounts.map(p => `<form method="post" action="/__demo">`
     + `<button name="account" value="${p.username}">Continuer avec ${p.label}</button>`
     + `<p>${p.admin ? "Admin NodeWorld VR fictif" : "Membre fictif"} · UUID : <code>${p.id}</code></p></form>`).join("");
@@ -76,5 +85,5 @@ export async function makeDemoSelector(app, people, { useRealFront = false } = {
     return res.redirect(303, firstLogin ? "/bienvenue" : "/fil");
   });
   app.get("/auth/start", (_req, res) => res.redirect(303, "/__demo"));
-  return async () => { await db.$disconnect(); await vite.close(); };
+  return stop;
 }

@@ -2,6 +2,8 @@
 
 Cette démo utilise l’interface et le serveur NodeFriends réels, mais simule les services NodeWorld VR en mémoire : profils, droits admin, amis, blocages et Messenger, avec un WebSocket local. Le stockage des médias est simulé en mémoire. Aucun compte réel, identifiant Cognito ni secret NodeWorld n’est nécessaire. Ce n’est pas une copie complète de l’API NodeWorld VR, et le SSO réel n’est pas testé.
 
+Pour ouvrir les deux fronts **depuis un téléphone sans ordinateur**, voir [la démo protégée sur Render](demo-render.md).
+
 ## Tester la vraie page de connexion NodeWorld
 
 Installe aussi les dépendances dans un checkout de [NodeWorldVR/app](https://github.com/NodeWorldVR/app) (`npm ci`, accès au dépôt nécessaire). Depuis **NodeFriends**, fournis son chemin au même lanceur :

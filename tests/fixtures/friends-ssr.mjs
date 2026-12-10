@@ -11,8 +11,12 @@ import express from "express";
 import { createRequestHandler } from "@react-router/express";
 
 const demo = process.env.NODEFRIENDS_DEMO_FIXTURE === "1";
-const { demoAccounts, demoDatabase } = demo ? await import("../../scripts/demo-nodeworld-config.mjs") : {};
-if (demo && (!process.send || demoDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL) !== process.env.NODEFRIENDS_DATABASE_URL ||
+const { demoAccounts, demoDatabase, renderDemoDatabase, renderDemoOrigin } = demo ? await import("../../scripts/demo-nodeworld-config.mjs") : {};
+const hosted = demo && process.env.NODEFRIENDS_HOSTED_ORIGIN;
+const hostedTest = hosted && process.env.NODEFRIENDS_HOSTED_TEST === "1";
+const validateDatabase = hosted && !hostedTest ? renderDemoDatabase : demoDatabase;
+if (hosted && (hostedTest ? !/^https:\/\/127\.0\.0\.1:[1-9][0-9]*$/.test(hosted) : renderDemoOrigin(hosted) !== hosted)) throw Error("Origine démo incorrecte.");
+if (demo && (!process.send || validateDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL) !== process.env.NODEFRIENDS_DATABASE_URL ||
     process.env.NODEWORLD_API_URL !== "https://nodeworld.example/" || process.env.COGNITO_ISSUER !== "https://nodeworld.example/issuer")) {
   throw Error("La démo est réservée à son processus et sa base locale.");
 }
@@ -21,7 +25,9 @@ const profiles = demo
   : ["alice", "bob", "attente"].map(username => ({ id: randomUUID(), username, profileImageUrl: null }));
 const people = Object.fromEntries(profiles.map(person => [person.username, person]));
 const demoFrontPath = demo && process.env.NODEWORLD_DEMO_FRONT_DIR;
-const provider = demoFrontPath ? (await import("./demo-nodeworld-auth.mjs")).makeDemoAuth(people, process.env.COGNITO_ISSUER) : null;
+const client = hosted && process.env.NODEWORLD_DEMO_CLIENT;
+if (hosted && !client) throw Error("Le front de démonstration compilé est obligatoire.");
+const provider = (demoFrontPath || client) ? (await import("./demo-nodeworld-auth.mjs")).makeDemoAuth(people, process.env.COGNITO_ISSUER) : null;
 let demoFront;
 const fixtureUsername = token => provider ? provider.username(token) : /^friend-fixture-([a-z]+)$/.exec(token ?? "")?.[1];
 const mockIdentity = name => demo ? (({ id, username, displayName, createdAt, profileImageUrl }) => ({ id, username, displayName, createdAt, profileImageUrl }))(people[name]) : people[name];
@@ -327,9 +333,8 @@ Object.assign(process.env, {
 
 const build = await import("../../build/server/index.js");
 const app = express();
-const stopDemo = demo ? await (await import("./demo-nodeworld.mjs")).makeDemoSelector(app, people, { useRealFront: Boolean(provider) }) : null;
-app.use(express.static("build/client"));
-app.all("/{*splat}", createRequestHandler({ build, mode: "production" }));
+const stopDemo = demo ? await (await import("./demo-nodeworld.mjs")).makeDemoSelector(app, people, { useRealFront: Boolean(provider), validateDatabase }) : null;
+
 const directory = mkdtempSync(join(tmpdir(), "nf-friends-tls-"));
 const key = join(directory, "local.key");
 const cert = join(directory, "local.crt");
@@ -338,21 +343,51 @@ try {
   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-keyout", key, "-out", cert,
     "-days", "1", "-nodes", "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1"], { stdio: "ignore" });
   tls = { key: readFileSync(key), cert: readFileSync(cert) };
-  server = createServer(tls, app).listen(0, "127.0.0.1");
+  server = hosted && !hostedTest ? createHttp(app) : createServer(tls, app);
 } finally {
   rmSync(directory, { recursive: true, force: true });
 }
-await once(server, "listening");
-process.env.COGNITO_REDIRECT_URI = `https://127.0.0.1:${server.address().port}/auth/callback`;
+if (!hosted) {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+}
+const origin = hosted || `https://127.0.0.1:${server.address().port}`;
+process.env.COGNITO_REDIRECT_URI = origin + "/auth/callback";
 if (provider) {
   try {
+    const gate = hosted && (await import("../../scripts/demo-render-gate.mjs")).makeRenderGate({
+      origin, password: process.env.NODEFRIENDS_DEMO_ACCESS_PASSWORD,
+    });
+    if (gate) {
+      app.set("trust proxy", true);
+      app.use((req, _res, next) => {
+        req.headers["x-forwarded-proto"] = "https";
+        req.headers["x-forwarded-host"] = new URL(origin).host;
+        next();
+      });
+      app.use(gate.app);
+    }
+    const shared = gate && { server, origin, admitted: gate.admitted, client };
     demoFront = await (await import("./demo-nodeworld-front.mjs")).makeDemoFront({
-      path: demoFrontPath, tls, auth: provider, messenger: dmFixture, callback: process.env.COGNITO_REDIRECT_URI, api: fetch,
+      path: demoFrontPath, tls, auth: provider, messenger: dmFixture, callback: process.env.COGNITO_REDIRECT_URI, api: fetch, shared,
+    });
+    if (gate) app.use((req, res, next) => {
+      if (/^\/(?:login|gate|__demo|__api|assets|world)(?:\/|$)/.test(req.path) ||
+          ["/favicon.svg", "/site.webmanifest", "/NodeWorldLogo_white.png"].includes(req.path)) {
+        return demoFront.app(req, res, next);
+      }
+      next();
     });
   } catch (err) {
     console.error(err);
     process.exit(1);
   }
+}
+app.use(express.static("build/client", hosted ? { cacheControl: false } : undefined));
+app.all("/{*splat}", createRequestHandler({ build, mode: "production" }));
+if (hosted) {
+  server.listen(Number(process.env.PORT), hostedTest ? "127.0.0.1" : "0.0.0.0");
+  await once(server, "listening");
 }
 process.send({ profileCoverKey, port: server.address().port, people, frontOrigin: demoFront?.origin });
 process.once("disconnect", async () => {
