@@ -235,11 +235,17 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
 
       const saved = "Texte enregistré après le premier écran de brouillons";
       await body.fill(saved);
+      await alice.getByLabel("Audience").selectOption("PUBLIC");
       await alice.getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
       await expect(alice).toHaveURL(/brouillon=/);
       const id = new URL(alice.url()).searchParams.get("brouillon")!;
       const visible = await db.nodeFriendsPublicationDraft.findUniqueOrThrow({ where: { id } });
-      expect(visible.body).toBe(saved);
+      expect(visible).toMatchObject({ body: saved, audience: "PUBLIC", mediaIds: [] });
+      const authorFeed = await alice.context().newPage();
+      await authorFeed.goto(base + "/fil");
+      await expect(authorFeed.getByRole("article").filter({ hasText: saved })).toHaveCount(0);
+      expect((await guest.request.get(base + "/publications/" + id)).status()).toBe(404);
+      expect((await bob.request.get(alice.url())).status()).toBe(404);
       expect(await db.nodeFriendsPublicationDraft.count({ where: { authorId: aliceId } })).toBeGreaterThan(20);
 
       const draftText = "Texte à conserver même après un refus";
@@ -256,9 +262,18 @@ test("T-22.01 · entrée Mes brouillons, reprise privée et accès révoqué", a
       await alice.getByRole("button", { name: "Retirer " + name, exact: true }).click();
       await publish().click();
       await expect(alice).toHaveURL(/\/publications\/[a-f0-9-]{36}$/);
-      await expect(alice.getByRole("article")).toContainText(draftText);
-      expect(await db.nodeFriendsPublication.count({ where: { authorId: aliceId, body: draftText } })).toBe(1);
+      const article = alice.getByRole("article");
+      await expect(article).toContainText(draftText);
+      await expect(article.locator("img, audio, video")).toHaveCount(0);
+      const posts = await db.nodeFriendsPublication.findMany({ where: { authorId: aliceId, body: draftText } });
+      expect(posts).toHaveLength(1);
+      expect(posts[0].audience).toBe("PUBLIC");
       expect(await db.nodeFriendsPublicationDraft.count({ where: { id } })).toBe(0);
+      const publicPost = await guest.request.get(alice.url());
+      expect(publicPost.status()).toBe(200);
+      expect(await publicPost.text()).toContain(draftText);
+      await authorFeed.reload();
+      await expect(authorFeed.getByRole("article").filter({ hasText: draftText })).toHaveCount(1);
     });
   } finally {
     for (const context of contexts) await context.close();
