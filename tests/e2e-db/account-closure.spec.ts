@@ -98,6 +98,8 @@ test("T-17 / T-33.03 · fermeture, dossier privé et passation", async ({ browse
     await alice.getByRole("button", {name: "Proposer de reprendre le groupe"}).click();
     await expect(alice.getByText("Une proposition est en attente.")).toBeVisible();
     await alice.goto(account);
+    expect(await db.nodeFriendsClosure.count({ where: { userId: self } })).toBe(0);
+    expect(await db.nodeFriendsExport.count({ where: { userId: self } })).toBe(0);
     const paused = once(child, "message");
     child.send("export-pause");
     await paused;
@@ -105,6 +107,8 @@ test("T-17 / T-33.03 · fermeture, dossier privé et passation", async ({ browse
     await expect.poll(async () => (await db.nodeFriendsExport.findUnique({ where: { userId: self } }))?.state).toBe("PROCESSING");
     await alice.getByRole("link", { name: "Supprimer le compte NodeFriends" }).click();
     await expect(alice.getByText(/historique Messenger ne changent pas/)).toBeVisible();
+    await expect(alice.getByText(/Ton profil, tes publications et tes commentaires ne seront plus affichés/)).toBeVisible();
+    await expect(alice.getByText(/30 jours pour revenir sur ta décision/)).toBeVisible();
     await alice.getByRole("link", { name: "Retour sans fermer" }).click();
     expect(await db.nodeFriendsClosure.count({ where: { userId: self } })).toBe(0);
     await alice.getByRole("link", { name: "Supprimer le compte NodeFriends" }).click();

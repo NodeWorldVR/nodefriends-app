@@ -30,7 +30,7 @@ Rassembler les informations et actions relatives au compte.
 ## Critères d’acceptation
 
 - [x] **CA-11.1** — Aucun mot de passe, secret ou autre champ privé non nécessaire n’est affiché. Les identifiants ne sont présentés que si NodeWorld confirme le titulaire. [Recette locale](../../tests/e2e-db/session-management.spec.ts).
-- [ ] **CA-11.2** — Quand le membre ouvre « Compte », alors aucune fermeture n’est déclenchée. Avant confirmation, l’écran indique le retrait du profil, des posts et des commentaires ainsi que le délai d’annulation.
+- [x] **CA-11.2** — Quand le membre ouvre « Compte », alors aucune fermeture n’est déclenchée. Avant confirmation, l’écran indique le retrait du profil, des posts et des commentaires ainsi que le délai d’annulation.
 
 - [x] **CA-11.3** — Seul le titulaire peut voir ou fermer ses autres sessions NodeFriends ; une session fermée perd l’accès aux pages privées et aux événements directs. La session en cours et les autres comptes restent inchangés. [Recette locale](../../tests/e2e-db/session-management.spec.ts).
 
