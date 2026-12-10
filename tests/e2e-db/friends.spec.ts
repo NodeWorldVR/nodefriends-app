@@ -571,9 +571,26 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         await expect(bob.locator(".member-bottom")).toBeHidden();
         await tiles.nth(3).getByRole("link").press("Enter");
         const photoPostPath = firstPhoto.pathname.replace(/\/media\/1$/, "");
-        await expect(bob).toHaveURL(base + photoPostPath + "?depuis=galerie");
+        await expect(bob).toHaveURL(base + photoPostPath);
         await expect(bob.getByRole("article")).toContainText("Brouillon confidentiel.");
-        await bob.getByRole("link", { name: "Retour à la Galerie" }).click();
+        const backToGallery = bob.getByRole("link", { name: "Retour à la Galerie" });
+        await expect(backToGallery).toHaveAttribute("href", "/fil?mode=galerie");
+        await bob.reload();
+        await expect(backToGallery).toBeVisible();
+
+        const shared = await bob.context().newPage();
+        try {
+          await shared.goto(base + photoPostPath);
+          await expect(shared.getByRole("article")).toContainText("Brouillon confidentiel.");
+          await expect(shared.getByRole("link", { name: "Retour au fil" })).toBeVisible();
+          await expect(shared.getByRole("link", { name: "Retour à la Galerie" })).toHaveCount(0);
+          await shared.goto(base + photoPostPath + "?depuis=galerie");
+          await expect(shared.getByRole("link", { name: "Retour au fil" })).toBeVisible();
+          await expect(shared.getByRole("link", { name: "Retour à la Galerie" })).toHaveCount(0);
+        } finally {
+          await shared.close();
+        }
+        await backToGallery.click();
         await expect(tiles).toHaveCount(4);
 
         await alice.goto(base + "/fil?mode=galerie");

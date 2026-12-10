@@ -1,3 +1,5 @@
+import { publicationId } from "../publications/audience";
+
 export const feedModes = [
   { id: "classique", label: "Classique", href: "/fil" },
   { id: "galerie", label: "Galerie", href: "/fil?mode=galerie" },
@@ -20,9 +22,19 @@ export function feedPageHref(mode: FeedMode, before: string) {
 }
 
 export function galleryPublicationHref(id: string) {
-  return `/publications/${id}?depuis=galerie`;
+  return `/publications/${id}`;
 }
 
-export function galleryReturnHref(from: string | null) {
-  return from === "galerie" ? feedModes[1].href : null;
+export function galleryEntry(id: string, viewer: string, before: string | null) {
+  return { gallery: { id, viewer, before: before && publicationId.test(before) ? before : null } };
+}
+
+export function galleryReturnHref(state: unknown, id: string, viewer: string | null) {
+  if (!viewer || !state || typeof state !== "object" || !("gallery" in state)) return null;
+  const entry = state.gallery;
+  if (!entry || typeof entry !== "object" || !("id" in entry) || entry.id !== id ||
+    !("viewer" in entry) || entry.viewer !== viewer) return null;
+  const before = "before" in entry && typeof entry.before === "string" && publicationId.test(entry.before)
+    ? entry.before : null;
+  return before ? feedPageHref("galerie", before) : feedModes[1].href;
 }

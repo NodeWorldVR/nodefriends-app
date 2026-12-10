@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import { Music2, Play } from "lucide-react";
-import { feedModes, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
+import { feedModes, galleryEntry, galleryPublicationHref, resolveFeedMode } from "../feed/modes";
 import { readPersonalFeed } from "../feed/personal-feed.server";
 import { readShortsAutoplay } from "../feed/shorts-preferences.server";
 import { shortsEntry } from "../feed/shorts";
@@ -42,7 +42,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     return data({ mode, clips, autoplay, friendsAvailable: feed.friendsAvailable, previousLink: feed.previousLink, before } as const, { headers: privateHeaders });
   }
   const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
-  if (mode === "galerie") return data({ mode, ...feed } as const, { headers: privateHeaders });
+  if (mode === "galerie") return data({ mode, galleryViewer: viewer.userId, galleryBefore: before, ...feed } as const, { headers: privateHeaders });
   const ids = feed.posts.filter(post => !post.repost).map(post => post.id);
   const [reactions, saved] = await Promise.all([readReactionSummaries(ids, viewer.userId), savedIds(viewer.userId, ids)]);
   return data({ mode, ...feed, posts: feed.posts.map(post => ({
@@ -82,7 +82,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                 const caption = post.body.trim();
                 return (
                   <li key={post.id}>
-                    <Link to={galleryPublicationHref(post.id)} aria-label={`Ouvrir la publication de ${post.author} · ${format}${first.alt ? " · " + first.alt : ""}${caption ? " · " + caption : ""}`}>
+                    <Link to={galleryPublicationHref(post.id)} state={galleryEntry(post.id, loaderData.galleryViewer, loaderData.galleryBefore)} aria-label={`Ouvrir la publication de ${post.author} · ${format}${first.alt ? " · " + first.alt : ""}${caption ? " · " + caption : ""}`}>
                       {first.kind === "PHOTO" && <img src={first.url} alt="" loading="lazy" decoding="async" />}
                       {first.kind === "VIDEO" && <>
                         <video src={first.url} preload="metadata" playsInline muted aria-hidden="true" />

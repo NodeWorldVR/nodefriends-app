@@ -5,7 +5,8 @@ import { publicProfileHref } from "../profiles/public-profile";
 import { ownProfilePath } from "../profiles/own-profile";
 import { blockHref } from "../privacy/blocks";
 import { ArrowLeft, Globe, UserRound, UsersRound } from "lucide-react";
-import { data, Link } from "react-router";
+import { useSyncExternalStore } from "react";
+import { data, Link, useLocation } from "react-router";
 import { reportHref } from "../moderation/reports";
 import { galleryReturnHref } from "../feed/modes";
 import { MemberNavigation } from "../member/navigation";
@@ -67,7 +68,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         reportAuthorId: session && (access === "friend" || access === "other") ? authorId : null,
         canManageComments: (!post.group || Boolean(post.group.role) && !post.group.readOnly) && access === "author",
         canWriteComment: !post.group?.readOnly && canWriteComment(post.commentPolicy, post.audience, access, post.group ? Boolean(post.group.role) : undefined),
-        returnToGallery: session ? galleryReturnHref(url.searchParams.get("depuis")) : null,
+        galleryViewer: session?.userId ?? null,
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => presentedMedia(params.id, entry)),
       } as const, { headers: noStore });
@@ -104,12 +105,19 @@ export function meta(_: Route.MetaArgs) {
   ];
 }
 
+const historySubscribe = () => () => {};
+const noGalleryOrigin = () => null;
+
 export default function PublicationPreview({ loaderData }: Route.ComponentProps) {
   const available = loaderData.kind !== "unavailable";
   const items = loaderData.kind === "personal" ? loaderData.publishedMedia : [];
   const fixtureImage = available && loaderData.imageKey === "lisbonne";
   const hasImage = fixtureImage || items.length > 0;
-  const gallery = loaderData.kind === "personal" ? loaderData.returnToGallery : null;
+  const { state } = useLocation();
+  // Le serveur ne connaît pas la provenance locale. Après hydratation, le routeur
+  // fournit l’état de cette entrée d’historique, y compris après actualisation.
+  const gallery = useSyncExternalStore(historySubscribe, () => loaderData.kind === "personal"
+    ? galleryReturnHref(state, loaderData.publicationId, loaderData.galleryViewer) : null, noGalleryOrigin);
   const group = loaderData.kind === "personal" ? loaderData.group : null;
   const article = (
     <main className="post-view" id="publication-contenu" tabIndex={-1}>

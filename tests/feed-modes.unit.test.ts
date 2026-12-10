@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedModes, feedPageHref, galleryPublicationHref, galleryReturnHref, personalFeedAuthors, resolveFeedMode } from "../app/feed/modes";
+import { feedModes, feedPageHref, galleryEntry, galleryPublicationHref, galleryReturnHref, personalFeedAuthors, resolveFeedMode } from "../app/feed/modes";
 
 describe("Fil d’actualité", () => {
   it("n’a que Classique, Galerie et Shorts et ouvre Classique par défaut", () => {
@@ -22,11 +22,22 @@ describe("Navigation de la Galerie", () => {
     expect(feedPageHref("galerie", "id-test")).toBe("/fil?mode=galerie&avant=id-test");
   });
 
-  it("ouvre le détail avec un retour uniquement vers la Galerie, sans URL libre", () => {
+  it("utilise un lien de détail neutre ; seul un état associé au bon post et au même membre permet le retour", () => {
     const url = new URL(galleryPublicationHref("id-test"), "https://nodefriends.example");
     expect(url.pathname).toBe("/publications/id-test");
-    expect(galleryReturnHref(url.searchParams.get("depuis"))).toBe("/fil?mode=galerie");
-    expect(galleryReturnHref("https://example.com")).toBeNull();
-    expect(galleryReturnHref(null)).toBeNull();
+    expect(url.search).toBe("");
+    expect(galleryReturnHref(null, "id-test", "alice")).toBeNull();
+    expect(galleryReturnHref("galerie", "id-test", "alice")).toBeNull();
+    const entry = galleryEntry("id-test", "alice", null);
+    expect(galleryReturnHref(entry, "id-test", "alice")).toBe("/fil?mode=galerie");
+    expect(galleryReturnHref(entry, "autre-post", "alice")).toBeNull();
+    expect(galleryReturnHref(entry, "id-test", "bob")).toBeNull();
+    expect(galleryReturnHref(entry, "id-test", null)).toBeNull();
+  });
+
+  it("conserve un curseur de page valide sans autoriser une URL de retour arbitraire", () => {
+    const before = "7da91961-231e-4e56-852d-c02488d03040";
+    expect(galleryReturnHref(galleryEntry("id-test", "alice", before), "id-test", "alice")).toBe("/fil?mode=galerie&avant=" + before);
+    expect(galleryReturnHref({ gallery: { id: "id-test", viewer: "alice", before: "https://example.test" } }, "id-test", "alice")).toBe("/fil?mode=galerie");
   });
 });
