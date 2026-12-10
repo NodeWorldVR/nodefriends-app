@@ -12,6 +12,8 @@ Si tu ouvres un post depuis **Classique**, appuie sur **Retour au fil** pour rep
 
 Dans **Classique** et **Galerie**, **Nouvelles publications** apparaît lorsque de nouveaux posts sont disponibles dans cet onglet. Le fil reste où tu en es. Appuie sur le bouton quand tu veux afficher les nouveautés.
 
+Si le fil affiche **Fil indisponible**, utilise **Réessayer**. Tu restes dans le même mode. Ce message ne signifie pas que ton fil est vide.
+
 ## Choisir une action
 
 - **Réagir** : utilise **J’aime** ou ouvre le sélecteur des réactions dans le fil **Classique** pour choisir, par exemple, **J’adore**. Survoler cette réaction dans la palette sur ordinateur permet de la repérer, mais ne la sélectionne pas.

@@ -7,6 +7,7 @@ import { NewPublications } from "../feed/new-publications";
 import { feedSnapshotTime, readPersonalFeed } from "../feed/personal-feed.server";
 import { readShortsAutoplay } from "../feed/shorts-preferences.server";
 import { shortsEntry } from "../feed/shorts";
+import { FeedUnavailable } from "../feed/unavailable";
 import { ShortsView } from "../feed/shorts-view";
 import { MemberNavigation } from "../member/navigation";
 import { SaveButton } from "../publications/save-button";
@@ -16,7 +17,7 @@ import { ReactionPicker } from "../publications/reaction-picker";
 import { emptyReactionSummary } from "../publications/reactions";
 import { readReactionSummaries } from "../publications/reactions.server";
 import { PublishedMediaCarousel } from "../publications/carousel";
-import { audienceLabels } from "../publications/audience";
+import { audienceLabels, publicationId } from "../publications/audience";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import type { Route } from "./+types/feed";
 import "./feed.css";
@@ -25,32 +26,42 @@ const privateHeaders = { "Cache-Control": "private, no-store" };
 export function headers() { return privateHeaders; }
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const auth = configuredAuth() && getAuthRuntime();
-  if (!auth) return redirect("/");
   const url = new URL(request.url);
-  const viewer = await auth.readNodeWorldIdentity(request);
-  if (!viewer) return (await auth.protectedFeed(request)) ?? redirect("/?next=" + encodeURIComponent(url.pathname + url.search), { headers: privateHeaders });
   const mode = resolveFeedMode(url.searchParams.get("mode"));
-  const before = url.searchParams.get("avant");
-  if (mode === "shorts") {
-    const [feed, autoplay] = await Promise.all([
-      readPersonalFeed(viewer, auth.nodeWorldApi, before, mode),
-      readShortsAutoplay(viewer.userId),
-    ]);
-    const clips = feed.posts.flatMap(post => {
-      const media = post.media.find(item => item.kind === "SHORT");
-      return media ? [{ id: post.id, author: post.author, body: post.body, url: media.url, tracks: media.tracks }] : [];
-    });
-    return data({ mode, clips, autoplay, friendsAvailable: feed.friendsAvailable, previousLink: feed.previousLink, before } as const, { headers: privateHeaders });
+  const cursor = url.searchParams.get("avant");
+  const before = cursor && publicationId.test(cursor) ? cursor : null;
+  const unavailable = () => data({ mode, before, unavailable: true } as const, { status: 503, headers: privateHeaders });
+  try {
+    const auth = configuredAuth() && getAuthRuntime();
+    if (!auth) return redirect("/");
+    const viewer = await auth.readNodeWorldIdentity(request);
+    if (!viewer) {
+      const fallback = await auth.protectedFeed(request);
+      if (fallback?.status === 503) return unavailable();
+      return fallback ?? redirect("/?next=" + encodeURIComponent(url.pathname + url.search), { headers: privateHeaders });
+    }
+    if (mode === "shorts") {
+      const [feed, autoplay] = await Promise.all([
+        readPersonalFeed(viewer, auth.nodeWorldApi, before, mode),
+        readShortsAutoplay(viewer.userId),
+      ]);
+      const clips = feed.posts.flatMap(post => {
+        const media = post.media.find(item => item.kind === "SHORT");
+        return media ? [{ id: post.id, author: post.author, body: post.body, url: media.url, tracks: media.tracks }] : [];
+      });
+      return data({ mode, clips, autoplay, friendsAvailable: feed.friendsAvailable, previousLink: feed.previousLink, before, unavailable: false } as const, { headers: privateHeaders });
+    }
+    const seenAt = await feedSnapshotTime();
+    const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
+    if (mode === "galerie") return data({ mode, seenAt, galleryViewer: viewer.userId, galleryBefore: before, ...feed, unavailable: false } as const, { headers: privateHeaders });
+    const ids = feed.posts.filter(post => !post.repost).map(post => post.id);
+    const [reactions, saved] = await Promise.all([readReactionSummaries(ids, viewer.userId), savedIds(viewer.userId, ids)]);
+    return data({ mode, seenAt, classicViewer: viewer.userId, ...feed, unavailable: false, posts: feed.posts.map(post => ({
+      ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary, saved: saved.has(post.id),
+    })) } as const, { headers: privateHeaders });
+  } catch {
+    return unavailable();
   }
-  const seenAt = await feedSnapshotTime();
-  const feed = await readPersonalFeed(viewer, auth.nodeWorldApi, before, mode);
-  if (mode === "galerie") return data({ mode, seenAt, galleryViewer: viewer.userId, galleryBefore: before, ...feed } as const, { headers: privateHeaders });
-  const ids = feed.posts.filter(post => !post.repost).map(post => post.id);
-  const [reactions, saved] = await Promise.all([readReactionSummaries(ids, viewer.userId), savedIds(viewer.userId, ids)]);
-  return data({ mode, seenAt, classicViewer: viewer.userId, ...feed, posts: feed.posts.map(post => ({
-    ...post, reaction: reactions.get(post.id) ?? emptyReactionSummary, saved: saved.has(post.id),
-  })) } as const, { headers: privateHeaders });
 }
 
 export default function FeedAccess({ loaderData }: Route.ComponentProps) {
@@ -63,34 +74,36 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
     formerMode.current = loaderData.mode;
   }, [loaderData.mode]);
   if (loaderData.mode === "shorts") {
+    if (loaderData.unavailable) return <FeedUnavailable mode={loaderData.mode} before={loaderData.before} />;
     return <ShortsView key={loaderData.before ?? "shorts"} clips={loaderData.clips} autoplay={loaderData.autoplay}
       friendsAvailable={loaderData.friendsAvailable} previousLink={loaderData.previousLink} />;
   }
   return (
     <MemberNavigation>
       <main className="member-feed">
-        <h1>Fil d’actualité</h1>
+        {!loaderData.unavailable && <h1>Fil d’actualité</h1>}
         <nav className="feed-modes" aria-label="Modes du fil">
           {feedModes.map(mode => <Link key={mode.id} ref={mode.id === "shorts" ? shortsLink : undefined} to={mode.href} state={mode.id === "shorts" ? shortsEntry : undefined} aria-current={loaderData.mode === mode.id ? "page" : undefined}>{mode.label}</Link>)}
         </nav>
-        <NewPublications mode={loaderData.mode} since={loaderData.seenAt} ids={loaderData.posts.map(post => post.id)} />
-        {loaderData.mode === "galerie" ? (
-          <section className="feed-gallery" aria-label="Galerie">
-            {!loaderData.friendsAvailable && <p>Les publications de tes amis sont momentanément indisponibles.</p>}
-            {loaderData.posts.length === 0 && loaderData.friendsAvailable && <p>Aucune publication avec des médias pour le moment.</p>}
-            <ul className="feed-mosaic" aria-label="Publications avec des médias">
-              {loaderData.posts.map(post => {
-                const first = post.media[0];
-                if (!first) return null;
-                const format = first.kind === "PHOTO" ? "Photo" : first.kind === "MUSIC" ? "Musique" : "Vidéo";
-                const caption = post.body.trim();
-                return (
-                  <li key={post.id}>
-                    <Link to={galleryPublicationHref(post.id)} state={galleryEntry(post.id, loaderData.galleryViewer, loaderData.galleryBefore)} aria-label={`Ouvrir la publication de ${post.author} · ${format}${first.alt ? " · " + first.alt : ""}${caption ? " · " + caption : ""}`}>
-                      {first.kind === "PHOTO" && <img src={first.url} alt="" loading="lazy" decoding="async" />}
-                      {first.kind === "VIDEO" && <>
-                        <video src={first.url} preload="metadata" playsInline muted aria-hidden="true" />
-                        <Play className="feed-tile-type" size={27} aria-hidden="true" />
+        {loaderData.unavailable ? <FeedUnavailable mode={loaderData.mode} before={loaderData.before} /> : <>
+          <NewPublications mode={loaderData.mode} since={loaderData.seenAt} ids={loaderData.posts.map(post => post.id)} />
+          {loaderData.mode === "galerie" ? (
+            <section className="feed-gallery" aria-label="Galerie">
+              {!loaderData.friendsAvailable && <p>Les publications de tes amis sont momentanément indisponibles.</p>}
+              {loaderData.posts.length === 0 && loaderData.friendsAvailable && <p>Aucune publication avec des médias pour le moment.</p>}
+              <ul className="feed-mosaic" aria-label="Publications avec des médias">
+                {loaderData.posts.map(post => {
+                  const first = post.media[0];
+                  if (!first) return null;
+                  const format = first.kind === "PHOTO" ? "Photo" : first.kind === "MUSIC" ? "Musique" : "Vidéo";
+                  const caption = post.body.trim();
+                  return (
+                    <li key={post.id}>
+                      <Link to={galleryPublicationHref(post.id)} state={galleryEntry(post.id, loaderData.galleryViewer, loaderData.galleryBefore)} aria-label={`Ouvrir la publication de ${post.author} · ${format}${first.alt ? " · " + first.alt : ""}${caption ? " · " + caption : ""}`}>
+                        {first.kind === "PHOTO" && <img src={first.url} alt="" loading="lazy" decoding="async" />}
+                        {first.kind === "VIDEO" && <>
+                          <video src={first.url} preload="metadata" playsInline muted aria-hidden="true" />
+                          <Play className="feed-tile-type" size={27} aria-hidden="true" />
                       </>}
                       {first.kind === "MUSIC" && <Music2 className="feed-tile-music" size={42} aria-hidden="true" />}
                     </Link>
@@ -133,9 +146,10 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
             {loaderData.previousLink && <p><Link to={loaderData.previousLink}>Voir les publications précédentes</Link></p>}
           </section>
         ) : null}
-        <Form method="post" action="/auth/logout" className="feed-logout">
+        </>}
+        {!loaderData.unavailable && <Form method="post" action="/auth/logout" className="feed-logout">
           <button type="submit" className="button button-outline">Se déconnecter</button>
-        </Form>
+        </Form>}
       </main>
     </MemberNavigation>
   );

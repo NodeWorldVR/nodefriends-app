@@ -1,3 +1,4 @@
+import { FEED_PATH } from "./sessions/return-path";
 import { verifyPendingMentions } from "./notifications/mentions.server";
 import { DraftBoundary } from "./recovery/draft-boundary";
 import { defaultAppearance } from "./appearance/preferences";
@@ -33,13 +34,22 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
+  const fallback = { live: false, unread: 0, actor: null, appearance: defaultAppearance };
   const hasCookie = await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie"));
-  if (!hasCookie) return { live: false, unread: 0, actor: null, appearance: defaultAppearance };
-  const session = await messengerSession(request);
-  if (session) await verifyPendingMentions(session).catch(() => {});
-  const [unread, appearance] = session ? await Promise.all([unreadCount(session.viewer.userId), readAppearance(session.viewer.userId)])
-    : [0, defaultAppearance] as const;
-  return data({ live: Boolean(session), unread, actor: session?.viewer.userId ?? null, appearance }, { headers: messengerHeaders });
+  if (!hasCookie) return fallback;
+  try {
+    const session = await messengerSession(request);
+    if (session) await verifyPendingMentions(session).catch(() => {});
+    const [unread, appearance] = session ? await Promise.all([unreadCount(session.viewer.userId), readAppearance(session.viewer.userId)])
+      : [0, defaultAppearance] as const;
+    return data({ live: Boolean(session), unread, actor: session?.viewer.userId ?? null, appearance }, { headers: messengerHeaders });
+  } catch (error) {
+    // Une panne de la session/du décor global ne doit pas masquer le 503 du fil.
+    // Les autres routes gardent leur comportement et aucune session n’est effacée.
+    const path = new URL(request.url).pathname.replace(/\/+$/, "").toLowerCase();
+    if (path !== FEED_PATH) throw error;
+    return data({ ...fallback, actor: undefined }, { headers: messengerHeaders });
+  }
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {

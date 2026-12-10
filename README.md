@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 48]
+  terminees[Terminé · Réalisation ou cadrage · 49]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -130,6 +130,7 @@ kanban
     t40_03[T-40.03 · Abonnements et découverte par mots-dièse sans suivi de sujet]
     t41_01[T-41.01 · Lancement sans réglage IA ni modèle vérifié localement]
     t35_02[T-35.02 · Perte d’accès vérifiée dans les trois modes du fil]
+    t35_03[T-35.03 · Nouveautés, reprise, perte d’accès et pannes vérifiées]
     t22_01[T-22.01 · Brouillons privés accessibles sur tous les appareils du même compte]
     t22_02[T-22.02 · Relance de publication sans doublon vérifiée]
     t22_03[T-22.03 · Refus, correction et conservation du brouillon vérifiés]
@@ -253,12 +254,11 @@ kanban
     t32_01[T-32.01 · Clavier et focus vérifiés en local ; recette complète à poursuivre]
     t32_02[T-32.02 · Reprise après expiration vérifiée localement ; autres états à recetter]
     t32_03[T-32.03 · Alternatives médias intégrées ; recette élargie à poursuivre]
-  regles[À faire · Règles transversales · 7]
+  regles[À faire · Règles transversales · 6]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
     t34_02[T-34.02 · Définir envoi et retrait d’un commentaire et sort de ses réponses]
     t34_03[T-34.03 · Recetter le refus, la perte d’accès et les réessais d’interaction]
     t35_01[T-35.01 · Décider les sources et l’éligibilité par mode du fil]
-    t35_03[T-35.03 · Nouveautés, reprise et perte d’accès vérifiées ; panne Amis distinguée du fil vide]
     t36_01[T-36.01 · Valider les règles d’éligibilité d’un Short]
     t36_03[T-36.03 · Recetter changement de vidéo, refus du format et retrait d’accès]
   iapost[Après le lancement · Affinage IA · 2]

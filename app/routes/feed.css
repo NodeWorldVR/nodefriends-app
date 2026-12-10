@@ -103,3 +103,8 @@
   position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
+
+.feed-unavailable { padding-block-start: 1.5rem; }
+.feed-unavailable button { min-height: 44px; }
+.feed-shorts-unavailable { display: grid; align-content: safe center; justify-items: center; padding: 3rem 1rem; text-align: center; overflow: auto; }
+.feed-shorts-unavailable .shorts-header a { pointer-events: auto; background: #0a142e; color: #fff; }

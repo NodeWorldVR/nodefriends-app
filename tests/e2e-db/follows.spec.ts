@@ -142,6 +142,95 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
     await alice.goto(base + "/fil?mode=galerie");
     await expect(alice.locator(`main a[href="/publications/${publicPhoto}"]`)).toHaveCount(1);
     await expect(alice.locator(`main a[href="/publications/${privatePhoto}"]`)).toHaveCount(0);
+    await test.step("T-35.03 · les nouveautés autorisées gardent l’ordre chronologique dans chaque mode", async () => {
+      const pairs = [
+        ["/fil", undefined, "Texte"],
+        ["/fil?mode=galerie", "PHOTO", "Image"],
+        ["/fil?mode=shorts", "SHORT", "Vidéo verticale"],
+      ] as const;
+      const inserted: string[] = [];
+      try {
+        for (const [mode, kind, label] of pairs) {
+          const recent = await newPost(label + " · recette récente", "PUBLIC", kind);
+          const old = await newPost(label + " · recette ancienne", "PUBLIC", kind);
+          inserted.push(recent, old);
+          // La publication la plus ancienne est insérée en second : on teste bien sa date,
+          // pas la position d’insertion ou un identifiant par hasard.
+          await db.nodeFriendsPublication.update({ where: { id: recent }, data: { createdAt: new Date("2025-09-10T00:00:00Z") } });
+          await db.nodeFriendsPublication.update({ where: { id: old }, data: { createdAt: new Date("2025-09-01T00:00:00Z") } });
+          await alice.goto(base + mode);
+          if (kind === "PHOTO") {
+            const tiles = alice.locator(`main a[href="/publications/${recent}"], main a[href="/publications/${old}"]`);
+            await expect(tiles).toHaveCount(2);
+            await expect(tiles.first()).toHaveAttribute("href", "/publications/" + recent);
+          } else if (kind === "SHORT") {
+            const videos = alice.locator(`video[aria-label^="${label} · recette"]`);
+            await expect(videos).toHaveCount(2);
+            await expect(videos.first()).toHaveAttribute("aria-label", label + " · recette récente");
+          } else {
+            const posts = alice.locator("article").filter({ hasText: /Texte · recette/ });
+            await expect(posts).toHaveCount(2);
+            await expect(posts.first()).toContainText(label + " · recette récente");
+          }
+        }
+      } finally {
+        await db.nodeFriendsPublication.deleteMany({ where: { id: { in: inserted } } });
+      }
+    });
+
+    await test.step("T-35.03 · une panne totale propose Réessayer et préserve le mode", async () => {
+      // La base est jetable et locale (garde en tête du test). Masquer temporairement la table
+      // simule une panne SQL réelle du fil, puis du contrôle de session, sans toucher aux données.
+      const recovery = base + "/fil?mode=galerie&avant=7da91961-231e-4e56-852d-c02488d03040";
+      const errorTitle = alice.getByRole("heading", { name: "Fil indisponible" });
+      const retry = alice.getByRole("button", { name: "Réessayer" });
+      await db.$executeRaw`ALTER TABLE nodefriends_publications RENAME TO nodefriends_publications_outage_fixture`;
+      try {
+        const response = await alice.goto(recovery);
+        expect(response?.status()).toBe(503);
+        expect(response?.headers()["cache-control"]).toContain("no-store");
+        await expect(errorTitle).toBeVisible();
+        await expect(retry).toBeEnabled();
+        await expect(alice.getByRole("link", { name: "Galerie" })).toHaveAttribute("aria-current", "page");
+        await expect(alice.locator("main :is(article, video, audio)")).toHaveCount(0);
+        await expect(alice.getByText(/Aucune publication/)).toHaveCount(0);
+        await alice.getByRole("link", { name: "Shorts" }).click();
+        await expect(alice).toHaveURL(base + "/fil?mode=shorts");
+        await expect(errorTitle).toBeVisible();
+        await expect(alice.getByRole("navigation", { name: "Modes du fil" })).toHaveCount(0);
+        await alice.getByRole("link", { name: "Quitter Shorts" }).click();
+        await expect(alice).toHaveURL(recovery);
+        await expect(errorTitle).toBeVisible();
+      } finally {
+        await db.$executeRaw`ALTER TABLE nodefriends_publications_outage_fixture RENAME TO nodefriends_publications`;
+      }
+      await retry.click();
+      await expect(alice).toHaveURL(recovery);
+      await expect(errorTitle).toHaveCount(0);
+      await expect(alice.locator(`main a[href="/publications/${publicPhoto}"]`)).toBeVisible();
+
+      // La panne touche aussi le loader racine quand la session ne peut plus être lue.
+      await db.$executeRaw`ALTER TABLE nodefriends_sessions RENAME TO nodefriends_sessions_outage_fixture`;
+      try {
+        const response = await alice.goto(base + "/fil");
+        expect(response?.status()).toBe(503);
+        expect(response?.headers()["set-cookie"]).toBeUndefined();
+        await expect(errorTitle).toBeVisible();
+        await expect(alice.getByText(publicText, { exact: true })).toHaveCount(0);
+        const guest = await browser.newContext({ ignoreHTTPSErrors: true });
+        contexts.push(guest);
+        const denied = await guest.request.get(base + "/fil", { maxRedirects: 0 });
+        expect(denied.status()).toBe(302);
+        expect(denied.headers().location).toBe("/?next=%2Ffil");
+      } finally {
+        await db.$executeRaw`ALTER TABLE nodefriends_sessions_outage_fixture RENAME TO nodefriends_sessions`;
+      }
+      await retry.click();
+      await expect(alice).toHaveURL(base + "/fil");
+      await expect(alice.getByText(publicText, { exact: true })).toBeVisible();
+      await expect(errorTitle).toHaveCount(0);
+    });
+
     await test.step("T-35.03 · reprendre Classique au même endroit dans l’onglet d’origine", async () => {
       const mobile = await member("alice", true);
       await db.nodeFriendsPublication.createMany({ data: Array.from({ length: 44 }, (_, i) => ({

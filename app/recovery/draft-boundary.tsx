@@ -19,7 +19,7 @@ async function currentActor() {
   return json.actor;
 }
 
-export function DraftBoundary({ actor, children }: { actor: string | null; children: ReactNode }) {
+export function DraftBoundary({ actor, children }: { actor: string | null | undefined; children: ReactNode }) {
   const location = useLocation();
   const path = location.pathname + location.search;
   const navigate = useNavigate();
@@ -57,6 +57,8 @@ export function DraftBoundary({ actor, children }: { actor: string | null; child
   }
 
   useEffect(() => {
+    // Indisponibilité temporaire : aucune confirmation de déconnexion ou de compte différent.
+    if (actor === undefined) return;
     if (actor && latest.current && actor !== latest.current.actor) discardForOtherAccount();
     else if (actor === null && latest.current && !expired) setExpired(latest.current);
     else if (latest.current && path !== latest.current.path && !expired) latest.current = null;
