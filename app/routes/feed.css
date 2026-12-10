@@ -87,3 +87,6 @@
 :root[data-feed-density="compact"] .feed-post { padding-block: 9px; }
 :root[data-feed-density="compact"] .feed-mosaic { gap: 3px; }
 .feed-shorts { color-scheme: dark; }
+.shorts-caption a.publication-topic { display: inline; }
+.shorts-caption:focus-within { overflow-y: auto; pointer-events: auto; }
+.shorts-caption:focus-within p { display: block; overflow: visible; }

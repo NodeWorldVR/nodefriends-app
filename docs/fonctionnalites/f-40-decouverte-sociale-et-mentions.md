@@ -1,7 +1,7 @@
 # F-40 — Découverte sociale et mentions
 
-- **Lot indicatif :** MVP pour la découverte ; extensions non retenues par défaut
-- **État :** Découverte, mentions et abonnements vérifiés en local ; sujets à cadrer.
+- **Lot indicatif :** MVP
+- **État :** Découverte, mentions, abonnements et mots-dièse vérifiés en local.
 - **Source de vérité :** [SPEC-40 · Découverte sociale et mentions](../specs/spec-40-decouverte-sociale-et-mentions.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -18,7 +18,7 @@ Membres connectés ; personne mentionnée ; lecteurs selon les audiences à rete
 - **EF-40.2** — **Proposition MVP.** Découverte de personnes et d’espaces auxquels un membre a droit ; ne pas assimiler une suggestion de recherche à une invitation envoyée.
 - **EF-40.3 — Abonnements confirmés au MVP.** Un abonnement nécessite une demande et l’acceptation du compte suivi. Il ne crée ni amitié ni droit de lecture. Les publications personnelles accessibles de ce compte peuvent alors apparaître dans les trois modes du fil chronologique. Les fonctions de groupe et de repartage conservent leurs propres règles. Amis → Abonnements est privé : demandes reçues ou envoyées, comptes suivis, abonnés ; accepter, refuser, annuler, se désabonner ou retirer un abonné. Une seule alerte interne est créée lors de la demande puis lors de son acceptation.
 - **Abonnements et blocages.** Un blocage confirmé dans NodeFriends annule demandes et abonnements dans les deux sens ; le déblocage ne les recrée pas. Les blocages externes sont appliqués à la lecture par NodeWorld et les blocages confirmés par sa liste sont réconciliés. Un blocage puis déblocage fait uniquement hors NodeFriends, sans événement ou état intermédiaire observé, ne peut pas être reconstitué.
-- **Sujets/mots-dièse :** retenus au MVP, parcours à définir. Les fils publics et la recommandation ne sont pas inclus par cette décision.
+- **Sujets/mots-dièse :** retenus au MVP pour la découverte uniquement. En étant connecté, cliquer un mot-dièse dans une publication ouvre la recherche **Publications**, filtrée à ce mot-dièse entier, sans distinction d’accents ou de casse. Les résultats suivent les droits de lecture actuels ; aucun abonnement, aucune alerte ni modification du fil.
 - **EF-40.4** — **Confirmé.** Les mentions `@pseudo` dans les publications et commentaires peuvent déclencher une alerte interne à l’envoi initial, pour un membre qui peut déjà lire le contenu, même s’il n’est pas ami. À la prochaine activité du destinataire, NodeFriends vérifie les droits de ce compte avant d’afficher ou de compter l’alerte. Modifier le texte n’envoie pas d’alerte. Ni la mention ni son alerte ne modifient l’audience.
 
 > **Arbitrage produit validé.** Découvrir un post Public et le voir dans son fil sont distincts : pas d’insertion automatique hors réseau au lancement ; la recommandation est pour plus tard, sans masquer le reste. Le suivi approuvé par le compte suivi est une source distincte et ne modifie pas les droits.
@@ -43,7 +43,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-03](../taches/t-00-03-faire-valider-a-03-que-doit-faire-un-blocage.md)
 
-- Parcours de découverte par sujet ou mot-dièse ; ne pas assimiler un sujet à un abonnement à un compte.
+- Le suivi des sujets, les fils publics et la recommandation ne font pas partie de cette décision.
 
 ## Validation de la fonctionnalité
 
@@ -51,6 +51,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 - [x] **CA-40.2** — Quand une personne est mentionnée dans un post auquel elle n’a pas accès, alors la mention ne lui accorde pas l’accès (proposition).
 - [x] **CA-40.3** — Quand un contenu mentionné devient inaccessible, alors l’ouverture d’une alerte ne montre pas le contenu masqué (proposition).
 - [x] **CA-40.4** — Un suivi accepté ajoute uniquement le contenu autorisé et peut cesser sans retirer une amitié ; un blocage ne laisse aucun suivi local réactivable.
+- [x] **CA-40.5** — La recherche par mot-dièse n’affiche que les publications accessibles portant ce mot-dièse entier. Après perte d’accès, ni la publication ni son extrait n’apparaissent dans les résultats. Le fil reste inchangé.
 
 ## Maquettes et références
 

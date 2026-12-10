@@ -1,3 +1,5 @@
+import { topicTokens } from "./topics";
+
 export const searchPath = "/recherche";
 export const searchTabs = { membres: "Membres", groupes: "Groupes", publications: "Publications" } as const;
 export type SearchTab = keyof typeof searchTabs;
@@ -25,16 +27,18 @@ export function searchHref(query: string, tab: SearchTab, page = 1) {
   return searchPath + (params.size ? "?" + params : "");
 }
 
-export function searchExcerpt(body: string, needle: string) {
+export function searchExcerpt(body: string, needle: string, exactTopic = false) {
   const chars = Array.from(graphemes.segment(body), ({ segment }) => ({ segment, folded: foldSearch(segment) }));
   const normalized = chars.map(char => char.folded).join("");
-  const start = needle ? normalized.indexOf(needle) : -1;
+  const token = exactTopic ? Array.from(topicTokens(body)).find(({ label }) => foldSearch(label) === needle) : undefined;
+  const start = exactTopic ? token?.index ?? -1 : needle ? normalized.indexOf(needle) : -1;
+  const length = token?.label.length ?? needle.length;
   if (start < 0) return null;
   let index = 0, first = -1, last = 0;
   for (let i = 0; i < chars.length; i++) {
-    index += chars[i].folded.length;
+    index += (exactTopic ? chars[i].segment : chars[i].folded).length;
     if (first < 0 && index > start) first = i;
-    if (index >= start + needle.length) { last = i + 1; break; }
+    if (index >= start + length) { last = i + 1; break; }
   }
   const left = Math.max(0, first - 50);
   // Même une recherche très longue ne transforme pas l’extrait en copie du post.

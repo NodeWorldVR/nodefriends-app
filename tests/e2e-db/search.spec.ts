@@ -126,6 +126,31 @@ test("T-24 · recherche globale : autorisations, pagination et erreur récupéra
     await bob.goto(q("cinetoile"));
     await expect(bob.locator(".global-search-post")).toHaveCount(1);
 
+    // T-40.03 : un clic découvre le sujet sans modifier le fil ni les droits.
+    const topic = "#Découverte" + publicPost.id.slice(0, 8);
+    await db.nodeFriendsPublication.update({ where: { id: publicPost.id }, data: { body: `CinéTOILE résultat public ${topic}` } });
+    await db.nodeFriendsPublication.update({ where: { id: detail.id }, data: { body: `CINÉTOILE interne au groupe ${topic.toUpperCase()}` } });
+    await db.nodeFriendsPublication.update({ where: { id: friendsOnly.id }, data: { body: `CinéTOILE réservé aux amis ${topic}` } });
+    const longer = await db.nodeFriendsPublication.create({ data: {
+      authorId: a, audience: "PUBLIC", body: `${topic}Suite et https://exemple.fr/${topic}`,
+    } });
+    await bob.goto(base + "/fil");
+    await expect(bob.getByText("CinéTOILE résultat public", { exact: false })).toHaveCount(0);
+    await bob.goto(base + "/publications/" + publicPost.id);
+    await bob.getByRole("link", { name: topic, exact: true }).click();
+    await expect(bob).toHaveURL(q(topic));
+    await expect(bob.locator(".global-search-results mark")).toHaveText([topic]);
+    await expect(bob.locator(`a[href="/publications/${longer.id}"]`)).toHaveCount(0);
+    await expect(bob.getByText(/réservé aux amis|interne au groupe/)).toHaveCount(0);
+    await db.nodeFriendsGroupMember.create({ data: { groupId: group.id, userId: b } });
+    await bob.goto(q(topic.replace("é", "e").toUpperCase()));
+    await expect(bob.locator(".global-search-results mark")).toHaveText([topic.toUpperCase(), topic]);
+    await db.nodeFriendsGroupMember.delete({ where: { groupId_userId: { groupId: group.id, userId: b } } });
+    await bob.reload();
+    await expect(bob.locator(".global-search-results mark")).toHaveText([topic]);
+    await bob.goto(base + "/fil");
+    await expect(bob.getByText("CinéTOILE résultat public", { exact: false })).toHaveCount(0);
+
     await waiting.goto(q("terme-absent"));
     await expect(waiting.getByText(/NodeWorld ne permet pas de vérifier/)).toBeVisible();
     await expect(waiting.getByText("Aucun résultat dans cette catégorie.")).toHaveCount(0);

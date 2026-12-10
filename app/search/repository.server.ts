@@ -7,6 +7,8 @@ import { nodeWorldVerifiedPublicationIdentity, type PublicationViewer } from "..
 import { getNodeFriendsDb } from "../sessions/prisma.server";
 import { combiningDiacritics, foldSearch, resultPageSize, searchExcerpt, type SearchTab } from "./search";
 
+import { isTopicQuery } from "./topics";
+
 type Identity = Awaited<ReturnType<typeof nodeWorldVerifiedPublicationIdentity>>;
 type Group = { id: string; name: string; visibility: GroupVisibility };
 type Person = { id: string; name: string; username: string };
@@ -44,6 +46,7 @@ function mayRead(p: Candidate, identity: Identity | undefined) {
 export async function searchVisible(tab: SearchTab, query: string, page: number, viewer: PublicationViewer, api: URL, signal: AbortSignal): Promise<Results> {
   const result: Results = { groups: [], people: [], posts: [], more: false, limited: false };
   const needle = foldSearch(query);
+  const exactTopic = tab === "publications" && isTopicQuery(query);
   if (!needle.trim() || needle.includes("\0")) return result;
   const db = getNodeFriendsDb();
   if (!db) throw new Error("Recherche indisponible.");
@@ -122,7 +125,7 @@ export async function searchVisible(tab: SearchTab, query: string, page: number,
     return current.flatMap(row => {
       const identity = seen.get(row.authorId);
       if (!identity || !mayRead(row, identity)) return [];
-      const excerpt = searchExcerpt(row.body, needle);
+      const excerpt = searchExcerpt(row.body, needle, exactTopic);
       return excerpt ? [{ id: row.id, author: identity.label, createdAt: row.createdAt, excerpt }] : [];
     });
   }
@@ -130,7 +133,7 @@ export async function searchVisible(tab: SearchTab, query: string, page: number,
   while (result.posts.length <= resultPageSize) {
     deadline.throwIfAborted();
     const rows: Candidate[] = await db.$queryRaw`SELECT ${pickPost} ${postScope(viewer.userId)}
-      AND ${matches(Prisma.sql`p.body`, needle)}
+      AND ${exactTopic ? Prisma.sql`strpos(p.body, '#') > 0` : matches(Prisma.sql`p.body`, needle)}
       ${waitlisted ? Prisma.sql`AND p.author_id = ${viewer.userId}::uuid` : Prisma.empty}
       ${cursor ? Prisma.sql`AND (p.created_at, p.id) < (${cursor.createdAt.toISOString()}::timestamptz, ${cursor.id}::uuid)` : Prisma.empty}
       ORDER BY p.created_at DESC, p.id DESC LIMIT ${batchSize}`;

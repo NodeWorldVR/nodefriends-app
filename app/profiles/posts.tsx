@@ -1,3 +1,4 @@
+import { TopicText } from "../search/topic-text";
 import { Link } from "react-router";
 import { PublishedMediaCarousel } from "../publications/carousel";
 import { audienceLabels } from "../publications/audience";
@@ -23,7 +24,7 @@ export function ProfilePosts({ posts, mediaOnly, displayName, olderHref }: {
           ? <Link to={"/groupes/" + post.group.id}>{post.group.name} · groupe {groupVisibilityLabels[post.group.visibility].toLowerCase()}</Link>
           : <span>{audienceLabels[post.audience]}</span>}
       </header>
-      {!mediaOnly && post.body && <p className="own-bio">{post.body}</p>}
+      {!mediaOnly && post.body && <p className="own-bio"><TopicText body={post.body} /></p>}
       <PublishedMediaCarousel items={post.media} />
       <p><Link to={"/publications/" + post.id}>{post.media.some(item => item.kind === "SHORT") ? "Ouvrir le Short" : "Ouvrir la publication"}</Link></p>
     </article>)}

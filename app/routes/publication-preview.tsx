@@ -1,3 +1,4 @@
+import { TopicText } from "../search/topic-text";
 import { SkipContent } from "../accessibility/skip-content";
 import { publicationEditHref, publicationRemoveHref } from "../publications/lifecycle";
 import { miniProfile } from "../profiles/public-profile.server";
@@ -158,7 +159,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
             <img className="post-picture" src={lisbonPreview} alt="Un tram jaune dans une rue de Lisbonne au coucher du soleil" />
           )}
           {!!items.length && <PublishedMediaCarousel key={items[0].url} items={items} reportPublication={loaderData.connected && loaderData.kind === "personal" ? loaderData.publicationId : undefined} reportRevision={loaderData.kind === "personal" ? loaderData.revision : undefined} />}
-          {loaderData.body && <p className="post-body">{loaderData.body}</p>}
+          {loaderData.body && <p className="post-body">{loaderData.connected ? <TopicText body={loaderData.body} /> : loaderData.body}</p>}
           {loaderData.kind === "personal" && loaderData.reaction &&
             <div className="post-interactions">
               {!group?.readOnly && <ReactionPicker publicationId={loaderData.publicationId} summary={loaderData.reaction} />}

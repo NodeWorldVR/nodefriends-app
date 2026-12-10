@@ -1,3 +1,4 @@
+import { TopicText } from "../search/topic-text";
 import { useEffect, useRef } from "react";
 import { data, Form, Link, redirect } from "react-router";
 import { Music2, Play } from "lucide-react";
@@ -109,10 +110,10 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   {!post.repost && <>{" · "}{post.group ? <Link to={"/groupes/" + post.group.id}>{post.group.name}</Link> : audienceLabels[post.audience]}</>}
                 </header>
                 {post.repost ? <>
-                  {post.body && <p className="repost-quote">{post.body}</p>}
+                  {post.body && <p className="repost-quote"><TopicText body={post.body} /></p>}
                   <div className="reposted-original">
                     <strong>{post.repost.author}</strong>{" · "}{audienceLabels[post.audience]}
-                    {post.repost.body && <p>{post.repost.body}</p>}
+                    {post.repost.body && <p><TopicText body={post.repost.body} /></p>}
                     {!!post.media.length && <PublishedMediaCarousel items={post.media} />}
                     <p><Link to={"/publications/" + post.repost.originalId}>{post.repost.isShort ? "Ouvrir le Short d’origine" : "Ouvrir la publication d’origine"}</Link></p>
                   </div>
@@ -121,7 +122,7 @@ export default function FeedAccess({ loaderData }: Route.ComponentProps) {
                   {!post.group?.readOnly && <ReactionPicker publicationId={post.id} summary={post.reaction} />}
                   <ShareActions id={post.id} restricted={post.audience !== "PUBLIC"} repostAllowed={!post.group} />
                   <SaveButton id={post.id} saved={post.saved} />
-                  {post.body && <p>{post.body}</p>}
+                  {post.body && <p><TopicText body={post.body} /></p>}
                   <Link to={"/publications/" + post.id}>Ouvrir la publication</Link>
                 </>}
               </article>

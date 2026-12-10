@@ -1,3 +1,4 @@
+import { TopicText } from "../search/topic-text";
 import { CaptionTracks } from "../publications/caption-tracks";
 import type { CaptionLink } from "../publications/media";
 import { reportHref } from "../moderation/reports";
@@ -46,7 +47,7 @@ function ShortVideo({ clip, active, autoplay }: { clip: Clip; active: boolean; a
         onVolumeChange={event => {
           if (notice === "muted" && !event.currentTarget.muted) setNotice(null);
         }}><CaptionTracks tracks={clip.tracks} /></video>
-      <div className="shorts-caption"><strong>{clip.author}</strong>{clip.body && <p>{clip.body}</p>}{active && <a href={reportHref("media", clip.id, { media: "1" })}>Signaler ce Short</a>}</div>
+      <div className="shorts-caption"><strong>{clip.author}</strong>{clip.body && <p>{active ? <TopicText body={clip.body} /> : clip.body}</p>}{active && <a href={reportHref("media", clip.id, { media: "1" })}>Signaler ce Short</a>}</div>
       {active && notice && <div className="shorts-notice">
         <p role="status">{notice === "unavailable" ? "Cette vidéo est indisponible."
           : notice === "manual" ? "Le navigateur bloque la lecture automatique." : shortsSoundBlocked}</p>
