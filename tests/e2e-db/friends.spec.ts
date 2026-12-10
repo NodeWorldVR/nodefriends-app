@@ -145,12 +145,22 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
       }
     });
 
-    await send(alice, "bob");
-    await expect(alice.getByRole("status")).toHaveText("Demande d’amitié envoyée.");
-    await bob.reload();
-    await bob.getByRole("button", { name: "Accepter" }).click();
-    await expect(bob.getByRole("status")).toHaveText("Vous êtes maintenant amis.");
-    await expect(awaitList(bob, "Mes amis")).toContainText("@alice");
+    await test.step("CA-07.1 · une demande acceptée quitte les demandes et rejoint Mes amis", async () => {
+      await send(alice, "bob");
+      await expect(alice.getByRole("status")).toHaveText("Demande d’amitié envoyée.");
+      await bob.reload();
+      const received = awaitList(bob, "Demandes d’amis");
+      const request = received.getByRole("listitem").filter({ hasText: "@alice" });
+      await expect(request.getByRole("button", { name: "Refuser", exact: true })).toBeVisible();
+      await expect(awaitList(bob, "Mes amis")).not.toContainText("@alice");
+      await request.getByRole("button", { name: "Accepter", exact: true }).click();
+      await expect(bob.getByRole("status")).toHaveText("Vous êtes maintenant amis.");
+      await expect(received).toContainText("Aucune demande reçue.");
+      await expect(awaitList(bob, "Mes amis")).toContainText("@alice");
+      await alice.reload();
+      await expect(awaitList(alice, "Demandes envoyées")).toContainText("Aucune demande envoyée.");
+      await expect(awaitList(alice, "Mes amis")).toContainText("@bob");
+    });
     await bob.getByRole("button", { name: "Retirer cet ami" }).click();
     await expect(bob.getByRole("status")).toHaveText("Ami retiré.");
     await alice.reload();
