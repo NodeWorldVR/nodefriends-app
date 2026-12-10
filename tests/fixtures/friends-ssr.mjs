@@ -15,6 +15,8 @@ const mentionsFixture = process.env.NODEFRIENDS_MENTIONS_FIXTURE === "1";
 const searchFixture = process.env.NODEFRIENDS_SEARCH_FIXTURE === "1";
 let searchOutage = false;
 let friendsOutage = false;
+const accountIdentityFixture = process.env.NODEFRIENDS_ACCOUNT_IDENTITY_FIXTURE === "1";
+let accountIdentityMode = "normal";
 let searchDelay = 0;
 const profileFixture = process.env.NODEFRIENDS_PROFILE_FIXTURE === "1";
 let updatedProfileUsername;
@@ -55,6 +57,10 @@ process.on("message", command => {
   if (typeof command?.friendsOutage === "boolean") {
     friendsOutage = command.friendsOutage;
     process.send("friends-outage-updated");
+  }
+  if (accountIdentityFixture && typeof command?.accountIdentityMode === "string") {
+    accountIdentityMode = command.accountIdentityMode;
+    process.send("account-identity-mode-updated");
   }
   if (command === "stats") process.send({ acceptedWaitlistSends });
 });
@@ -117,6 +123,12 @@ globalThis.fetch = async (input, init) => {
     return json({ user: people[me], waitlisted: me === "attente" && waitlisted });
   }
   if (profileFixture && url.pathname === "/profiles/me") return json({ user: { ...people[me], ...(me === "alice" && updatedProfileUsername ? { username: updatedProfileUsername } : {}) }, waitlisted: me === "attente" && waitlisted });
+  if (accountIdentityFixture && url.pathname === "/profiles/me") {
+    if (accountIdentityMode === "unavailable") return json({}, { status: 503 });
+    const holder = accountIdentityMode === "wrong" ? people.bob : people[me];
+    return json({ user: { ...holder, email: holder.username === "alice" ? "alice@example.test" : null,
+      birthDate: "1998-05-04", unusedPrivateField: "marqueur-profil-non-affiché" } });
+  }
   if (me === "attente" && waitlisted) return json({ error: "Waitlist" }, { status: 403 });
   const path = url.pathname;
   if (path === "/blocks") {

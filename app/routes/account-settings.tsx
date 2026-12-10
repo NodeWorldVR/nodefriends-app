@@ -1,3 +1,4 @@
+import { readAccountIdentity } from "../sessions/account-identity.server";
 import { listManagedSessions, revokeManagedSession } from "../sessions/management.server";
 import { SessionManagement } from "../sessions/management-view";
 import { sessionsPage } from "../sessions/management";
@@ -32,12 +33,13 @@ export async function loader({ request }: Route.LoaderArgs) {
   const hash = sessionHashForToken(await readOpaqueCookie(nodeFriendsSessionCookie, request.headers.get("Cookie")));
   if (!hash || !db) return redirect(signIn, { headers: noStore });
   const page = sessionsPage(new URL(request.url).searchParams.get("sessions"));
-  const [autoplay, role, archive, sessions] = await Promise.all([
+  const [autoplay, role, archive, sessions, identity] = await Promise.all([
     readShortsAutoplay(viewer.userId), db && platformModerationRole(db, auth.nodeWorldApi, viewer),
     db && readExportStatus(db, viewer.userId), listManagedSessions(db, viewer.userId, hash, page),
+    readAccountIdentity(auth.nodeWorldApi, viewer, request.signal),
   ]);
   if (!sessions) return redirect(signIn, { headers: noStore });
-  return data({ autoplay, archive, sessions, exportAvailable: Boolean(configuredMediaStorage()), canManageModerators: role === "nodeworld-admin", canReview: Boolean(role) }, { headers: noStore });
+  return data({ autoplay, archive, sessions, identity, exportAvailable: Boolean(configuredMediaStorage()), canManageModerators: role === "nodeworld-admin", canReview: Boolean(role) }, { headers: noStore });
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -80,6 +82,15 @@ export default function AccountSettings({ loaderData, actionData }: Route.Compon
     <MemberNavigation>
       <main className="member-feed">
         <h1>Paramètres</h1>
+        <section aria-labelledby="account-identity-title">
+          <h2 id="account-identity-title">Compte NodeWorld VR</h2>
+          {loaderData.identity ? <dl>
+            <dt>Nom d’utilisateur</dt><dd>{loaderData.identity.username}</dd>
+            <dt>Adresse e-mail</dt><dd>{loaderData.identity.email ?? "Non renseignée"}</dd>
+          </dl> : <p>Les identifiants du compte commun sont momentanément indisponibles.</p>}
+          <p>Le mot de passe et la sécurité du compte commun restent gérés par NodeWorld VR.</p>
+          <a href="https://app.nodeworldvr.com" rel="noreferrer">Ouvrir mon compte NodeWorld VR</a>
+        </section>
         <p><Link to={accountStatusPath}>Décisions de modération et recours</Link></p>
         {loaderData.canReview && <p><Link to={platformReviewPath}>Modération NodeFriends</Link></p>}
         {loaderData.canManageModerators && <p><Link to={moderatorManagementPath}>Gérer les modérateurs</Link></p>}

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-11 · Paramètres : Compte](../fonctionnalites/f-11-parametres-compte.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** MVP public proposé ; sous-options à arbitrer
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Identifiants du compte commun raccordés et vérifiés en local
 - **Références :** [SPEC-11 · Paramètres : Compte](../specs/spec-11-parametres-compte.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -12,7 +12,7 @@ Afficher les informations et actions relatives au compte.
 
 ## Périmètre et travail
 
-- **EF-11.1** — La maquette montre l’adresse e-mail, le nom d’utilisateur, le mot de passe, l’authentification à deux facteurs et les sessions actives.
+- **EF-11.1** — Lire le nom d’utilisateur et, si renseignée, l’adresse e-mail auprès de NodeWorld VR, uniquement pour le titulaire connecté. Aucun stockage dupliqué. Le mot de passe et la double authentification restent côté NodeWorld VR ; les sessions locales sont traitées dans T-11.02.
 
 ## Dépendances et décisions
 
@@ -23,7 +23,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-11.1** — Le mot de passe n’est pas affiché en clair.
+- [x] **CA-11.1** — Aucun secret n’est affiché. E-mail absent, mauvais titulaire et service indisponible sont couverts par [la recette locale](../../tests/e2e-db/session-management.spec.ts).
 
 ## Livrable attendu
 

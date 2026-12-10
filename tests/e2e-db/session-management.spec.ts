@@ -16,7 +16,7 @@ test("T-11.02 · gérer et fermer ses autres sessions NodeFriends", async ({ bro
   const key = Buffer.alloc(32, 113);
   const child = fork("tests/fixtures/friends-ssr.mjs", [], {
     stdio: ["ignore", "inherit", "inherit", "ipc"],
-    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_DM_FIXTURE: "1",
+    env: { ...process.env, NODE_ENV: "production", NODEFRIENDS_DM_FIXTURE: "1", NODEFRIENDS_ACCOUNT_IDENTITY_FIXTURE: "1",
       NODEFRIENDS_DATABASE_URL: database.href, NODEFRIENDS_SESSION_KEY: key.toString("base64url"),
       NODEFRIENDS_OIDC_TRANSACTION_SECONDS: "60", COGNITO_REFRESH_TOKEN_VALIDITY_SECONDS: "600",
       COGNITO_CLIENT_AUTH_METHOD: "none", COGNITO_CLIENT_SECRET: "", COGNITO_ISSUER: "https://nodeworld.example/issuer",
@@ -68,6 +68,31 @@ test("T-11.02 · gérer et fermer ses autres sessions NodeFriends", async ({ bro
     await expect(section.getByText("Cette session", { exact: true })).toBeVisible();
     await expect(section.getByRole("listitem")).toHaveCount(1);
     const html = await response!.text();
+    await test.step("T-11.01 · identifiants privés du compte commun, sans donnée supplémentaire", async () => {
+      const identity = owner.tab.getByRole("region", { name: "Compte NodeWorld VR" });
+      await expect(identity.getByText("alice@example.test", { exact: true })).toBeVisible();
+      await expect(identity.getByText("alice", { exact: true })).toBeVisible();
+      expect(html).not.toContain("1998-05-04");
+      expect(html).not.toContain("marqueur-profil-non-affiché");
+      await outsider.tab.goto(account);
+      const outsiderIdentity = outsider.tab.getByRole("region", { name: "Compte NodeWorld VR" });
+      await expect(outsiderIdentity.getByText("Non renseignée", { exact: true })).toBeVisible();
+      await expect(outsiderIdentity.getByText("alice@example.test", { exact: true })).toHaveCount(0);
+      await outsider.tab.goto("about:blank");
+
+      for (const accountIdentityMode of ["wrong", "unavailable", "normal"]) {
+        const updated = once(child, "message");
+        child.send({ accountIdentityMode });
+        await updated;
+        await owner.tab.reload();
+        if (accountIdentityMode === "normal") await expect(identity.getByText("alice@example.test", { exact: true })).toBeVisible();
+        else {
+          await expect(identity.getByText(/identifiants du compte commun sont momentanément indisponibles/)).toBeVisible();
+          await expect(identity.getByText("bob", { exact: true })).toHaveCount(0);
+        }
+        await expect(section.getByText("Cette session", { exact: true })).toBeVisible();
+      }
+    });
     for (const privateValue of [owner.token, otherDevice.token, owner.hash, otherDevice.hash, outsider.managementId, "local-only"])
       expect(html).not.toContain(privateValue);
     await otherDevice.tab.goto(account);
