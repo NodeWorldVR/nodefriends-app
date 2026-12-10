@@ -75,10 +75,37 @@ test("T-37 · bienvenue unique avec le fil et, si permis, le lien d’origine", 
     await expect(first.getByRole("heading", { name: heading })).toHaveCount(0);
 
     const normal = await signIn("alice", "/fil");
+    // T-37.03 : navigateur sans modèle local, notifications refusées,
+    // localisation et carnet inaccessibles. Aucune API ne doit être sollicitée.
+    await normal.page.context().addInitScript(() => {
+      Object.defineProperty(window, "LanguageModel", { value: undefined, configurable: true });
+      const calls: string[] = [];
+      Object.defineProperty(window, "__welcomePermissionCalls", { value: calls });
+      Object.defineProperty(Notification, "permission", { get: () => "denied", configurable: true });
+      Object.defineProperty(Notification, "requestPermission", { value: async () => { calls.push("notifications"); return "denied"; } });
+      Object.defineProperty(navigator, "contacts", { value: { select: async () => {
+        calls.push("contacts"); throw new DOMException("Refusé", "NotAllowedError");
+      } } });
+      Object.defineProperty(navigator.geolocation, "getCurrentPosition", { value: () => { calls.push("geolocation"); } });
+    });
+    const checkPermissions = async () => expect(await normal.page.evaluate(() => ({
+      calls: Reflect.get(window, "__welcomePermissionCalls"),
+      notification: Notification.permission, model: Reflect.get(window, "LanguageModel") !== undefined,
+    }))).toEqual({ calls: [], notification: "denied", model: false });
     await normal.page.goto(welcome);
     await expect(normal.page.getByRole("button", { name: resume })).toHaveCount(0);
+    await checkPermissions();
     await normal.page.getByRole("button", { name: feed }).click();
     await expect(normal.page).toHaveURL(base + "/fil");
+    await expect(normal.page.getByText("Aucune publication pour le moment.")).toBeVisible();
+    await checkPermissions();
+    const modes = normal.page.getByRole("navigation", { name: "Modes du fil" });
+    await modes.getByRole("link", { name: "Galerie" }).click();
+    await expect(normal.page.getByText("Aucune publication avec des médias pour le moment.")).toBeVisible();
+    await checkPermissions();
+    await modes.getByRole("link", { name: "Shorts" }).click();
+    await expect(normal.page.getByText("Aucun Short pour le moment.")).toBeVisible();
+    await checkPermissions();
 
     const post = await db.nodeFriendsPublication.create({ data: {
       authorId: people.bob.id, audience: "PUBLIC", body: "Contenu local de la recette",

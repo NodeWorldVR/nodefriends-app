@@ -116,9 +116,10 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 37]
+  terminees[Terminé · Réalisation ou cadrage · 38]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
+    t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
     t22_01[T-22.01 · Brouillons privés accessibles sur tous les appareils du même compte]
     t22_02[T-22.02 · Relance de publication sans doublon vérifiée]
     t22_03[T-22.03 · Refus, correction et conservation du brouillon vérifiés]
@@ -242,7 +243,7 @@ kanban
     t32_01[T-32.01 · Clavier et focus vérifiés en local ; recette complète à poursuivre]
     t32_02[T-32.02 · Reprise après expiration vérifiée localement ; autres états à recetter]
     t32_03[T-32.03 · Alternatives médias intégrées ; recette élargie à poursuivre]
-  regles[À faire · Règles transversales · 20]
+  regles[À faire · Règles transversales · 19]
     t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
     t34_02[T-34.02 · Définir envoi et retrait d’un commentaire et sort de ses réponses]
     t34_03[T-34.03 · Recetter le refus, la perte d’accès et les réessais d’interaction]
@@ -251,7 +252,6 @@ kanban
     t35_03[T-35.03 · Couvrir fil vide, nouvel élément, reprise et perte de visibilité]
     t36_01[T-36.01 · Valider les règles d’éligibilité d’un Short]
     t36_03[T-36.03 · Recetter changement de vidéo, refus du format et retrait d’accès]
-    t37_03[T-37.03 · Vérifier le refus des permissions facultatives sans blocage]
     t38_02[T-38.02 · Définir le suivi des actions de modération sensibles]
     t38_03[T-38.03 · Recetter révocation et périmètre d’un responsable]
     t39_01[T-39.01 · Définir l’ouverture directe selon session et audience]

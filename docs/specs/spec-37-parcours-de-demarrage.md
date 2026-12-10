@@ -14,7 +14,7 @@ Visiteur se rendant à l’inscription ; nouveau membre ; membre qui revient apr
 
 - **EF-37.1** — **Confirmé.** L’accueil public possède un bouton de création de compte ; les références visuelles des écrans d’inscription et de connexion existent sur NodeWorld VR.
 - **EF-37.2** — **Confirmé.** La première connexion membre ouvre un écran de bienvenue séparé avec **Aller au fil d’actualité**. Si un lien a été demandé et reste autorisé, proposer aussi **Reprendre le lien**. Les connexions suivantes ouvrent directement le lien autorisé, sinon le fil.
-- **EF-37.3** — **Proposition MVP.** Ne pas bloquer l’usage du réseau derrière une permission navigateur facultative, un import de contacts ou le téléchargement du modèle IA.
+- **EF-37.3** — **Vérifié en local.** La bienvenue et les trois modes du fil restent utilisables sans permission navigateur, import de contacts ni modèle IA.
 - **EF-37.4** — **Proposition après MVP.** Un accompagnement ou des suggestions personnalisées peuvent être étudiés ; pas d’import de carnet ni de recommandations imposées.
 - **EF-37.5** — **Confirmé.** Première ouverture en bêta sur invitation NodeFriends. Un compte commun en liste d’attente pour le jeu peut entrer s’il est invité à NodeFriends. L’invitation n’ouvre pas le jeu ; un compte non invité ne devient pas bêta-testeur à la seule création du compte commun.
 
@@ -34,8 +34,8 @@ Visiteur se rendant à l’inscription ; nouveau membre ; membre qui revient apr
 ## Critères d’acceptation
 
 - [x] **CA-37.1** — Étant donné un membre invité sans publications, amis ni groupes, sa première connexion ouvre la bienvenue sans données fictives ; il peut ouvrir le fil ou reprendre un lien autorisé. Recette locale : deux sessions distinctes ne montrent pas deux fois la bienvenue.
-- [ ] **CA-37.2** — Étant donné que le membre ignore la permission navigateur, quand il continue, alors il peut lire le réseau sans l’activer (proposition).
-- [ ] **CA-37.3** — Étant donné un appareil incompatible avec l’IA, quand un membre rejoint NodeFriends, alors la première utilisation n’exige pas le modèle.
+- [x] **CA-37.2** — Étant donné que le membre ignore la permission navigateur, quand il continue, alors il peut lire le réseau sans l’activer (simulation Chromium).
+- [x] **CA-37.3** — Étant donné un appareil incompatible avec l’IA, quand un membre rejoint NodeFriends, alors la première utilisation n’exige pas le modèle.
 - [ ] **CA-37.4** — Étant donné que l’étape d’accès n’est pas terminée, quand le membre revient, alors le parcours ne l’affiche pas comme déjà connecté (proposition).
 - [ ] **CA-37.5** — Étant donné un compte encore en attente du jeu, quand il reçoit l’invitation et ouvre NodeFriends, alors il peut entrer dans la bêta sans être admis au jeu.
 - [ ] **CA-37.6** — Étant donné un compte identifié mais sans invitation NodeFriends, quand il tente d’entrer dans la partie membre pendant la bêta, alors cette partie ne s’ouvre pas, même s’il est admis au jeu.
