@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { canReadPersonalPublication, defaultPublicationAudience, publicationInput } from "../app/publications/audience";
-import { genericAuthor, nodeWorldPublicationIdentity } from "../app/publications/repository.server";
+import { genericAuthor, nodeWorldPublicationIdentity, nodeWorldVerifiedPublicationIdentity } from "../app/publications/repository.server";
 
 describe("T-20 · audience des publications personnelles", () => {
   it.each([
@@ -40,4 +40,13 @@ describe("T-20 · audience des publications personnelles", () => {
     const fetcher = vi.fn<typeof fetch>(async () => new Response(null, { status }));
     expect(await nodeWorldPublicationIdentity(api, reader, "auteur", fetcher)).toEqual({ access: "unverified", label: genericAuthor });
   });
+  it.each([[404, undefined], [403, undefined], [429, true], [503, true]] as const)(
+    "distingue le refus et la vérification temporairement impossible (%s) sans ouvrir l’accès", async (status, temporary) => {
+      const fetcher = vi.fn<typeof fetch>(async () => new Response(null, { status }));
+      const result = await nodeWorldVerifiedPublicationIdentity(api, reader, "auteur", fetcher);
+      expect(result.access).toBe("unverified");
+      expect(result.temporary).toBe(temporary);
+    },
+  );
+
 });

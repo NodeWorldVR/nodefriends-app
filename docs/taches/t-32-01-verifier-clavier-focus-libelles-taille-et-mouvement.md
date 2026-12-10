@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-32 · Accessibilité et états transversaux](../fonctionnalites/f-32-accessibilite-et-etats-transversaux.md)
 - **Type :** Recette
 - **Lot indicatif :** Transverse dès la bêta
-- **État :** Partiel. Navigation clavier, repères, contraste et repli mobile vérifiés localement. Appareils et lecteur d’écran réels, réglages d’apparence et reprise de rédaction restent à recetter.
+- **État :** Navigation et rédaction vérifiées localement ; appareils et lecteurs d’écran réels non testés
 - **Références :** [SPEC-32 · Accessibilité et états transversaux](../specs/spec-32-accessibilite-et-etats-transversaux.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -26,7 +26,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [x] **CA-32.1** — **Étant donné** que le clavier est le seul moyen de navigation, **quand** le membre ouvre les onglets du fil, **alors** il sait lequel est sélectionné et peut passer à un autre.
 - [x] **CA-32.2** — **Étant donné** que une publication contient trois images réordonnables, **quand** le membre ne peut pas glisser l’image du milieu, **alors** il peut la placer au premier rang avec une commande équivalente.
-- [ ] **CA-32.5** — **Étant donné** que une rédaction a échoué de façon récupérable, **quand** le membre réessaie sans quitter l’écran, **alors** il retrouve le texte et les choix qu’il venait de saisir.
+- [x] **CA-32.5** — **Étant donné** que une rédaction a échoué de façon récupérable, **quand** le membre réessaie sans quitter l’écran, **alors** il retrouve le texte et les choix qu’il venait de saisir.
+
+**Périmètre de la preuve.** Focus clavier, contraste d’une commande, demande de mouvement réduit, texte agrandi dans le compositeur, ordre des médias et reprise de saisie sont vérifiés en Chromium local. Cela ne vaut pas validation WCAG 2.2 AA.
 
 ## Livrable attendu
 

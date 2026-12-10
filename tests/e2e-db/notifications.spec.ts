@@ -153,10 +153,28 @@ test("T-28 · cloche, réception en direct et lecture indépendante", async ({ b
     expect(await db.nodeFriendsNotification.count({ where: { ...pending, targetId: publicId } })).toBe(1);
     expect(await db.nodeFriendsNotification.count({ where: { ...pending, targetId: privateId } })).toBe(1);
     const queued = await db.nodeFriendsNotification.findFirstOrThrow({ where: { ...pending, targetId: publicId } });
-    expect((await eve.request.post(base + "/notifications", {
-      headers: { Origin: base }, form: { id: queued.id, intent: "open" },
-    })).status()).toBe(404);
-
+    await test.step("T-40.02 · une panne d’identité garde la mention privée jusqu’à la prochaine activité", async () => {
+      const setOutage = async (value: boolean) => {
+        const notified = once(child, "message");
+        child.send({ mentionProfileOutage: value });
+        expect((await notified)[0]).toBe("mention-profile-outage-updated");
+      };
+      await setOutage(true);
+      try {
+        // Une action de document peut également relancer les chargeurs.
+        expect((await eve.request.post(base + "/notifications", {
+          headers: { Origin: base }, form: { id: queued.id, intent: "open" },
+        })).status()).toBe(404);
+        expect(await (await eve.request.get(base + "/notifications/compteur")).json()).toEqual({ unread: 0 });
+        const retained = await db.nodeFriendsNotification.findUniqueOrThrow({ where: { id: queued.id } });
+        expect(retained.mentionPending).toBe(true);
+        await eve.goto(base + "/notifications");
+        await expect(eve.getByText("Tu as été mentionné dans une publication")).toHaveCount(0);
+        await expect(eve.locator("body")).not.toContainText("Texte public");
+      } finally {
+        await setOutage(false);
+      }
+    });
     const counts = await eve.request.get(base + "/notifications/compteur");
     expect(await counts.json()).toEqual({ unread: 1 });
     expect(await db.nodeFriendsNotification.count({ where: { recipientId: people.attente.id, targetId: privateId } })).toBe(0);

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-36 · Shorts : lecture, éligibilité et retour](../fonctionnalites/f-36-shorts-lecture-et-publication.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** MVP public proposé ; lot à confirmer
-- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
+- **État :** Règles de format validées, contrôles locaux exécutés ; import lourd aux limites à recetter
 - **Références :** [SPEC-36 · Shorts : lecture, éligibilité et retour](../specs/spec-36-shorts-lecture-et-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -16,7 +16,7 @@ Valider les règles d’éligibilité d’un Short.
 - **EF-36.4** — **Proposition MVP.** Un fichier non accepté comme Short ne devient pas automatiquement un post vidéo. L’auteur peut ajuster son choix sans confondre échec et réussite.
 - **EF-36.5** — **Confirmé.** Admettre un Short MP4 vertical 9:16, de 90 s et 150 Mo maximum.
 
-- Décision appliquée : Les Shorts verticaux sont confirmés au MVP avec leur lecteur distinct ; MP4 vertical 9:16, 90 s et 150 Mo maximum. Les codecs et le traitement des fichiers incompatibles restent ouverts.
+- Décision appliquée : Les Shorts verticaux sont confirmés au MVP avec leur lecteur distinct ; MP4 vertical 9:16, 90 s et 150 Mo maximum. Le MP4 utilise H.264 et éventuellement AAC ; les formats incompatibles sont refusés (ADR-020).
 
 ## Dépendances et décisions
 
@@ -30,9 +30,11 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
+- [x] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
 
 - [ ] **Recette de l’arbitrage** — Accepter un MP4 vertical 9:16 aux limites de 90 s et 150 Mo ; tester séparément un dépassement de durée, de poids, un MP4 hors 9:16 et un fichier non MP4.
+
+**Périmètre de la preuve.** La vidéo H.264 MP4 au ratio 9:16 et audio éventuel AAC est testée en local, ainsi que le refus horizontal et le contrôle de durée/poids. La recette d’un fichier de 150 Mo pile n’a pas été exécutée de bout en bout.
 
 ## Livrable attendu
 

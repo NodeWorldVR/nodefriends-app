@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
-- **État :** Raccordé sur la branche d’implémentation ; recette SSO réelle en staging à faire
+- **État :** Parcours local recetté sur OIDC et NodeWorld simulés ; SSO réel non testé
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -28,9 +28,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-16.2** — Étant donné un lien réservé ouvert sans session, quand la personne ouvre le lien, alors elle est invitée à se connecter et ne voit ni le texte ni le média réservé.
-- [ ] **CA-16.3** — Étant donné une connexion réussie après ouverture d’un lien, quand la destination est autorisée, alors la personne la retrouve ; si elle ne l’est plus, une issue vers le fil est proposée.
-- [ ] **CA-16.4** — Étant donné deux échecs d’accès de même catégorie pour un compte inconnu et un compte connu, quand le résultat est affiché, alors le message ne permet pas de les distinguer et propose de réessayer.
+- [x] **CA-16.2** — Étant donné un lien réservé ouvert sans session, quand la personne ouvre le lien, alors elle est invitée à se connecter et ne voit ni le texte ni le média réservé.
+- [x] **CA-16.3** — Étant donné une connexion réussie après ouverture d’un lien, quand la destination est autorisée, alors la personne la retrouve ; si elle ne l’est plus, une issue vers le fil est proposée.
+- [x] **CA-16.4** — Étant donné deux échecs d’accès de même catégorie pour un compte inconnu et un compte connu, quand le résultat est affiché, alors le message ne permet pas de les distinguer et propose de réessayer.
 
 - [ ] **CA-16.6** — En staging, étant donné un utilisateur déjà connecté à NodeWorld VR, quand il ouvre NodeFriends dans le même navigateur, alors il n’a pas à ressaisir ses identifiants. Exécuter séparément avec un compte e-mail/mot de passe et un compte Discord sans mot de passe NodeWorld.
 
@@ -46,6 +46,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - À confirmer en staging : acceptation de l’audience par l’API NodeWorld, URL enregistrée, validité réelle du refresh et preuve e-mail puis Discord. Aucun accès de staging n’a été utilisé.
 - Renouvellement Cognito côté serveur : seulement pour une session locale présente quand le jeton d’identité expire. Conserver le refresh si Cognito ne le remplace pas ; gérer sa rotation s’il le remplace. Un refresh invalide demande une nouvelle connexion. Aucun délai fixe de 8 ou 24 h. Le renouvellement est raccordé à la base NodeFriends : chiffrement des jetons, verrou par session pendant la rotation, expiration fondée sur le client et non prolongée par une rotation.
 - Les tests de navigation et de renouvellement utilisent un fournisseur de test et un PostgreSQL jetable. Ils ne constituent pas une preuve de SSO staging. La recette Cognito réelle, distincte pour e-mail et Discord, n’a pas été exécutée.
+
+**Périmètre de la preuve.** Le banc local vérifie l’accès réservé, la reprise vers le lien autorisé ou le fil, la distinction admission bêta / accès VR et le refus neutre. Il ne valide pas les comptes ni les URL du fournisseur réel.
 
 ## Livrable attendu
 

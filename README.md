@@ -110,13 +110,19 @@ Commencer par le [sommaire de la documentation](docs/README.md), puis par la fic
 
 ## Kanban des tickets
 
-Ce tableau [Mermaid Kanban](https://mermaid.js.org/syntax/kanban.html) reprend les **139 tickets**. Les **13 fiches de décision** sont validées. Une décision validée ne signifie pas que son implémentation a commencé. Les tâches terminées sont séparées de la réalisation et de la recette **à faire**, rangées par domaine. Une colonne « À faire » ne signifie pas que les arbitrages liés sont réglés. L’ordre de démarrage du MVP reste dans le [sommaire des tâches](docs/taches/README.md).
+Le tableau [Mermaid Kanban](https://mermaid.js.org/syntax/kanban.html) reprend les **139 fiches**, dont 13 décisions. Il sépare le travail vérifié localement des recettes qui nécessitent les services ou appareils réels et des sujets hors lancement. Voir [l’état de la recette MVP](docs/produit/recette-mvp-local.md) pour les preuves et les limites.
 
 Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [sommaire cliquable des tâches](docs/taches/README.md). C’est aussi la version texte si ton lecteur ne rend pas les Kanban Mermaid.
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 70]
+  terminees[Terminé · Réalisation ou cadrage · 76]
+    t15_03[T-15.03 · Trois modes sans dépendance à l’IA vérifiés]
+    t32_02[T-32.02 · États, agrandissement et reprise de rédaction recettés]
+    t34_01[T-34.01 · Vie des réactions vérifiée]
+    t34_02[T-34.02 · Refus d’envoi et retrait de commentaire vérifiés]
+    t34_03[T-34.03 · Refus de réaction et ancien lien de commentaire vérifiés]
+    t35_01[T-35.01 · Sources et représentation du fil chronologique vérifiées]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -187,7 +193,13 @@ kanban
     t26_01[T-26.01 · Adhésion, demande et invitation sans doublon vérifiées]
     t26_02[T-26.02 · Droits des adhérents et responsables vérifiés]
     t26_03[T-26.03 · Départ du groupe et perte des droits vérifiés]
-  recetteLocale[Raccordé · Recette réelle en attente · 38]
+  recetteLocale[Raccordé · Recette réelle en attente · 44]
+    t16_02[T-16.02 · Admission et liens vérifiés localement ; SSO réel à vérifier]
+    t16_03[T-16.03 · Déconnexion locale recettée ; cohabitation des sessions à vérifier]
+    t32_01[T-32.01 · Clavier et focus recettés ; lecteurs d’écran réels à vérifier]
+    t32_03[T-32.03 · Parcours automatisés recettés ; appareils réels à vérifier]
+    t36_01[T-36.01 · Formats Shorts cadrés ; import au poids plafond à recetter]
+    t36_03[T-36.03 · Sortie et retrait d’accès vérifiés ; appareils et poids plafond à recetter]
     t27_01[T-27.01 · Droits d’ouverture et identité du destinataire vérifiés]
     t27_02[T-27.02 · Envoi texte et refus recettés avec Messenger simulé]
     t27_03[T-27.03 · Blocage, brouillon et confirmation perdue vérifiés localement]
@@ -240,28 +252,12 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 3]
-    t15_01[T-15.01 · Afficher le réglage IA locale et les conditions près du bouton]
-    t15_02[T-15.02 · Reproduire les vues compatible et indisponible sans badge]
-    t15_03[T-15.03 · Recetter l’usage du réseau lorsque l’IA est inaccessible]
-  acces[À faire · Identité et accès · 2]
-    t16_02[T-16.02 · Définir et raccorder le parcours d’accès retenu]
-    t16_03[T-16.03 · Couvrir déconnexion, expiration et reprise d’accès]
-  confiance[À faire · Confiance et données · 3]
-    t32_01[T-32.01 · Clavier et focus vérifiés en local ; recette complète à poursuivre]
-    t32_02[T-32.02 · Reprise après expiration vérifiée localement ; autres états à recetter]
-    t32_03[T-32.03 · Alternatives médias intégrées ; recette élargie à poursuivre]
-  regles[À faire · Règles transversales · 6]
-    t34_01[T-34.01 · Définir la vie d’une réaction de l’aperçu au retrait]
-    t34_02[T-34.02 · Définir envoi et retrait d’un commentaire et sort de ses réponses]
-    t34_03[T-34.03 · Recetter le refus, la perte d’accès et les réessais d’interaction]
-    t35_01[T-35.01 · Décider les sources et l’éligibilité par mode du fil]
-    t36_01[T-36.01 · Valider les règles d’éligibilité d’un Short]
-    t36_03[T-36.03 · Recetter changement de vidéo, refus du format et retrait d’accès]
   externes[Hors lancement · Canaux externes · 2]
     t13_02[T-13.02 · Notifications navigateur non proposées]
     t13_03[T-13.03 · Récapitulatif e-mail non proposé]
-  iapost[Après le lancement · Affinage IA · 2]
+  iapost[Après le lancement · Affinage IA · 4]
+    t15_01[T-15.01 · Réglage IA après mise à disposition de l’affinage local]
+    t15_02[T-15.02 · Vues de compatibilité après lancement, sans badge]
     t41_02[T-41.02 · Distinguer modèle absent, téléchargement, préparation et prêt]
     t41_03[T-41.03 · Recetter refus, échec et absence totale de bascule cloud]
 ```

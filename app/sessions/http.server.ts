@@ -66,12 +66,9 @@ export function createAuthHandlers(runtime: Runtime) {
         const callback = new URL(runtime.redirectUri);
         callback.search = current.search;
         const { profile, tokens } = await runtime.exchange(await runtime.oidc(), callback, pending);
-        if (profile.kind !== "resolved") {
-          return new Response("La connexion n’a pas donné accès à NodeFriends.", { status: 403, headers });
-        }
-        // L'admission et l'authentification sont distinctes.
-        if (!await runtime.isInvited(profile.userId)) {
-          return new Response("La connexion n’a pas donné accès à NodeFriends.", { status: 403, headers });
+        // Des accès non accordés ne doivent pas révéler l’existence d’un compte.
+        if (profile.kind !== "resolved" || !await runtime.isInvited(profile.userId)) {
+          return new Response("La connexion n’a pas donné accès à NodeFriends. Réessaie depuis l’accueil.", { status: 403, headers });
         }
         const renewableUntil = new Date(now().getTime() + runtime.refreshValiditySeconds * 1_000);
         const restriction = await runtime.accountStatus?.(profile.userId);

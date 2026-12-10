@@ -201,6 +201,9 @@ test("T-40.03 · abonnement avec consentement, audiences et révocation", async 
         await alice.getByRole("link", { name: "Quitter Shorts" }).click();
         await expect(alice).toHaveURL(recovery);
         await expect(errorTitle).toBeVisible();
+        // L’URL et le même titre d’erreur peuvent précéder le remontage du fil.
+        await expect(alice.getByRole("link", { name: "Galerie" })).toHaveAttribute("aria-current", "page");
+        await expect(retry).toBeEnabled();
       } finally {
         await db.$executeRaw`ALTER TABLE nodefriends_publications_outage_fixture RENAME TO nodefriends_publications`;
       }

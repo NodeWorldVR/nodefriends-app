@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { NodeFriendsNotification, Prisma } from "../generated/prisma/client";
 import { canReadCommentCap } from "../publications/lifecycle";
 import {
-  authorizedPublication, lockReadablePublication, nodeWorldPublicationIdentity,
+  authorizedPublication, lockReadablePublication, nodeWorldVerifiedPublicationIdentity,
   type AuthorizedPublication, type PublicationViewer,
 } from "../publications/repository.server";
 import { getNodeFriendsDb } from "../sessions/prisma.server";
@@ -89,11 +89,16 @@ export async function verifyPendingMentions({ viewer, auth }: MentionSession) {
   });
   await Promise.all(pending.map(async alert => {
     const scope = { id: alert.id, recipientId: viewer.userId, mentionPending: true };
+    let postCheckTemporary = false;
     const [post, actor] = await Promise.all([
-      authorizedPublication(alert.targetId, viewer, auth.nodeWorldApi),
-      alert.actorId ? nodeWorldPublicationIdentity(auth.nodeWorldApi, viewer, alert.actorId) : null,
+      authorizedPublication(alert.targetId, viewer, auth.nodeWorldApi, () => { postCheckTemporary = true; }),
+      alert.actorId ? nodeWorldVerifiedPublicationIdentity(auth.nodeWorldApi, viewer, alert.actorId) : null,
     ]);
-    if (!post || !actor || actor.access === "blocked" || actor.access === "unverified") {
+    const actorDenied = !actor || actor.access === "blocked" || (actor.access === "unverified" && !actor.temporary);
+    // Une panne ne lève aucun droit : garder l’entrée invisible et reprendre
+    // à la prochaine activité. Un refus vérifié reste définitif pour cette entrée.
+    if (!actorDenied && (postCheckTemporary || (post && actor?.temporary && actor.access === "unverified"))) return;
+    if (!post || actorDenied || actor?.access === "unverified") {
       await db.nodeFriendsNotification.deleteMany({ where: scope });
       return;
     }

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-15 · Paramètres : Intelligence artificielle locale](../fonctionnalites/f-15-parametres-ia-locale.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Après le lancement, quand l’affinage local est prêt dans les trois modes
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Après lancement ; pas d’interface de compatibilité affichée dans le MVP
 - **Références :** [SPEC-15 · Paramètres : Intelligence artificielle locale](../specs/spec-15-parametres-ia-locale.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -31,6 +31,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-15.2** — Aucun badge de compatibilité, aucun fallback IA distant, aucun téléchargement sans action du membre.
 
 - [ ] **Recette de l’arbitrage** — Sur appareils compatible et incompatible, vérifier l’accordéon respectivement fermé et ouvert, sans badge.
+
+**Périmètre de la preuve.** Les deux vues de compatibilité seront recettées seulement quand le réglage IA locale sera livré. Pas de badge et pas d’interface spéculative au lancement.
 
 ## Livrable attendu
 

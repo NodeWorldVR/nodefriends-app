@@ -164,6 +164,8 @@ test("T-16.02 · retour autorisé, repli sur le fil et déconnexion sans reconne
   const renewable = createRenewableSessionStore(db, Buffer.alloc(32, 1));
   let origin = "";
   let authorizationRequests = 0;
+  const notInvited = randomUUID();
+  let loginMode: "invited" | "notInvited" | "unresolved" = "invited";
   let handlers: ReturnType<typeof createAuthHandlers>;
   const server = createServer(async (req, res) => {
     try {
@@ -216,7 +218,8 @@ test("T-16.02 · retour autorisé, repli sur le fil et déconnexion sans reconne
     transactionStore: store,
     exchange: async (_config, callback, pending) => {
       if (callback.searchParams.get("state") !== pending.state || callback.searchParams.get("code") !== "fixture") throw new Error();
-      return { profile: { kind: "resolved", userId }, tokens: {
+      return { profile: loginMode === "unresolved" ? { kind: "api-denied" } :
+        { kind: "resolved", userId: loginMode === "notInvited" ? notInvited : userId }, tokens: {
         issuer: origin, subject: "fixture", idToken: "fixture-id-token",
         refreshToken: "fixture-refresh-token", idTokenExpiresAt: new Date(Date.now() + 60_000),
       } };
@@ -228,6 +231,23 @@ test("T-16.02 · retour autorisé, repli sur le fil et déconnexion sans reconne
   });
 
   try {
+    await test.step("CA-16.4 · un compte introuvable et un compte non invité donnent le même refus", async () => {
+      let neutral: string | undefined;
+      for (const mode of ["unresolved", "notInvited"] as const) {
+        loginMode = mode;
+        const reply = await page.goto(origin + "/auth/start?next=%2Fpost%2Fpermis");
+        expect(reply?.status()).toBe(403);
+        expect(reply?.headers()["cache-control"]).toContain("no-store");
+        const message = await page.locator("body").innerText();
+        expect(message).toContain("Réessaie depuis l’accueil.");
+        if (neutral) expect(message).toBe(neutral);
+        neutral = message;
+        expect((await page.context().cookies(origin)).some(cookie => cookie.name === "__Host-nodefriends_session")).toBe(false);
+      }
+      expect(await db.nodeFriendsSession.count({ where: { userId: notInvited } })).toBe(0);
+      loginMode = "invited";
+    });
+
     await page.goto(origin + "/auth/start?next=%2Fpost%2Fpermis%3Ftest%3D1");
     await expect(page).toHaveURL(origin + "/bienvenue");
     const rows = await db.nodeFriendsSession.findMany({ where: { userId } });
@@ -250,7 +270,7 @@ test("T-16.02 · retour autorisé, repli sur le fil et déconnexion sans reconne
     await expect(page).toHaveURL(origin + "/?next=%2Ffil");
     await page.reload();
     await expect(page.locator("body")).toHaveText("Accueil");
-    expect(authorizationRequests).toBe(3);
+    expect(authorizationRequests).toBe(5);
   } finally {
     await new Promise<void>(resolve => server.close(() => resolve()));
     await db.$disconnect();

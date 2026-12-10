@@ -30,6 +30,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [x] **CA-40.2** — Quand une personne est mentionnée dans un post auquel elle n’a pas accès, alors la mention ne lui accorde pas l’accès (proposition).
 - [x] **CA-40.3** — Quand un contenu mentionné devient inaccessible, alors l’ouverture d’une alerte ne montre pas le contenu masqué (proposition).
 
+Une réponse temporaire de NodeWorld (panne ou limite de débit) ne fait ni apparaître ni disparaître définitivement une mention en attente. L’entrée reste invisible jusqu’à la prochaine activité où les droits sont vérifiables. Un refus confirmé retire l’entrée. Playwright vérifie un compteur à zéro pendant la panne et une seule mention après rétablissement.
+
 ## Livrable attendu
 
 [Recette Playwright](../../tests/e2e-db/notifications.spec.ts) : attente invisible, autorisation du destinataire, aucune alerte après édition, pas de doublon avec une alerte de commentaire, et accès revérifié à l’ouverture.

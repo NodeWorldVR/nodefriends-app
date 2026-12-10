@@ -15,6 +15,7 @@ const mentionsFixture = process.env.NODEFRIENDS_MENTIONS_FIXTURE === "1";
 const searchFixture = process.env.NODEFRIENDS_SEARCH_FIXTURE === "1";
 let searchOutage = false;
 let friendsOutage = false;
+let mentionProfileOutage = false;
 const accountIdentityFixture = process.env.NODEFRIENDS_ACCOUNT_IDENTITY_FIXTURE === "1";
 let accountIdentityMode = "normal";
 let searchDelay = 0;
@@ -53,6 +54,10 @@ process.on("message", command => {
     searchOutage = command.search === "unavailable";
     searchDelay = command.search === "delay" ? 350 : 0;
     process.send("search-fixture-updated");
+  }
+  if (mentionsFixture && typeof command?.mentionProfileOutage === "boolean") {
+    mentionProfileOutage = command.mentionProfileOutage;
+    process.send("mention-profile-outage-updated");
   }
   if (typeof command?.friendsOutage === "boolean") {
     friendsOutage = command.friendsOutage;
@@ -170,6 +175,7 @@ globalThis.fetch = async (input, init) => {
   if (path === "/profiles/me") return json({ user: people[me] });
   const readerSubject = path.startsWith("/profiles/") ? Object.values(people).find(person => person.id === path.slice(10)) : null;
   if (readerSubject) {
+    if (mentionProfileOutage && me === "attente") return json({}, { status: 503 });
     const target = readerSubject.username;
     if (profileFixture && me === target) {
       if (me === "attente") return json({ error: "Waitlist" }, { status: 403 });

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-15 · Paramètres : Intelligence artificielle locale](../fonctionnalites/f-15-parametres-ia-locale.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Après le lancement, quand l’affinage local est prêt dans les trois modes
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Après lancement, uniquement quand l’affinage IA locale est prêt dans les trois modes
 - **Références :** [SPEC-15 · Paramètres : Intelligence artificielle locale](../specs/spec-15-parametres-ia-locale.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -33,6 +33,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **Recette de l’arbitrage** — Sans opt-in, vérifier qu’aucun affinage par IA n’est déclenché.
 
 - [ ] **Recette de l’arbitrage** — Au lancement, « Intelligence artificielle » n’apparaît pas dans Paramètres et aucun téléchargement de modèle n’est proposé. Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
+
+**Périmètre de la preuve.** Le lancement n’affiche ni ce réglage ni téléchargement de modèle. Aucune invocation de la Prompt API. Voir T-41.01.
 
 ## Livrable attendu
 

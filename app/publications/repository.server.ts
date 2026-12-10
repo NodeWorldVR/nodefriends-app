@@ -10,7 +10,7 @@ export type PublicationViewer = { userId: string; idToken: string };
 export const genericAuthor = "Membre NodeFriends";
 
 type PublicIdentity = { access: ViewerAccess; label: string; username?: string; memberSince?: string;
-  requestState?: "outgoing" | "incoming"; requestId?: string };
+  requestState?: "outgoing" | "incoming"; requestId?: string; temporary?: true };
 export async function nodeWorldVerifiedPublicationIdentity(
   api: URL, viewer: PublicationViewer, authorId: string, fetcher: typeof fetch = fetch,
 ): Promise<PublicIdentity> {
@@ -23,6 +23,7 @@ export async function nodeWorldVerifiedPublicationIdentity(
       headers: { Authorization: `Bearer ${viewer.idToken}`, Accept: "application/json" },
       redirect: "error", cache: "no-store", signal: AbortSignal.timeout(5_000),
     });
+    if (response.status === 429 || response.status >= 500) return { ...unavailable, temporary: true };
     if (!response.ok) return unavailable; // includes block from the author, as a generic 404
     const { user, relation, requestId } = await response.json() as {
       user?: { id?: unknown; username?: unknown }; relation?: unknown; requestId?: unknown;
@@ -47,7 +48,7 @@ export async function nodeWorldVerifiedPublicationIdentity(
       default: return unavailable;
     }
   } catch {
-    return unavailable;
+    return { ...unavailable, temporary: true };
   }
 }
 
@@ -58,7 +59,8 @@ export async function nodeWorldPublicationIdentity(
   return { access, label };
 }
 
-export async function authorizedPublication(id: string, viewer: PublicationViewer | null, api?: URL) {
+export async function authorizedPublication(id: string, viewer: PublicationViewer | null, api?: URL,
+  onTemporaryIdentityFailure?: () => void) {
   if (!publicationId.test(id)) return null;
   const db = getNodeFriendsDb();
   if (!db) return null;
@@ -68,8 +70,9 @@ export async function authorizedPublication(id: string, viewer: PublicationViewe
   if (!metadata || (await closedProfiles([metadata.authorId], db)).size) return null;
   const identity = !viewer
     ? { access: "guest" as const, label: genericAuthor }
-    : api ? await nodeWorldPublicationIdentity(api, viewer, metadata.authorId)
+    : api ? await nodeWorldVerifiedPublicationIdentity(api, viewer, metadata.authorId)
     : { access: "unverified" as const, label: genericAuthor };
+  if (identity.access === "unverified" && "temporary" in identity && identity.temporary) onTemporaryIdentityFailure?.();
   if (metadata.groupId) {
     if (!viewer) return null;
     const group = await db.nodeFriendsGroup.findFirst({

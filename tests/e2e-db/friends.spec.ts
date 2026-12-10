@@ -968,7 +968,9 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         expect(await db.nodeFriendsPublicationCommentLike.count({ where: { commentId: child.id } })).toBe(1);
         expect((await request(bob, { intent: "like", choice: "like", commentId: original.id })).status()).toBe(404);
 
-        await guestPage.goto(reverse.href);
+        await guestPage.goto("about:blank"); // Force l’ouverture réelle du lien, pas un fragment du DOM déjà chargé.
+        await guestPage.goto(reverse.href + "#commentaire-" + original.id);
+        await expect(guestPage).toHaveURL(reverse.href + "#commentaire-" + original.id);
         await expect(ownButtons(guestPage)).toContainText("Commentaire supprimé");
         await expect(ownButtons(guestPage)).toContainText(reply);
         await expect(guestPage.getByText(edited, { exact: true })).toHaveCount(0);

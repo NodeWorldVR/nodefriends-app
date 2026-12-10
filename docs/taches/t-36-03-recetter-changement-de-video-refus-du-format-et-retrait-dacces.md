@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-36 · Shorts : lecture, éligibilité et retour](../fonctionnalites/f-36-shorts-lecture-et-publication.md)
 - **Type :** Recette
 - **Lot indicatif :** MVP public proposé ; lot à confirmer
-- **État :** Recette locale partielle : changement, préférence et retrait d’accès vérifiés ; recette complète des formats à poursuivre
+- **État :** Lecture, retour et retrait d’accès recettés localement ; son réel et import lourd à vérifier
 - **Références :** [SPEC-36 · Shorts : lecture, éligibilité et retour](../specs/spec-36-shorts-lecture-et-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -32,13 +32,15 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 ## Vérification
 
 - [ ] **CA-36.2** — Quand le membre avance verticalement, alors un seul Short est au premier plan, sans chevauchement audio (proposition pour l’audio).
-- [ ] **CA-36.3** — Quand le membre quitte le lecteur, alors il revient à l’onglet et à la position d’origine ; si Shorts a été ouvert par lien direct, il revient à Classique.
-- [ ] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
-- [ ] **CA-36.5** — Étant donné une vidéo devenue inaccessible, quand le membre revient dessus dans le lecteur, alors le média n’est plus lisible (proposition).
+- [x] **CA-36.3** — Quand le membre quitte le lecteur, alors il revient à l’onglet et à la position d’origine ; si Shorts a été ouvert par lien direct, il revient à Classique.
+- [x] **CA-36.4** — Étant donné un média refusé, quand l’auteur essaie de le publier comme Short, alors l’écran ne le confirme pas comme publié (proposition).
+- [x] **CA-36.5** — Étant donné une vidéo devenue inaccessible, quand le membre revient dessus dans le lecteur, alors le média n’est plus lisible (proposition).
 
 - [ ] **Recette de l’arbitrage** — Quand un Short devient inaccessible, les actions et médias privés de la vidéo ne restent pas consultables.
 
 - [ ] **CA-36.6** — Accepter un MP4 vertical 9:16 aux limites de 90 s et 150 Mo ; tester séparément un dépassement de durée, de poids, un MP4 hors 9:16 et un fichier non MP4.
+
+**Périmètre de la preuve.** Recette locale : un seul Short actif et commandes suivantes sur mobile, application du retour contextuel, lecture refusée après retrait des droits. La simulation vérifie la mise en pause et le repli muet lorsque le navigateur bloque le son ; elle ne mesure pas le mixage sur appareil réel. Les bornes de durée et le refus de longueur déclarée sont testés, pas un import de 150 Mo pile de bout en bout.
 
 ## Livrable attendu
 
