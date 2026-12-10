@@ -6,7 +6,8 @@ const db = process.env.NODEFRIENDS_DEMO_DATABASE_URL;
 test.skip(!db, "Recette de la démo : nécessite sa base jetable dédiée nodefriends_demo_*.");
 
 test("la démo donne trois comptes, des interactions et un accès admin distinct", async ({ browser }) => {
-  const child = fork("scripts/demo-nodeworld.mjs", [], { env: process.env, stdio: ["ignore", "inherit", "inherit", "ipc"] });
+  const { NODEWORLD_DEMO_FRONT_DIR: _front, ...fixtureEnv } = process.env;
+  const child = fork("scripts/demo-nodeworld.mjs", [], { env: fixtureEnv, stdio: ["ignore", "inherit", "inherit", "ipc"] });
   const done = once(child, "exit");
   const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
   test.setTimeout(90_000);
@@ -69,4 +70,87 @@ test("la démo donne trois comptes, des interactions et un accès admin distinct
     child.kill("SIGTERM");
     await done;
   }
+});
+
+test.describe("parcours via le vrai front NodeWorld", () => {
+  const checkout = process.env.NODEWORLD_DEMO_FRONT_DIR;
+  test.skip(!checkout, "Nécessite le checkout NodeWorldVR/app préparé avec npm ci.");
+  test("connexion par formulaire, retour OIDC, reprise du lien et SSO local", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const child = fork("scripts/demo-nodeworld.mjs", [], { env: process.env, stdio: ["ignore", "inherit", "inherit", "ipc"] });
+    const done = once(child, "exit");
+    const contexts: Awaited<ReturnType<typeof browser.newContext>>[] = [];
+    try {
+      const [ready] = await Promise.race([
+        once(child, "message"), done.then(([code]) => { throw Error("Démo arrêtée : " + code); }),
+      ]);
+      const { url, frontOrigin } = ready as { url: string; frontOrigin: string };
+      expect(new URL(frontOrigin).hostname).toBe("127.0.0.1");
+      expect(frontOrigin).not.toBe(new URL(url).origin);
+      const nf = new URL(url).origin;
+      const privatePost = nf + "/publications/b83c6ac7-a606-4aeb-a0c1-8f685dc883ff";
+      const unexpected: string[] = [];
+      async function page() {
+        const c = await browser.newContext({ ignoreHTTPSErrors: true });
+        contexts.push(c);
+        await c.route("**/*", route => {
+          const request = new URL(route.request().url());
+          if (["http:", "https:"].includes(request.protocol) && ![nf, frontOrigin].includes(request.origin)) {
+            unexpected.push(request.origin);
+            return route.abort();
+          }
+          return route.continue();
+        });
+        return c.newPage();
+      }
+      const alice = await page(), lina = await page();
+      async function login(p: typeof alice, username: string, wrong = false) {
+        await expect(p).toHaveURL(new RegExp("^" + frontOrigin + "/login\\?"));
+        const email = p.locator("#email"), password = p.locator("#password");
+        await email.fill(username + "@example.test");
+        if (wrong) {
+          await password.fill("mot-de-passe-invalide");
+          const rejection = p.waitForResponse(r => r.url().startsWith(frontOrigin + "/__demo/cognito") && r.status() === 400);
+          await p.locator("form button[type=submit]").click();
+          await rejection;
+          await expect(p.locator("[role=alert]")).toBeVisible();
+        }
+        await password.fill("Demo-NodeFriends-2026!");
+        await p.locator("form button[type=submit]").click();
+      }
+      await alice.goto(nf + "/auth/start?next=" + encodeURIComponent(new URL(privatePost).pathname));
+      await login(alice, "alice", true);
+      await expect(alice).toHaveURL(new RegExp(nf + "/(?:bienvenue|publications/)"));
+      if (new URL(alice.url()).pathname === "/bienvenue") {
+        await alice.getByRole("button", { name: "Reprendre le lien" }).click();
+      }
+      await expect(alice).toHaveURL(privatePost);
+      await expect(alice.getByText("Publication de Bob réservée à ses amis.")).toBeVisible();
+      const admin = nf + "/parametres/moderateurs";
+      expect((await alice.request.get(admin)).status()).toBe(200);
+      const callbacks: string[] = [];
+      alice.on("request", r => { if (r.url().startsWith(nf + "/auth/callback?")) callbacks.push(r.url()); });
+      // The NodeWorld session remains available after entering NodeFriends.
+      await alice.goto(nf + "/auth/start?next=" + encodeURIComponent(new URL(privatePost).pathname));
+      await expect(alice).toHaveURL(privatePost);
+      expect(callbacks).toHaveLength(1);
+      expect((await alice.request.get(callbacks[0])).status()).toBe(400);
+
+      await lina.goto(nf + "/auth/start?next=" + encodeURIComponent(new URL(privatePost).pathname));
+      await login(lina, "lina");
+      await expect(lina).toHaveURL(new RegExp(nf + "/(?:bienvenue|fil)"));
+      if (new URL(lina.url()).pathname === "/bienvenue") {
+        await expect(lina.getByRole("button", { name: "Reprendre le lien" })).toHaveCount(0);
+        await lina.getByRole("button", { name: "Aller au fil d’actualité" }).click();
+      }
+      await expect(lina).toHaveURL(nf + "/fil");
+      expect((await lina.request.get(admin)).status()).toBe(404);
+      expect((await lina.request.get(privatePost)).status()).toBe(404);
+      expect(unexpected).toEqual([]);
+    } finally {
+      await Promise.all(contexts.map(c => c.close()));
+      child.kill("SIGTERM");
+      await done;
+    }
+  });
 });

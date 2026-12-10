@@ -1,8 +1,24 @@
 # Tester NodeFriends avec un NodeWorld VR fictif
 
-Cette démo utilise l’interface et le serveur NodeFriends réels, mais simule les services NodeWorld VR en mémoire : profils, droits admin, amis, blocages et Messenger, avec un WebSocket local. Le stockage des médias est simulé en mémoire. Aucun compte réel, identifiant Cognito ni secret NodeWorld n’est nécessaire. Ce n’est ni une copie complète de l’API NodeWorld VR ni une recette du SSO.
+Cette démo utilise l’interface et le serveur NodeFriends réels, mais simule les services NodeWorld VR en mémoire : profils, droits admin, amis, blocages et Messenger, avec un WebSocket local. Le stockage des médias est simulé en mémoire. Aucun compte réel, identifiant Cognito ni secret NodeWorld n’est nécessaire. Ce n’est pas une copie complète de l’API NodeWorld VR, et le SSO réel n’est pas testé.
 
-## Démarrer
+## Tester la vraie page de connexion NodeWorld
+
+Installe aussi les dépendances dans un checkout de [NodeWorldVR/app](https://github.com/NodeWorldVR/app) (`npm ci`, accès au dépôt nécessaire). Depuis **NodeFriends**, fournis son chemin au même lanceur :
+
+```sh
+NODEWORLD_DEMO_FRONT_DIR=../app \
+  NODEFRIENDS_DEMO_DATABASE_URL='postgresql://postgres:TON_MOT_DE_PASSE_LOCAL@127.0.0.1:5432/nodefriends_demo' \
+  npm run demo:nodeworld
+```
+
+Sous PowerShell, définis aussi `$env:NODEWORLD_DEMO_FRONT_DIR = '../app'` avant de lancer npm. Le lanceur compile une copie temporaire du front NodeWorld, sans ses fichiers `.env`, puis sert les deux fronts sur deux adresses HTTPS locales indiquées dans le terminal. Rien n’est écrit dans les sources NodeWorld.
+
+Ouvre l’adresse **NodeFriends** et clique sur **Connexion**. Dans le formulaire NodeWorld, utilise `alice@example.test` (admin), `bob@example.test` ou `lina@example.test`, avec le même mot de passe fictif `Demo-NodeFriends-2026!`. N’utilise pas d’identifiants réels. Le retour passe par le traitement OIDC NodeFriends : un lien demandé est repris seulement si le compte peut le lire, sinon le fil s’ouvre. Une session NodeWorld locale déjà ouverte permet de revenir sans ressaisie. Pour changer de compte, déconnecte-toi sur les deux fronts ou utilise un autre profil de navigateur.
+
+Le mock couvre formulaire e-mail/mot de passe, profils des trois comptes, relations et Messenger. Il ne couvre pas Discord, la création de compte, la récupération du mot de passe ni les services du jeu VR. Le mode rapide ci-dessous reste possible si le deuxième checkout n’est pas disponible.
+
+## Démarrer en mode rapide, sans le front NodeWorld
 
 Prérequis : Node.js 24 et npm, OpenSSL dans le PATH, un PostgreSQL local sur `127.0.0.1` et une **base dédiée jetable** appelée `nodefriends_demo` ou `nodefriends_demo_…`. Ne pas utiliser un tunnel vers un serveur ni une base contenant des données réelles.
 
@@ -30,3 +46,4 @@ Il n’y a pas de route de démo dans le serveur de production : le sélecteur f
 
 - `npm run test:unit`
 - Avec `NODEFRIENDS_DEMO_DATABASE_URL` vers une base jetable : `npm run test:e2e:postgres -- --workers=1 demo-nodeworld.spec.ts`.
+- Pour la variante avec le vrai formulaire, ajoute `NODEWORLD_DEMO_FRONT_DIR` lors de la même commande. Utilise une base de démo vierge pour rejouer la première connexion.

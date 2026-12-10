@@ -19,7 +19,7 @@ NodeFriends est le nom de travail d’un réseau social libre et open source pou
 
 ## Essayer la démo NodeWorld VR
 
-Sur un PostgreSQL local dédié, `npm run demo:nodeworld` lance NodeFriends avec trois comptes fictifs (un admin et deux membres), des publications, un groupe et une conversation. Aucun service ni compte réel n’est connecté. Voir [le lancement pas à pas](scripts/demo-nodeworld.md).
+Sur un PostgreSQL local dédié, `npm run demo:nodeworld` lance NodeFriends avec trois comptes fictifs (un admin et deux membres), des publications, un groupe et une conversation. Avec `NODEWORLD_DEMO_FRONT_DIR`, le lanceur démarre aussi le vrai front NodeWorld VR et raccorde son formulaire de connexion et le retour OIDC aux services simulés. Aucun service ni compte réel n’est connecté. Voir [le lancement pas à pas](scripts/demo-nodeworld.md).
 
 ## Lancer le premier lot en local
 

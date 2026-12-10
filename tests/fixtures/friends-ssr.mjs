@@ -20,6 +20,10 @@ const profiles = demo
   ? demoAccounts.map(({ id, username, label }) => ({ id, username, displayName: label, createdAt: "2025-01-15T12:00:00Z", email: username + "@example.test", profileImageUrl: null }))
   : ["alice", "bob", "attente"].map(username => ({ id: randomUUID(), username, profileImageUrl: null }));
 const people = Object.fromEntries(profiles.map(person => [person.username, person]));
+const demoFrontPath = demo && process.env.NODEWORLD_DEMO_FRONT_DIR;
+const provider = demoFrontPath ? (await import("./demo-nodeworld-auth.mjs")).makeDemoAuth(people, process.env.COGNITO_ISSUER) : null;
+let demoFront;
+const fixtureUsername = token => provider ? provider.username(token) : /^friend-fixture-([a-z]+)$/.exec(token ?? "")?.[1];
 const mockIdentity = name => demo ? (({ id, username, displayName, createdAt, profileImageUrl }) => ({ id, username, displayName, createdAt, profileImageUrl }))(people[name]) : people[name];
 const mentionsFixture = process.env.NODEFRIENDS_MENTIONS_FIXTURE === "1";
 const searchFixture = process.env.NODEFRIENDS_SEARCH_FIXTURE === "1";
@@ -82,7 +86,7 @@ process.on("message", command => {
 const pair = (a, b) => [a, b].sort().join(":");
 if (demo) friends.add(pair("alice", "bob"));
 const dmFixture = process.env.NODEFRIENDS_DM_FIXTURE === "1"
-  ? await (await import("./messenger-upstream.mjs")).makeMessengerFixture(demo ? Object.fromEntries(Object.keys(people).map(name => [name, mockIdentity(name)])) : people, (a, b) => friends.has(pair(a, b)), isSharedBlock) : null;
+  ? await (await import("./messenger-upstream.mjs")).makeMessengerFixture(demo ? Object.fromEntries(Object.keys(people).map(name => [name, mockIdentity(name)])) : people, (a, b) => friends.has(pair(a, b)), isSharedBlock, fixtureUsername) : null;
 if (demo && dmFixture) {
   dmFixture.command({ op: "external", from: "alice", to: "bob", body: "Salut Bob, ceci est un message de démonstration." });
   dmFixture.command({ op: "external", from: "bob", to: "alice", body: "Salut Alice ! Je teste NodeFriends en local." });
@@ -115,8 +119,11 @@ globalThis.fetch = async (input, init) => {
     if (demo && url.origin !== process.env.NODEFRIENDS_MEDIA_S3_ENDPOINT) throw Error("Appel externe désactivé dans la démo.");
     return externalFetch(input, init);
   }
-  const auth = new Headers(init.headers).get("Authorization") ?? "";
-  const me = auth.replace(/^Bearer friend-fixture-/, "");
+  if (provider && url.pathname === "/issuer/.well-known/openid-configuration") return provider.discovery(demoFront.origin);
+  if (provider && url.pathname === "/issuer/keys") return provider.keys();
+  if (provider && url.pathname === "/issuer/token" && init.method === "POST") return provider.token(new URLSearchParams(init.body));
+  const bearer = new Headers(init?.headers).get("Authorization")?.match(/^Bearer (\S+)$/)?.[1];
+  const me = fixtureUsername(bearer);
   if (!Object.hasOwn(people, me)) return json({}, { status: 401 });
   if (url.pathname === "/auth/session") return json({ isAdmin: adminEnabled && me === "alice" });
   if (exportFixture && url.pathname === "/chat/account-export") {
@@ -190,7 +197,7 @@ globalThis.fetch = async (input, init) => {
     if (profileFixture && init.method === "GET" && /^\/chat\/[^/]+\/messages$/.test(path)) profileChatHistoryReads++;
     return dmFixture.api(me, url, init);
   }
-  if (path === "/profiles/me") return json({ user: people[me] });
+  if (path === "/profiles/me") return json({ user: people[me], ...(demo ? { onboardingRequired: false, banned: false, waitlisted: false, channels: ["BETA"] } : {}) });
   const readerSubject = path.startsWith("/profiles/") ? Object.values(people).find(person => person.id === path.slice(10)) : null;
   if (readerSubject) {
     if (mentionProfileOutage && me === "attente") return json({}, { status: 503 });
@@ -320,26 +327,38 @@ Object.assign(process.env, {
 
 const build = await import("../../build/server/index.js");
 const app = express();
-const stopDemo = demo ? await (await import("./demo-nodeworld.mjs")).makeDemoSelector(app, people) : null;
+const stopDemo = demo ? await (await import("./demo-nodeworld.mjs")).makeDemoSelector(app, people, { useRealFront: Boolean(provider) }) : null;
 app.use(express.static("build/client"));
 app.all("/{*splat}", createRequestHandler({ build, mode: "production" }));
 const directory = mkdtempSync(join(tmpdir(), "nf-friends-tls-"));
 const key = join(directory, "local.key");
 const cert = join(directory, "local.crt");
-let server;
+let server, tls;
 try {
   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-keyout", key, "-out", cert,
     "-days", "1", "-nodes", "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1"], { stdio: "ignore" });
-  server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, app).listen(0, "127.0.0.1");
+  tls = { key: readFileSync(key), cert: readFileSync(cert) };
+  server = createServer(tls, app).listen(0, "127.0.0.1");
 } finally {
   rmSync(directory, { recursive: true, force: true });
 }
 await once(server, "listening");
 process.env.COGNITO_REDIRECT_URI = `https://127.0.0.1:${server.address().port}/auth/callback`;
-process.send({ profileCoverKey, port: server.address().port, people });
+if (provider) {
+  try {
+    demoFront = await (await import("./demo-nodeworld-front.mjs")).makeDemoFront({
+      path: demoFrontPath, tls, auth: provider, messenger: dmFixture, callback: process.env.COGNITO_REDIRECT_URI, api: fetch,
+    });
+  } catch (err) {
+    console.error(err);
+    process.exit(1);
+  }
+}
+process.send({ profileCoverKey, port: server.address().port, people, frontOrigin: demoFront?.origin });
 process.once("disconnect", async () => {
-  await stopDemo?.();
   dmFixture?.stop();
+  await demoFront?.close();
+  await stopDemo?.();
   server.close(() => process.exit(0));
   server.closeAllConnections();
   s3.close();

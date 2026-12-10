@@ -27,3 +27,35 @@ describe("Démo NodeWorld VR isolée", () => {
     expect(() => demoDatabase(value)).toThrow("PostgreSQL local");
   });
 });
+
+const authFixture = "./fixtures/demo-nodeworld-auth.mjs";
+const srpFixture = "./fixtures/demo-nodeworld-srp.mjs";
+
+describe("Identité éphémère du front local", () => {
+  it("n’autorise que le callback NodeFriends configuré en PKCE S256", async () => {
+    const { makeDemoAuth } = await import(authFixture);
+    const auth = makeDemoAuth({}, "https://nodeworld.example/issuer");
+    const cb = "https://127.0.0.1:5310/auth/callback";
+    const params = new URLSearchParams({ client_id: "demo-local", response_type: "code",
+      state: "s".repeat(43), nonce: "n".repeat(43), code_challenge_method: "S256",
+      code_challenge: "p".repeat(43), redirect_uri: "https://ailleurs.test/auth/callback" });
+    expect(auth.authorize(params, cb)).toBeNull();
+    params.set("redirect_uri", cb);
+    params.set("code_challenge_method", "plain");
+    expect(auth.authorize(params, cb)).toBeNull();
+    params.set("code_challenge_method", "S256");
+    expect(auth.authorize(params, cb)).toMatch(/^\/gate\?return=[\w-]{43}$/);
+    expect(auth.username("friend-fixture-alice")).toBeNull();
+    expect((await auth.finish("not-a-ticket", "alice")).status).toBe(401);
+  });
+  it("refuse les clés SRP invalides et les réponses non prouvées", async () => {
+    const { demoSrpChallenge } = await import(srpFixture);
+    for (const value of ["0", "xyz", "-1", "f".repeat(769), null]) {
+      expect(demoSrpChallenge("pool", "alice", "fictif", value)).toBeNull();
+    }
+    const challenge = demoSrpChallenge("pool", "alice", "fictif", "4");
+    expect(challenge?.parameters.USER_ID_FOR_SRP).toBe("alice");
+    expect(challenge?.verify({ USERNAME: "alice", PASSWORD_CLAIM_SECRET_BLOCK: challenge.parameters.SECRET_BLOCK,
+      TIMESTAMP: "Thu Dec 10 11:00:00 UTC 2026", PASSWORD_CLAIM_SIGNATURE: "A".repeat(43) + "=" })).toBe(false);
+  });
+});

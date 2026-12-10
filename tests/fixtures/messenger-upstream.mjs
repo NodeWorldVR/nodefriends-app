@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 
 // Contrat Messenger simulé ; un vrai socket local transporte les notifications.
-export async function makeMessengerFixture(people, areFriends, isSharedBlock = () => false) {
+export async function makeMessengerFixture(people, areFriends, isSharedBlock = () => false, usernameForToken = token => /^friend-fixture-([a-z]+)$/.exec(token ?? "")?.[1]) {
   const conversations = new Map(), sockets = new Map(), blocked = new Set();
   const pair = (a, b) => [a, b].sort().join(":");
   const user = id => Object.values(people).find(person => person.id === id);
@@ -39,10 +39,10 @@ export async function makeMessengerFixture(people, areFriends, isSharedBlock = (
     return reply(result);
   }
   const server = createServer((_request, response) => response.writeHead(404).end());
-  server.on("upgrade", (request, socket) => {
-    const me = request.headers.authorization?.replace(/^Bearer friend-fixture-/, "");
+  function upgrade(request, socket, token) {
+    const me = usernameForToken(token);
     const key = request.headers["sec-websocket-key"];
-    if (request.url !== "/ws" || !request.headers.origin || !me || !people[me] || typeof key !== "string") {
+    if (!request.headers.origin || !me || !people[me] || typeof key !== "string") {
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
       return;
     }
@@ -56,6 +56,10 @@ export async function makeMessengerFixture(people, areFriends, isSharedBlock = (
     socket.on("error", () => socket.destroy());
     socket.on("data", chunk => { if ((chunk[0] & 15) === 8) socket.destroy(); });
     socket.write(frame({ type: "ready", user: { id } }));
+  }
+  server.on("upgrade", (request, socket) => {
+    if (request.url !== "/ws") return socket.destroy();
+    upgrade(request, socket, request.headers.authorization?.match(/^Bearer (\S+)$/)?.[1]);
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -73,6 +77,7 @@ export async function makeMessengerFixture(people, areFriends, isSharedBlock = (
   };
 
   return {
+    upgrade,
     api(me, url, init) {
       const id = people[me].id;
       const mine = [...conversations.values()].filter(thread => thread.participantIds.includes(id));

@@ -1,7 +1,7 @@
 import { createServer } from "vite";
 import { demoAccounts, demoDatabase } from "../../scripts/demo-nodeworld-config.mjs";
 
-export async function makeDemoSelector(app, people) {
+export async function makeDemoSelector(app, people, { useRealFront = false } = {}) {
   const dbUrl = demoDatabase(process.env.NODEFRIENDS_DEMO_DATABASE_URL);
   if (process.env.NODEFRIENDS_DATABASE_URL !== dbUrl) throw Error("La démo ne peut pas utiliser la base NodeFriends ordinaire.");
   const vite = await createServer({ configFile: false, envDir: false, appType: "custom",
@@ -40,6 +40,7 @@ export async function makeDemoSelector(app, people) {
       await tx.nodeFriendsPublication.upsert({ where: { id: post.id }, create: post, update: {} });
     }
   });
+  if (useRealFront) return async () => { await db.$disconnect(); await vite.close(); };
   const cards = demoAccounts.map(p => `<form method="post" action="/__demo">`
     + `<button name="account" value="${p.username}">Continuer avec ${p.label}</button>`
     + `<p>${p.admin ? "Admin NodeWorld VR fictif" : "Membre fictif"} · UUID : <code>${p.id}</code></p></form>`).join("");
