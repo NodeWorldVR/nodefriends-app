@@ -982,7 +982,7 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         expect(await db.nodeFriendsPublicationComment.findUnique({ where: { id: original.id } })).toBeNull();
       });
 
-      await test.step("T-06.02 · partager un lien et repartager sans élargir l’accès", async () => {
+      await test.step("T-25.02 · partager un lien et repartager sans élargir l’accès", async () => {
         await bob.addInitScript(() => {
           Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
             writeText: async (value: string) => { document.documentElement.dataset.copiedUrl = value; },
@@ -1028,6 +1028,30 @@ test("T-19.02 / T-20 / T-04 · demandes d’amitié et publications autorisées"
         expect(await hidden?.text()).not.toContain(blockedQuote);
         await expect(alice.getByText(blockedQuote, { exact: true })).toHaveCount(0);
         await db.nodeFriendsPublicationRepost.deleteMany({ where: { authorId: people.bob.id, body: blockedQuote } });
+
+        await test.step("les liens copiés Amis et Public gardent leurs droits", async () => {
+          await bob.goto(publicUrl.href);
+          await bob.getByText("Partager", { exact: true }).click();
+          await bob.getByRole("button", { name: "Copier le lien", exact: true }).click();
+          await expect(bob.locator("html")).toHaveAttribute("data-copied-url", publicUrl.href);
+          const copied = (await bob.locator("html").getAttribute("data-copied-url"))!;
+          const publicReply = await guest.request.get(copied);
+          expect(publicReply.status()).toBe(200);
+          expect(await publicReply.text()).toContain(publicBody);
+
+          const friendTab = await bob.context().newPage();
+          try {
+            expect((await friendTab.goto(friendsUrl.href))?.status()).toBe(200);
+            const original = friendTab.getByRole("article");
+            await expect(original).toContainText(friendsBody);
+            await expect(original.locator(".post-audience")).toHaveText("Amis");
+            const notAllowed = await guest.request.get(friendsUrl.href);
+            expect(notAllowed.status()).toBe(404);
+            expect(await notAllowed.text()).not.toContain(friendsBody);
+          } finally {
+            await friendTab.close();
+          }
+        });
 
         const saved = await db.nodeFriendsPublicationRepost.findMany({
           where: { authorId: people.bob.id, originalId: friendsUrl.pathname.split("/").at(-1) },
