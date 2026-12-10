@@ -183,6 +183,29 @@ test("T-04.02 · dix photos ordonnées et limite de 10 Mo", async ({ browser }) 
       expect(attachments.map(item => rows.find(row => row.id === item.mediaId)?.fileName)).toEqual([names[0], names[2], names[3]]);
       expect((await alice.request.get(firstImage)).status()).toBe(200);
     });
+    await test.step("T-23.03 · seul le média devenu indisponible est à corriger", async () => {
+      await alice.goto(compose);
+      const body = alice.getByLabel("Texte de la publication");
+      await body.fill("Deux photos valides et une indisponible.");
+      for (const name of names.slice(1, 4)) await add(name).click();
+      const unavailable = rows.find(row => row.fileName === names[2])!;
+      await db.nodeFriendsMedia.update({ where: { id: unavailable.id }, data: { ready: false } });
+      await alice.getByRole("button", { name: "Publier", exact: true }).click();
+      const alert = alice.getByRole("alert");
+      await expect(alert).toContainText("position 2");
+      await expect(alert).toContainText("Retire-le ou remplace-le");
+      await expect(alert).not.toContainText(unavailable.id);
+      await expect(body).toHaveValue("Deux photos valides et une indisponible.");
+      const selectedNames = list.getByRole("listitem").locator("span").filter({ hasText: /^limite-/ });
+      await expect(selectedNames).toHaveText(names.slice(1, 4));
+      await alice.getByRole("button", { name: "Retirer " + names[2], exact: true }).click();
+      await expect(selectedNames).toHaveText([names[1], names[3]]);
+      await alice.getByRole("button", { name: "Publier", exact: true }).click();
+      await expect(alice).toHaveURL(/\/publications\/[a-f0-9-]+$/);
+      const saved = await db.nodeFriendsPublication.findFirstOrThrow({ where: { authorId: owner, body: "Deux photos valides et une indisponible." } });
+      const attachments = await db.nodeFriendsPublishedMedia.findMany({ where: { publicationId: saved.id }, orderBy: { position: "asc" } });
+      expect(attachments.map(item => rows.find(row => row.id === item.mediaId)?.fileName)).toEqual([names[1], names[3]]);
+    });
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
     if (child.connected) child.disconnect();

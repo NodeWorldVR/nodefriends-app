@@ -16,6 +16,23 @@ const run = promisify(execFile);
 type Storage = ReturnType<typeof mediaStorage>;
 export class MediaSelectionInvalid extends Error {}
 
+export class SelectedMediaUnavailable extends MediaSelectionInvalid {
+  constructor(readonly ids: readonly string[], readonly duringCopy = false) {
+    super("Un média sélectionné n’est pas disponible dans ta bibliothèque.");
+  }
+}
+
+export function mediaSelectionMessage(issue: MediaSelectionInvalid, selected: readonly string[]) {
+  if (!(issue instanceof SelectedMediaUnavailable)) return issue.message;
+  const unavailable = new Set(issue.ids);
+  const positions = selected.flatMap((id, index) => unavailable.has(id) ? [index + 1] : []);
+  if (!positions.length) return issue.message;
+  if (positions.length === 1) return "Un média sélectionné n’est pas disponible (position " + positions[0] +
+    "). Retire-le ou remplace-le pour continuer.";
+  return "Des médias sélectionnés ne sont pas disponibles (positions " + positions.join(", ") +
+    "). Retire-les ou remplace-les pour continuer.";
+}
+
 export async function validatedMediaSelection(table: PrismaClient["nodeFriendsMedia"], ownerId: string, ids: readonly string[]) {
   if (!ids.length) return [];
   const found = await table.findMany({
@@ -23,7 +40,11 @@ export async function validatedMediaSelection(table: PrismaClient["nodeFriendsMe
     select: { id: true, objectKey: true, mimeType: true, kind: true, sizeBytes: true },
   });
   const owned = new Map(found.map(item => [item.id, item]));
-  if (owned.size !== ids.length) throw new MediaSelectionInvalid("Un média sélectionné n’est pas disponible dans ta bibliothèque.");
+  if (owned.size !== ids.length) {
+    const unavailable = ids.filter(id => !owned.has(id));
+    if (unavailable.length) throw new SelectedMediaUnavailable(unavailable);
+    throw new MediaSelectionInvalid("La sélection de médias n’est pas valide.");
+  }
   const ordered = ids.map(id => owned.get(id)!);
   const error = mediaSelectionError(ordered.map(item => item.kind));
   if (error) throw new MediaSelectionInvalid(error);
@@ -91,17 +112,22 @@ export async function preparePublishedMedia(ownerId: string, ids: readonly strin
   validateAlternativeKinds(ordered, alternatives);
   const prepared = [];
   for (const [index, item] of ordered.entries()) {
-    if (!acceptsPublishedMime(item.kind, item.mimeType)) throw new PhotoUnavailable();
+    if (!acceptsPublishedMime(item.kind, item.mimeType)) throw new SelectedMediaUnavailable([item.id], true);
     const original = await storage.read(item.objectKey);
-    if (!original) throw new PhotoUnavailable();
+    if (!original) throw new SelectedMediaUnavailable([item.id], true);
     const objectKey = `nodefriends/published/${item.kind === "PHOTO" ? "photo-v1" : "av-v1"}/${item.id}`;
     let sizeBytes: number;
-    if (item.kind === "PHOTO") {
-      const derivative = await makePublishedPhoto(await readPhotoOriginal(original.body), item.mimeType);
-      await storage.put(objectKey, derivative, item.mimeType);
-      sizeBytes = derivative.byteLength;
-    } else {
-      sizeBytes = await makeAvCopy(storage, original.body, item, objectKey);
+    try {
+      if (item.kind === "PHOTO") {
+        const derivative = await makePublishedPhoto(await readPhotoOriginal(original.body), item.mimeType);
+        await storage.put(objectKey, derivative, item.mimeType);
+        sizeBytes = derivative.byteLength;
+      } else {
+        sizeBytes = await makeAvCopy(storage, original.body, item, objectKey);
+      }
+    } catch (issue) {
+      if (issue instanceof PhotoUnavailable) throw new SelectedMediaUnavailable([item.id], true);
+      throw issue;
     }
     prepared.push({ kind: item.kind, mediaId: item.id, position: index + 1, mimeType: item.mimeType, objectKey, sizeBytes });
   }

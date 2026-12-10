@@ -6,7 +6,7 @@ import { useMediaOrderFocus } from "../accessibility/media-order-focus";
 import { useState } from "react";
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { listLibraryMedia } from "../media/library.server";
-import { MediaSelectionInvalid } from "../media/published-media.server";
+import { mediaSelectionMessage, MediaSelectionInvalid, SelectedMediaUnavailable } from "../media/published-media.server";
 import { PhotoUnavailable } from "../media/published-photo.server";
 import { MemberNavigation } from "../member/navigation";
 import { audienceLabels, type PublicationAudience } from "../publications/audience";
@@ -57,7 +57,8 @@ export async function action({ request, params }: Route.ActionArgs) {
     return redirect("/publications/" + post.id, { status: 303, headers: privateHeaders });
   } catch (issue) {
     if (issue instanceof InvalidAlternative) return fail(issue.message);
-    if (issue instanceof MediaSelectionInvalid) return fail(issue.message);
+    if (issue instanceof MediaSelectionInvalid) return fail(mediaSelectionMessage(issue, input.mediaIds),
+      issue instanceof SelectedMediaUnavailable && issue.duringCopy ? 409 : 400);
     if (issue instanceof PhotoUnavailable) return fail("Un média sélectionné n’est plus disponible.", 409);
     return fail("La modification n’a pas pu être confirmée. La version publiée reste inchangée.", 503);
   }

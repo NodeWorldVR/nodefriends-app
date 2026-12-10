@@ -1,6 +1,6 @@
 import { data, redirect } from "react-router";
 import { ActionLimitReached } from "../abuse/limits";
-import { MediaSelectionInvalid } from "../media/published-media.server";
+import { mediaSelectionMessage, MediaSelectionInvalid } from "../media/published-media.server";
 import { PhotoUnavailable } from "../media/published-photo.server";
 import { refreshPublicProfile } from "../profiles/public-profile.server";
 import { draftActorMatches } from "../recovery/drafts";
@@ -60,7 +60,7 @@ export async function createPublicationAction(request: Request, sendResult = fal
     if (issue instanceof DraftConflict) return error("Ce brouillon a changé depuis son ouverture. Ta saisie est toujours ici. Tu peux ouvrir la dernière version dans un autre onglet.", 409);
     if (issue instanceof DraftMissing) return error("Brouillon introuvable.", 404);
     if (issue instanceof InvalidAlternative) return error(issue.message, 400);
-    if (issue instanceof MediaSelectionInvalid) return error(issue.message, 400);
+    if (issue instanceof MediaSelectionInvalid) return error(mediaSelectionMessage(issue, input.mediaIds), 400);
     if (issue instanceof PhotoUnavailable) return error("Un média sélectionné n’est pas disponible dans ta bibliothèque.", 400);
     return error("L’enregistrement n’a pas pu être confirmé.", 503);
   }
