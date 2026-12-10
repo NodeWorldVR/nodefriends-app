@@ -21,6 +21,16 @@ describe("Bibliothèque privée : formats et configuration", () => {
     await expect(inspectPhoto(new File([new Uint8Array(maxPhotoBytes + 1)], "trop.jpg"))).resolves.toBeNull();
   });
 
+  it("accepte un JPEG valide à 10 000 000 octets et refuse un octet de plus", async () => {
+    const jpeg = await sharp(pixel).jpeg().toBuffer();
+    const exactly = new Uint8Array(10_000_000);
+    exactly.set(jpeg);
+    await expect(inspectPhoto(new File([exactly], "limite.jpg"))).resolves.toMatchObject({
+      sizeBytes: 10_000_000, mimeType: "image/jpeg",
+    });
+    await expect(inspectPhoto(new File([exactly, new Uint8Array(1)], "trop.jpg"))).resolves.toBeNull();
+  });
+
   it("lit une seule photo et refuse plusieurs fichiers sur le formulaire unitaire", async () => {
     const form = new FormData();
     form.append("photo", new File(["photo"], "photo.png"));

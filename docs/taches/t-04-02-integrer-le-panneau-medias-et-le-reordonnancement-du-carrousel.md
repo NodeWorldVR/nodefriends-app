@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-04 · Créer une publication](../fonctionnalites/f-04-creation-publication.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta
-- **État :** Sélection, ordre, brouillon et publication des médias mixtes vérifiés localement ; lecteur Shorts plein écran et Galerie à poursuivre.
+- **État :** Panneau Médias, limites photo et ordre du carrousel vérifiés en local.
 - **Références :** [SPEC-04 · Créer une publication](../specs/spec-04-creation-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -25,11 +25,13 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-04.2** — Le post reprend la visibilité choisie et l’ordre des photos présenté avant publication.
+- [x] **CA-04.2** — Le post reprend la visibilité choisie et l’ordre des photos présenté avant publication.
 
-- [ ] **Recette de l’arbitrage** — Vérifier l’ajout de 10 photos JPEG, PNG ou WebP, jusqu’à 10 Mo chacune, et le refus d’une 11e photo ou d’une photo au-delà de 10 Mo. Renvoyer aux [formats et limites média](../adrs/adr-020-medias-du-mvp.md).
+- [x] **Recette de l’arbitrage** — Vérifier l’ajout de 10 photos JPEG, PNG ou WebP, jusqu’à 10 Mo chacune, et le refus d’une 11e photo ou d’une photo au-delà de 10 Mo. Renvoyer aux [formats et limites média](../adrs/adr-020-medias-du-mvp.md).
 
-La bibliothèque privée accepte d’abord les photos JPEG/PNG/WebP. La route de lecture privée revérifie le propriétaire ; une publication pourra exposer un média via ses propres droits, sans réutiliser le lien de bibliothèque. Le compositeur permet de choisir, retirer et réordonner les médias privés. Le carrousel reprend l’ordre choisi et un Short demeure seul. Les fichiers MP3/M4A ou MP4 peuvent être lus par plage, avec droits vérifiés côté serveur. Les originaux restent privés ; les copies publiées n’emportent pas les tags descriptifs, ne réencodent pas les pistes et conservent l’orientation. Le lecteur Shorts plein écran reste à faire.
+La bibliothèque privée reconnaît JPEG, PNG et WebP sur le contenu du fichier. La recette Playwright importe les trois formats, accepte un JPEG de 10 000 000 octets et refuse un JPEG valide dépassant cette limite d’un octet. La bibliothèque peut contenir plus de dix photos : la limite s’applique à une publication. Le compositeur empêche le choix d’une onzième photo et le serveur refuse aussi une soumission de onze photos. Après retrait, nouvel ajout et réordonnancement au clavier, le carrousel présente les dix positions attendues ; la publication garde son audience Public choisie. Le test utilise PostgreSQL et un stockage objet simulé.
+
+La publication avec médias mixtes, le lecteur Shorts et la Galerie sont vérifiés dans leurs propres scénarios ; ce ticket ne change ni les formats ni les règles de lecture.
 
 ## Livrable attendu
 

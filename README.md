@@ -116,7 +116,7 @@ Pour ouvrir la fiche d’un ticket, retrouve son identifiant `T-xx.yy` dans le [
 
 ```mermaid
 kanban
-  terminees[Terminé · Réalisation ou cadrage · 52]
+  terminees[Terminé · Réalisation ou cadrage · 53]
     t37_01[T-37.01 · Écran de bienvenue à la première connexion]
     t37_02[T-37.02 · Accès au fil et reprise du lien autorisé]
     t37_03[T-37.03 · Parcours vérifié sans permissions facultatives ni modèle IA]
@@ -160,6 +160,7 @@ kanban
     t20_01[T-20.01 · Matrice des audiences personnelles et de groupe vérifiée]
     t02_01[T-02.01 · Poser le rail PC et la barre mobile selon la maquette]
     t04_01[T-04.01 · Construire le compositeur texte et le choix d’audience]
+    t04_02[T-04.02 · Panneau Médias, limites photo et ordre du carrousel vérifiés]
     t03_02[T-03.02 · Afficher la liste Classique et la mosaïque Galerie distinctement]
     t03_03[T-03.03 · Relier la Galerie au détail et Shorts à son lecteur]
     t36_02[T-36.02 · Intégrer le lecteur vertical avec une sortie explicite]
@@ -214,13 +215,12 @@ kanban
     t00_11[T-00.11 · Faire valider A-11 : Quelle audience par défaut et quels champs de profil]
     t00_12[T-00.12 · Faire valider A-12 : Quels rôles et publics pour la première ouverture]
     t00_13[T-00.13 · Faire confirmer le socle technique avant le code applicatif]
-  interfaces[À faire · Interfaces · 19]
+  interfaces[À faire · Interfaces · 18]
     t01_01[T-01.01 · Intégrer la page publique et le CTA d’inscription]
     t01_02[T-01.02 · Présenter les formats de partage et l’accès à GitHub]
     t02_02[T-02.02 · Intégrer les entrées et leur sélection contextuelle]
     t02_03[T-02.03 · Recetter les sous-pages et l’exception plein écran]
     t03_01[T-03.01 · Créer les trois onglets principaux du fil]
-    t04_02[T-04.02 · Intégrer le panneau Médias et le réordonnancement du carrousel]
     t04_03[T-04.03 · Relier Publier et Enregistrer le brouillon aux résultats distincts]
     t05_01[T-05.01 · Construire le détail desktop et mobile autour du carrousel]
     t05_02[T-05.02 · Synchroniser l’index du carrousel et le média affiché]
