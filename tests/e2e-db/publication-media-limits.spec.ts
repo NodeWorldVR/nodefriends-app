@@ -121,9 +121,41 @@ test("T-04.02 · dix photos ordonnées et limite de 10 Mo", async ({ browser }) 
     expect(ordered.map(row => rows.find(original => original.id === row.mediaId)?.fileName)).toEqual(expected);
     const article = alice.getByRole("article");
     await expect(article).toContainText("Carrousel des dix photos de recette.");
+    await test.step("T-05.01 · détail avec média à gauche sur PC, au-dessus des commentaires sur mobile", async () => {
+      const photo = article.getByRole("region", { name: "Photos de la publication" });
+      const comments = article.getByRole("region", { name: "Commentaires", exact: true });
+      const reaction = article.getByRole("button", { name: "Réagir", exact: true });
+      await expect(article.locator(".post-author")).toHaveText("alice");
+      await expect(article.locator("time[datetime]")).toHaveCount(1);
+      await expect(article.locator(".post-audience")).toHaveText("Public");
+      await expect(photo.getByRole("status")).toHaveText("1/10");
+
+      const bounds = async () => {
+        await expect(photo).toBeVisible();
+        await expect(reaction).toBeVisible();
+        await expect(comments).toBeVisible();
+        return {
+          media: (await photo.boundingBox())!,
+          reaction: (await reaction.boundingBox())!,
+          comments: (await comments.boundingBox())!,
+        };
+      };
+      await alice.setViewportSize({ width: 1440, height: 900 });
+      const desktop = await bounds();
+      expect(desktop.reaction.x).toBeGreaterThan(desktop.media.x + desktop.media.width);
+      expect(desktop.comments.x).toBeGreaterThan(desktop.media.x + desktop.media.width);
+      await alice.setViewportSize({ width: 393, height: 852 });
+      const mobile = await bounds();
+      expect(mobile.comments.x).toBeCloseTo(mobile.media.x, 0);
+      expect(mobile.comments.width).toBeCloseTo(mobile.media.width, 0);
+      expect(mobile.reaction.y).toBeGreaterThanOrEqual(mobile.media.y + mobile.media.height - 1);
+      expect(mobile.comments.y).toBeGreaterThan(mobile.reaction.y);
+      expect(await alice.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393);
+    });
     for (let position = 1; position <= 10; position++) {
       await expect(article.getByRole("img", { name: "Photo " + position + " de la publication" }))
         .toHaveAttribute("src", "/publications/" + post.id + "/media/" + position);
+      await expect(article.getByRole("region", { name: "Photos de la publication" }).getByRole("status")).toHaveText(position + "/10");
       if (position < 10) await article.getByRole("button", { name: "Photo suivante" }).press("Enter");
     }
   } finally {

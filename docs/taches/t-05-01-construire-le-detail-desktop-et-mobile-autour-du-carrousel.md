@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-05 · Détail d’une publication](../fonctionnalites/f-05-detail-publication.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Détail connecté vérifié en local sur ordinateur et mobile
 - **Références :** [SPEC-05 · Détail d’une publication](../specs/spec-05-detail-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -25,7 +25,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
+- [x] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
+
+Sur une publication réelle de recette avec photos, Playwright vérifie l’auteur, la date, l’audience et la légende. À 1440 px, les réactions et les commentaires sont à droite du média ; à 393 px, ils sont dessous, dans une seule colonne sans débordement horizontal. Les dix positions du compteur suivent le média visible. Recette Chromium locale avec base PostgreSQL et stockage simulés. Les variantes déconnectées ne sont pas modifiées.
 
 ## Livrable attendu
 
