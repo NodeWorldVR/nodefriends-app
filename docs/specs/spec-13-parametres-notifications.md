@@ -15,24 +15,26 @@ Choisir les alertes et leurs canaux.
 - **EF-13.1** — La maquette montre des réglages distincts dans NodeFriends : messages privés, demandes d’amis, commentaires et mentions, activité des groupes.
 - **EF-13.2** — Les notifications du navigateur et le récapitulatif e-mail sont présentés séparément. Le navigateur doit autoriser son propre canal.
 
-**MVP raccordé :** seules les alertes internes sont actives. Les catégories sont Amis, Commentaires, Groupes, Modération et Messenger. La désactivation s’applique aux nouvelles alertes sans effacer l’historique. Les mentions, les notifications navigateur et les e-mails ne sont pas inclus dans ce lot.
+**MVP raccordé :** seules les alertes internes sont actives. Les catégories sont Amis, Abonnements, Commentaires et mentions, Groupes, Modération et Messenger. La désactivation s’applique aux nouvelles alertes sans effacer l’historique. Messenger reçoit ses alertes en direct, sans rattrapage ni changement de l’état de lecture dans Messenger. Le navigateur et l’e-mail ne sont pas proposés.
 
 ## Parcours principaux
 
-1. Le membre ajuste les alertes dans NodeFriends ; s’il le souhaite, il choisit « Autoriser » pour le canal navigateur.
+1. Le membre ajuste une catégorie dans les paramètres. Les autres catégories et les autres comptes ne changent pas.
+2. Le membre consulte ses alertes dans la cloche. Aucune permission de notification navigateur n’est demandée.
 
 ## États et cas limites
 
-- Distinguer permission non demandée, accordée, refusée ou non disponible. Une permission refusée ne doit pas empêcher de consulter le réseau.
+- La préférence s’applique au compte. Aucun réglage d’alerte externe ne prend l’apparence d’une alerte interne.
+- Si un canal navigateur est approuvé plus tard, il devra distinguer permission non demandée, accordée, refusée ou non disponible, sans bloquer la consultation du réseau.
 
 ## Critères d’acceptation
 
-- [ ] **CA-13.1** — Le réglage navigateur ne prétend pas être actif tant que le navigateur ne l’a pas autorisé.
-- [ ] **CA-13.2** — Le choix du récapitulatif n’est pas présenté comme un réglage des alertes dans l’app.
+- **CA-13.1 — Hors MVP.** Ne pas afficher un canal navigateur comme actif sans permission lorsqu’il sera proposé.
+- **CA-13.2 — Vérifié localement.** Aucun choix de récapitulatif e-mail ne figure parmi les préférences d’alertes internes. Voir [T-13.01](../taches/t-13-01-presenter-les-categories-dalertes-internes.md).
 
 ## Points à valider
 
-- Valeurs initiales, fréquences e-mail, événements exacts et conception de la liste d’alertes derrière la cloche.
+- Toute ouverture d’un canal externe, avec ses permissions et, pour l’e-mail, sa fréquence. Aucune activation ni date n’est décidée.
 
 ## Références
 
