@@ -25,7 +25,7 @@ import { readPersonalPublication } from "../publications/repository.server";
 import { configuredAuth, getAuthRuntime } from "../sessions/runtime.server";
 import { createNodeFriendsDb } from "../sessions/prisma.server";
 import { nodeWorldAccountLinks } from "../nodeworld-account";
-import { previewDatabaseUrl, previewImageKey, publicationTime } from "../publication-preview-model";
+import { previewDatabaseUrl, previewImageKey, publicationSignInHref, publicationTime } from "../publication-preview-model";
 import lisbonPreview from "../assets/lisbonne-tram-apercu.webp";
 import type { Route } from "./+types/publication-preview";
 import "./publication-preview.css";
@@ -37,13 +37,18 @@ const noStore = { "Cache-Control": "no-store" };
 export function headers() { return noStore; }
 
 export async function loader({ params, request }: Route.LoaderArgs) {
-  if (publicationId.test(params.id)) {
-    const auth = configuredAuth() && getAuthRuntime();
-    const signInHref = auth ? "/auth/start?next=" + encodeURIComponent("/publications/" + params.id) : nodeWorldAccountLinks.signIn;
-    try {
-      const session = auth ? await auth.readNodeWorldIdentity(request) : null;
+  const auth = configuredAuth() && getAuthRuntime();
+  const signInHref = publicationSignInHref(params.id, Boolean(auth));
+  let connected = false;
+  const unavailable = (status: 404 | 503) => data({
+    kind: "unavailable", connected, signInHref, temporary: status === 503,
+  } as const, { status, headers: noStore });
+  try {
+    const session = auth ? await auth.readNodeWorldIdentity(request) : null;
+    connected = Boolean(session);
+    if (publicationId.test(params.id)) {
       const post = await readPersonalPublication(params.id, session, auth ? auth.nodeWorldApi : undefined);
-      if (!post) return data({ kind: "unavailable", connected: Boolean(session), signInHref } as const, { status: 404, headers: noStore });
+      if (!post) return unavailable(404);
       const { access, authorId, editedAt, ...visiblePost } = post;
       const profile = await miniProfile(authorId);
       const authorHref = session?.userId === authorId ? ownProfilePath
@@ -66,30 +71,30 @@ export async function loader({ params, request }: Route.LoaderArgs) {
         createdAt, timeLabel: publicationTime(createdAt, Date.now()), imageKey: null,
         publishedMedia: post.publishedMedia.map(entry => presentedMedia(params.id, entry)),
       } as const, { headers: noStore });
-    } catch {
-      return data({ kind: "unavailable", connected: false, signInHref } as const, { status: 503, headers: noStore });
     }
+    const databaseUrl = previewDatabaseUrl(process.env.NODEFRIENDS_PREVIEW_DATABASE_URL);
+    if (!databaseUrl) return unavailable(404);
+    db ??= createNodeFriendsDb(databaseUrl);
+    const [row] = await db.$queryRaw<PreviewPost[]>`
+      SELECT id, body, author_id AS "authorId", created_at AS "createdAt", image_key AS "imageKey"
+      FROM preview_publication WHERE id = ${params.id} AND audience = 'PUBLIC'
+    `;
+    if (!row) return unavailable(404);
+    const createdAt = row.createdAt.toISOString();
+    return {
+      kind: "preview",
+      connected: false,
+      signInHref,
+      body: row.body,
+      author: row.authorId === null ? "Anonyme" : "Membre",
+      audience: "PUBLIC",
+      createdAt,
+      timeLabel: publicationTime(createdAt, Date.now()),
+      imageKey: previewImageKey(row.imageKey),
+    } as const;
+  } catch {
+    return unavailable(503);
   }
-  const databaseUrl = previewDatabaseUrl(process.env.NODEFRIENDS_PREVIEW_DATABASE_URL);
-  if (!databaseUrl) throw new Response("Publication introuvable", { status: 404 });
-  db ??= createNodeFriendsDb(databaseUrl);
-  const [row] = await db.$queryRaw<PreviewPost[]>`
-    SELECT id, body, author_id AS "authorId", created_at AS "createdAt", image_key AS "imageKey"
-    FROM preview_publication WHERE id = ${params.id} AND audience = 'PUBLIC'
-  `;
-  if (!row) throw new Response("Publication introuvable", { status: 404 });
-  const createdAt = row.createdAt.toISOString();
-  return {
-    kind: "preview",
-    connected: false,
-    signInHref: nodeWorldAccountLinks.signIn,
-    body: row.body,
-    author: row.authorId === null ? "Anonyme" : "Membre",
-    audience: "PUBLIC",
-    createdAt,
-    timeLabel: publicationTime(createdAt, Date.now()),
-    imageKey: previewImageKey(row.imageKey),
-  } as const;
 }
 
 export function meta(_: Route.MetaArgs) {
@@ -111,7 +116,7 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
       <a className="back-link" href={gallery ?? (group ? "/groupes/" + group.id : loaderData.connected ? "/fil" : "/")}>
         <ArrowLeft size={17} aria-hidden="true" /> {gallery ? "Retour à la Galerie" : group ? "Retour au groupe" : loaderData.connected ? "Retour au fil" : "Retour à l’accueil"}
       </a>
-      <h1>Publication</h1>
+      <h1>{available ? "Publication" : "Publication indisponible"}</h1>
       {available ? (
         <article className={hasImage ? "public-post public-post-with-image" : "public-post"}
           aria-label={loaderData.kind === "preview" ? "Publication publique de test" : "Publication"}>
@@ -157,7 +162,11 @@ export default function PublicationPreview({ loaderData }: Route.ComponentProps)
             <PublicationComments id={loaderData.publicationId} policy={loaderData.commentPolicy}
               canWrite={loaderData.canWriteComment} canManage={loaderData.canManageComments} group={Boolean(group)} {...loaderData.comments} />}
         </article>
-      ) : <p>Cette publication est inaccessible ou introuvable.</p>}
+      ) : <>
+        <p>{loaderData.temporary ? "La publication ne peut pas être chargée pour le moment. Réessaie dans un instant."
+          : "Cette publication est inaccessible ou introuvable."}</p>
+        {!loaderData.temporary && !loaderData.connected && <p>Connecte-toi pour vérifier si tu as accès à ce lien.</p>}
+      </>}
     </main>
   );
   if (loaderData.connected) return <MemberNavigation>{article}</MemberNavigation>;

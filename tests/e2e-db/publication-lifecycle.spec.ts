@@ -85,6 +85,22 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     const first = await bob.request.get(media);
     expect(first.status()).toBe(200);
     expect((await guest.request.get(media)).status()).toBe(404);
+
+    const unavailable = await guest.newPage();
+    const neutralScreen = async (target: string) => {
+      const response = await unavailable.goto(target);
+      expect(response?.status()).toBe(404);
+      expect(response?.headers()["cache-control"]).toContain("no-store");
+      await expect(unavailable).toHaveTitle("Publication · NodeFriends");
+      await expect(unavailable.getByRole("heading", { name: "Publication indisponible" })).toBeVisible();
+      await expect(unavailable.getByRole("link", { name: "Connexion", exact: true })).toHaveAttribute("href",
+        "/auth/start?next=" + encodeURIComponent(new URL(target).pathname));
+      await expect(unavailable.locator("main :is(article, img, video, audio, time)")).toHaveCount(0);
+      return unavailable.getByRole("main").innerText();
+    };
+    const denied = await neutralScreen(post);
+    expect(await neutralScreen(base + "/publications/" + randomUUID())).toBe(denied);
+    expect(await neutralScreen(base + "/publications/ancienne-reference?depuis=galerie")).toBe(denied);
     const staleReport = base + "/signalement?type=media&id=" + id + "&media=1&rev=0";
     expect((await bob.request.get(staleReport)).status()).toBe(200);
     const caseId = randomUUID();
@@ -137,7 +153,7 @@ test("T-42 · édition médias, droits des commentaires et corbeille", async ({ 
     await alice.getByRole("button", { name: "Confirmer le retrait" }).click();
     const trash = base + "/publications/corbeille";
     await expect(alice).toHaveURL(trash);
-    expect((await guest.request.get(post)).status()).toBe(404);
+    expect(await neutralScreen(post)).toBe(denied);
     expect((await guest.request.get(media)).status()).toBe(404);
     expect((await bob.request.post(trash, { headers: origin, form: { intent: "restore", publication: id } })).status()).toBe(404);
     await bob.goto(base + "/enregistres");

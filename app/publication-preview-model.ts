@@ -1,3 +1,6 @@
+import { nodeWorldAccountLinks } from "./nodeworld-account";
+import { safeReturnPath } from "./sessions/return-path";
+
 const relative = new Intl.RelativeTimeFormat("fr", { numeric: "always" });
 
 export function publicationTime(iso: string, now: number): string {
@@ -27,4 +30,11 @@ export function previewDatabaseUrl(value: string | undefined): string | null {
     // Une URL invalide ne doit pas activer l’aperçu.
   }
   return null;
+}
+
+export function publicationSignInHref(id: string, localAuth: boolean): string {
+  if (!localAuth) return nodeWorldAccountLinks.signIn;
+  // Seul le lien de détail est repris, pas une origine ou des paramètres transmis par le navigateur.
+  const path = safeReturnPath("/publications/" + encodeURIComponent(id));
+  return path ? "/auth/start?next=" + encodeURIComponent(path) : "/auth/start";
 }

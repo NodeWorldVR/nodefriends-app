@@ -51,5 +51,8 @@ test("la photo n’apparaît que sur l’exemple avec média ; le post Amis rest
 
   expect((await page.goto("/publications/publication-amis"))?.status()).toBe(404);
   await expect(page.getByText("Texte réservé aux amis")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Publication indisponible" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Connexion", exact: true })).toBeInViewport();
+  await expect(page.getByRole("article")).toHaveCount(0);
   await expect(image).toHaveCount(0);
 });
