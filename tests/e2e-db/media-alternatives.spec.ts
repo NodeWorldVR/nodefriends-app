@@ -89,6 +89,21 @@ test("T-23 / T-32 · alternatives des médias et sous-titres privés", async ({ 
       await expect(author.getByRole("button", { name: "Retirer la piste " + language })).toBeVisible();
     }
     await captions("fr", "Bonjour.");
+    await test.step("T-23.02 · une piste invalide ne fait perdre ni les médias ni les alternatives valides", async () => {
+      const body = author.getByLabel("Texte de la publication");
+      await body.fill("Alternatives de la publication.");
+      await author.getByLabel("Langue des sous-titres").fill("en");
+      await author.getByLabel("Importer un fichier WebVTT").setInputFiles({
+        name: "invalide.vtt", mimeType: "text/vtt", buffer: Buffer.from("WEBVTT\n\nRepères invalides"),
+      });
+      const subtitles = author.getByRole("group", { name: "Sous-titres pour accessible.mp4", exact: true });
+      await expect(subtitles.getByRole("alert")).toContainText("Ce fichier WebVTT ne peut pas être lu");
+      await expect(subtitles.getByRole("listitem")).toHaveCount(1);
+      await expect(subtitles.getByRole("button", { name: "Retirer la piste fr" })).toBeVisible();
+      await expect(author.getByLabel("Texte alternatif pour accessible.png")).toHaveValue("Un carré bleu.");
+      await expect(author.getByLabel("Transcription pour accessible.mp3")).toHaveValue("Un signal sonore continu.");
+      await expect(body).toHaveValue("Alternatives de la publication.");
+    });
     await captions("en", "Hello.");
     await expect(reminder).toHaveCount(0);
     await author.getByRole("button", { name: "Enregistrer le brouillon", exact: true }).click();
