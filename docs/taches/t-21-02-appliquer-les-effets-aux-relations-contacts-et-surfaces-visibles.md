@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Socle bêta puis extensions
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Blocage et déblocage partagés raccordés sur les surfaces validées
 - **Références :** [SPEC-21 · Blocage et masquage](../specs/spec-21-blocage-et-masquage.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -39,4 +39,4 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Livrable attendu
 
-Le comportement ciblé est observable sur les surfaces concernées ; les variantes non approuvées restent hors du livrable.
+NodeFriends interroge la liste et envoie les opérations sur l’API de NodeWorld avec le jeton serveur. Les refus n’affichent pas l’auteur d’un blocage. Un envoi non confirmé n’est ni rejoué ni présenté comme réussi.

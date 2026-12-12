@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-02 · Navigation connectée](../fonctionnalites/f-02-navigation.md)
 - **Type :** Recette
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Sous-pages, seuil responsive et exception Shorts vérifiés en local
 - **Références :** [SPEC-02 · Navigation connectée](../specs/spec-02-navigation.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -25,8 +25,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-02.1** — Aucun menu principal en bas sur PC, y compris avec une page courte.
-- [ ] **CA-02.2** — Sur mobile, une seule barre de navigation principale ; aucun rail PC.
+- [x] **CA-02.1** — Aucun menu principal en bas sur PC, y compris avec une page courte.
+- [x] **CA-02.2** — Sur mobile, une seule barre de navigation principale ; aucun rail PC.
+
+Sur une page Amis courte, à 701 px, le menu et son séparateur vertical descendent jusqu’au bas de l’écran, sans barre basse. À 700 px, seul le menu bas à cinq liens reste visible. Une sous-page Paramètres conserve ses repères (T-02.02). Depuis Galerie, Shorts retire toute navigation principale ; Échap rétablit Galerie et son menu mobile. La lecture vidéo est couverte par T-36, pas par ce scénario.
 
 ## Livrable attendu
 

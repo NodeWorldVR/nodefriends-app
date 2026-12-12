@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-37 · Première utilisation et démarrage à vide](../fonctionnalites/f-37-parcours-de-demarrage.md)
 - **Type :** Recette
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Vérifié en Chromium local et PostgreSQL jetable
 - **Références :** [SPEC-37 · Première utilisation et démarrage à vide](../specs/spec-37-parcours-de-demarrage.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -25,8 +25,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-37.2** — Étant donné que le membre ignore la permission navigateur, quand il continue, alors il peut lire le réseau sans l’activer (proposition).
-- [ ] **CA-37.3** — Étant donné un appareil incompatible avec l’IA, quand un membre rejoint NodeFriends, alors la première utilisation n’exige pas le modèle.
+- [x] **CA-37.2** — Étant donné que le membre ignore la permission navigateur, quand il continue, alors il peut lire le réseau sans l’activer (simulation Chromium).
+- [x] **CA-37.3** — Étant donné un appareil incompatible avec l’IA, quand un membre rejoint NodeFriends, alors la première utilisation n’exige pas le modèle.
 
 ## Livrable attendu
 

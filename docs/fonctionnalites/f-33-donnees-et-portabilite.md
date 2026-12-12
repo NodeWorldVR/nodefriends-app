@@ -1,7 +1,7 @@
 # F-33 — Données personnelles et portabilité
 
 - **Lot indicatif :** MVP : export avant fermeture et annulation pendant 30 jours
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Export raccordé et vérifié en local ; fermeture et annulation restent à implémenter.
 - **Source de vérité :** [SPEC-33 · Données personnelles et portabilité](../specs/spec-33-donnees-et-portabilite.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -15,6 +15,10 @@ Permettre au membre de comprendre la portée et l’état de son export ainsi qu
 
 ## Périmètre fonctionnel et niveau de validation
 
+**Périmètre validé du ZIP.** Le téléchargement est réservé au titulaire. Il regroupe un JSON de ses données NodeFriends (publications, commentaires et réglages), les fichiers originaux de sa bibliothèque privée, ainsi que les messages Messenger envoyés et reçus qu’il peut encore consulter et leurs photos jointes toujours visibles. Les photos Messenger sont les fichiers conservés par Messenger, pas les originaux avant envoi. L’export ne modifie ni les messages ni leur état lu/non lu. Hors contenu de ses échanges visibles, le ZIP n’exporte pas de fiches de tiers ni de dossiers de modération.
+
+**Messenger indisponible : règle validée.** Proposer explicitement un ZIP NodeFriends seul, avec un avertissement qui indique que les messages et photos Messenger n’y figurent pas. Une absence réelle de messages, un refus d’accès (ex. attente VR) et un échec en cours de récupération sont des états distincts. Aucune récupération de conversation par la route qui marque la dernière page comme lue, ni contournement de la liste d’attente.
+
 - **EF-33.1** — **Confirmé.** Compte donne accès à l’export avant fermeture et au parcours de fermeture NodeFriends. La fermeture devient définitive après 30 jours sans annulation ; les écrans de confirmation n’ont pas été maquettés.
 - **EF-33.2** — **Proposition MVP :** Avant une demande d’export, indiquer le périmètre prévu, le résultat attendu et l’état visible. Distinguer demande reçue, archive disponible et tentative échouée ; ne pas annoncer un téléchargement terminé avant sa disponibilité.
 - **EF-33.3** — **Proposition MVP :** Limiter la remise de l’export au titulaire autorisé. Un lien partagé, un autre compte ou une demande devenue inaccessible ne doit pas donner accès à un export privé.
@@ -25,6 +29,8 @@ Permettre au membre de comprendre la portée et l’état de son export ainsi qu
 > **Arbitrage produit validé.** Export des données NodeFriends avant fermeture. Dès fermeture, l’accès NodeFriends est coupé et profil, posts et commentaires retirés de l’affichage ; fenêtre de 30 jours pour annuler avant fermeture définitive. Compte NodeWorld VR et historique partagé Messenger inchangés. Retrait de l’affichage ne signifie pas effacement physique immédiat.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
+
+Depuis **Paramètres → Compte → Télécharger mes données**, la préparation se poursuit en arrière-plan, même si le membre ferme la page. Le ZIP prêt est disponible **24 heures après sa préparation** dans un espace privé et la session du titulaire est vérifiée à chaque téléchargement. Le fichier expire puis est supprimé par la maintenance ; une indisponibilité du stockage est retentée, sans réactiver le lien.
 
 ## Tâches
 

@@ -15,6 +15,8 @@
 
 ## CT-04-2
 
+- **Variante d’interface** — Sans glisser, déplacer la troisième photo en tête. Après interruption, conserver ordre, texte et audience, reprendre sans doublon et retrouver le brouillon enregistré. [Détail](../../specs/spec-04-creation-publication.md#interface-et-vérification)
+
 - **Références :** CA-04.2 · EF-04.1, EF-04.2.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Un auteur, trois images distinctes et un ami confirmé.

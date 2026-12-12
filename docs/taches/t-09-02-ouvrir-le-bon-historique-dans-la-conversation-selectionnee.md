@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-09 · Messagerie](../fonctionnalites/f-09-messagerie.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** MVP public proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Raccordé et vérifié en local avec Messenger simulé ; recette réelle en attente
 - **Références :** [SPEC-09 · Messagerie](../specs/spec-09-messagerie.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -11,6 +11,8 @@
 Ouvrir le bon historique dans la conversation sélectionnée.
 
 ## Périmètre et travail
+
+- [Interface et vérification · EF-09.2 · CA-09.2](../specs/spec-09-messagerie.md#interface-et-vérification)
 
 - **EF-09.1** — Sur PC, liste des conversations avec recherche et aperçu, puis conversation sélectionnée avec historique et champ « Écrire un message… ».
 - **EF-09.2** — Séparer le texte en cours de rédaction des messages envoyés. Appliquer la politique du service partagé Messenger et les effets du blocage.
@@ -32,6 +34,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] **CA-09.2** — Un compte non autorisé n’a pas accès à l’historique. Une tentative échouée n’apparaît pas comme envoyée.
 
 - [ ] **Recette de l’arbitrage** — Ouvrir le même échange depuis les deux applications en staging ; après blocage, les anciens messages sont toujours lisibles et l’envoi est impossible.
+
+**Recette locale.** Le fil et les intentions sont vérifiés via Playwright et PostgreSQL avec une API Messenger simulée et un WebSocket de test. L’envoi non confirmé conserve le texte et ne déclenche pas de second envoi à l’actualisation. Voir [E2E-12](../qualite/e2e/e2e-12.md). La recette réelle reste ouverte.
 
 ## Livrable attendu
 

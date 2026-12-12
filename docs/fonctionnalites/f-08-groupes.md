@@ -1,7 +1,7 @@
 # F-08 — Groupes
 
 - **Lot indicatif :** Groupes ouverts et privés au MVP
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Création, annuaire, adhésion directe et demandes privées vérifiés en local. Invitations nominatives et par lien également vérifiées ; publications à poursuivre.
 - **Source de vérité :** [SPEC-08 · Groupes](../specs/spec-08-groupes.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -20,6 +20,9 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 > **Arbitrage produit validé.** MVP : groupe ouvert à adhésion directe ou groupe privé sur demande ou invitation. Un groupe privé est découvrable sans exposer ses posts ; seuls les membres publient et les responsables gèrent les admissions.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
+
+- **Création.** **Confirmé.** Tout membre admis à la bêta peut créer un groupe et en devient responsable. Le nom et le type Ouvert/Privé sont obligatoires. La description et la couverture sont facultatives. En l’absence de couverture, afficher l’image neutre.
+- **Groupes ouverts.** **Confirmé.** Les publications d’un groupe ouvert sont lisibles par tous les membres NodeFriends connectés, même sans adhésion. Un visiteur déconnecté n’y a pas accès. Il faut être membre du groupe pour y publier et retrouver ses posts dans son fil.
 
 ## Tâches
 

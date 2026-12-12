@@ -9,11 +9,13 @@ Personne connectée ; propriétaire ou auteur dont les réglages limitent la vis
 ## Exigences fonctionnelles
 - **EF-24.1 — Confirmé.** L’en-tête PC présente « Rechercher des amis, des groupes, des publications… » ; l’en-tête mobile prévoit un accès par la loupe.
 - **EF-24.2 — Confirmé.** Les maquettes distinguent recherche de personnes, recherche dans ses amis, recherche de groupe et recherche de conversation.
-- **EF-24.3 — Proposition MVP.** La recherche globale distingue les résultats par type. Chaque résultat ouvre l’écran correspondant s’il reste accessible ; les recherches locales restent bornées à leur liste d’origine.
-- **EF-24.4 — Proposition MVP.** Exclure les objets non accessibles et leurs extraits, y compris si un réglage change pendant la recherche. Les messages privés ne figurent pas dans la recherche globale.
+- **EF-24.3 — Proposition MVP.** La recherche globale pour les membres connectés présente trois onglets : Membres, Groupes et Publications. Chaque résultat ouvre l’écran correspondant s’il reste accessible ; les recherches locales restent bornées à leur liste d’origine.
+- **EF-24.4 — Proposition MVP.** Exclure les objets non accessibles et leurs extraits, y compris si un réglage change pendant la recherche. Ni les messages, ni les commentaires, ni les originaux de la bibliothèque ne figurent dans la recherche globale.
 - **EF-24.5 — Proposition MVP.** Distinguer recherche vide, en cours, sans résultat et échec. Conserver la saisie lors d’une erreur récupérable.
 - **EF-24.6 — Après MVP.** Suggestions, tendances et classement personnalisé restent des enrichissements à discuter, non des engagements.
-- **EF-24.7** — **Confirmé.** La découvrabilité des groupes privés permet de montrer le groupe, pas ses publications à un non-membre. La lecture anonyme d’un post Public par lien n’implique aucune décision d’indexation.
+- **EF-24.7** — **Confirmé.** La découvrabilité des groupes privés permet de montrer le groupe ; ses posts apparaissent dans la recherche uniquement aux membres autorisés à les lire. La lecture anonyme d’un post Public par lien n’implique aucune décision d’indexation.
+
+- **EF-24.8 — Confirmé.** Saisie partielle insensible aux accents et à la casse sur les nom/pseudo de mini-profil, le nom du groupe et le texte du post. Tri alphabétique des membres et groupes ; posts du plus récent au plus ancien avec un court extrait autour du terme.
 
 ## Parcours principaux
 1. Ouvrir la recherche depuis l’en-tête ; saisir puis soumettre sa requête.
@@ -36,8 +38,9 @@ Personne connectée ; propriétaire ou auteur dont les réglages limitent la vis
 - **CA-24.5 (EF-24.5)** Étant donné un échec, quand la recherche cesse de charger, alors la requête reste disponible pour réessayer.
 
 ## Points à valider
-**Bloqué par arbitrage :** maquette de la page de résultats, critères de correspondance et de tri, extraits et résultats dans les groupes privés. Les parcours du profil tiers et du détail d’un groupe sont à maqueter.
+Maquettes [PC](../maquettes/NodeFriends-recherche-PC.webp) et [mobile](../maquettes/NodeFriends-recherche-mobile.webp) validées. La recherche publique, l’indexation et les suggestions restent hors de ce périmètre.
 
 ## Références
 En-têtes des maquettes validées ; écrans « Amis », « Groupes », « Messagerie » ; [groupes](spec-26-groupes-adhesion-et-roles.md) ; [messagerie](spec-27-messagerie-droits-et-envoi.md).
 - [ADR-018 — Groupes et modération](../adrs/adr-018-groupes-et-moderation.md)
+- [ADR-021 — Recherche globale](../adrs/adr-021-recherche-globale.md)

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-02 · Navigation connectée](../fonctionnalites/f-02-navigation.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Réalisé et testé sur le fil et Amis
 - **Références :** [SPEC-02 · Navigation connectée](../specs/spec-02-navigation.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -22,8 +22,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-02.1** — Aucun menu principal en bas sur PC, y compris avec une page courte.
-- [ ] **CA-02.2** — Sur mobile, une seule barre de navigation principale ; aucun rail PC.
+- [x] **CA-02.1** — Aucun menu principal en bas sur PC, y compris avec une page courte.
+- [x] **CA-02.2** — Sur mobile, une seule barre de navigation principale ; aucun rail PC.
+
+Sur les routes membres actuellement raccordées, Playwright vérifie une seule navigation visible : rail sur PC jusqu’au bas de l’écran, barre seule sur mobile. Les destinations qui ne sont pas encore livrées restent non interactives. Le raccordement des autres destinations et l’exception Shorts restent dans T-02.02/T-02.03.
 
 ## Livrable attendu
 

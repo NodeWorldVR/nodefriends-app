@@ -1,7 +1,7 @@
 # F-21 — Blocage et masquage
 
 - **Lot indicatif :** Blocage validé ; masquage personnel à arbitrer
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Blocage partagé raccordé et vérifié localement ; masquage personnel autonome après MVP.
 - **Source de vérité :** [SPEC-21 · Blocage et masquage](../specs/spec-21-blocage-et-masquage.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -15,6 +15,8 @@ Distinguer une action de protection qui modifie les interactions entre membres d
 - Les cas de groupe partagé, d’amitié existante et d’ancienne conversation doivent être arbitrés avant de figer les écrans.
 
 ## Périmètre fonctionnel et niveau de validation
+
+Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée.
 
 - **EF-21.1** — **Proposition MVP.** Si la personne choisit « Bloquer », l’interface distingue cette action du masquage et indique avant validation les interactions affectées. Annuler ne modifie aucun état.
 - **EF-21.2** — **Confirmé.** Bloquer met fin à l’amitié et interdit les nouvelles demandes et l’envoi de nouveaux messages dans les deux sens.

@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-20 · Droits et audiences des contenus](../fonctionnalites/f-20-droits-et-audiences.md)
 - **Type :** Recette
-- **Lot indicatif :** Socle bêta ; Public et défaut Amis validés, règles complémentaires ouvertes
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **Lot indicatif :** Socle bêta
+- **État :** Vérifié en local avec l’API NodeWorld simulée ; recette réelle en attente
 - **Références :** [SPEC-20 · Droits et audiences des contenus](../specs/spec-20-droits-et-audiences.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -31,11 +31,17 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-20.4** — Étant donné un post « Amis » et un lecteur non autorisé, quand ce lecteur ouvre le post ou un lien de média joint, alors ni le média ni l’aperçu du post ne lui sont présentés.
-- [ ] **CA-20.5** — Étant donné un ancien ami qui a conservé le lien, quand il rouvre le post après retrait de la relation, alors la vue ne contient ni légende ni commentaires du post.
-- [ ] **CA-20.6** — Étant donné une vue précédemment ouverte par un ami, quand son droit disparaît et qu’il tente de réagir, alors l’action ne s’affiche pas comme réussie.
+- [x] **CA-20.4** — Étant donné un post « Amis » et un lecteur non autorisé, quand ce lecteur ouvre le post ou un lien de média joint, alors ni le média ni l’aperçu du post ne lui sont présentés.
+- [x] **CA-20.5** — Étant donné un ancien ami qui a conservé le lien, quand il rouvre le post après retrait de la relation, alors la vue ne contient ni légende ni commentaires du post.
+- [x] **CA-20.6** — Étant donné une vue précédemment ouverte par un ami, quand son droit disparaît et qu’il tente de réagir, alors l’action ne s’affiche pas comme réussie.
 
-- [ ] **Recette de l’arbitrage** — Comparer avant/après retrait de l’autorisation : le contenu, ses médias et son aperçu ne s’affichent plus pour la personne non autorisée.
+- [x] **Recette de l’arbitrage** — Comparer avant/après retrait de l’autorisation : le contenu, ses médias et son aperçu ne s’affichent plus pour la personne non autorisée.
+
+## Résultats locaux
+
+Playwright a exécuté les parcours Amis et cycle de publication sur NodeFriends SSR avec PostgreSQL jetable et identité NodeWorld simulée. Après retrait de l’amitié, le lien Amis rend un 404 neutre sans texte ni commentaire et le lien de média ne transmet aucun octet. Après le passage d’un post de Public à Amis, le lecteur dont l’onglet est resté ouvert reçoit une erreur lorsqu’il tente de changer sa réaction. La nouvelle réaction n’est ni affichée ni enregistrée ; l’ancienne réaction reste en base. Les droits courants empêchent aussi l’écriture d’un commentaire.
+
+La recette ne décide pas des aperçus externes. Le service NodeWorld réel n’a pas été exercé.
 
 ## Livrable attendu
 

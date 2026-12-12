@@ -15,7 +15,9 @@
 
 ## CT-08-2
 
-- **Références :** CA-08.2 · EF-08.2.
+- **Variante d’interface** — Avec trente groupes, trouver une invitation sans parcourir la liste. Une demande en attente ne donne aucun aperçu privé. [Détail](../../specs/spec-08-groupes.md#interface-et-vérification)
+
+- **Références :** CA-08.2 · EF-08.2 · EF-08.1.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Un compte avec un groupe rejoint et une invitation en attente.
 - **Action :** Ouvrir Groupes et comparer les états et destinations de l’invitation et du groupe déjà rejoint.

@@ -14,10 +14,19 @@ Membre NodeFriends connecté, invité, membre d’un groupe et personne chargée
 - **EF-26.5 — Confirmé.** Quitter un groupe met fin à l’adhésion, sans effacer automatiquement les anciens posts. Dans un groupe privé, le membre parti perd l’accès aux publications réservées.
 - **EF-26.6 — Après MVP, proposition.** Les rôles intermédiaires, la délégation et le transfert de propriété restent à cadrer séparément.
 
+- **EF-26.7** — **Confirmé.** Tout membre admis à la bêta peut créer un groupe et en devient responsable. Le nom et le type Ouvert/Privé sont obligatoires. La description et la couverture sont facultatives. En l’absence de couverture, afficher l’image neutre.
+- **EF-26.8** — **Confirmé.** Les publications d’un groupe ouvert sont lisibles par tous les membres NodeFriends connectés, même sans adhésion. Un visiteur déconnecté n’y a pas accès. Il faut être membre du groupe pour y publier et retrouver ses posts dans son fil.
+
+- **EF-26.9** — **Confirmé.** Le responsable d’un groupe privé peut inviter nominativement un membre NodeFriends en collant son lien de profil NodeWorld, même hors amis. Le destinataire accepte ou refuse depuis Groupes → Invitations. Le responsable peut aussi créer et révoquer un lien d’invitation à usage unique, valable sept jours ; il ne donne accès qu’après acceptation explicite par un membre NodeFriends connecté.
+
+- **EF-26.10 — Confirmé.** Dans un groupe, le post reprend la visibilité du groupe et n’a pas de sélecteur Amis/Public. Seuls les adhérents peuvent publier et recevoir les contributions du groupe dans leur fil. Un membre NodeFriends connecté non adhérent peut lire le contenu d’un groupe ouvert via sa fiche ou un lien direct. Pour un groupe privé, l’adhésion actuelle est obligatoire, y compris pour un ancien auteur. Aucun visiteur sans compte ne lit une publication de groupe ; le blocage reste prioritaire.
+
+- **EF-26.11 — Confirmé.** Un lecteur autorisé et connecté peut réagir à un post de groupe, l’enregistrer en privé, ou partager son lien sans changer sa visibilité. Le repartage dans le fil personnel n’est pas proposé. Seuls les adhérents peuvent écrire un commentaire si l’auteur a ouvert les envois. La lecture des commentaires suit les droits du post.
+
 ## Parcours principaux
 1. Ouvrir **Groupes** ; choisir **Mes groupes** ou **Découvrir** et filtrer par nom.
 2. Depuis **Invitations**, consulter les invitations, puis accepter ou refuser dans le parcours proposé.
-3. Ouvrir le groupe accepté dans **Mes groupes**. L’action **Créer un groupe** existe dans la maquette ; les champs et modalités de création restent à définir.
+3. Ouvrir le groupe accepté dans **Mes groupes**. L’action **Créer un groupe** existe dans la maquette ; le formulaire applique les champs validés d’EF-26.7.
 
 ## États et cas limites
 | Relation | Transition | Résultat attendu |
@@ -49,8 +58,7 @@ Membre NodeFriends connecté, invité, membre d’un groupe et personne chargée
 
 ## Points à valider
 
-- Lecture des publications de groupes ouverts pour les non-membres et les visiteurs anonymes.
-- Attribution ou révocation des rôles, création, visibilité des fiches de groupe, invitations, exclusion et maquettes détaillées.
+- Attribution ou révocation des rôles, visibilité des fiches de groupe, exclusion et maquettes détaillées.
 
 
 ## Références

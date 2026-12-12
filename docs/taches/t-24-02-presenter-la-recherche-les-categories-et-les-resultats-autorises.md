@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-24 · Recherche et découverte](../fonctionnalites/f-24-recherche-et-decouverte.md)
 - **Type :** Réalisation / intégration
-- **Lot indicatif :** MVP public proposé
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **Lot indicatif :** MVP · membres connectés
+- **État :** Implémenté et vérifié en local ; pas de staging
 - **Références :** [SPEC-24 · Recherche et découverte](../specs/spec-24-recherche-et-decouverte.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,7 +13,7 @@ Présenter la recherche, les catégories et les résultats autorisés.
 ## Périmètre et travail
 
 - **EF-24.2** — Confirmé.** Les maquettes distinguent recherche de personnes, recherche dans ses amis, recherche de groupe et recherche de conversation.
-- **EF-24.3** — Proposition MVP.** La recherche globale distingue les résultats par type. Chaque résultat ouvre l’écran correspondant s’il reste accessible ; les recherches locales restent bornées à leur liste d’origine.
+- **EF-24.3** — Confirmé pour le MVP.** La recherche globale distingue les résultats par type. Chaque résultat ouvre l’écran correspondant s’il reste accessible ; les recherches locales restent bornées à leur liste d’origine.
 
 ## Dépendances et décisions
 
@@ -26,9 +26,13 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-24.1** — Étant donné un résultat accessible de chaque type, quand une recherche globale correspond, alors chaque type est identifiable dans les résultats.
-- [ ] **CA-24.2** — Étant donné une personne homonyme mais non amie, quand on cherche dans **Mes amis**, alors elle n’apparaît pas dans la liste.
-- [ ] **CA-24.3** — Étant donné un post hors audience, quand la requête contient son texte exact, alors aucun titre, extrait ou compte ne trahit son existence.
+- [x] **CA-24.1** — Étant donné un résultat accessible de chaque type, quand une recherche globale correspond, alors chaque type est identifiable dans les résultats.
+- [x] **CA-24.2** — Étant donné une personne homonyme mais non amie, quand on cherche dans **Mes amis**, alors elle n’apparaît pas dans la liste.
+- [x] **CA-24.3** — Étant donné un post hors audience, quand la requête contient son texte exact, alors aucun titre, extrait ou compte ne trahit son existence.
+
+## Vérification locale
+
+[Vitest](../../tests/search.unit.test.ts) · [Playwright sur PostgreSQL jetable, NodeWorld simulé](../../tests/e2e-db/search.spec.ts) · [E2E-25](../qualite/e2e/e2e-25.md).
 
 ## Livrable attendu
 

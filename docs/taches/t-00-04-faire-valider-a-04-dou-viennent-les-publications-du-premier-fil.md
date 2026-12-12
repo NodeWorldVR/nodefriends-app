@@ -10,7 +10,7 @@ D’où viennent les publications du premier fil ?
 
 ## Périmètre validé
 
-Au MVP, fil du plus récent au plus ancien : mes posts, ceux de mes amis et des groupes rejoints, sans insertion automatique hors réseau. Classique, Galerie et Shorts conservent ces sources, avec leurs filtres de formats et les droits. Plus tard, lorsque les données suffisent, mise en avant possible selon contenus regardés et centres d’intérêt, sans masquer le reste ; affinage local facultatif selon A-10.
+Au MVP, fil du plus récent au plus ancien : mes posts, ceux de mes amis, des comptes que je suis avec leur accord et des groupes rejoints, sans insertion automatique hors réseau. Classique, Galerie et Shorts conservent ces sources, avec leurs filtres de formats et les droits. Plus tard, lorsque les données suffisent, mise en avant possible selon contenus regardés et centres d’intérêt, sans masquer le reste ; affinage local facultatif selon A-10.
 
 ## Suite et périmètre non décidé
 

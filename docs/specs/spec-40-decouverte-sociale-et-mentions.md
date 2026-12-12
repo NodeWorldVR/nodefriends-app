@@ -14,14 +14,17 @@ Membres connectés ; personne mentionnée ; lecteurs selon les audiences à rete
 
 - **EF-40.1** — **Confirmé.** La recherche de maquette propose des amis, groupes et publications ; « Commentaires et mentions » existe dans les réglages de notifications.
 - **EF-40.2** — **Proposition MVP.** Découverte de personnes et d’espaces auxquels un membre a droit ; ne pas assimiler une suggestion de recherche à une invitation envoyée.
-- **EF-40.3** — **Proposition après MVP.** Suivre un compte sans amitié, sujets ou mots-dièse, fils publics et diffusion recommandée à étudier comme fonctions distinctes.
-- **EF-40.4** — **Bloqué par arbitrage.** Qui peut mentionner qui, quel contenu le destinataire peut ouvrir, et quelles sources sont montrées par défaut.
+- **EF-40.3 — Abonnements confirmés au MVP.** Un abonnement nécessite une demande et l’acceptation du compte suivi. Il ne crée ni amitié ni droit de lecture. Les publications personnelles accessibles de ce compte peuvent alors apparaître dans les trois modes du fil chronologique. Les fonctions de groupe et de repartage conservent leurs propres règles. Amis → Abonnements est privé : demandes reçues ou envoyées, comptes suivis, abonnés ; accepter, refuser, annuler, se désabonner ou retirer un abonné. Une seule alerte interne est créée lors de la demande puis lors de son acceptation.
+- **Abonnements et blocages.** Un blocage confirmé dans NodeFriends annule demandes et abonnements dans les deux sens ; le déblocage ne les recrée pas. Les blocages externes sont appliqués à la lecture par NodeWorld et les blocages confirmés par sa liste sont réconciliés. Un blocage puis déblocage fait uniquement hors NodeFriends, sans événement ou état intermédiaire observé, ne peut pas être reconstitué.
+- **Sujets/mots-dièse :** retenus au MVP pour la découverte uniquement. En étant connecté, cliquer un mot-dièse dans une publication ouvre la recherche **Publications**, filtrée à ce mot-dièse entier, sans distinction d’accents ou de casse. Les résultats suivent les droits de lecture actuels ; aucun abonnement, aucune alerte ni modification du fil.
+- **EF-40.4** — **Confirmé.** Les mentions `@pseudo` dans les publications et commentaires peuvent déclencher une alerte interne à l’envoi initial, pour un membre qui peut déjà lire le contenu, même s’il n’est pas ami. À la prochaine activité du destinataire, NodeFriends vérifie les droits de ce compte avant d’afficher ou de compter l’alerte. Modifier le texte n’envoie pas d’alerte. Ni la mention ni son alerte ne modifient l’audience.
 
 ## Parcours principaux
 
 1. Chercher une personne puis ouvrir sa fiche si elle est visible ; le choix de l’ajouter reste une action séparée.
 2. Dans une publication de test, comparer l’affichage d’une mention avec un destinataire autorisé et un destinataire non autorisé (proposition).
-3. Distinguer l’effet d’un éventuel abonnement de celui d’une amitié, avant tout ajout au périmètre.
+3. Distinguer un abonnement accepté d’une amitié.
+4. Cliquer sur un mot-dièse dans une publication connectée pour afficher les résultats accessibles dans la recherche.
 
 ## États et cas limites
 
@@ -30,14 +33,15 @@ Membres connectés ; personne mentionnée ; lecteurs selon les audiences à rete
 
 ## Critères d’acceptation
 
-- [ ] **CA-40.1** — Quand le membre clique un résultat de recherche de personne, alors aucune demande d’ami n’est envoyée par simple consultation (proposition).
-- [ ] **CA-40.2** — Quand une personne est mentionnée dans un post auquel elle n’a pas accès, alors la mention ne lui accorde pas l’accès (proposition).
-- [ ] **CA-40.3** — Quand un contenu mentionné devient inaccessible, alors l’ouverture d’une alerte ne montre pas le contenu masqué (proposition).
-- [ ] **CA-40.4** — Étant donné qu’aucun abonnement n’a été validé, quand le guide du MVP est consulté, alors il ne présente pas le suivi unilatéral comme disponible.
+- [x] **CA-40.1** — Quand le membre clique un résultat de recherche de personne, alors aucune demande d’ami n’est envoyée par simple consultation.
+- [x] **CA-40.2** — Quand une personne est mentionnée dans un post auquel elle n’a pas accès, alors la mention ne lui accorde pas l’accès (proposition).
+- [x] **CA-40.3** — Quand un contenu mentionné devient inaccessible, alors l’ouverture d’une alerte ne montre pas le contenu masqué (proposition).
+- [x] **CA-40.4** — Un suivi accepté ajoute uniquement le contenu autorisé et peut cesser sans retirer une amitié ; un blocage ne laisse aucun suivi local réactivable.
+- [x] **CA-40.5** — La recherche par mot-dièse n’affiche que les publications accessibles portant ce mot-dièse entier. Après perte d’accès, ni la publication ni son extrait n’apparaissent dans les résultats. Le fil reste inchangé.
 
 ## Points à valider
 
-- Faut-il séparer amis et abonnements ? Mentions MVP ou plus tard ? Sujets, mots-dièse, découverte publique et règles de notification.
+- Le suivi des sujets, les fils publics et la recommandation ne font pas partie de cette décision.
 
 ## Références
 

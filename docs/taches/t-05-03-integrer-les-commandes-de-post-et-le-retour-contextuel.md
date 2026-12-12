@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-05 · Détail d’une publication](../fonctionnalites/f-05-detail-publication.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Commandes et retours contextuels vérifiés localement
 - **Références :** [SPEC-05 · Détail d’une publication](../specs/spec-05-detail-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -24,8 +24,14 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-05.1** — Sur PC et mobile, la même publication conserve son auteur, sa légende, son audience et l’ordre des trois médias.
-- [ ] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
+- [x] **CA-05.1** — Sur PC et mobile, la même publication conserve son auteur, sa légende, son audience et l’ordre des trois médias.
+- [x] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
+
+## Résultats locaux
+
+Depuis Galerie, le détail propose « Retour à la Galerie » sur ordinateur et mobile ; sur ordinateur, le lien reste correct après actualisation. Sur mobile, les commandes du membre et du propriétaire restent disponibles sans changer le retour. Depuis Classique, le détail renvoie à la page et à la position réellement visitées (recette T-35.03). Un lien direct connecté ne simule pas une provenance Galerie, et un visiteur anonyme retourne à l’accueil sans commandes privées. L’accès au contenu est toujours vérifié à sa prochaine lecture.
+
+Les preuves du carrousel et de sa disposition correspondent aux recettes T-05.01 et T-05.02. La recette SSR/Playwright utilise des comptes et des données simulés.
 
 ## Livrable attendu
 

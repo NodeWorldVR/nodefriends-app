@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-31 · Prévention des abus](../fonctionnalites/f-31-lutte-contre-les-abus.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** Socle de confiance avant ouverture
-- **État :** À cadrer ; ne vaut pas autorisation de trancher
+- **État :** Périmètre des limites validé et documenté
 - **Références :** [SPEC-31 · Prévention des abus](../specs/spec-31-lutte-contre-les-abus.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -32,4 +32,4 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Livrable attendu
 
-Obtenir une règle produit écrite avec son périmètre, ou documenter le blocage. Mettre à jour les exigences concernées sans convertir une proposition en décision.
+Les trois seuils confirmés sont décrits dans SPEC-31. Aucun quota local supplémentaire pour les amitiés, Messenger et les signalements. Le masquage personnel est un arbitrage distinct.

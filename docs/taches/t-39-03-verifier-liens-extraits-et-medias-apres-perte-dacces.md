@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-39 · Liens directs, états d’accès et navigation](../fonctionnalites/f-39-liens-et-perte-acces.md)
 - **Type :** Recette
 - **Lot indicatif :** Socle bêta ; accès Public validé, interactions invité et indexation ouvertes
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Recette locale : SSR, Chromium, PostgreSQL jetable et panne contrôlée
 - **Références :** [SPEC-39 · Liens directs, états d’accès et navigation](../specs/spec-39-liens-et-perte-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -33,12 +33,12 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-39.2** — Étant donné un post réservé à une audience, quand un lecteur hors audience suit son lien, alors il ne voit ni contenu, ni extrait de légende, ni miniature (proposition).
-- [ ] **CA-39.3** — Étant donné un changement d’audience pendant une consultation, quand le lecteur tente de commenter, alors l’action ne réussit pas sans droit (proposition).
-- [ ] **CA-39.4** — Étant donné un service temporairement indisponible, quand l’écran reçoit une erreur, alors il n’affirme pas que l’auteur a supprimé la publication (proposition).
+- [x] **CA-39.2** — Étant donné un post réservé à une audience, quand un lecteur hors audience suit son lien, alors il ne voit ni contenu, ni extrait de légende, ni miniature (proposition).
+- [x] **CA-39.3** — Étant donné un changement d’audience pendant une consultation, quand le lecteur tente de commenter, alors l’action ne réussit pas sans droit (proposition).
+- [x] **CA-39.4** — Étant donné un service temporairement indisponible, quand l’écran reçoit une erreur, alors il n’affirme pas que l’auteur a supprimé la publication (proposition).
 
-- [ ] **Recette de l’arbitrage** — Après perte des droits, la copie d’un ancien lien ne donne accès ni au contenu ni à ses médias privés.
+- [x] **Recette de l’arbitrage** — Après perte des droits, la copie d’un ancien lien ne donne accès ni au contenu ni à ses médias privés.
 
 ## Livrable attendu
 
-Consigner les scénarios exécutés, les résultats observés et tout écart ; ne pas fermer une exigence proposée sans validation du comportement.
+[Recette Playwright](../../tests/e2e-db/publication-lifecycle.spec.ts) : passage de Public à Amis avec l’ancien lecteur toujours sur la page, commentaire refusé, lien et média relus sans contenu, puis panne simulée par une base indisponible. Aucun changement de politique d’indexation ou d’aperçu externe.

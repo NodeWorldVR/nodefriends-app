@@ -6,7 +6,9 @@
 
 ## CT-05-1
 
-- **Références :** CA-05.1 · EF-05.1.
+- **Variante d’interface** — Ouvrir un lien après perte du droit depuis une alerte, la recherche et les favoris. Afficher une sortie utile sans légende, identité ou vignette privée. [Détail](../../specs/spec-05-detail-publication.md#interface-et-vérification)
+
+- **Références :** CA-05.1 · EF-05.1 · EF-05.3.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Publication de test comportant trois médias, légende et audience connues.
 - **Action :** Ouvrir son détail sur PC et mobile avec un lecteur autorisé, puis comparer les données et le parcours des médias.

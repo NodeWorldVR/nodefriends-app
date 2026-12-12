@@ -10,9 +10,9 @@ Le registre conserve les identifiants EF existants. La spécification et, le cas
 | --- | --- | --- | --- |
 | EF-34.1 | Confirmé | Le sélecteur Classique montre une réaction en cours (« J’adore » survolée). Ni le survol ni le déplacement du focus ne confirment un choix. | [CT-34.1](../cas-de-test/ct-34-commentaires-et-reactions.md#ct-34-1) |
 | EF-34.2 | Confirmé | La page de détail montre un champ de commentaire et des actions « J’aime » et « Répondre » sous les commentaires. | Pas de lien CA établi ; voir le registre des écarts et les cas du domaine |
-| EF-34.3 | Proposition MVP | Le membre applique, remplace ou retire sa réaction. Un nouvel essai après échec ne doit pas compter comme une seconde action réussie. | [CT-34.2](../cas-de-test/ct-34-commentaires-et-reactions.md#ct-34-2) |
-| EF-34.4 | Proposition MVP | Un commentaire est distinct du brouillon saisi. Son auteur peut le retirer ; en cas de réponse déjà présente, décider entre conserver un repère neutre et masquer le fil avant de figer les règles. | [CT-34.3](../cas-de-test/ct-34-commentaires-et-reactions.md#ct-34-3) |
-| EF-34.5 | Après MVP / proposition | Mentions avec accès conditionné, fils imbriqués au-delà du premier niveau et historique de modification visible. Ni la profondeur ni la palette finale ne sont validées. | Pas de lien CA établi ; voir le registre des écarts et les cas du domaine |
+| EF-34.3 | Confirmé | Parmi les six réactions proposées, un membre autorisé peut en appliquer une par post, la remplacer ou la retirer. Réessayer le même choix ne crée pas une seconde réaction. | [CT-34.2](../cas-de-test/ct-34-commentaires-et-reactions.md#ct-34-2) |
+| EF-34.4 | Confirmé | Un commentaire publié est distinct de la saisie non envoyée. Son auteur peut le modifier ou le retirer. S’il a des réponses, « Commentaire supprimé » remplace son texte et les réponses sont conservées. Il n’y a qu’un niveau de réponse. | [CT-34.3](../cas-de-test/ct-34-commentaires-et-reactions.md#ct-34-3) |
+| EF-34.5 | Après MVP / proposition | Les réponses au-delà du premier niveau et l’historique public des modifications sont hors MVP. Les mentions avec contrôle d’accès sont incluses dès le MVP et détaillées dans SPEC-40. | Pas de lien CA établi ; voir le registre des écarts et les cas du domaine |
 
 ## À préciser ou vérifier
 

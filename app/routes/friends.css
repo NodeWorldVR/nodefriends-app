@@ -1,0 +1,53 @@
+
+.friends-page { width: auto; margin: 0; padding: 20px 24px 30px 26px; }
+.friends-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-block-end: 48px; }
+.friends-page h1 { margin: 0; font-size: clamp(1.95rem, 3.2vw, 2.45rem); letter-spacing: -.025em; }
+.friends-page h1::after { content: ""; display: block; width: 4.9rem; height: 3px; margin-top: 9px; background: var(--rainbow); }
+.friends-tools { position: relative; margin-block-start: 9px; }
+.friends-tools > button { gap: 11px; min-height: 46px; color: inherit; background: var(--nav-input); border-color: var(--control-border); font-weight: 500; }
+.friends-find { position: absolute; z-index: 4; width: min(390px, calc(100vw - 42px)); max-width: calc(100vw - 42px);
+  inset: calc(100% + 8px) 0 auto auto; padding: 16px; background: var(--panel-alt); border: 1px solid var(--control-border); border-radius: 12px; }
+.friends-find-search, .friend-add { display: grid; gap: 8px; }
+.friends-find input, .friends-local-search input { font: inherit; color: inherit; min-height: 43px; padding: 7px 10px; min-width: 0; background: var(--panel-control); border: 1px solid var(--control-border); border-radius: 8px; }
+.friends-find > a { display: inline-flex; min-height: 44px; align-items: center; margin-top: 6px; color: var(--link); }
+.friends-page h2 { font-size: clamp(1.3rem, 2.35vw, 2rem); margin: 0 0 14px; letter-spacing: -.016em; }
+.friends-page section + section { border-top: 1px solid var(--line); margin-block-start: 22px; padding-block-start: 28px; }
+.friends-page ul { list-style: none; margin: 0; padding: 0; }
+.friends-page li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 10px 0; }
+.friends-page li + li { border-top: 1px solid var(--line); }
+.friends-person, .friend-actions { display: flex; align-items: center; gap: 12px; }
+.friends-person { flex: 1 1 11rem; gap: 20px; min-width: 0; overflow-wrap: anywhere; }
+.friends-person strong { font-size: 1.24rem; }
+.friends-person small { display: block; color: var(--text-muted); font-size: 1rem; }
+.friends-person .shared-avatar { width: 84px; height: 84px; flex-basis: 84px; font-size: 1.65rem; }
+.friends-received li { padding-block-start: 5px; }
+.friends-received .friend-actions { gap: 14px; }
+.friends-received .friend-actions .button-primary { min-width: 9.5rem; }
+.friends-received .friend-actions .button-outline { border-color: transparent; background: transparent; }
+.friends-local-search { display: flex; align-items: center; gap: 9px; background: var(--nav-input); border: 1px solid var(--control-border); border-radius: 11px; padding-inline: 14px 5px; margin-block-end: 15px; }
+.friends-local-search svg { flex: none; }
+.friends-local-search input { border: 0; background: transparent; flex: 1; }
+.friends-local-search input::placeholder { color: var(--text-muted-alt); }
+.friends-page li.friend-member-row { justify-content: flex-end; gap: 14px; }
+.friend-member-row > a { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; border-color: var(--text-quiet); padding-inline: 20px; font-weight: 500; }
+.friends-sent-empty { margin-block-start: 38px !important; color: var(--text-soft); }
+.friends-sent-empty h2 { font-size: 1rem; margin-block-end: 0; font-weight: 650; }
+.friends-sent-empty p { font-size: .9rem; margin-block: 4px; }
+.friends-page button:not(:disabled) { cursor: pointer; }
+@media (max-width: 700px) {
+  .friends-page { padding: 16px; }
+  .friends-heading { align-items: center; flex-wrap: wrap; margin-block-end: 22px; }
+  .friends-tools { margin-block-start: 0; }
+  .friends-tools > button { padding-inline: 10px; white-space: normal; }
+  .friends-find { inset-inline: auto 0; }
+  .friends-page section + section { padding-block-start: 14px; }
+  .friends-person .shared-avatar { width: 54px; height: 54px; flex-basis: 54px; }
+  .friends-person { gap: 10px; }
+  .friends-person strong { font-size: 1.02rem; }
+  .friend-member-row > a { padding-inline: 10px; }
+  .friends-received .friend-actions .button-primary { min-width: 0; }
+}
+@media (max-width: 420px) { .friends-tools { position: static; } .friends-heading { position: relative; } .friends-find { inset-inline: 0 auto; } }
+.friends-page button.button { font-family: inherit; font-size: .96rem; }
+.friends-received > ul > li { padding-block: 10px 19px; }
+@media (min-width: 701px) { .friends-heading { padding-block-start: 4px; } }

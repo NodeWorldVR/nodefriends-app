@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-04 · Créer une publication](../fonctionnalites/f-04-creation-publication.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle bêta
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Texte et audience implémentés et testés localement ; médias et brouillons séparés
 - **Références :** [SPEC-04 · Créer une publication](../specs/spec-04-creation-publication.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -29,10 +29,12 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-04.1** — Une publication texte seule est possible.
+- [x] **CA-04.1** — Une publication texte seule est possible.
 - [ ] **CA-04.2** — Le post reprend la visibilité choisie et l’ordre des photos présenté avant publication.
 
-- [ ] **Recette de l’arbitrage** — Ouvrir un nouveau compositeur : **Amis** est sélectionné ; choisir **Public** et vérifier la portée du post publié.
+- [x] **Recette de l’arbitrage** — Ouvrir un nouveau compositeur : **Amis** est sélectionné ; choisir **Public** et vérifier la portée du post publié.
+
+Sur les vraies routes SSR et sur PostgreSQL jetable, Playwright a publié sur mobile un texte Amis et un texte Public. Le lien du second est accessible sans compte, sans photo ni identité d’auteur copiée. L’API NodeWorld était simulée ; tests du carrousel prévus avec T-04.02 et T-05.02.
 
 ## Livrable attendu
 

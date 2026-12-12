@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-07 · Amis](../fonctionnalites/f-07-amis.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Écran et actions vérifiés localement ; recette NodeWorld réelle en attente
 - **Références :** [SPEC-07 · Amis](../specs/spec-07-amis.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -23,7 +23,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-07.1** — Une demande refusée n’ajoute pas le demandeur à « Mes amis » ; une demande acceptée n’est plus en attente.
+- [x] **CA-07.1** — Une demande refusée n’ajoute pas le demandeur à « Mes amis » ; une demande acceptée n’est plus en attente.
+
+Sur les demandes reçues, « Accepter » et « Refuser » sont disponibles sur la ligne de la demande, pas dans la liste des amis. Après un refus le demandeur n’apparaît pas dans « Mes amis ». Après acceptation, la demande disparaît des deux listes d’attente et les deux membres se voient dans « Mes amis ». Recette Playwright SSR avec PostgreSQL et API NodeWorld simulée.
 
 ## Livrable attendu
 

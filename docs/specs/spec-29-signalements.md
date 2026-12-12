@@ -14,12 +14,24 @@ Donner une voie de recours lorsqu’un contenu, une interaction ou un comporteme
 
 ## Exigences fonctionnelles
 
-- **EF-29.1** — **Proposition MVP :** Réunir au minimum les signalements de publication, commentaire et compte. Le choix des autres cibles (groupe, conversation, message privé) est un arbitrage ; ne pas afficher de commande qui ne conduit pas à un traitement prévu.
-- **EF-29.2** — **Proposition MVP :** Avant l’envoi, afficher le type d’objet visé et demander un motif. Si un commentaire est proposé, indiquer à quoi il sert. L’abandon avant envoi ne crée pas de dossier.
+- **EF-29.1** — **Confirmé pour le MVP.** Signaler tout type de contenu depuis son point d’accès autorisé : publication, média, commentaire, profil, groupe ou message Messenger. La cible affichée est l’objet sélectionné, pas automatiquement son auteur.
+- **EF-29.2** — **Confirmé pour le MVP.** Afficher la cible et demander un motif obligatoire, avec un champ de détails facultatif. Annuler avant confirmation ne transmet aucun dossier.
 - **EF-29.3** — **Proposition MVP :** Après un envoi reconnu, afficher un accusé compréhensible ; la répétition de la même action ou le réessai après une réponse incertaine ne doit pas faire croire à plusieurs dossiers correspondant à une seule soumission.
 - **EF-29.4** — **Proposition MVP :** Ne pas révéler l’identité du déclarant à la personne signalée dans l’interface standard. Le signalement seul ne masque pas publiquement la cible ni n’informe ses autres lecteurs.
 - **EF-29.5** — **Proposition après MVP :** Proposer au déclarant un suivi ou une notification de mise à jour dont le contenu ne révèle pas la situation privée ou les sanctions précises concernant d’autres comptes.
 - **EF-29.6** — **Confirmé.** Les dossiers relèvent d’une modération humaine. Le responsable retire des contenus dans son groupe ; l’équipe NodeFriends traite le hors-groupe et le grave. Le recours ne révèle pas le signalant.
+
+**Motifs communs validés :** harcèlement ; haine ou discrimination ; violence ou menaces ; contenu sexuel ; sexualisation d’adultes ; sexualisation d’enfants ; mise en danger de mineurs ; spam ; arnaque ou usurpation d’identité ; atteinte à la vie privée ; autre.
+
+**Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Les extraits sont réservés à l’équipe de modération NodeFriends et supprimés 30 jours après la clôture définitive du dossier, après recours s’il y en a un.
+
+## Interface et vérification
+
+Distinguer le dépôt d’un signalement, son accusé de réception et la notification d’une décision. Présenter le recours à la personne concernée sans divulguer le signalant ni promettre de délai.
+
+**Contrôle complémentaire · EF-29.2 · CA-29.3** — Vérifier les deux points de vue et l’orientation des cas graves vers l’équipe NodeFriends, même dans un groupe.
+
+[Maquette de travail](../maquettes/parcours.html#signaler) · [T-29.02](../taches/t-29-02-collecter-un-motif-et-confirmer-la-prise-en-compte-sans-fuite.md) · [CT-29.3](../qualite/cas-de-test/ct-29-signalements.md#ct-29-3) · [E2E-14](../qualite/e2e/e2e-14.md)
 
 ## Parcours principaux
 
@@ -45,10 +57,14 @@ Donner une voie de recours lorsqu’un contenu, une interaction ou un comporteme
 - [ ] **CA-29.4** (EF-29.3) — **Étant donné** que la soumission a été reconnue puis retentée, **quand** le même acte est rejoué, **alors** l’interface ne présente pas deux signalements distincts comme s’ils avaient été voulus.
 - [ ] **CA-29.5** (EF-29.4) — **Étant donné** que un dossier vient d’être reçu sans décision, **quand** la personne signalée consulte le contenu, **alors** elle n’apprend pas qui l’a signalée et l’état visible ne change pas par le seul signalement.
 
+## Mise en œuvre
+
+Les formulaires ouvrent un dossier privé. Pour Messenger, seuls les textes que le membre confirme après aperçu sont conservés comme preuve ; l’image d’un ancien message n’est pas recopiée. La règle de purge à 30 jours est testée séparément ; le cycle de clôture et son déclenchement dépendent de la revue et du recours (T-30).
+
 ## Points à valider
 
-- Bloqué par arbitrage : types de cibles, motifs, catégories urgentes, choix et consentement liés aux messages privés, suivi et contenu des accusés.
-- Bloqué par arbitrage : informations accessibles aux personnes traitant les dossiers et circonstances dans lesquelles un extrait peut être conservé.
+- À préciser : critères d’urgence, suivi et contenu détaillé des accusés.
+- À préciser : conservation des preuves non Messenger, traitement des pièces jointes historiques et règles d’escalade.
 
 ## Références
 

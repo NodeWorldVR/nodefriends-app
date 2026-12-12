@@ -9,7 +9,7 @@ NodeFriends doit prendre en charge les photos, la musique et les vidéos. Un mé
 
 ## Décision
 
-Stocker les fichiers dans un stockage objet compatible S3, sans fournisseur imposé, et les métadonnées dans PostgreSQL. Vérifier l’autorisation d’accès selon l’audience sur les surfaces qui livrent le média, y compris les liens directs et les aperçus. Aucune stratégie particulière de diffusion n’est arrêtée ici.
+Stocker les fichiers dans un stockage objet compatible S3, sans fournisseur imposé, et les métadonnées dans PostgreSQL. Vérifier l’autorisation d’accès selon l’audience sur les surfaces qui livrent le média, y compris les liens directs et les aperçus. Le 9 décembre 2026, Nicolas a retenu la lecture via NodeFriends : aucun lien direct temporaire S3. Sur chaque requête, le serveur vérifie la publication, son audience et le rattachement de la pièce jointe avant de lire l’objet dans le bucket privé.
 
 ## Diagramme
 

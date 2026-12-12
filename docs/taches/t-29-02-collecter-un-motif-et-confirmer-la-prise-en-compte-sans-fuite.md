@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-29 · Signalements](../fonctionnalites/f-29-signalements.md)
 - **Type :** Réalisation / intégration
 - **Lot indicatif :** Bêta fermée puis MVP public proposé
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **État :** Motif obligatoire, réception et dédoublonnage raccordés ; revue à faire
 - **Références :** [SPEC-29 · Signalements](../specs/spec-29-signalements.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -12,9 +12,13 @@ Collecter un motif et confirmer la prise en compte sans fuite.
 
 ## Périmètre et travail
 
-- **EF-29.2** — **Proposition MVP :** Avant l’envoi, afficher le type d’objet visé et demander un motif. Si un commentaire est proposé, indiquer à quoi il sert. L’abandon avant envoi ne crée pas de dossier.
+- [Interface et vérification · EF-29.2 · CA-29.3](../specs/spec-29-signalements.md#interface-et-vérification)
+
+- **EF-29.2** — **Confirmé pour le MVP.** Afficher la cible et demander un motif obligatoire, avec un champ de détails facultatif. Annuler avant confirmation ne transmet aucun dossier.
 - **EF-29.3** — **Proposition MVP :** Après un envoi reconnu, afficher un accusé compréhensible ; la répétition de la même action ou le réessai après une réponse incertaine ne doit pas faire croire à plusieurs dossiers correspondant à une seule soumission.
 - **EF-29.4** — **Proposition MVP :** Ne pas révéler l’identité du déclarant à la personne signalée dans l’interface standard. Le signalement seul ne masque pas publiquement la cible ni n’informe ses autres lecteurs.
+
+**Motifs communs validés :** harcèlement ; haine ou discrimination ; violence ou menaces ; contenu sexuel ; sexualisation d’adultes ; sexualisation d’enfants ; mise en danger de mineurs ; spam ; arnaque ou usurpation d’identité ; atteinte à la vie privée ; autre.
 
 ## Dépendances et décisions
 

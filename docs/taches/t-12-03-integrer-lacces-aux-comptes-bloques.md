@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-12 · Paramètres : Confidentialité](../fonctionnalites/f-12-parametres-confidentialite.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Socle bêta
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Intégré dans T-21 ; vérifié localement avec NodeWorld et Messenger simulés
 - **Références :** [SPEC-12 · Paramètres : Confidentialité](../specs/spec-12-parametres-confidentialite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -28,9 +28,11 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-12.2** — Les contrôles de visibilité s’appliquent aussi lorsque quelqu’un tente d’accéder à un contenu par lien direct.
+- [x] **CA-12.2** — Les contrôles de visibilité s’appliquent aussi lorsque quelqu’un tente d’accéder à un contenu par lien direct.
 
-- [ ] **Recette de l’arbitrage** — Débloquer un compte puis vérifier que l’amitié antérieure n’est pas recréée.
+- [x] **Recette de l’arbitrage** — Depuis Confidentialité, confirmer le déblocage puis constater que l’amitié et les demandes ne sont pas recréées.
+
+- [Scénario Playwright](../../tests/e2e-db/blocks.spec.ts) : accès privé à la liste, déblocage confirmé, lecture seule et refus des liens directs entre comptes bloqués. La lecture anonyme d’un post Public suit toujours son audience.
 
 ## Livrable attendu
 

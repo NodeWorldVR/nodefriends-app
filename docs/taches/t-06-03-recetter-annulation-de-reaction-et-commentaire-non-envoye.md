@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-06 · Réactions, commentaires et partage](../fonctionnalites/f-06-interactions.md)
 - **Type :** Recette
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Terminé avec recette locale
 - **Références :** [SPEC-06 · Réactions, commentaires et partage](../specs/spec-06-interactions.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -27,8 +27,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-06.1** — Survoler « J’adore » ne modifie ni la réaction ni le compteur.
-- [ ] **CA-06.2** — Une réponse non envoyée n’apparaît pas dans la liste ; le partage ne modifie pas l’audience du post.
+- [x] **CA-06.1** — Survoler « J’adore » ne modifie ni la réaction ni le compteur.
+- [x] **CA-06.2** — Une réponse non envoyée n’apparaît pas dans la liste ; le partage ne modifie pas l’audience du post.
+
+**Résultat.** Playwright vérifie l’ouverture clavier, le survol sans écriture et la fermeture par Échap. Un commentaire saisi sans envoi et un envoi refusé restent distincts des éléments publiés. Le lien et le repartage ne rendent pas un post Amis public. Voir [E2E-16](../qualite/e2e/e2e-16.md).
 
 ## Livrable attendu
 

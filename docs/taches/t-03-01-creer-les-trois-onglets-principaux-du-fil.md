@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-03 · Fil d’actualité](../fonctionnalites/f-03-fil-actualite.md)
 - **Type :** Cadrage et réalisation
-- **Lot indicatif :** Bêta puis MVP proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **Lot indicatif :** Socle bêta
+- **État :** Trois modes raccordés et recettés en local sur ordinateur et mobile
 - **Références :** [SPEC-03 · Fil d’actualité](../specs/spec-03-fil-actualite.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -24,8 +24,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-03.1** — Les contenus Classique et Galerie correspondent aux onglets principaux dans les deux formats.
-- [ ] **CA-03.2** — Aucun sous-onglet recréant les modes ; dans Shorts, la vidéo et la navigation verticale restent l’expérience centrale.
+- [x] **CA-03.1** — Les contenus Classique et Galerie correspondent aux onglets principaux dans les deux formats.
+- [x] **CA-03.2** — Aucun sous-onglet recréant les modes ; dans Shorts, la vidéo et la navigation verticale restent l’expérience centrale.
+
+**Recette locale.** Sur ordinateur et mobile, les trois seules entrées sont Classique, Galerie et Shorts. Classique affiche les publications en liste et Galerie affiche une mosaïque. Dans Shorts, un seul article actif est exposé et la commande suivante fait défiler le lecteur vertical ; aucun menu global ni sous-onglet ne reste affiché. Playwright couvre le clavier et la commande tactile dans un navigateur local avec vidéos de recette. Voir T-36 pour le son et les limites.
 
 ## Livrable attendu
 

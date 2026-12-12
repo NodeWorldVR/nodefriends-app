@@ -1,8 +1,8 @@
 # F-42 — Édition, retrait et changements d’audience
 
 - **Lot indicatif :** MVP public proposé
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
-- **Source de vérité :** [SPEC-42 · Édition, retrait et changements d’audience](../specs/spec-42-edition-et-retrait-publication.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
+- **État :** Édition, changement d’audience et corbeille vérifiés sur le banc local.
+- **Source de vérité :** [SPEC-42 · Édition, retrait et changements d’audience](../specs/spec-42-edition-et-retrait-publication.md) · [Périmètre du MVP](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
 
@@ -15,14 +15,22 @@ Auteur connecté ; lecteur actuel ou ancien ; modérateur habilité si l’actio
 ## Périmètre fonctionnel et niveau de validation
 
 - **EF-42.1** — **Confirmé.** Le détail présente le choix de visibilité, les réactions et les commentaires ; la maquette ne définit pas les actions du menu contextuel.
-- **EF-42.2** — **Proposition MVP.** Autoriser l’auteur à corriger la légende ou retirer sa publication ; signaler clairement une action de retrait avant confirmation.
-- **EF-42.3** — **Proposition MVP.** Lors d’un changement d’audience autorisé, appliquer la nouvelle visibilité à toutes les surfaces, sans rendre les commentaires publiquement visibles hors de l’audience du post.
-- **EF-42.4** — **Proposition MVP.** Distinguer correction échouée, retrait par l’auteur et retrait décidé en modération. L’auteur ne doit pas voir une édition confirmée si elle ne l’a pas été.
-- **EF-42.5** — **Proposition après MVP.** Restauration, historique d’édition exposé au public et remplacement de médias après publication à étudier séparément.
+- **EF-42.2** — **Confirmé.** Autoriser l’auteur à corriger la légende ou retirer sa publication ; signaler clairement une action de retrait avant confirmation.
+- **EF-42.3** — **Confirmé.** Lors d’un changement d’audience autorisé, appliquer la nouvelle visibilité à toutes les surfaces, sans rendre les commentaires publiquement visibles hors de l’audience du post.
+- **EF-42.4** — **Confirmé.** Distinguer correction échouée, retrait par l’auteur et retrait décidé en modération. L’auteur ne doit pas voir une édition confirmée si elle ne l’a pas été.
+- **EF-42.5** — **Proposition après MVP.** Seuls l’historique public des versions et l’effacement physique restent hors MVP. L’édition du texte et des médias et la restauration dans les 30 jours via la corbeille font partie du MVP (SPEC-42).
 
-> **Arbitrages produit validés.** Amis présélectionné avant publication ; la lecture Public est possible sans compte. La modification d’audience après publication n’est pas arrêtée. Un retrait dû à la fermeture de compte suit le parcours et la portée distincts de F-33.
+> **Arbitrages produit validés.** Le réglage du compte présélectionne Amis ou Public pour les nouveaux posts personnels. La lecture Public est possible sans compte. L’auteur peut modifier le texte, les médias et l’audience d’un post personnel ; un post de groupe conserve la visibilité du groupe et les anciens commentaires ne gagnent pas de nouveaux lecteurs. Un retrait dû à la fermeture de compte suit le parcours et la portée distincts de F-33.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
+
+## Décisions validées
+
+L’auteur peut corriger le texte et réorganiser, ajouter, retirer ou remplacer les médias après publication. Il peut aussi changer l’audience d’un post personnel, mais un post de groupe garde la visibilité du groupe. Les réactions et commentaires existants sont conservés ; la mention « Modifié » signale la révision.
+
+Rendre un post public ne diffuse pas les commentaires écrits lorsqu’il était réservé aux amis. Ils restent visibles à l’auteur et à ses amis actuels, à condition que ces personnes puissent toujours lire le post. Les nouveaux commentaires suivent l’audience actuelle. Une réponse ne peut pas avoir une audience plus large que le commentaire d’origine.
+
+Après confirmation, retirer le post le masque sur toutes les surfaces, y compris via son ancien lien et les liens de ses médias. Son auteur peut le restaurer depuis la corbeille pendant 30 jours, sous réserve des droits actuels et sans lever une décision de modération. Les originaux restent dans la bibliothèque privée ; la fin du délai n’est pas une promesse d’effacement physique. Les références privées et repartages ne redonnent pas accès tant que l’original est inaccessible.
 
 ## Tâches
 
@@ -43,7 +51,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 **Décisions liées :** [A-01](../taches/t-00-01-faire-valider-a-01-peut-on-lire-une-publication-public-sans-etre-connecte.md), [A-11](../taches/t-00-11-faire-valider-a-11-quelle-audience-par-defaut-et-quels-champs-de-profil.md)
 
 - Quelles modifications autoriser après publication ? Les médias sont-ils remplaçables ? L’audience est-elle modifiable et avec quel effet sur les interactions existantes ?
-- Quel délai, droit de restauration ou conservation, si applicable ? Les effets d’un retrait de modération sont traités à part.
+- L’effacement physique après le délai de restauration reste à cadrer. Les retraits de modération sont traités à part.
 
 ## Validation de la fonctionnalité
 

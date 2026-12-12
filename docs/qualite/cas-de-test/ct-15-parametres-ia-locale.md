@@ -6,6 +6,8 @@
 
 ## CT-15-1
 
+- **Variante d’interface** — Au lancement, vérifier l’absence de la rubrique dans les quatre écrans de réglages. Après livraison, interrompre la préparation et continuer sans IA ni transfert distant. [Détail](../../specs/spec-15-parametres-ia-locale.md#interface-et-vérification)
+
 - **Références :** CA-15.1 · EF-15.2, EF-15.3.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Lot avec affinage prêt dans les trois modes ; profils compatible et non compatible réels ou états simulés explicitement distingués.

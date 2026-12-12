@@ -16,6 +16,14 @@ Conserver les repères principaux d’une page à l’autre.
 - **EF-02.2** — Sur mobile, une seule barre principale en bas : Fil, Amis, Groupes, Messages et Profil. Le lecteur Shorts plein écran fait exception.
 - **EF-02.3** — Dans les paramètres, les rubriques se déplient sous « Paramètres » ; aucun deuxième menu et aucun petit trait horizontal à gauche de chaque rubrique.
 
+## Interface et vérification
+
+Conserver Paramètres et Enregistrés dans le rail PC, y compris depuis le profil accessible par l’avatar nommé. Sur mobile, les rendre accessibles depuis Profil sans sixième destination. Marquer la sélection par le texte ou la forme et dans la sémantique.
+
+**Contrôle complémentaire · EF-02.2 · CA-02.2** — Enregistrer un post puis le retrouver via Profil sur mobile. Sur PC, ouvrir le profil puis les paramètres sans substitution de destination ni double menu.
+
+[Maquette de travail](../maquettes/parcours.html#profil) · [T-02.02](../taches/t-02-02-integrer-les-entrees-et-leur-selection-contextuelle.md) · [CT-02.2](../qualite/cas-de-test/ct-02-navigation.md#ct-02-2) · [E2E-17](../qualite/e2e/e2e-17.md)
+
 ## Parcours principaux
 
 1. Le membre sélectionne une destination. L’entrée active reste identifiable, y compris dans le détail d’une publication et dans une rubrique de paramètres.

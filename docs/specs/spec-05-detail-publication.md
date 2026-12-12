@@ -17,6 +17,14 @@ Ouvrir une publication individuelle depuis la Galerie et y consulter le contenu 
 - **EF-05.3** — Le lien « Retour à la galerie » est visible lors du parcours depuis Galerie.
 - **EF-05.4** — **Confirmé.** L’accès direct à un post explicitement Public permet sa lecture sans compte ; un post Amis n’accorde pas cette possibilité.
 
+## Interface et vérification
+
+Adapter le retour à l’origine réelle. Depuis un lien direct, ne pas inventer de retour Galerie. Avant partage Amis, préciser « Seules les personnes autorisées pourront ouvrir ce lien ».
+
+**Contrôle complémentaire · EF-05.3 · CA-05.1** — Ouvrir un lien après perte du droit depuis une alerte, la recherche et les favoris. Afficher une sortie utile sans légende, identité ou vignette privée.
+
+[Maquette de travail](../maquettes/parcours.html#detail) · [T-05.01](../taches/t-05-01-construire-le-detail-desktop-et-mobile-autour-du-carrousel.md) · [CT-05.1](../qualite/cas-de-test/ct-05-detail-publication.md#ct-05-1) · [E2E-19](../qualite/e2e/e2e-19.md)
+
 ## Parcours principaux
 
 1. Le membre ouvre la tuile du tram, parcourt les trois photos et lit la légende et les commentaires.
@@ -29,7 +37,7 @@ Ouvrir une publication individuelle depuis la Galerie et y consulter le contenu 
 
 ## Critères d’acceptation
 
-- [ ] **CA-05.1** — Sur PC et mobile, la même publication conserve son auteur, sa légende, son audience et l’ordre des trois médias.
+- [ ] **CA-05.1** — Sur PC et mobile, la même publication conserve son auteur, sa légende, son audience et l’ordre des trois médias. Le retour vers Galerie est proposé uniquement pour une ouverture depuis celle-ci.
 - [ ] **CA-05.2** — Le compteur et le média affiché évoluent ensemble ; pas de colonne latérale de commentaires sur mobile.
 
 ## Points à valider

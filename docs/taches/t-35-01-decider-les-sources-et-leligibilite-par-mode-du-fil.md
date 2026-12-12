@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-35 · Composition du fil et cohérence des vues](../fonctionnalites/f-35-composition-du-fil.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** Bêta puis MVP public proposé
-- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
+- **État :** Sources et ordre du Fil recettés localement
 - **Références :** [SPEC-35 · Composition du fil et cohérence des vues](../specs/spec-35-composition-du-fil.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -30,10 +30,12 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-35.1** — Quand un membre ouvre Classique puis Galerie, alors chaque onglet montre sa représentation sans créer un sous-onglet supplémentaire.
-- [ ] **CA-35.2** — Étant donné un post texte seul visible, quand le membre ouvre la Galerie, alors aucune tuile sans média n’est présentée pour ce post (proposition).
+- [x] **CA-35.1** — Quand un membre ouvre Classique puis Galerie, alors chaque onglet montre sa représentation sans créer un sous-onglet supplémentaire.
+- [x] **CA-35.2** — Étant donné un post texte seul visible, quand le membre ouvre la Galerie, alors aucune tuile sans média n’est présentée pour ce post (proposition).
 
 - [ ] **Recette de l’arbitrage** — Un post Public hors réseau est lisible sur lien mais absent des trois fils pouvant l’accepter par format.
+
+**Périmètre de la preuve.** Le Fil chronologique ajoute les publications de l’auteur, des amis confirmés et des groupes rejoints, ainsi que celles d’abonnements acceptés sous réserve de leurs droits (Public personnel hors amitié). Un post hors réseau ne rejoint pas le Fil parce qu’il est Public. La Galerie exclut le texte seul et Shorts n’affiche que le format vertical éligible. Voir T-35.02 et T-40.03.
 
 ## Livrable attendu
 

@@ -70,7 +70,7 @@
 ## CT-16-A1 · Preuves SSO distinctes par mode d’accès
 
 - **Références :** ADR-010 · EF-16.5 · CA-16.6.
-- **Portée :** MVP · staging obligatoire.
+- **Portée :** MVP · recette réelle à faire ; staging reporté.
 - **Préconditions :** Un profil navigateur neuf par variante ; un compte e-mail/mot de passe et un compte Discord sans mot de passe NodeWorld.
 
 ### Actions

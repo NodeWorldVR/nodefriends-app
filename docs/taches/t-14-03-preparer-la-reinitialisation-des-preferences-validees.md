@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-14 · Paramètres : Apparence](../fonctionnalites/f-14-parametres-apparence.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** MVP public proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Raccordé et vérifié en local.
 - **Références :** [SPEC-14 · Paramètres : Apparence](../specs/spec-14-parametres-apparence.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -23,9 +23,11 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-14.1** — Changer la densité ne change pas le mode du Fil d’actualité.
-- [ ] **CA-14.2** — La préférence de réduction des animations n’empêche pas d’utiliser les contrôles.
+- [x] **CA-14.1** — Changer la densité ne change pas le mode du Fil d’actualité.
+- [x] **CA-14.2** — La préférence de réduction des animations n’empêche pas d’utiliser les contrôles.
 
 ## Livrable attendu
 
 Consigner les scénarios exécutés, les résultats observés et tout écart ; ne pas fermer une exigence proposée sans validation du comportement.
+
+[Recette E2E-17](../qualite/e2e/e2e-17.md) · [Tests Vitest](../../tests/appearance.unit.test.ts) · [Playwright](../../tests/e2e-db/appearance.spec.ts).

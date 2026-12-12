@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
-- **État :** À recetter en staging ; non exécuté
+- **État :** Renouvellement et déconnexion locale recettés ; session parallèle NodeWorld réelle non testée
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -27,7 +27,7 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-16.4** — Étant donné deux échecs d’accès de même catégorie pour un compte inconnu et un compte connu, quand le résultat est affiché, alors le message ne permet pas de les distinguer et propose de réessayer.
+- [x] **CA-16.4** — Étant donné deux échecs d’accès de même catégorie pour un compte inconnu et un compte connu, quand le résultat est affiché, alors le message ne permet pas de les distinguer et propose de réessayer.
 - [ ] **CA-16.5** — Étant donné les deux services ouverts, quand le membre se déconnecte dans NodeFriends puis actualise une page réservée, alors la session NodeWorld VR reste ouverte et aucun contenu privé NodeFriends ne s’affiche sans nouvelle connexion.
 
 - [ ] **CA-16.6** — En staging, étant donné un utilisateur déjà connecté à NodeWorld VR, quand il ouvre NodeFriends dans le même navigateur, alors il n’a pas à ressaisir ses identifiants. Exécuter séparément avec un compte e-mail/mot de passe et un compte Discord sans mot de passe NodeWorld.
@@ -35,6 +35,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 - [ ] Après une déconnexion locale, vérifier que le rafraîchissement ne réouvre pas la session et que l’utilisateur peut relancer volontairement la connexion.
 
 - [ ] **Recette de l’arbitrage** — Une session commune sans invitation ne donne pas accès aux zones membres de la bêta ; un lien de post Public reste lisible hors connexion.
+
+**Périmètre de la preuve.** Le test local n’observe aucun retour automatique de session après déconnexion NodeFriends. Les erreurs d’accès simulées ne distinguent pas un compte non résolu d’un compte non invité. La connexion SSO réelle, la session NodeWorld en parallèle et les deux méthodes de connexion restent à recetter.
 
 ## Livrable attendu
 

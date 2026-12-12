@@ -15,7 +15,9 @@
 
 ## CT-12-2
 
-- **Références :** CA-12.2 · EF-12.1.
+- **Variante d’interface** — Comparer l’information affichée pour un ami, un inconnu, un ancien ami avec fil accepté et un compte bloqué. Aucun sélecteur local ne promet de filtrer les demandes. [Détail](../../specs/spec-12-parametres-confidentialite.md#interface-et-vérification)
+
+- **Références :** CA-12.2 · EF-12.1 · EF-12.3.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Deux comptes, post réservé et son lien de test connu du compte non autorisé.
 - **Action :** Ouvrir le lien avec un compte admissible, puis avec le compte hors audience dans une session indépendante.

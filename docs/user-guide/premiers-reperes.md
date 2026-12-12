@@ -4,6 +4,8 @@
 
 ## Avant de se connecter
 
+La bêta nécessite une invitation NodeFriends, indépendante de l’accès au jeu VR. Si tu as déjà un compte NodeWorld VR, choisis **Connexion**.
+
 La page d’accueil présente NodeFriends et propose **Créer un compte**. Le compte est commun à NodeWorld VR et NodeFriends. NodeWorld VR gère la création et la récupération du compte ; pas besoin de créer un deuxième mot de passe. Le MVP prévoit de te laisser entrer dans NodeFriends sans ressaisir tes identifiants si tu es déjà connecté à NodeWorld VR. Ce parcours doit encore être testé avant ouverture. Te déconnecter de NodeFriends ne te déconnectera pas de NodeWorld VR.
 
 Le lien **GitHub** en bas de la page d’accueil est destiné aux personnes qui souhaitent découvrir le projet libre et ouvert. Il ne fait pas partie du parcours de création d’un compte.

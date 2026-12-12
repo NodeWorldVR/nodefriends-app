@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-11 · Paramètres : Compte](../fonctionnalites/f-11-parametres-compte.md)
 - **Type :** Réalisation / intégration
-- **Lot indicatif :** MVP public proposé ; sous-options à arbitrer
-- **État :** À préparer ; effets finaux à confirmer via les arbitrages liés
+- **Lot indicatif :** MVP pour les sessions NodeFriends
+- **État :** Sessions NodeFriends raccordées et vérifiées en local
 - **Références :** [SPEC-11 · Paramètres : Compte](../specs/spec-11-parametres-compte.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,6 +13,8 @@ Intégrer les points d’entrée de sécurité autorisés.
 ## Périmètre et travail
 
 - **EF-11.1** — La maquette montre l’adresse e-mail, le nom d’utilisateur, le mot de passe, l’authentification à deux facteurs et les sessions actives.
+
+- **EF-11.4** — **Confirmé.** Le titulaire peut voir et fermer ses autres sessions NodeFriends depuis le compte. La session actuelle est protégée. Ne pas dupliquer le mot de passe, la double authentification ni la gestion des sessions NodeWorld VR.
 
 ## Dépendances et décisions
 
@@ -24,7 +26,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-11.1** — Le mot de passe n’est pas affiché en clair.
+- [x] **CA-11.1** — Aucun mot de passe, jeton ou identifiant de cookie n’est affiché.
+- [x] **CA-11.3** — Deux navigateurs du même compte, un autre compte, refus hors origine, refus de fermeture de la session en cours et fermeture de la session distante. [Recette locale](../../tests/e2e-db/session-management.spec.ts).
 
 ## Livrable attendu
 

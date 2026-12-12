@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-14 · Paramètres : Apparence](../fonctionnalites/f-14-parametres-apparence.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** MVP public proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Raccordé et vérifié en local.
 - **Références :** [SPEC-14 · Paramètres : Apparence](../specs/spec-14-parametres-apparence.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -23,8 +23,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-14.2** — La préférence de réduction des animations n’empêche pas d’utiliser les contrôles.
+- [x] **CA-14.2** — La préférence de réduction des animations n’empêche pas d’utiliser les contrôles.
 
 ## Livrable attendu
 
 Le comportement ciblé est observable sur les surfaces concernées ; les variantes non approuvées restent hors du livrable.
+
+[Recette E2E-17](../qualite/e2e/e2e-17.md) · [Tests Vitest](../../tests/appearance.unit.test.ts) · [Playwright](../../tests/e2e-db/appearance.spec.ts).

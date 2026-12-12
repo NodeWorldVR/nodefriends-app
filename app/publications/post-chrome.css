@@ -1,0 +1,25 @@
+.feed-post-actions {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 7px; row-gap: 0;
+}
+.feed-post-actions > :is(.publication-reactions, .share-actions, .save-publication) { margin: 0; }
+.feed-post-actions > .publication-reactions { flex-shrink: 0; }
+.feed-post-actions .reaction-trigger, .feed-post-actions .share-actions summary, .feed-post-actions .save-publication button {
+  min-width: 44px; min-height: 44px;
+}
+.feed-post-actions .reaction-panel { max-width: min(calc(100vw - 32px), 300px); }
+.feed-post-actions .share-actions:has(details[open]) { flex: 1 0 100%; }
+.feed-post-actions > .save-publication { margin-inline-start: auto; }
+@media (max-width: 700px) {
+  .feed-post-actions :is(.reaction-trigger > span:not([aria-hidden]), .share-actions summary > span, .save-publication button > span) {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+  }
+  .feed-post-actions .save-publication button {
+    justify-content: center; padding-inline: 8px; border-color: transparent; background: transparent;
+  }
+  .feed-post-actions .reaction-trigger, .feed-post-actions .share-actions summary { justify-content: center; }
+}
+
+.post-byline { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.post-byline-label { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.post-byline-meta { display: flex; flex-wrap: wrap; column-gap: .35rem; color: var(--text-muted); font-size: .88rem; line-height: 1.4; }
+.post-byline .post-author { font-size: 1.05rem; }

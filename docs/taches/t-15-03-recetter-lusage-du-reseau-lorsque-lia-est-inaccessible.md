@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-15 · Paramètres : Intelligence artificielle locale](../fonctionnalites/f-15-parametres-ia-locale.md)
 - **Type :** Recette
 - **Lot indicatif :** Après le lancement, quand l’affinage local est prêt dans les trois modes
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Fil sans dépendance à l’IA vérifié localement
 - **Références :** [SPEC-15 · Paramètres : Intelligence artificielle locale](../specs/spec-15-parametres-ia-locale.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -29,9 +29,11 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-15.2** — Aucun badge de compatibilité, aucun fallback IA distant, aucun téléchargement sans action du membre.
+- [x] **CA-15.2** — Aucun badge de compatibilité, aucun fallback IA distant, aucun téléchargement sans action du membre.
 
-- [ ] **Recette de l’arbitrage** — Sans compatibilité, Classique, Galerie et Shorts restent accessibles sans appel cloud ; aucun quatrième mode n’apparaît.
+- [x] **Recette de l’arbitrage** — Sans compatibilité, Classique, Galerie et Shorts restent accessibles sans appel cloud ; aucun quatrième mode n’apparaît.
+
+**Périmètre de la preuve.** Playwright vérifie les quatre rubriques de paramètres et les trois modes du Fil avec une Prompt API simulée : aucun réglage, badge ni téléchargement, et aucune invocation. Le lancement ne dépend pas de l’IA.
 
 ## Livrable attendu
 
