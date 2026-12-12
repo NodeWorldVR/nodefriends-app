@@ -2,7 +2,7 @@
 
 - **Lot indicatif :** MVP chronologique ; recommandation ultérieure
 - **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
-- **Source de vérité :** [SPEC-35 · Composition du fil et cohérence des vues](../specs/spec-35-composition-du-fil.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
+- **Source de vérité :** [SPEC-35 · Composition du fil et cohérence des vues](../specs/spec-35-composition-du-fil.md) · [Périmètre du MVP](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
 
@@ -17,9 +17,9 @@ Membre connecté ; auteur d’un post ; lecteur qui a perdu l’accès à une pu
 - **EF-35.1** — **Confirmé.** Classique, Galerie et Shorts sont trois entrées du Fil d’actualité. Galerie est une mosaïque ; Shorts est un lecteur vertical plein écran.
 - **EF-35.2** — **Proposition MVP.** Appliquer l’audience et les restrictions à toutes les vues et au détail : passer de Classique à Galerie ne doit pas élargir les droits.
 - **EF-35.3** — **Proposition MVP.** Distinguer les filtres de représentation : Classique peut afficher un post texte seul ; Galerie demande un média éligible ; Shorts demande une vidéo éligible en tant que Short.
-- **EF-35.4** — **Confirmé.** Au MVP, même sélection de sources dans les trois modes, chronologique de la plus récente à la plus ancienne : ses publications, celles de ses amis et des groupes rejoints. Pas d’insertion automatique de posts hors réseau.
+- **EF-35.4** — **Confirmé.** Au MVP, même sélection de sources dans les trois modes, chronologique de la plus récente à la plus ancienne : ses publications, celles de ses amis, des comptes dont l’abonnement est accepté et des groupes rejoints. Pas d’insertion automatique de posts hors réseau.
 
-> **Arbitrage produit validé.** Au MVP, chronologie du plus récent au plus ancien dans Classique, Galerie et Shorts, à partir de ses propres posts, de ses amis et des groupes rejoints, avec filtres du mode et droits. Pas d’insertion automatique hors réseau. Après collecte de données suffisantes, une mise en avant d’après contenus déjà regardés et centres d’intérêt pourra s’appliquer dans les trois modes, sans cacher le reste. L’IA locale compatible, si activée, affine facultativement cette mise en avant. Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
+> **Arbitrage produit validé.** Au MVP, chronologie du plus récent au plus ancien dans Classique, Galerie et Shorts, à partir de ses propres posts, de ses amis, des comptes dont l’abonnement est accepté et des groupes rejoints, avec filtres du mode et droits. Pas d’insertion automatique hors réseau. Après collecte de données suffisantes, une mise en avant d’après contenus déjà regardés et centres d’intérêt pourra s’appliquer dans les trois modes, sans cacher le reste. L’IA locale compatible, si activée, affine facultativement cette mise en avant. Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 

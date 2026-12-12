@@ -1,7 +1,7 @@
 # F-17 — Cycle de vie du compte
 
 - **Lot indicatif :** MVP : export et fermeture NodeFriends validés
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Fermeture et retour vérifiés localement ; recette SSO réelle en attente.
 - **Source de vérité :** [SPEC-17 · Cycle de vie du compte](../specs/spec-17-cycle-de-vie-compte.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -19,8 +19,8 @@ Définir ce qu’un membre peut consulter ou changer au sujet de son compte et r
 - **EF-17.1** — **Confirmé.** Les paramètres comportent une entrée « Compte » dans le sous-menu, sans seconde navigation latérale dédiée.
 - **EF-17.2** — **Proposition MVP.** L’écran distingue les données de compte des données du profil et ne montre au membre que ses propres informations. Une édition décrit ce qui est modifié, indique le succès seulement après prise en compte et affiche les erreurs à côté de la donnée concernée.
 - **EF-17.3** — **Confirmé.** La fermeture retire le profil, les posts et les commentaires de l’affichage et coupe l’accès NodeFriends. Elle devient définitive après 30 jours sans annulation.
-- **EF-17.4** — **Confirmé.** Le compte NodeWorld VR et l’historique Messenger partagé ne sont pas supprimés. Les effets sur les rôles de groupe et la rétention sont ouverts.
-- **EF-17.5** — **Confirmé.** Un export des données NodeFriends est disponible avant fermeture ; format, périmètre exact et modalités de remise restent à préciser.
+- **EF-17.4** — **Confirmé.** Le compte NodeWorld VR et l’historique Messenger partagé ne sont pas supprimés. La passation volontaire et la lecture seule sont définies dans l’ADR-019 ; la rétention reste ouverte.
+- **EF-17.5** — **Confirmé.** Un export des données NodeFriends est disponible avant fermeture ; un ZIP privé se prépare en arrière-plan et reste disponible 24 h à compter de sa préparation.
 
 > **Arbitrage produit validé.** Export NodeFriends avant fermeture ; fermeture de l’accès NodeFriends, retrait de l’affichage du profil, posts et commentaires, fenêtre de 30 jours pour annuler avant caractère définitif. Compte NodeWorld VR et historique Messenger inchangés.
 
@@ -43,7 +43,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-02](../taches/t-00-02-faire-valider-a-02-quels-comptes-servent-a-se-connecter.md), [A-09](../taches/t-00-09-faire-valider-a-09-quelles-consequences-apres-fermeture-de-compte.md)
 
-- Champs modifiables et éventuelle revalidation, modalités d’annulation avant 30 jours, périmètre et format d’export, conservation et effets sur la gouvernance des groupes.
+- Champs modifiables et éventuelle revalidation ; conservation des données après fermeture définitive.
 
 ## Validation de la fonctionnalité
 

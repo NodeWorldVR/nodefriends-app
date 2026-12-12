@@ -11,6 +11,12 @@ Les maquettes desktop et mobiles de NodeFriends ont été corrigées et validée
 
 Sur PC, conserver le menu de gauche et prolonger le rail et ses séparateurs jusqu’en bas, sans barre de navigation inférieure. Sur mobile, conserver la navigation inférieure « Fil », « Amis », « Groupes », « Messages », « Profil », sans rail de gauche. Les Shorts ont un mode plein écran. Les paramètres s’ouvrent dans un sous-menu intégré, sans doubler le menu et sans cartes imbriquées.
 
+## Application à l’interface
+
+Conserver les destinations du rail sur le profil PC. Sur mobile, Profil donne accès aux réglages et aux enregistrements. Un changement de vue garde un repère de sélection perceptible sans couleur.
+
+[Maquette de travail](../maquettes/parcours.html#profil)
+
 ## Diagramme
 
 ```mermaid
@@ -20,6 +26,8 @@ flowchart TD
   B -->|Non| D{"Version de l’écran"}
   D -->|PC| E["Rail et séparateurs jusqu’en bas"]
   D -->|Mobile| F["Navigation en bas"]
+  E --> G["Profil par avatar · rail stable"]
+  F --> H["Profil → Enregistrés et Paramètres"]
 ```
 
 ## Alternatives étudiées

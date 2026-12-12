@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-07 · Amis](../fonctionnalites/f-07-amis.md)
 - **Type :** Recette / consolidation
 - **Lot indicatif :** Socle bêta
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Raccourci et réutilisation de la conversation testés localement ; recette Messenger réelle en attente
 - **Références :** [SPEC-07 · Amis](../specs/spec-07-amis.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -28,9 +28,9 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-07.2** — La recherche d’un ami ne montre pas des personnes absentes de la liste des amis.
+- [x] **CA-07.2** — La recherche d’un ami ne montre pas des personnes absentes de la liste des amis.
 
-- [ ] **Recette de l’arbitrage** — Un ami choisi dans NodeFriends ouvre le fil et l’historique déjà vus dans Messenger.
+- [x] **Recette locale de l’arbitrage** — Le raccourci « Message » d’un ami confirmé ouvre, par son identifiant NodeWorld, la conversation préexistante du simulateur de Messenger et affiche les messages déjà échangés. L’ouverture n’ajoute aucun message. Les messages ne sont pas dupliqués dans une conversation locale. L’intégration réelle avec Messenger n’a pas été testée.
 
 ## Livrable attendu
 

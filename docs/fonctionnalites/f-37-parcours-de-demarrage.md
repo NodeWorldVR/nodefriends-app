@@ -23,6 +23,8 @@ Visiteur se rendant à l’inscription ; nouveau membre ; membre qui revient apr
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
+**Décision validée.** La première connexion membre ouvre un écran de bienvenue séparé avec **Aller au fil d’actualité**. Si un lien a été demandé et reste autorisé, proposer aussi **Reprendre le lien**. Les connexions suivantes ouvrent directement le lien autorisé, sinon le fil.
+
 ## Tâches
 
 | ID | Travail | Type |

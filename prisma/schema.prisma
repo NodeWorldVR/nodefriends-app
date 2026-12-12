@@ -1,0 +1,544 @@
+// Base NodeFriends autonome. Les comptes NodeWorld ne sont pas copiés.
+generator client {
+  provider            = "prisma-client"
+  output              = "../app/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model NodeFriendsSession {
+  tokenHash String   @id @map("token_hash") @db.Char(64)
+  managementId String @unique @default(dbgenerated("gen_random_uuid()")) @map("management_id") @db.Uuid
+  /// Identifiant UUID du compte géré par NodeWorld, sans relation inter-base.
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  issuedAt DateTime @default(now()) @map("issued_at") @db.Timestamptz(3)
+
+  credentialCiphertext String? @map("credential_ciphertext")
+  renewableUntil DateTime? @map("renewable_until") @db.Timestamptz(3)
+  welcomeDestination String? @map("welcome_destination")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("nodefriends_sessions")
+}
+
+/// Marque la première connexion membre, indépendamment de la durée d’une session.
+model NodeFriendsFirstLogin {
+  userId String @id @map("user_id") @db.Uuid
+
+  @@map("nodefriends_first_logins")
+}
+
+model NodeFriendsOidcTransaction {
+  tokenHash    String   @id @map("token_hash") @db.Char(64)
+  state        String
+  nonce        String
+  codeVerifier String   @map("code_verifier")
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+
+  returnPath String? @map("return_path")
+
+  @@index([expiresAt])
+  @@map("nodefriends_oidc_transactions")
+}
+
+model NodeFriendsBetaInvite {
+  /// UUID externe du compte NodeWorld, sans copie de ses champs.
+  userId String @id @map("user_id") @db.Uuid
+
+  @@map("nodefriends_beta_invites")
+}
+
+enum PendingFriendRequestState {
+  WAITING
+  REJECTED
+  UNCONFIRMED
+  PAUSED_BLOCK
+}
+
+/// Demande conservée seulement après un refus explicite d’admission VR par NodeWorld.
+model NodeFriendsPendingFriendRequest {
+  userId            String   @map("user_id") @db.Uuid
+  recipientUsername String   @map("recipient_username") @db.VarChar(40)
+  state             PendingFriendRequestState @default(WAITING)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@id([userId, recipientUsername])
+  @@map("nodefriends_pending_friend_requests")
+}
+
+enum PublicationAudience {
+  FRIENDS
+  PUBLIC
+}
+
+/// L’auteur est référencé par son UUID NodeWorld ; aucun profil n’est copié.
+model NodeFriendsPublication {
+  editedAt DateTime? @map("edited_at") @db.Timestamptz(3)
+  removedAt DateTime? @map("removed_at") @db.Timestamptz(3)
+  revision Int @default(0)
+  hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
+  id        String              @id @default(uuid()) @db.Uuid
+  submissionId String? @map("submission_id") @db.Uuid
+  authorId  String              @map("author_id") @db.Uuid
+  body      String
+  audience  PublicationAudience @default(FRIENDS)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  groupId        String?              @map("group_id") @db.Uuid
+  group          NodeFriendsGroup?    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  publishedMedia NodeFriendsPublishedMedia[]
+  reactions      NodeFriendsPublicationReaction[]
+  reposts        NodeFriendsPublicationRepost[]
+  saves          NodeFriendsSavedPublication[]
+  comments       NodeFriendsPublicationComment[]
+  commentPolicy  NodeFriendsCommentPolicy @default(CLOSED) @map("comment_policy")
+
+  @@unique([authorId, submissionId], map: "nodefriends_publications_author_submission_key")
+  @@index([authorId, removedAt], map: "nodefriends_publications_trash_idx")
+  @@index([authorId, createdAt])
+  @@index([groupId, createdAt, id], map: "nodefriends_publications_group_scope_idx")
+  @@map("nodefriends_publications")
+}
+
+enum NodeFriendsMediaKind {
+  PHOTO
+  MUSIC
+  VIDEO
+  SHORT
+}
+
+/// Fichiers privés par propriétaire, indépendamment de leurs usages dans des publications.
+model NodeFriendsMedia {
+  id          String               @id @default(uuid()) @db.Uuid
+  ownerId     String               @map("owner_id") @db.Uuid
+  kind        NodeFriendsMediaKind
+  fileName    String               @map("file_name")
+  objectKey   String               @unique @map("object_key")
+  mimeType    String               @map("mime_type")
+  sizeBytes   Int                  @map("size_bytes")
+  ready       Boolean              @default(false)
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  publishedMedia NodeFriendsPublishedMedia[]
+
+  @@index([ownerId, createdAt])
+  @@map("nodefriends_media")
+}
+
+/// Un brouillon n’appartient pas à la collection des publications consultables.
+model NodeFriendsPublicationDraft {
+  id        String              @id @default(uuid()) @db.Uuid
+  authorId  String              @map("author_id") @db.Uuid
+  body      String
+  audience  PublicationAudience @default(FRIENDS)
+  mediaIds  String[]            @map("media_ids") @db.Uuid
+  mediaAlternatives Json @default("{}") @map("media_alternatives")
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  groupId   String? @map("group_id") @db.Uuid
+  group     NodeFriendsGroup? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([authorId])
+  @@index([groupId])
+  @@map("nodefriends_publication_drafts")
+}
+
+
+/// Une copie publiable distincte de l’original ; l’audience vient de la publication.
+model NodeFriendsPublishedMedia {
+  hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
+  publicationId String @map("publication_id") @db.Uuid
+  position      Int
+  kind          NodeFriendsMediaKind @default(PHOTO)
+  mediaId       String @map("media_id") @db.Uuid
+  objectKey     String @map("object_key")
+  mimeType      String @map("mime_type")
+  sizeBytes     Int? @map("size_bytes")
+  altText        String? @map("alt_text")
+  audioTranscript String? @map("audio_transcript")
+  captionLanguages String[] @default([]) @map("caption_languages")
+  captionTracks Json @default("[]") @map("caption_tracks")
+  publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  media         NodeFriendsMedia @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([publicationId, position])
+  @@unique([publicationId, mediaId])
+  @@index([mediaId])
+  @@map("nodefriends_published_media")
+}
+
+/// Préférences propres à NodeFriends ; le compte lui-même reste géré par NodeWorld.
+model NodeFriendsAccountPreference {
+  userId         String  @id @map("user_id") @db.Uuid
+  shortsAutoplay Boolean @default(true) @map("shorts_autoplay")
+  defaultPublicationAudience PublicationAudience @default(FRIENDS) @map("default_publication_audience")
+  hideProfileDetails Boolean @default(false) @map("hide_profile_details")
+  appearanceTheme String @default("dark") @map("appearance_theme")
+  appearanceText String @default("standard") @map("appearance_text")
+  appearanceDensity String @default("comfortable") @map("appearance_density")
+  appearanceReduceMotion Boolean @default(false) @map("appearance_reduce_motion")
+
+  @@map("nodefriends_account_preferences")
+}
+
+enum NodeFriendsReactionKind {
+  LOVE
+  LIKE
+  HAHA
+  WOW
+  SAD
+  ANGRY
+}
+
+model NodeFriendsPublicationReaction {
+  publicationId String                @map("publication_id") @db.Uuid
+  userId        String                @map("user_id") @db.Uuid
+  kind          NodeFriendsReactionKind
+  publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@id([publicationId, userId])
+  @@map("nodefriends_publication_reactions")
+}
+
+enum NodeFriendsCommentPolicy {
+  CLOSED
+  FRIENDS
+  MEMBERS
+}
+
+model NodeFriendsPublicationComment {
+  audienceCap PublicationAudience @default(PUBLIC) @map("audience_cap")
+  hiddenByReportId String? @map("hidden_by_report_id") @db.Uuid
+  id            String                 @id @default(uuid()) @db.Uuid
+  publicationId String                @map("publication_id") @db.Uuid
+  authorId      String                 @map("author_id") @db.Uuid
+  body          String
+  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  editedAt      DateTime?              @map("edited_at") @db.Timestamptz(3)
+  deletedAt     DateTime?              @map("deleted_at") @db.Timestamptz(3)
+  parentId      String?                @map("parent_id") @db.Uuid
+  publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  parent        NodeFriendsPublicationComment? @relation("CommentReplies", fields: [publicationId, parentId], references: [publicationId, id], onDelete: NoAction, onUpdate: NoAction, map: "nodefriends_comment_parent_same_post_fkey")
+  replies       NodeFriendsPublicationComment[] @relation("CommentReplies")
+  likes         NodeFriendsPublicationCommentLike[]
+
+  @@unique([publicationId, id], map: "nodefriends_comment_publication_and_id_key")
+  @@index([publicationId, createdAt, id], map: "nodefriends_comments_by_publication_idx")
+  @@index([publicationId, parentId, createdAt, id], map: "nodefriends_comment_thread_idx")
+  @@map("nodefriends_publication_comments")
+}
+
+model NodeFriendsPublicationCommentLike {
+  commentId String                        @map("comment_id") @db.Uuid
+  userId    String                        @map("user_id") @db.Uuid
+  comment   NodeFriendsPublicationComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+  @@map("nodefriends_publication_comment_likes")
+}
+
+/// Référence vivante vers l’original, jamais une copie de son texte ou de ses médias.
+model NodeFriendsPublicationRepost {
+  id         String                 @id @default(uuid()) @db.Uuid
+  originalId String                 @map("original_id") @db.Uuid
+  authorId   String                 @map("author_id") @db.Uuid
+  body       String                 @default("")
+  createdAt  DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  original   NodeFriendsPublication @relation(fields: [originalId], references: [id], onDelete: Cascade, map: "nodefriends_publication_reposts_original_fkey")
+
+  @@index([authorId, createdAt, id], map: "nodefriends_reposts_author_created_idx")
+  @@index([originalId], map: "nodefriends_reposts_original_idx")
+  @@map("nodefriends_publication_reposts")
+}
+
+model NodeFriendsSavedPublication {
+  userId        String                 @map("user_id") @db.Uuid
+  publicationId String                @map("publication_id") @db.Uuid
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  publication   NodeFriendsPublication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, publicationId])
+  @@index([userId, createdAt, publicationId], map: "nodefriends_saved_by_date_idx")
+  @@index([publicationId], map: "nodefriends_saved_by_publication_idx")
+  @@map("nodefriends_saved_publications")
+}
+
+enum NodeFriendsGroupVisibility {
+  OPEN
+  PRIVATE
+}
+
+enum NodeFriendsGroupRole {
+  OWNER
+  MEMBER
+}
+
+model NodeFriendsGroup {
+  closureOwnerId String? @map("closure_owner_id") @db.Uuid
+  handoff NodeFriendsGroupHandoff?
+
+  id          String                     @id @default(uuid()) @db.Uuid
+  name        String
+  description String                     @default("")
+  visibility  NodeFriendsGroupVisibility
+  coverKey    String?                    @map("cover_key")
+  ready       Boolean                    @default(true)
+  createdAt   DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  members     NodeFriendsGroupMember[]
+  requests    NodeFriendsGroupRequest[]
+  invitations NodeFriendsGroupInvitation[]
+  inviteLinks NodeFriendsGroupInviteLink[]
+  publications NodeFriendsPublication[]
+  publicationDrafts NodeFriendsPublicationDraft[]
+
+  @@map("nodefriends_groups")
+}
+
+model NodeFriendsGroupMember {
+  groupId  String                @map("group_id") @db.Uuid
+  userId   String                @map("user_id") @db.Uuid
+  role     NodeFriendsGroupRole  @default(MEMBER)
+  joinedAt DateTime              @default(now()) @map("joined_at") @db.Timestamptz(3)
+  group    NodeFriendsGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+  @@map("nodefriends_group_members")
+}
+
+model NodeFriendsGroupRequest {
+  groupId   String           @map("group_id") @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  group     NodeFriendsGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@map("nodefriends_group_requests")
+}
+
+model NodeFriendsGroupInvitation {
+  id            String           @id @default(uuid()) @db.Uuid
+  groupId       String           @map("group_id") @db.Uuid
+  invitedUserId String           @map("invited_user_id") @db.Uuid
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  group         NodeFriendsGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, invitedUserId], map: "nodefriends_group_invitation_recipient_key")
+  @@index([invitedUserId], map: "nodefriends_group_invites_recipient_idx")
+  @@map("nodefriends_group_invitations")
+}
+
+model NodeFriendsGroupInviteLink {
+  id         String           @id @default(uuid()) @db.Uuid
+  groupId    String           @map("group_id") @db.Uuid
+  tokenHash  String           @unique @map("token_hash") @db.Char(64)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt  DateTime         @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime?        @map("revoked_at") @db.Timestamptz(3)
+  consumedAt DateTime?        @map("consumed_at") @db.Timestamptz(3)
+  group      NodeFriendsGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+  @@map("nodefriends_group_invite_links")
+}
+
+model NodeFriendsModerator {
+  userId    String   @id @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("nodefriends_moderators")
+}
+
+model NodeFriendsReport {
+  id            String    @id @default(uuid()) @db.Uuid
+  reporterId    String    @map("reporter_id") @db.Uuid
+  submissionId  String    @map("submission_id") @db.Uuid
+  targetKind    String    @map("target_kind")
+  targetId      String    @map("target_id") @db.Uuid
+  publicationId String?   @map("publication_id") @db.Uuid
+  mediaPosition Int?      @map("media_position")
+  targetMediaId String? @map("target_media_id") @db.Uuid
+  groupId       String?   @map("group_id") @db.Uuid
+  reason        String
+  privateData   String?   @map("private_data")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  closedAt      DateTime? @map("closed_at") @db.Timestamptz(3)
+  transferredAt DateTime? @map("transferred_at") @db.Timestamptz(3)
+  transferredBy String? @map("transferred_by") @db.Uuid
+  decision       String?
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(3)
+  decidedBy      String?   @map("decided_by") @db.Uuid
+  decisionReason String?   @map("decision_reason")
+  subjectId      String?   @map("subject_id") @db.Uuid
+  suspendedUntil DateTime? @map("suspended_until") @db.Timestamptz(3)
+  liftedAt       DateTime? @map("lifted_at") @db.Timestamptz(3)
+  liftedBy       String?   @map("lifted_by") @db.Uuid
+  liftReason     String?   @map("lift_reason")
+  appealRequestedAt DateTime? @map("appeal_requested_at") @db.Timestamptz(3)
+  appealBody        String?   @map("appeal_body")
+  appealResolvedAt  DateTime? @map("appeal_resolved_at") @db.Timestamptz(3)
+  appealResolvedBy  String?   @map("appeal_resolved_by") @db.Uuid
+  appealOutcome     String?   @map("appeal_outcome")
+  appealReason      String?   @map("appeal_reason")
+
+
+
+  @@unique([reporterId, submissionId], map: "nodefriends_reports_submission_key")
+  @@index([closedAt], map: "nodefriends_reports_closed_idx")
+  @@index([groupId, closedAt, transferredAt, createdAt, id], map: "nodefriends_reports_queue_group_idx")
+  @@index([subjectId, decision, liftedAt, suspendedUntil], map: "nodefriends_reports_active_suspensions_idx")
+  @@index([appealResolvedAt, appealRequestedAt, id], map: "nodefriends_reports_appeals_idx")
+  @@map("nodefriends_reports")
+}
+
+/// Seulement des références : aucun extrait ni état de lecture des services externes.
+model NodeFriendsNotification {
+  id          String    @id @default(uuid()) @db.Uuid
+  recipientId String    @map("recipient_id") @db.Uuid
+  kind        String
+  eventId     String    @map("event_id") @db.Uuid
+  targetId    String    @map("target_id") @db.Uuid
+  actorId     String?   @map("actor_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  readAt      DateTime? @map("read_at") @db.Timestamptz(3)
+  mentionName String? @map("mention_name")
+  mentionPending Boolean @default(false) @map("mention_pending")
+  mentionFriendsOnly Boolean @default(false) @map("mention_friends_only")
+
+  @@unique([recipientId, kind, eventId], map: "nodefriends_notifications_event_key")
+  @@index([recipientId, createdAt, id], map: "nodefriends_notifications_order_idx")
+  @@index([recipientId, readAt], map: "nodefriends_notifications_read_idx")
+  @@index([recipientId, mentionPending, createdAt, id], map: "nodefriends_notifications_pending_idx")
+  @@map("nodefriends_notifications")
+}
+
+model NodeFriendsNotificationPreference {
+  userId   String  @map("user_id") @db.Uuid
+  category String
+  enabled  Boolean @default(true)
+
+  @@id([userId, category])
+  @@map("nodefriends_notification_preferences")
+}
+
+/// Horodatages des seules actions réussies, conservés le temps de la plus longue fenêtre.
+model NodeFriendsActionUsage {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  kind       String
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(3)
+
+  @@index([userId, kind, occurredAt, id], map: "nodefriends_action_usage_window_idx")
+  @@index([occurredAt], map: "nodefriends_action_usage_cleanup_idx")
+  @@map("nodefriends_action_usage")
+}
+
+enum NodeFriendsExportState {
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+  EXPIRED
+}
+
+/// Métadonnées de la dernière archive d’un membre. Aucun jeton ni contenu exporté dans cette table.
+model NodeFriendsExport {
+  id          String                 @id @default(uuid()) @db.Uuid
+  userId      String                 @unique @map("user_id") @db.Uuid
+  sessionHash String?                @map("session_hash") @db.Char(64)
+  state       NodeFriendsExportState @default(QUEUED)
+  requestedAt DateTime               @default(now()) @map("requested_at") @db.Timestamptz(3)
+  leaseId     String?                @map("lease_id") @db.Uuid
+  leaseUntil  DateTime?              @map("lease_until") @db.Timestamptz(3)
+  readyAt     DateTime?              @map("ready_at") @db.Timestamptz(3)
+  expiresAt   DateTime?              @map("expires_at") @db.Timestamptz(3)
+  objectKey   String?                @map("object_key")
+  sizeBytes   BigInt?                @map("size_bytes")
+  messengerReason String?            @map("messenger_reason")
+
+  @@index([state, requestedAt], map: "nodefriends_exports_queue_idx")
+  @@index([state, expiresAt], map: "nodefriends_exports_expiry_idx")
+  @@map("nodefriends_exports")
+}
+
+/// Horodatage du dernier cycle. Conserver la borne même après annulation :
+/// une session sociale antérieure à cette fermeture ne redevient pas valide.
+model NodeFriendsClosure {
+  userId String @id @map("user_id") @db.Uuid
+  closedAt DateTime @map("closed_at") @db.Timestamptz(3)
+  deadline DateTime @db.Timestamptz(3)
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
+
+  @@map("nodefriends_closures")
+}
+
+model NodeFriendsGroupHandoff {
+  groupId String @id @map("group_id") @db.Uuid
+  ownerId String @map("owner_id") @db.Uuid
+  invitedId String @map("invited_id") @db.Uuid
+  group NodeFriendsGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([invitedId])
+  @@index([ownerId])
+  @@map("nodefriends_group_handoffs")
+}
+
+/// Seuls les champs propres à NodeFriends sont conservés.
+model NodeFriendsProfileDetails {
+  userId String @id @map("user_id") @db.Uuid
+  displayName String? @map("display_name")
+  bio String?
+  city String?
+  interests String[] @default([])
+  coverKey String? @map("cover_key")
+
+  @@map("nodefriends_profile_details")
+}
+
+/// Seuls le pseudo public et la référence publique de l’avatar commun sont recopiés.
+model NodeFriendsPublicIdentity {
+  userId String @id @map("user_id") @db.Uuid
+  username String
+  avatarUrl String? @map("avatar_url")
+
+  @@map("nodefriends_public_identities")
+}
+
+/// Snapshot sensible indépendant du dossier et inaccessible hors équipe plateforme.
+model NodeFriendsModerationAudit {
+  id                String   @id @db.Uuid
+  reportId          String   @map("report_id") @db.Uuid
+  actorId           String   @map("actor_id") @db.Uuid
+  targetKind        String   @map("target_kind")
+  reasonCode        String   @map("reason_code")
+  action            String
+  encryptedEvidence String?  @map("encrypted_evidence")
+  occurredAt        DateTime @map("occurred_at") @db.Timestamptz(3)
+  expiresAt         DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([occurredAt(sort: Desc), id(sort: Desc)], map: "nodefriends_moderation_audit_order_idx")
+  @@index([expiresAt], map: "nodefriends_moderation_audit_expiry_idx")
+  @@map("nodefriends_moderation_audit")
+}
+
+/// Consentement local au fil ; ne constitue ni une amitié ni un droit de lecture.
+model NodeFriendsFollow {
+  id         String    @id @default(uuid()) @db.Uuid
+  followerId String    @map("follower_id") @db.Uuid
+  followedId String    @map("followed_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz(3)
+
+  @@unique([followerId, followedId], map: "nodefriends_follows_pair_key")
+  @@index([followedId, createdAt, id], map: "nodefriends_follows_target_idx")
+  @@index([followerId, createdAt, id], map: "nodefriends_follows_owner_idx")
+  @@map("nodefriends_follows")
+}

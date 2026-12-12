@@ -1,7 +1,7 @@
 # F-31 — Prévention des abus
 
 - **Lot indicatif :** Socle de confiance avant ouverture
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Limites du MVP implémentées et vérifiées en local ; masquage personnel à arbitrer séparément.
 - **Source de vérité :** [SPEC-31 · Prévention des abus](../specs/spec-31-lutte-contre-les-abus.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -22,7 +22,7 @@ Protéger les usages ordinaires contre le harcèlement répétitif, les actions 
 - **EF-31.5** — **Proposition MVP :** Le masquage d’un contenu pour soi, le blocage d’un compte et le signalement sont des actions distinctes. Si elles sont présentées ensemble, chaque effet doit être annoncé avant confirmation.
 - **EF-31.6** — **Proposition après MVP :** Étudier les réglages anti-sollicitation plus fins, par exemple pour les mentions ou invitations de groupe, sans les confondre avec l’audience des publications.
 
-> **Arbitrages produit validés.** La modération humaine et le blocage sont distincts : blocage coupe les nouveaux messages et demandes, même si les personnes restent dans un groupe commun ; historique de messages en lecture seule. La détection, les seuils et mesures anti-abus n’ont pas été arbitrés.
+> **Arbitrages produit validés.** La modération humaine et le blocage sont distincts : blocage coupe les nouveaux messages et demandes, même si les personnes restent dans un groupe commun ; historique de messages en lecture seule. Trois limites locales sont validées dans SPEC-31 ; aucun nouveau quota n’est ajouté aux amitiés, aux messages ou aux signalements.
 
 Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrage » de la spécification s’appliquent aussi ici. Une maquette validée ne valide pas à elle seule une règle invisible ni le lot proposé.
 
@@ -44,7 +44,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 
 **Décisions liées :** [A-12](../taches/t-00-12-faire-valider-a-12-quels-roles-et-publics-pour-la-premiere-ouverture.md)
 
-- Bloqué par arbitrage : garde-fous, seuils, durée et messages, demandes déjà pendantes lors d’un blocage, règles de mentions et de masquage personnel.
+- Hors de ce lot : masquage personnel, mentions et changements de blocage.
 
 ## Validation de la fonctionnalité
 

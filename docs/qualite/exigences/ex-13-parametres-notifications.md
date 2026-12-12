@@ -8,8 +8,8 @@ Le registre conserve les identifiants EF existants. La spécification et, le cas
 
 | ID | Statut repris de la source | Exigence | Cas reliés |
 | --- | --- | --- | --- |
-| EF-13.1 | Référence de maquette / parcours | La maquette montre des réglages distincts dans NodeFriends : messages privés, demandes d’amis, commentaires et mentions, activité des groupes. | [CT-13.2](../cas-de-test/ct-13-parametres-notifications.md#ct-13-2) |
-| EF-13.2 | Référence de maquette / parcours | Les notifications du navigateur et le récapitulatif e-mail sont présentés séparément. Le navigateur doit autoriser son propre canal. | [CT-13.1](../cas-de-test/ct-13-parametres-notifications.md#ct-13-1) |
+| EF-13.1 | Vérifié localement | Au MVP, six catégories internes sont réglables par compte : Amis, Abonnements, Commentaires et mentions, Groupes, Modération et Messenger. La désactivation ne concerne que les futures alertes. | [CT-13.2](../cas-de-test/ct-13-parametres-notifications.md#ct-13-2) |
+| EF-13.2 | Hors MVP | Hors MVP : les canaux navigateur et e-mail des maquettes ne sont pas proposés au lancement. Si le canal navigateur est retenu plus tard, il nécessitera sa propre permission. | [CT-13.1](../cas-de-test/ct-13-parametres-notifications.md#ct-13-1) |
 
 ## À préciser ou vérifier
 

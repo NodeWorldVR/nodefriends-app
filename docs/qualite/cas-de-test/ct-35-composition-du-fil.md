@@ -2,7 +2,7 @@
 
 [Sommaire](README.md) · [Exigences](../exigences/ex-35-composition-du-fil.md) · [Critères de la spec](../../specs/spec-35-composition-du-fil.md#critères-dacceptation)
 
-**État : non exécuté.** Les propositions, conditions de staging et cas après MVP ne sont pas des feux verts implicites pour la livraison.
+**État : recette locale partielle.** Les propositions, conditions de staging et cas après MVP ne sont pas des feux verts implicites pour la livraison.
 
 ## CT-35-1
 
@@ -11,25 +11,25 @@
 - **Préconditions :** Voir le contexte du domaine dans la spécification.
 - **Action :** un membre ouvre Classique puis Galerie.
 - **Attendu :** chaque onglet montre sa représentation sans créer un sous-onglet supplémentaire.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** conforme en local (Playwright/PostgreSQL).
 
 ## CT-35-2
 
 - **Références :** CA-35.2 · EF-35.3.
-- **Portée :** Proposition MVP.
+- **Portée :** Confirmé.
 - **Préconditions :** Préparer : un post texte seul visible.
 - **Action :** Exécuter : le membre ouvre la Galerie.
-- **Attendu :** aucune tuile sans média n’est présentée pour ce post (proposition).
-- **Résultat réel :** non exécuté.
+- **Attendu :** aucune tuile n’est présentée pour ce post.
+- **Résultat réel :** conforme en local (Playwright/PostgreSQL).
 
 ## CT-35-3
 
 - **Références :** CA-35.3 · EF-35.3.
-- **Portée :** Proposition MVP.
+- **Portée :** Confirmé.
 - **Préconditions :** Préparer : un post avec plusieurs médias.
 - **Action :** Exécuter : la tuile est ouverte.
-- **Attendu :** elle ouvre le détail du bon post et non une publication différente.
-- **Résultat réel :** non exécuté.
+- **Attendu :** la publication a une unique tuile qui représente son premier média dans l’ordre de publication et ouvre le bon détail.
+- **Résultat réel :** conforme en local (Playwright/PostgreSQL).
 
 ## CT-35-4
 

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-31 · Prévention des abus](../fonctionnalites/f-31-lutte-contre-les-abus.md)
 - **Type :** Recette
 - **Lot indicatif :** Socle de confiance avant ouverture
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Recette locale des limites réussie ; masquage personnel non couvert
 - **Références :** [SPEC-31 · Prévention des abus](../specs/spec-31-lutte-contre-les-abus.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -28,10 +28,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-31.3** — **Étant donné** que une limitation temporaire vise uniquement l’envoi de demandes, **quand** le membre consulte le fil, **alors** la lecture autorisée reste disponible.
+- [x] **CA-31.3** — **Étant donné** qu’une publication, un commentaire ou une invitation est temporairement limité, **quand** le membre consulte le fil, **alors** la lecture autorisée reste disponible.
 - [ ] **CA-31.4** — **Étant donné** que le membre choisit uniquement de masquer un post, **quand** il valide ce choix, **alors** aucun dossier de modération n’est créé sans signalement distinct.
-- [ ] **CA-31.5** — **Étant donné** que une action est refusée avec certitude, **quand** le membre rouvre la vue, **alors** l’action n’est pas affichée comme réussie.
+- [x] **CA-31.5** — **Étant donné** qu’une action est refusée avec certitude, **quand** le membre rouvre la vue, **alors** l’action n’est pas affichée comme réussie.
 
 ## Livrable attendu
 
-Consigner les scénarios exécutés, les résultats observés et tout écart ; ne pas fermer une exigence proposée sans validation du comportement.
+La recette PostgreSQL et NodeWorld simulé couvre la concurrence, les trois seuils, la répétition d’une invitation existante, la lecture autorisée, la conservation d’un brouillon et la reprise à expiration.

@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-21 · Blocage et masquage](../fonctionnalites/f-21-blocage-et-masquage.md)
 - **Type :** Recette
 - **Lot indicatif :** Socle bêta puis extensions
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Recette locale exécutée avec PostgreSQL et NodeWorld simulé
 - **Références :** [SPEC-21 · Blocage et masquage](../specs/spec-21-blocage-et-masquage.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -42,4 +42,4 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Livrable attendu
 
-Consigner les scénarios exécutés, les résultats observés et tout écart ; ne pas fermer une exigence proposée sans validation du comportement.
+La recette vérifie annulation, confirmation, visibilité des blocs pour leur seul auteur, liens directs, groupe commun, retrait d’une demande envoyée, conservation de l’historique et absence de restauration automatique de l’amitié. Les intentions d’amitié locales sont aussi vérifiées : annulation dans les deux sens, préservation d’une demande sans rapport, conservation sans renvoi pour un pseudo ambigu, refus explicite et confirmation perdue. La propagation sur NodeWorld VR réel n’est pas testée.

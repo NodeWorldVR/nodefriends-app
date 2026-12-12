@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle bêta ; identité validée, SSO à recetter
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Réalisé et vérifié localement (PC et mobile émulé)
 - **Références :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -22,8 +22,14 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-16.1** — Étant donné l’accueil validé, quand le visiteur choisit « Créer un compte » ou « Connexion », alors il rejoint le parcours du compte commun ; NodeFriends ne lui demande pas de créer un mot de passe séparé.
+- [x] **CA-16.1** — Étant donné l’accueil validé, quand le visiteur choisit « Créer un compte » ou « Connexion », alors il rejoint le parcours du compte commun ; NodeFriends ne lui demande pas de créer un mot de passe séparé.
 
 ## Livrable attendu
 
 Le comportement ciblé est observable sur les surfaces concernées ; les variantes non approuvées restent hors du livrable.
+
+## Résultat de vérification
+
+- Accueil SSR : les actions « Créer un compte » et « Connexion » pointent vers les parcours documentés de NodeWorld VR. Aucun formulaire de mot de passe NodeFriends.
+- Vitest : destinations publiques. Playwright (PC et mobile émulé) : HTML SSR, liens et navigation réellement déclenchée ; destination externe simulée, aucune création de compte.
+- Le raccordement au client Cognito et la validation SSO avec de vrais comptes de staging restent dans T-16.02 et T-16.03.

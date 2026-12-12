@@ -1,6 +1,6 @@
 # SPEC-17 · Cycle de vie du compte
 
-> Périmètre : entrée « Compte », export préalable et fermeture NodeFriends avec 30 jours pour annuler confirmés ; modalités d’exécution et de conservation à définir.
+> Périmètre : entrée « Compte », export préalable et fermeture NodeFriends avec 30 jours pour annuler confirmés ; modalités de conservation à définir.
 
 ## Objectif
 
@@ -20,14 +20,22 @@ Définir ce qu’un membre peut consulter ou changer au sujet de son compte et r
 | EF-17.2 | Proposition MVP | L’écran distingue les données de compte des données du profil et ne montre au membre que ses propres informations. Une édition décrit ce qui est modifié, indique le succès seulement après prise en compte et affiche les erreurs à côté de la donnée concernée. |
 | EF-17.3 | Confirmé | Avant confirmation, proposer l’export des données NodeFriends et expliquer la coupure de l’accès NodeFriends, le retrait du profil, des posts et des commentaires de l’affichage et les 30 jours pour annuler. Annuler avant confirmation laisse l’état inchangé. |
 | EF-17.4 | Confirmé | La confirmation ferme l’accès ordinaire à NodeFriends et retire profil, posts et commentaires de l’affichage. La fermeture est annulable pendant 30 jours puis devient définitive. Elle ne modifie ni le compte NodeWorld VR ni l’historique partagé Messenger. |
-| EF-17.5 | Confirmé | Donner au titulaire la possibilité d’exporter ses données NodeFriends avant de fermer, indépendamment du compte NodeWorld VR et sans promettre un export de l’historique partagé Messenger. |
+| EF-17.5 | Confirmé | Proposer avant fermeture le ZIP privé défini dans SPEC-33 : données NodeFriends et originaux, ainsi que les messages Messenger encore accessibles et leurs photos visibles si le service peut les fournir. Si Messenger est indisponible, prévenir avant de proposer le ZIP NodeFriends seul. Le compte NodeWorld VR reste inchangé. |
 
 ## Parcours principaux
 
 1. **Consulter ou modifier** : ouvrir « Compte » et enregistrer un champ autorisé (proposition).
 2. **Exporter puis décider** : accéder à l’export NodeFriends, lire la portée, puis ouvrir la confirmation de fermeture.
-3. **Fermer ou revenir** : confirmer la fermeture NodeFriends ; pendant 30 jours, une voie d’annulation doit rester disponible sans donner accès à l’espace social ordinaire. Le moyen d’annuler et la restauration précise restent à définir.
+3. **Fermer ou revenir** : confirmer la fermeture NodeFriends ; pendant 30 jours, une voie d’annulation doit rester disponible sans donner accès à l’espace social ordinaire. Le titulaire doit se reconnecter avec NodeWorld VR et confirmer l’annulation sur l’écran dédié.
 
+
+## Règles de fermeture et d’annulation
+
+La fermeture coupe immédiatement l’accès social NodeFriends. Pour annuler, se reconnecter avec NodeWorld VR, puis confirmer explicitement sur l’écran « Fermeture du profil NodeFriends » avant l’échéance. La connexion seule ne réactive pas le profil. L’annulation réaffiche le profil et les contenus selon les droits actuels, sans restaurer les contenus supprimés ou masqués par la modération.
+
+Le seul responsable d’un groupe peut proposer sa reprise à un autre membre. Si personne n’a accepté à la fermeture, le groupe devient immédiatement en lecture seule, sans bloquer la démarche. Le destinataire peut encore accepter pendant les 30 jours et rétablir les échanges du groupe. L’offre prend fin à l’annulation ou à l’échéance. En cas d’annulation de la fermeture, seuls les groupes encore en lecture seule pour cette raison reviennent à leur ancien responsable.
+
+Une archive demandée avant fermeture continue à se préparer. Le titulaire peut la récupérer après reconnexion, sans rouvrir le profil. Le délai reste de 24 h à partir du moment où le ZIP est prêt. L’écran de fermeture ne permet pas de lancer un nouvel export et l’avertissement demeure si Messenger n’a pas pu être inclus.
 
 ## États et cas limites
 
@@ -35,7 +43,7 @@ Définir ce qu’un membre peut consulter ou changer au sujet de son compte et r
 | --- | --- |
 | Actif | Compte NodeFriends exploitable selon session et droits. |
 | Confirmation non validée | Aucun changement ; le membre peut repartir. |
-| Fermeture confirmée, dans les 30 jours | Accès NodeFriends coupé ; profil, posts et commentaires retirés de l’affichage ; annulation possible par un parcours à préciser. Compte NodeWorld VR et historique Messenger inchangés. |
+| Fermeture confirmée, dans les 30 jours | Accès NodeFriends coupé ; profil, posts et commentaires retirés de l’affichage ; annulation possible après reconnexion et confirmation. Compte NodeWorld VR et historique Messenger inchangés. |
 | Délai écoulé sans annulation | Fermeture définitive ; aucune promesse sur la date d’effacement physique. |
 
 
@@ -51,8 +59,8 @@ Définir ce qu’un membre peut consulter ou changer au sujet de son compte et r
 
 ## Points à valider
 
-- Champs éditables et vérifications nécessaires ; mécanisme d’annulation hors accès ordinaire, instant exact de coupure et restitution après annulation.
-- Contenu et téléchargement de l’export, gestion des rôles et données de groupe, rétention, sauvegardes et effacement physique.
+- Champs éditables et vérifications nécessaires.
+- Rétention, sauvegardes et effacement physique.
 
 
 ## Références

@@ -18,6 +18,8 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 - **EF-41.3** — **Proposition pour le lot qui expose le réglage.** Distinguer modèle à télécharger, préparation, modèle prêt et échec. La simple ouverture du réglage ne déclenche pas le téléchargement.
 - **EF-41.4** — **Confirmé.** Un opt-in dans Paramètres active un affinage local et optionnel de la mise en avant dans Classique, Galerie et Shorts sur un navigateur compatible. Pas de mode séparé, masquage, contournement des droits ni bascule cloud. Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
+- **EF-41.5** — **Confirmé le 10 décembre 2026.** Combiner les centres d’intérêt du profil et les contenus réellement ouverts ou regardés, sans compter le simple affichage. Historique par compte sur l’appareil, sur 30 jours. Rester en ordre chronologique tant que la fenêtre ne contient pas 10 contenus distincts consultés. « Personnaliser le fil » est désactivé par défaut et distinct de l’option IA. Quand la personnalisation est activée, une ouverture effective compte et un Short compte après 3 secondes lues, ou à la fin s’il est plus court. Remonter les sujets proches des intérêts ou des contenus consultés ; à égalité, conserver l’ordre chronologique.
+
 ## Parcours principaux
 
 1. Ouvrir les réglages sur un appareil éligible sans lancer d’action, puis déclencher volontairement le téléchargement.
@@ -39,11 +41,12 @@ Membre ; navigation compatible ou indisponible ; modèle absent, en cours de cha
 - [ ] **CA-41.5** — Étant donné un modèle en préparation, quand le téléchargement atteint sa fin mais que le modèle n’est pas prêt, alors l’interface ne prétend pas qu’il est déjà utilisable (proposition).
 - [ ] **CA-41.6** — Étant donné un lot où l’opt-in et la recommandation sont disponibles, quand un membre active l’affinage local sur un navigateur compatible, alors chacun des trois modes conserve ses contenus éligibles ; en désactivant le réglage, le fil reste utilisable sans affinage local.
 
-- [ ] **CA-41.7 (EF-41.4)** — Au lancement, « Intelligence artificielle » n’apparaît pas dans Paramètres et aucun téléchargement de modèle n’est proposé. Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
+- [x] **CA-41.7 (EF-41.4), lancement** — Ni réglage ni téléchargement IA dans les paramètres ; le fil reste utilisable dans ses trois modes sans appel à l’API Prompt, même quand un navigateur simulé l’expose. [Recette Playwright locale](../../tests/e2e-db/welcome.spec.ts).
+- [ ] **CA-41.7 (EF-41.4), lot ultérieur** — Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
 
 ## Points à valider
 
-- Quels signaux utiliser, sur quelle durée et avec quels seuils de données suffisantes ? Quels résultats éventuels conserver ?
+- Vérifier sur un vrai Chrome compatible le téléchargement puis l’affinage dans les trois modes. Aucun résultat de classement IA ni historique n’est envoyé au serveur.
 - Libellés de disponibilité et reprise après échec.
 
 

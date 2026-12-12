@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-34 · Vies des commentaires et des réactions](../fonctionnalites/f-34-commentaires-et-reactions.md)
 - **Type :** Cadrage fonctionnel
 - **Lot indicatif :** Socle bêta puis extensions
-- **État :** À cadrer ; ne vaut pas autorisation de trancher
+- **État :** Aperçu, pose, remplacement et retrait d’une réaction recettés localement
 - **Références :** [SPEC-34 · Vies des commentaires et des réactions](../specs/spec-34-commentaires-et-reactions.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -13,7 +13,7 @@ Définir la vie d’une réaction de l’aperçu au retrait.
 ## Périmètre et travail
 
 - **EF-34.1** — **Confirmé.** Le sélecteur Classique montre une réaction en cours (« J’adore » survolée). Ni le survol ni le déplacement du focus ne confirment un choix.
-- **EF-34.3** — **Proposition MVP.** Le membre applique, remplace ou retire sa réaction. Un nouvel essai après échec ne doit pas compter comme une seconde action réussie.
+- **EF-34.3** — **Confirmé.** Parmi les six réactions proposées, un membre autorisé peut en appliquer une par post, la remplacer ou la retirer. Réessayer le même choix ne crée pas une seconde réaction.
 
 ## Dépendances et décisions
 
@@ -25,8 +25,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-34.1** — Étant donné un post sans réaction du membre, quand celui-ci survole « J’adore » et ferme le sélecteur, alors son choix et le compteur restent inchangés.
-- [ ] **CA-34.2** — Étant donné une réaction appliquée, quand le membre la remplace, alors une seule réaction du membre est comptabilisée (proposition).
+- [x] **CA-34.1** — Étant donné un post sans réaction du membre, quand celui-ci survole « J’adore » et ferme le sélecteur, alors son choix et le compteur restent inchangés.
+- [x] **CA-34.2** — Étant donné une réaction appliquée, quand le membre la remplace, alors une seule réaction du membre est comptabilisée (proposition).
+
+**Périmètre de la preuve.** Six réactions, une par membre et par publication. Survol/focus puis fermeture ne changent rien ; confirmation, remplacement et retrait sont couverts par la recette Amis.
 
 ## Livrable attendu
 

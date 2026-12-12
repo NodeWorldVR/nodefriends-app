@@ -2,16 +2,18 @@
 
 [Sommaire](README.md) · [Exigences](../exigences/ex-36-shorts-lecture-et-publication.md) · [Critères de la spec](../../specs/spec-36-shorts-lecture-et-publication.md#critères-dacceptation)
 
-**État : non exécuté.** Les propositions, conditions de staging et cas après MVP ne sont pas des feux verts implicites pour la livraison.
+**État : recette locale partielle.** Les propositions, conditions de staging et cas après MVP ne sont pas des feux verts implicites pour la livraison.
 
 ## CT-36-1
+
+- **Variante d’interface** — Sans balayage, suspendre, avancer, revenir et quitter. Vérifier la restitution du focus au retour et le maintien des commandes sur vidéo claire. [Détail](../../specs/spec-36-shorts-lecture-et-publication.md#interface-et-vérification)
 
 - **Références :** CA-36.1 · EF-36.1.
 - **Portée :** Confirmé.
 - **Préconditions :** Voir le contexte du domaine dans la spécification.
 - **Action :** le membre ouvre Shorts.
 - **Attendu :** le lecteur est immersif et ne contient pas la barre de navigation globale.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** conforme en local (Playwright/PostgreSQL).
 
 ## CT-36-2
 
@@ -20,7 +22,7 @@
 - **Préconditions :** Voir le contexte du domaine dans la spécification.
 - **Action :** le membre avance verticalement.
 - **Attendu :** un seul Short est au premier plan, sans chevauchement audio (proposition pour l’audio).
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** conforme en local (Playwright/PostgreSQL).
 
 ## CT-36-3
 
@@ -28,8 +30,8 @@
 - **Portée :** Proposition MVP.
 - **Préconditions :** Voir le contexte du domaine dans la spécification.
 - **Action :** le membre quitte le lecteur.
-- **Attendu :** il retrouve le Fil d’actualité ; la destination exacte et la position restent à préciser.
-- **Résultat réel :** non exécuté.
+- **Attendu :** il revient à l’onglet et la position d’origine, ou à Classique si le lecteur a ouvert depuis un lien direct.
+- **Résultat réel :** conforme en local (Playwright/PostgreSQL).
 
 ## CT-36-4
 
@@ -57,3 +59,11 @@
 - **Action :** Ajouter chacun via le compositeur Short, relever l’état de validation sans publier les fichiers refusés.
 - **Attendu :** Accepter un MP4 vertical 9:16 aux limites de 90 s et 150 Mo ; tester séparément un dépassement de durée, de poids, un MP4 hors 9:16 et un fichier non MP4.
 - **Résultat réel :** non exécuté.
+
+## CT-36-7
+
+- **Références :** CA-36.7 · EF-36.6.
+- **Portée :** Confirmé.
+- **Action :** Ouvrir un Short avec l’autoplay activé ; simuler le refus du navigateur ; désactiver le réglage Compte et rouvrir le lecteur.
+- **Attendu :** Démarrage avec le son par défaut ; au refus, lecture en muet et notification ; réglage désactivé, pas de démarrage avant action.
+- **Résultat réel :** vérifié en local, avec simulation du refus de lecture sonore.

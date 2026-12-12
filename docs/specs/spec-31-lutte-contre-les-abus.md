@@ -20,6 +20,16 @@ Protéger les usages ordinaires contre le harcèlement répétitif, les actions 
 - **EF-31.5** — **Proposition MVP :** Le masquage d’un contenu pour soi, le blocage d’un compte et le signalement sont des actions distinctes. Si elles sont présentées ensemble, chaque effet doit être annoncé avant confirmation.
 - **EF-31.6** — **Proposition après MVP :** Étudier les réglages anti-sollicitation plus fins, par exemple pour les mentions ou invitations de groupe, sans les confondre avec l’audience des publications.
 
+**Validé pour le MVP.** Les seuils s’appliquent séparément à chaque membre, sur des fenêtres glissantes :
+
+| Actions réussies | Seuil |
+| --- | --- |
+| Publier depuis le compositeur, sur le fil ou dans un groupe | 5 par 10 min |
+| Publier un commentaire ou une réponse | 15 par 10 min |
+| Créer une invitation de groupe, nominative ou par lien | 10 par heure |
+
+Un brouillon, une action refusée et la répétition d’une invitation nominative déjà en attente ne comptent pas. Une limite ne bloque que l’action en cause ; la lecture et les autres actions autorisées restent possibles. L’interface indique quand réessayer, sans afficher de donnée sur un autre membre. Les demandes d’amis et la messagerie continuent à suivre les limites de NodeWorld. Les signalements gardent la protection existante contre les doublons, sans nouveau quota.
+
 ## Parcours principaux
 
 1. Deux sollicitations répétées ne se transforment pas en deux demandes actives identiques. Le destinataire peut traiter la demande sans subir une alerte répétitive.
@@ -34,13 +44,15 @@ Protéger les usages ordinaires contre le harcèlement répétitif, les actions 
 
 - [ ] **CA-31.1** (EF-31.2) — **Étant donné** que le produit refuse qu’A ouvre un échange avec B, **quand** A essaie depuis un raccourci de profil, **alors** le refus ne présente ni « B vous a bloqué » ni les réglages de B.
 - [ ] **CA-31.2** (EF-31.3) — **Étant donné** que une demande existe et attend une décision, **quand** l’émetteur répète la même demande involontairement, **alors** le destinataire ne reçoit pas une deuxième demande active ni une deuxième alerte pour cette répétition.
-- [ ] **CA-31.3** (EF-31.4) — **Étant donné** que une limitation temporaire vise uniquement l’envoi de demandes, **quand** le membre consulte le fil, **alors** la lecture autorisée reste disponible.
+- [x] **CA-31.3** (EF-31.4) — **Étant donné** qu’une des actions ci-dessus est temporairement limitée, **quand** le membre consulte le fil, **alors** la lecture autorisée reste disponible.
 - [ ] **CA-31.4** (EF-31.5) — **Étant donné** que le membre choisit uniquement de masquer un post, **quand** il valide ce choix, **alors** aucun dossier de modération n’est créé sans signalement distinct.
-- [ ] **CA-31.5** (EF-31.4) — **Étant donné** que une action est refusée avec certitude, **quand** le membre rouvre la vue, **alors** l’action n’est pas affichée comme réussie.
+- [x] **CA-31.5** (EF-31.4) — **Étant donné** qu’une action est refusée avec certitude, **quand** le membre rouvre la vue, **alors** l’action n’est pas affichée comme réussie.
+
+**Recette locale.** Playwright sur PostgreSQL teste les soumissions concurrentes, la portée par membre et type, l’absence d’écriture et d’alerte après refus, le maintien du brouillon et le retour à la normale après expiration. NodeWorld reste simulé.
 
 ## Points à valider
 
-- Bloqué par arbitrage : familles d’actions concernées, comportements après refus, portée et durée des mesures, seuils et messages, possibilités de levée et d’appel.
+- Hors de ce lot : masquage personnel, détection avancée et mesures de modération. Aucun changement de blocage ou de droit. Les repartages ne passent pas par le compositeur et ne sont pas inclus dans ces seuils.
 - Confirmer l’effet exact d’un blocage ou masquage sur demandes, groupes communs, mentions et conversations déjà existantes.
 
 ## Références

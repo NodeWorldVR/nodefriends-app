@@ -1,0 +1,19 @@
+node_modules/
+build/
+.react-router/
+playwright-report/
+test-results/
+coverage/
+.env
+.env.*
+!.env.example
+
+!.env.local
+/app/generated/prisma/
+
+# Documentation GitHub Pages
+/.bundle/
+/.jekyll-cache/
+/docs/.jekyll-cache/
+/docs/kanban.md
+/_site/

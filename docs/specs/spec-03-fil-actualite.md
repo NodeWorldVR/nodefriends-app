@@ -14,9 +14,17 @@ Permettre de consulter les mêmes espaces sociaux sous trois modes principaux di
 
 - **EF-03.1** — Le Fil d’actualité comporte exactement trois onglets au premier niveau : Classique, Galerie et Shorts. Pas de sous-onglets « Fil » ni « Mosaïque ».
 - **EF-03.2** — Classique : flux vertical de publications, avec le texte, les médias et les interactions du post. Le compositeur utilise le libellé générique « Médias ».
-- **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une tuile peut représenter une photo, une vidéo ou une musique ; son ouverture mène au détail de la publication.
+- **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une seule tuile par publication, avec son premier média dans l’ordre choisi par l’auteur (photo, vidéo classique ou piste audio). Ouvrir la tuile mène au détail de la publication. Les posts texte seuls n’ont pas de tuile ; les Shorts restent dans leur onglet.
 - **EF-03.4** — Shorts : lecteur immersif plein écran avec une vidéo verticale à la fois et parcours vertical entre les vidéos.
-- **EF-03.5** — **Confirmé.** Au MVP, les trois modes partagent les mêmes sources autorisées : propres posts, amis et groupes rejoints, du plus récent au plus ancien ; chaque mode applique son éligibilité média. Aucun post Public hors réseau ne s’y ajoute automatiquement.
+- **EF-03.5** — **Confirmé.** Au MVP, les trois modes partagent les mêmes sources autorisées : propres posts, amis, comptes dont l’abonnement est accepté et groupes rejoints, du plus récent au plus ancien ; chaque mode applique son éligibilité média. Aucun post Public hors réseau ne s’y ajoute automatiquement.
+
+## Interface et vérification
+
+Placer « Créer une publication » au même endroit dans Classique et Galerie sur les deux formats. Afficher date relative et audience dans Classique. Nommer les tuiles par auteur et type, protéger les pictogrammes sur fond contrasté et respecter l’ordre chronologique au clavier.
+
+**Contrôle complémentaire · EF-03.2 · CA-03.1** — Depuis chaque mode ordinaire, ouvrir le compositeur. Revenir d’un détail à la position et au focus de la tuile d’origine si elle existe encore, sinon à la liste sans aperçu périmé.
+
+[Maquette de travail](../maquettes/parcours.html#fil) · [T-03.02](../taches/t-03-02-afficher-la-liste-classique-et-la-mosaique-galerie-distinctement.md) · [CT-03.1](../qualite/cas-de-test/ct-03-fil-actualite.md#ct-03-1) · [E2E-06](../qualite/e2e/e2e-06.md)
 
 ## Parcours principaux
 

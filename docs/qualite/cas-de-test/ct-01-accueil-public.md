@@ -6,6 +6,8 @@
 
 ## CT-01-1
 
+- **Variante d’interface** — Sur mobile et PC, reconnaître la condition avant activation. Distinguer invitation absente ou expirée et attente du jeu VR. Le compte existant invité entre sans se réinscrire. [Détail](../../specs/spec-01-accueil-public.md#interface-et-vérification)
+
 - **Références :** CA-01.1 · EF-01.1.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** PC et mobile en navigation hors session.

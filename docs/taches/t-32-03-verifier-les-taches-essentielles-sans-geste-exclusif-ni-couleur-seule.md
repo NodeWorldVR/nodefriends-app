@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-32 · Accessibilité et états transversaux](../fonctionnalites/f-32-accessibilite-et-etats-transversaux.md)
 - **Type :** Recette
 - **Lot indicatif :** Transverse dès la bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Parcours essentiels automatisés vérifiés en local ; lecteur d’écran et appareils réels à vérifier
 - **Références :** [SPEC-32 · Accessibilité et états transversaux](../specs/spec-32-accessibilite-et-etats-transversaux.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -29,13 +29,17 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-32.1** — **Étant donné** que le clavier est le seul moyen de navigation, **quand** le membre ouvre les onglets du fil, **alors** il sait lequel est sélectionné et peut passer à un autre.
-- [ ] **CA-32.2** — **Étant donné** que une publication contient trois images réordonnables, **quand** le membre ne peut pas glisser l’image du milieu, **alors** il peut la placer au premier rang avec une commande équivalente.
-- [ ] **CA-32.3** — **Étant donné** que Shorts occupe l’écran, **quand** le membre cherche à revenir au fil, **alors** il dispose d’une commande de sortie atteignable sans geste seul.
-- [ ] **CA-32.4** — **Étant donné** que le chargement échoue, **quand** la page finit de charger, **alors** une erreur est annoncée, pas un état « Aucun contenu ».
-- [ ] **CA-32.5** — **Étant donné** que une rédaction a échoué de façon récupérable, **quand** le membre réessaie sans quitter l’écran, **alors** il retrouve le texte et les choix qu’il venait de saisir.
-- [ ] **CA-32.6** — **Étant donné** que la taille du texte est augmentée dans Apparence, **quand** un membre ouvre le compositeur mobile, **alors** « Publier » et « Enregistrer le brouillon » restent identifiables et utilisables.
+- [x] **CA-32.1** — **Étant donné** que le clavier est le seul moyen de navigation, **quand** le membre ouvre les onglets du fil, **alors** il sait lequel est sélectionné et peut passer à un autre.
+- [x] **CA-32.2** — **Étant donné** que une publication contient trois images réordonnables, **quand** le membre ne peut pas glisser l’image du milieu, **alors** il peut la placer au premier rang avec une commande équivalente.
+- [x] **CA-32.3** — **Étant donné** que Shorts occupe l’écran, **quand** le membre cherche à revenir au fil, **alors** il dispose d’une commande de sortie atteignable sans geste seul.
+- [x] **CA-32.4** — **Étant donné** que le chargement échoue, **quand** la page finit de charger, **alors** une erreur est annoncée, pas un état « Aucun contenu ».
+- [x] **CA-32.5** — **Étant donné** que une rédaction a échoué de façon récupérable, **quand** le membre réessaie sans quitter l’écran, **alors** il retrouve le texte et les choix qu’il venait de saisir.
+- [x] **CA-32.6** — **Étant donné** que la taille du texte est augmentée dans Apparence, **quand** un membre ouvre le compositeur mobile, **alors** « Publier » et « Enregistrer le brouillon » restent identifiables et utilisables.
+
+**Périmètre de la preuve.** Les cases sont couvertes en Chromium par les scénarios clavier, préférence d’apparence, Fil indisponible et reprise. Les vérifications physiques et avec technologies d’assistance de la recette restent à faire.
 
 ## Livrable attendu
 
 Consigner les scénarios exécutés, les résultats observés et tout écart ; ne pas fermer une exigence proposée sans validation du comportement.
+
+[Recette E2E-27](../qualite/e2e/e2e-27.md) · [Vitest](../../tests/media-alternatives.unit.test.ts) · [Playwright](../../tests/e2e-db/media-alternatives.spec.ts).

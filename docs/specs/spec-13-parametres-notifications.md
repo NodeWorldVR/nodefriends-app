@@ -12,25 +12,37 @@ Choisir les alertes et leurs canaux.
 
 ## Exigences fonctionnelles
 
-- **EF-13.1** — La maquette montre des réglages distincts dans NodeFriends : messages privés, demandes d’amis, commentaires et mentions, activité des groupes.
-- **EF-13.2** — Les notifications du navigateur et le récapitulatif e-mail sont présentés séparément. Le navigateur doit autoriser son propre canal.
+- **EF-13.1** — Au MVP, six catégories internes sont réglables par compte : Amis, Abonnements, Commentaires et mentions, Groupes, Modération et Messenger. La désactivation ne concerne que les futures alertes.
+- **EF-13.2** — Hors MVP : les canaux navigateur et e-mail des maquettes ne sont pas proposés au lancement. Si le canal navigateur est retenu plus tard, il nécessitera sa propre permission.
+
+**MVP raccordé :** seules les alertes internes sont actives. Les catégories sont Amis, Abonnements, Commentaires et mentions, Groupes, Modération et Messenger. La désactivation s’applique aux nouvelles alertes sans effacer l’historique. Messenger reçoit ses alertes en direct, sans rattrapage ni changement de l’état de lecture dans Messenger. Le navigateur et l’e-mail ne sont pas proposés.
+
+## Interface et vérification
+
+Si le canal navigateur est retenu après le MVP, distinguer « Autoriser », « Autorisé » et « Bloqué par le navigateur ». Dans ce dernier cas, expliquer comment revoir la permission. Annoncer la sauvegarde des préférences ou restaurer leur valeur en cas d’erreur.
+
+**Contrôle complémentaire · EF-13.2 · CA-13.1** — Si ce canal est livré après le MVP, refuser la permission navigateur puis changer une alerte interne au clavier. Simuler un échec et vérifier le retour à la valeur précédente.
+
+[Maquette de travail](../maquettes/parcours.html#notifications) · [T-13.02](../taches/t-13-02-distinguer-permission-navigateur-et-preferences-dans-nodefriends.md) · [CT-13.1](../qualite/cas-de-test/ct-13-parametres-notifications.md#ct-13-1) · [E2E-17](../qualite/e2e/e2e-17.md)
 
 ## Parcours principaux
 
-1. Le membre ajuste les alertes dans NodeFriends ; s’il le souhaite, il choisit « Autoriser » pour le canal navigateur.
+1. Le membre ajuste une catégorie dans les paramètres. Les autres catégories et les autres comptes ne changent pas.
+2. Le membre consulte ses alertes dans la cloche. Aucune permission de notification navigateur n’est demandée.
 
 ## États et cas limites
 
-- Distinguer permission non demandée, accordée, refusée ou non disponible. Une permission refusée ne doit pas empêcher de consulter le réseau.
+- La préférence s’applique au compte. Aucun réglage d’alerte externe ne prend l’apparence d’une alerte interne.
+- Si un canal navigateur est approuvé plus tard, il devra distinguer permission non demandée, accordée, refusée ou non disponible, sans bloquer la consultation du réseau.
 
 ## Critères d’acceptation
 
-- [ ] **CA-13.1** — Le réglage navigateur ne prétend pas être actif tant que le navigateur ne l’a pas autorisé.
-- [ ] **CA-13.2** — Le choix du récapitulatif n’est pas présenté comme un réglage des alertes dans l’app.
+- **CA-13.1 — Hors MVP.** Ne pas afficher un canal navigateur comme actif sans permission lorsqu’il sera proposé.
+- **CA-13.2 — Vérifié localement.** Aucun choix de récapitulatif e-mail ne figure parmi les préférences d’alertes internes. Voir [T-13.01](../taches/t-13-01-presenter-les-categories-dalertes-internes.md).
 
 ## Points à valider
 
-- Valeurs initiales, fréquences e-mail, événements exacts et conception de la liste d’alertes derrière la cloche.
+- Toute ouverture d’un canal externe, avec ses permissions et, pour l’e-mail, sa fréquence. Aucune activation ni date n’est décidée.
 
 ## Références
 

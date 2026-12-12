@@ -1,7 +1,7 @@
 # F-14 — Paramètres : Apparence
 
 - **Lot indicatif :** MVP public proposé
-- **État :** Non commencé dans le projet documentaire ; décisions non confirmées à traiter séparément.
+- **État :** Raccordé et vérifié en Chromium local ; recette sur appareils réels restante.
 - **Source de vérité :** [SPEC-14 · Paramètres : Apparence](../specs/spec-14-parametres-apparence.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
@@ -46,3 +46,5 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 ## Maquettes et références
 
 - [Paramètres Apparence](../maquettes/NodeFriends-parametres-apparence.webp)
+
+Réglages et synchronisation validés : [ADR-022](../adrs/adr-022-apparence-synchronisee.md).

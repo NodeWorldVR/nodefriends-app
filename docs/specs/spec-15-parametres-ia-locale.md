@@ -18,6 +18,14 @@ Informer sur la disponibilité de l’IA locale et permettre le téléchargement
 - **EF-15.4** — Les conditions distinguent appareil, navigateur, espace libre et connexion initiale selon la [documentation Chrome](https://developer.chrome.com/docs/ai/prompt-api#review_the_hardware_requirements). Les 22 Go documentés représentent de l’espace libre, pas la taille du téléchargement.
 - **EF-15.5** — **Confirmé.** Lorsque la fonction est livrée, un opt-in dans Paramètres active seulement l’affinage local de la mise en avant dans Classique, Galerie et Shorts. Cela ne crée aucun mode dédié et ne retire aucun contenu autrement éligible. Pas de réglage ni de téléchargement de modèle IA au lancement chronologique. Afficher « Intelligence artificielle » uniquement quand l’affinage local de la mise en avant est prêt dans Classique, Galerie et Shorts.
 
+## Interface et vérification
+
+Après le MVP seulement, expliquer avant téléchargement l’effet sur le classement et la consommation connue. Distinguer téléchargement, préparation et activation. En cas d’indisponibilité, associer « Ce navigateur ne permet pas l’affinage local. Ton fil reste disponible. » au bouton désactivé.
+
+**Contrôle complémentaire · EF-15.3 · CA-15.1** — Au lancement, vérifier l’absence de la rubrique dans les quatre écrans de réglages. Après livraison, interrompre la préparation et continuer sans IA ni transfert distant.
+
+[Maquette de travail](../maquettes/parcours.html#ia) · [T-15.02](../taches/t-15-02-reproduire-les-vues-compatible-et-indisponible-sans-badge.md) · [CT-15.1](../qualite/cas-de-test/ct-15-parametres-ia-locale.md#ct-15-1) · [E2E-22](../qualite/e2e/e2e-22.md)
+
 ## Parcours principaux
 
 1. Le membre ouvre Paramètres puis Intelligence artificielle. S’il peut télécharger, il décide de lancer l’action ; sinon il lit les contraintes dans l’accordéon déjà ouvert.

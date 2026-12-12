@@ -15,6 +15,8 @@
 
 ## CT-09-2
 
+- **Variante d’interface** — Après rupture d’amitié, conserver un fil accepté. Après blocage, vérifier la lecture seule des deux côtés. Une relance autorisée ne crée aucun doublon. [Détail](../../specs/spec-09-messagerie.md#interface-et-vérification)
+
 - **Références :** CA-09.2 · EF-09.2.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Un échange de test, son lien connu du compte tiers, et une erreur réseau simulée dans une session expéditeur autorisée.

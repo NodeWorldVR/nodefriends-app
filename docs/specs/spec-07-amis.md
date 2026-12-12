@@ -15,6 +15,14 @@ Consulter les demandes d’amis et retrouver ses contacts.
 - **EF-07.1** — Séparer « Demandes d’amis » et « Mes amis ». Les demandes visibles proposent « Accepter » ou « Refuser ».
 - **EF-07.2** — Distinguer la recherche de personnes et la recherche dans la liste de ses amis. Un contact peut présenter un raccourci « Message ».
 
+## Interface et vérification
+
+Distinguer « Trouver des personnes » et « Filtrer mes amis » avec des libellés persistants. Indiquer le périmètre dans chaque résultat vide, y compris en présence de la recherche globale.
+
+**Contrôle complémentaire · EF-07.2 · CA-07.2** — Chercher un non-ami avec le filtre local puis depuis la recherche de personnes. Le premier résultat vide ne prétend pas que la personne est absente du réseau.
+
+[Maquette de travail](../maquettes/parcours.html#amis) · [T-07.02](../taches/t-07-02-afficher-et-filtrer-la-liste-damis.md) · [CT-07.2](../qualite/cas-de-test/ct-07-amis.md#ct-07-2) · [E2E-24](../qualite/e2e/e2e-24.md)
+
 ## Parcours principaux
 
 1. Le membre consulte une demande, choisit Accepter ou Refuser, puis retrouve son état mis à jour.

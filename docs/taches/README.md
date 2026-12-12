@@ -2,7 +2,11 @@
 
 [Documentation](../README.md) · [Fonctionnalités](../fonctionnalites/README.md) · [Arbitrages](../produit/arbitrages.md)
 
-**126 tâches de réalisation, cadrage ou recette, plus 13 fiches de décision : toutes validées (dont l’identité et le socle technique).** Chaque fichier indique le résultat attendu, les prérequis, le lot indicatif et les critères ou exigences à vérifier. Les choix de socle et les arbitrages validés sont documentés dans leurs ADR ; aucun ticket de réalisation n’est fermé par cette mise à jour.
+**127 tâches de réalisation, cadrage ou recette, plus 13 fiches de décision : toutes validées (dont l’identité et le socle technique).** Chaque fichier indique le résultat attendu, les prérequis, le lot indicatif et les critères ou exigences à vérifier. Les choix de socle et les arbitrages validés sont documentés dans leurs ADR ; le Kanban à la racine indique l’état de réalisation.
+
+**Premier ticket réalisé :** [T-16.01](t-16-01-reprendre-les-reperes-visuels-dinscription-et-de-connexion-nodeworld.md), accueil SSR et liens du compte commun. Le SSO réel reste à vérifier indépendamment. T-01.03 est vérifié en local et T-19.02 est raccordé à l’API d’amitiés, avec recette PostgreSQL et API simulée ; la recette réelle reste ouverte.
+
+[T-38.01](t-38-01-distinguer-roles-des-groupes-et-habilitations-de-plateforme.md) : registre local et écran privé des admins NodeWorld raccordés et testés avec API simulée. La recette des sanctions et des recours reste ouverte.
 
 ## Par où commencer
 
@@ -52,7 +56,7 @@ Ces 13 fiches fixent des décisions, pas l’état de l’implémentation. Le SS
 
 | Fonctionnalité | Tâches |
 | --- | --- |
-| [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md) | [T-16.01](t-16-01-reprendre-les-reperes-visuels-dinscription-et-de-connexion-nodeworld.md) · [T-16.02](t-16-02-definir-et-raccorder-le-parcours-dacces-retenu.md) · [T-16.03](t-16-03-couvrir-deconnexion-expiration-et-reprise-dacces.md) |
+| [F-16 · Inscription et accès](../fonctionnalites/f-16-inscription-et-acces.md) | [T-16.01](t-16-01-reprendre-les-reperes-visuels-dinscription-et-de-connexion-nodeworld.md) · [T-16.02](t-16-02-definir-et-raccorder-le-parcours-dacces-retenu.md) · [T-16.03](t-16-03-couvrir-deconnexion-expiration-et-reprise-dacces.md) · [T-16.04](t-16-04-lancer-la-demo-locale-nodeworld-et-nodefriends.md) |
 | [F-17 · Cycle de vie du compte](../fonctionnalites/f-17-cycle-de-vie-compte.md) | [T-17.01](t-17-01-definir-les-transitions-entre-etats-du-compte.md) · [T-17.02](t-17-02-relier-la-fermeture-aux-droits-dacces-et-a-ses-retours.md) · [T-17.03](t-17-03-recetter-les-cas-dechec-et-le-sort-des-contenus-concernes.md) |
 | [F-18 · Profils publics et profils d’autres membres](../fonctionnalites/f-18-profils-publics.md) | [T-18.01](t-18-01-distinguer-vue-personnelle-et-vue-dun-autre-membre.md) · [T-18.02](t-18-02-appliquer-la-visibilite-a-chaque-information-du-profil.md) · [T-18.03](t-18-03-couvrir-les-profils-absents-renommes-supprimes-ou-non-accessibles.md) |
 | [F-19 · Relations et invitations entre membres](../fonctionnalites/f-19-relations-et-invitations.md) | [T-19.01](t-19-01-definir-les-etats-et-actions-dune-demande-reciproque.md) · [T-19.02](t-19-02-raccorder-les-demandes-sortantes-recues-et-la-fin-damitie.md) · [T-19.03](t-19-03-recetter-conflit-doublon-et-changement-simultane.md) |

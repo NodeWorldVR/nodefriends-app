@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-01 · Accueil public](../fonctionnalites/f-01-accueil-public.md)
 - **Type :** Recette
 - **Lot indicatif :** Socle bêta
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Réalisé en local ; compte commun réel à recetter dans T-16.02
 - **Références :** [SPEC-01 · Accueil public](../specs/spec-01-accueil-public.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -25,8 +25,10 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-01.1** — Sur PC et mobile, « Créer un compte » est le bouton principal et « Voir le code source » n’est pas affiché en bouton.
-- [ ] **CA-01.2** — Les entrées « Créer un compte » et « Connexion » mènent au parcours du compte commun, pas à une création de compte NodeFriends distinct.
+- [x] **CA-01.1** — Sur PC et mobile, « Créer un compte » est le bouton principal et « Voir le code source » n’est pas affiché en bouton.
+- [x] **CA-01.2** — Les entrées « Créer un compte » et « Connexion » mènent au parcours du compte commun, pas à une création de compte NodeFriends distinct.
+
+Sur les deux projets Playwright : navigation simulée vers le compte commun, pas de bouton « Voir le code source », présence du lien NodeWorld à 700, 701, 820, 900 et 901 px. Ce résultat ne vérifie pas Cognito en staging.
 
 ## Livrable attendu
 

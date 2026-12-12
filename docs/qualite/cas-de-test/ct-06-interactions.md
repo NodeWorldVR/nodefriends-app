@@ -6,6 +6,8 @@
 
 ## CT-06-1
 
+- **Variante d’interface** — Annuler au clavier puis sélectionner et retirer une réaction avec annonce du résultat. Après échec de « Envoyer le commentaire », garder la saisie et réessayer sans doublon. [Détail](../../specs/spec-06-interactions.md#interface-et-vérification)
+
 - **Références :** CA-06.1 · EF-06.1.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Premier post Classique sans réaction du membre ; compteur visible.

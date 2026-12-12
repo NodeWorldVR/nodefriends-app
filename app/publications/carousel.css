@@ -1,0 +1,7 @@
+.published-media-frame { position: relative; }
+.published-media-frame.is-photo .published-carousel-controls { pointer-events: none; position: absolute; inset: 0; padding: 8px; flex-wrap: nowrap; }
+.published-media-frame.is-photo .published-carousel-controls button,
+.published-media-frame.is-photo .published-carousel-controls span { pointer-events: auto; min-width: 44px; border-radius: 24px; color: white; background: #10152de8; border-color: #e3e7fb; }
+.published-media-frame.is-photo .published-carousel-controls span { position: absolute; inset: auto auto 10px 50%; transform: translateX(-50%); padding: 5px 10px; text-align: center; }
+.published-carousel-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-block: 8px; }
+.published-carousel-controls button { min-height: 44px; padding-inline: 8px; }

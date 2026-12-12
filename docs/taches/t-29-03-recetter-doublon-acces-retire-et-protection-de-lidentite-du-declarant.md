@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-29 · Signalements](../fonctionnalites/f-29-signalements.md)
 - **Type :** Recette
 - **Lot indicatif :** Bêta fermée puis MVP public proposé
-- **État :** À faire, dans le périmètre et le lot retenus
+- **État :** Recette locale effectuée pour les dossiers NodeFriends
 - **Références :** [SPEC-29 · Signalements](../specs/spec-29-signalements.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -31,11 +31,13 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 ## Vérification
 
-- [ ] **CA-29.3** — **Étant donné** que un motif a été renseigné, **quand** le membre annule avant envoi, **alors** aucun accusé de réception n’apparaît.
-- [ ] **CA-29.4** — **Étant donné** que la soumission a été reconnue puis retentée, **quand** le même acte est rejoué, **alors** l’interface ne présente pas deux signalements distincts comme s’ils avaient été voulus.
-- [ ] **CA-29.5** — **Étant donné** que un dossier vient d’être reçu sans décision, **quand** la personne signalée consulte le contenu, **alors** elle n’apprend pas qui l’a signalée et l’état visible ne change pas par le seul signalement.
+- [x] **CA-29.3** — **Étant donné** que un motif a été renseigné, **quand** le membre annule avant envoi, **alors** aucun accusé de réception n’apparaît.
+- [x] **CA-29.4** — **Étant donné** que la soumission a été reconnue puis retentée, **quand** le même acte est rejoué, **alors** l’interface ne présente pas deux signalements distincts comme s’ils avaient été voulus.
+- [x] **CA-29.5** — **Étant donné** que un dossier vient d’être reçu sans décision, **quand** la personne signalée consulte le contenu, **alors** elle n’apprend pas qui l’a signalée et l’état visible ne change pas par le seul signalement.
 
-- [ ] **Recette de l’arbitrage** — La personne concernée ouvre le recours : aucune identité du signalant ne lui est révélée.
+- [x] **Recette de l’arbitrage** — La personne concernée ouvre le recours : aucune identité du signalant ne lui est révélée.
+
+Le test E2E retire aussi l’accès entre l’ouverture du formulaire et l’envoi : le dossier n’est pas créé, sans réaffichage du contenu perdu. Les E2E utilisent PostgreSQL local et NodeWorld simulé.
 
 ## Livrable attendu
 

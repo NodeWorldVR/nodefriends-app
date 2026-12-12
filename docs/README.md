@@ -1,12 +1,14 @@
 # Documentation NodeFriends
 
-[Retour à la racine](../README.md)
+[Dépôt NodeFriends](https://github.com/NodeWorldVR/nodefriends-app/tree/implementation/nodefriends)
+
+[Tester la démo locale NodeFriends et NodeWorld VR](demo-nodeworld.md) · [Publication de la documentation](publication-pages.md)
 
 | Dossier | À quoi il sert |
 | --- | --- |
 | [Cadrage produit](produit/README.md) | MVP proposé, arbitrages et recette transversale. |
 | [Fonctionnalités](fonctionnalites/README.md) | 42 fiches reliées aux specs, aux maquettes et aux tâches. |
-| [Tâches](taches/README.md) | 126 tâches et 13 fiches de décision : 13 validées. |
+| [Tâches](taches/README.md) | 127 tâches et 13 fiches de décision : 13 validées. |
 | [Spécifications fonctionnelles](specs/README.md) | 42 fiches, distinguant maquettes confirmées, règles proposées et arbitrages. |
 | [Exigences et tests](qualite/README.md) | Traçabilité, stratégies, cas de test et scénarios E2E (non exécutés). |
 | [ADR](adrs/README.md) | Décisions confirmées, chacune accompagnée d’un diagramme Mermaid. |
@@ -23,4 +25,4 @@
 
 ## Portée de cette version
 
-Documentation et références graphiques uniquement. Le guide décrit le produit prévu, pas un service disponible aujourd’hui. Les diagrammes s’affichent dans un lecteur compatible Mermaid, par exemple le rendu Markdown de GitHub.
+Documentation et références graphiques uniquement. Le guide décrit le produit prévu, pas un service disponible aujourd’hui. Les diagrammes sont lisibles sur GitHub et s’affichent aussi sur le site généré par le workflow Pages.

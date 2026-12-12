@@ -2,8 +2,8 @@
 
 - **Fonctionnalité :** [F-41 · IA locale : disponibilité, choix et indisponibilité](../fonctionnalites/f-41-ia-locale-cycle-et-garde-fous.md)
 - **Type :** Cadrage fonctionnel
-- **Lot indicatif :** Après le lancement, quand l’affinage local est prêt dans les trois modes
-- **État :** À cadrer ou réaliser selon le périmètre validé ; points ouverts à arbitrer
+- **Lot indicatif :** Cadrage et garde-fou au MVP ; affinage local après le lancement
+- **État :** Décision consignée ; absence d’IA au lancement vérifiée localement
 - **Références :** [SPEC-41 · IA locale : disponibilité, choix et indisponibilité](../specs/spec-41-ia-locale-cycle-et-garde-fous.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -30,7 +30,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **Recette de l’arbitrage** — Dans le lot d’affinage, désactiver le réglage puis consulter les trois modes : pas d’IA, pas de mode dédié, contenu autorisé disponible.
 
-- [ ] **Recette de l’arbitrage** — Au lancement, « Intelligence artificielle » n’apparaît pas dans Paramètres et aucun téléchargement de modèle n’est proposé. Le réglage n’apparaît que lorsque l’affinage local est prêt dans les trois modes.
+- [x] **Recette du lancement** — Les paramètres n’affichent ni réglage IA ni téléchargement. Les trois modes du fil restent accessibles et l’API Prompt n’est pas appelée, même lorsqu’un navigateur simulé l’expose. [Playwright](../../tests/e2e-db/welcome.spec.ts).
+- [ ] **Recette après le lancement** — Vérifier l’apparition du réglage seulement quand l’affinage local est prêt dans les trois modes.
 
 ## Livrable attendu
 

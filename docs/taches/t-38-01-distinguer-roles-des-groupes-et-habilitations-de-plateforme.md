@@ -3,7 +3,7 @@
 - **Fonctionnalité :** [F-38 · Rôles, exploitation et suivi des actions sensibles](../fonctionnalites/f-38-roles-et-exploitation.md)
 - **Type :** Cadrage et réalisation
 - **Lot indicatif :** Socle de confiance avant ouverture
-- **État :** À préparer ; mise en œuvre et recette non réalisées
+- **État :** Gestion des habilitations raccordée ; actions de modération et recette réelle à faire
 - **Références :** [SPEC-38 · Rôles, exploitation et suivi des actions sensibles](../specs/spec-38-roles-et-exploitation.md) · [Sommaire des tâches](README.md)
 
 ## Objectif
@@ -12,8 +12,8 @@ Distinguer rôles des groupes et habilitations de plateforme.
 
 ## Périmètre et travail
 
-- **EF-38.1** — **Proposition MVP.** Séparer responsabilités de groupe et de plateforme. Un rôle de groupe ne suffit pas pour administrer les autres groupes ou les comptes.
-- **EF-38.4** — **Bloqué par arbitrage.** Modalités d’attribution et révocation, règles du recours et détails d’exploitation à cadrer ; périmètre des responsabilités et recours MVP déjà validés.
+- **EF-38.1** — **Confirmé.** Séparer responsabilités de groupe et de plateforme. Un rôle de groupe ne suffit pas pour administrer les autres groupes ou les comptes.
+- **EF-38.4** — **Confirmé pour les habilitations.** Les admins NodeWorld modèrent et peuvent ajouter ou retirer un modérateur local depuis Paramètres → Compte. Les modérateurs locaux ne gèrent pas cette liste. Le recours et les détails d’exploitation restent à cadrer.
 
 - Décision appliquée : Distinguer responsables de groupe et équipe NodeFriends ; la suspension d’accès NodeFriends est du seul ressort de cette équipe.
 
@@ -32,6 +32,8 @@ Une décision liée ne bloque que la partie qui en dépend. Les règles non vali
 
 - [ ] **CA-38.1** — Quand un responsable de groupe tente de décider sur un autre groupe, alors son rôle local ne l’y autorise pas (proposition).
 - [ ] **CA-38.2** — Quand un rôle est retiré, alors les actions réservées ne réussissent pas depuis un écran déjà ouvert (proposition).
+
+- [x] **Recette locale des habilitations** — Le compte admin voit l’écran et peut ajouter ou retirer un UUID ; un responsable de groupe ou un modérateur ajouté n’a pas accès à cet écran. Une mutation est refusée quand NodeWorld ne confirme plus le statut admin, même si l’écran est encore ouvert.
 
 - [ ] **Recette de l’arbitrage** — Une action de retrait dans le groupe est possible pour son responsable ; la suspension de plateforme lui est refusée.
 

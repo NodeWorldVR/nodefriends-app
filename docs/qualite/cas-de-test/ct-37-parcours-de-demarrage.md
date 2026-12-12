@@ -6,6 +6,8 @@
 
 ## CT-37-1
 
+- **Variante d’interface** — Sans ami ni groupe, accéder à la création sans autorisation facultative. Une panne propose Réessayer et ne déclenche ni cet accueil ni un remplissage hors réseau. [Détail](../../specs/spec-37-parcours-de-demarrage.md#interface-et-vérification)
+
 - **Références :** CA-37.1 · EF-37.2.
 - **Portée :** Proposition MVP.
 - **Préconditions :** Préparer : un compte sans publications, amis ni groupes.

@@ -2,6 +2,8 @@
 
 > Périmètre : blocage entre comptes et historique conservé en lecture seule confirmés ; masquage personnel autonome proposé après le MVP.
 
+Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Lors d’un blocage depuis NodeFriends, les demandes locales non transmises dans les deux sens sont annulées si le pseudo exact est vérifié. Une variante de casse ambiguë est conservée sans renvoi automatique et n’est pas assimilée à un autre compte. Si NodeWorld ne confirme ni ne refuse l’opération, les demandes concernées sont mises en pause sans renvoi automatique ; un refus explicite ne modifie pas la file. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée.
+
 ## Objectif
 
 Distinguer une action de protection qui modifie les interactions entre membres d’un réglage personnel qui modifie seulement ce qu’une personne voit.
@@ -16,15 +18,15 @@ Distinguer une action de protection qui modifie les interactions entre membres d
 
 | ID | Niveau | Comportement observable |
 | --- | --- | --- |
-| EF-21.1 | Proposition MVP | Si la personne choisit « Bloquer », l’interface distingue cette action du masquage et indique avant validation les interactions affectées. Annuler ne modifie aucun état. |
+| EF-21.1 | Confirmé | Si la personne choisit « Bloquer », l’interface distingue cette action du masquage et indique avant validation les interactions affectées. Annuler ne modifie aucun état. |
 | EF-21.2 | Confirmé | Le blocage termine l’amitié, interdit de nouvelles demandes et nouveaux messages dans les deux sens et masque profils et publications entre comptes connectés, même dans un groupe commun. |
-| EF-21.3 | Confirmé | Lever le blocage ne recrée pas l’amitié. Retrouver la liste de ses blocages est montré dans Confidentialité ; le parcours exact reste à préciser. |
+| EF-21.3 | Confirmé | Lever le blocage ne recrée pas l’amitié. Le membre retrouve la liste de ses seuls blocages dans Paramètres → Confidentialité et confirme leur levée. |
 | EF-21.4 | Proposition après MVP | « Masquer » retire un contenu de la vue personnelle du membre, sans le supprimer pour l’auteur ni modifier l’audience, l’amitié ou les droits de messagerie. Un retour permet d’annuler le masquage. |
 | EF-21.5 | Confirmé | L’ancien historique partagé Messenger est conservé en lecture seule ; il n’est pas supprimé. La lecture anonyme d’un post Public n’applique pas le blocage entre comptes. |
 
 ## Parcours principaux
 
-1. **Bloquer une personne** : ouvrir l’action, lire ses effets, confirmer ou annuler (parcours proposé). Après confirmation, l’amitié prend fin, les nouveaux messages et demandes sont interdits, et profils et posts sont masqués entre comptes connectés.
+1. **Bloquer une personne** : ouvrir l’action, lire ses effets, confirmer ou annuler. Après confirmation, l’amitié prend fin, les nouveaux messages et demandes sont interdits, et profils et posts sont masqués entre comptes connectés.
 2. **Débloquer** : retrouver la personne dans la liste des blocages et lever la règle. L’interface ne présente pas l’amitié comme rétablie.
 3. **Masquer un contenu** : si cette action est retenue, l’enlever de la vue personnelle courante puis, si désiré, annuler. Le contenu reste accessible aux autres lecteurs lorsque son audience le permet.
 
@@ -52,8 +54,8 @@ Distinguer une action de protection qui modifie les interactions entre membres d
 
 ## Points à valider
 
-- Sort des demandes déjà en attente, présentation des états et recours éventuels.
-- Recette en staging du blocage entre NodeFriends et Messenger : le résultat produit est confirmé, la propagation réelle n’a pas encore été démontrée.
+- Un blocage puis un déblocage réalisés uniquement dans NodeWorld en dehors de NodeFriends ne fournissent pas à NodeFriends un historique de ces actions. La recette couvre les blocages lancés depuis NodeFriends.
+- La recette locale couvre le contrat simulé, l’historique en lecture seule et les groupes communs. La propagation sur les services réels n’a pas été vérifiée.
 - Masquage volontaire d’un post ou d’un membre à cadrer séparément.
 
 

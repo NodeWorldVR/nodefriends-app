@@ -15,6 +15,8 @@
 
 ## CT-11-2
 
+- **Variante d’interface** — Ouvrir puis quitter la confirmation sans effet. Sur deux comptes de test, vérifier l’annulation à J+29 et la fermeture définitive après expiration sans annulation. [Détail](../../specs/spec-11-parametres-compte.md#interface-et-vérification)
+
 - **Références :** CA-11.2 · EF-11.2.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Voir le contexte du domaine dans la spécification.

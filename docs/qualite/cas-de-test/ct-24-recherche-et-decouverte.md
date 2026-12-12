@@ -11,7 +11,7 @@
 - **Préconditions :** Préparer : un résultat accessible de chaque type.
 - **Action :** Exécuter : une recherche globale correspond.
 - **Attendu :** chaque type est identifiable dans les résultats.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** [recette locale PostgreSQL et NodeWorld simulé](../e2e/e2e-25.md) ; pas de staging.
 
 ## CT-24-2
 
@@ -20,31 +20,31 @@
 - **Préconditions :** Préparer : une personne homonyme mais non amie.
 - **Action :** Exécuter : on cherche dans **Mes amis**.
 - **Attendu :** elle n’apparaît pas dans la liste.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** [recette locale PostgreSQL et NodeWorld simulé](../e2e/e2e-25.md) ; pas de staging.
 
 ## CT-24-3
 
 - **Références :** CA-24.3 · EF-24.4.
-- **Portée :** Proposition MVP.
+- **Portée :** Confirmé pour le MVP.
 - **Préconditions :** Préparer : un post hors audience.
 - **Action :** Exécuter : la requête contient son texte exact.
 - **Attendu :** aucun titre, extrait ou compte ne trahit son existence.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** [recette locale PostgreSQL et NodeWorld simulé](../e2e/e2e-25.md) ; pas de staging.
 
 ## CT-24-4
 
 - **Références :** CA-24.4 · EF-24.4.
-- **Portée :** Proposition MVP.
+- **Portée :** Confirmé pour le MVP.
 - **Préconditions :** Préparer : un résultat dont l’accès vient d’être retiré.
 - **Action :** Exécuter : on l’ouvre.
 - **Attendu :** son contenu n’est pas affiché.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** [recette locale PostgreSQL et NodeWorld simulé](../e2e/e2e-25.md) ; pas de staging.
 
 ## CT-24-5
 
 - **Références :** CA-24.5 · EF-24.5.
-- **Portée :** Proposition MVP.
+- **Portée :** Confirmé pour le MVP.
 - **Préconditions :** Préparer : un échec.
 - **Action :** Exécuter : la recherche cesse de charger.
 - **Attendu :** la requête reste disponible pour réessayer.
-- **Résultat réel :** non exécuté.
+- **Résultat réel :** [recette locale PostgreSQL et NodeWorld simulé](../e2e/e2e-25.md) ; pas de staging.

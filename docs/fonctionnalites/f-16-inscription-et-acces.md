@@ -2,7 +2,7 @@
 
 - **Lot indicatif :** Socle bêta sur invitation ; identité validée, SSO à recetter
 - **État :** Non commencé dans le projet documentaire ; architecture validée ; réalisation et recette staging à faire.
-- **Source de vérité :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [MVP proposé](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
+- **Source de vérité :** [SPEC-16 · Inscription et accès](../specs/spec-16-inscription-et-acces.md) · [Périmètre du MVP](../produit/mvp.md) · [Sommaire des fonctionnalités](README.md)
 
 ## Objectif utilisateur
 
@@ -20,7 +20,7 @@ Permettre de rejoindre NodeFriends avec le compte commun géré par NodeWorld VR
 - **EF-16.2** — **Proposition MVP.** Quand l’accès réussit, le membre voit le fil ou revient à sa destination si elle reste autorisée. Sans session, une destination réservée affiche l’invitation à se connecter sans révéler son contenu.
 - **EF-16.3** — **Proposition MVP.** Un accès refusé ou interrompu laisse la personne hors session, montre un message exploitable et permet de réessayer ou de revenir à l’accueil. Le message ne confirme pas l’existence d’un compte à un tiers.
 - **EF-16.4** — **Confirmé.** Se déconnecter dans NodeFriends ferme sa session seulement, sans déconnecter NodeWorld VR. Après actualisation, les vues réservées ne montrent aucun contenu privé ; une nouvelle connexion peut être demandée explicitement.
-- **EF-16.5** — **Confirmé ; à recetter.** Le MVP doit réutiliser une session NodeWorld VR valide sans ressaisir ses identifiants. Le choix OIDC/Cognito avec client dédié doit être vérifié en staging pour les parcours e-mail/mot de passe et Discord.
+- **EF-16.5** — **Confirmé ; à recetter.** Le MVP doit réutiliser une session NodeWorld VR valide sans ressaisir ses identifiants. Le raccordement OIDC au client Cognito existant choisi pour NodeFriends reste à vérifier avec de vrais comptes e-mail/mot de passe et Discord. Aucun staging n’est lancé pour l’instant.
 
 > **Arbitrages produit validés.** L’accès membre à la bêta nécessite une invitation NodeFriends en plus du compte commun. Une personne en liste d’attente du jeu VR est admissible si invitée ; l’invitation ne l’admet pas au jeu.
 
@@ -33,6 +33,7 @@ Les libellés « Proposition MVP », « Après MVP » et « Bloqué par arbitrag
 | [T-16.01](../taches/t-16-01-reprendre-les-reperes-visuels-dinscription-et-de-connexion-nodeworld.md) | Reprendre les repères visuels d’inscription et de connexion NodeWorld | Cadrage et réalisation |
 | [T-16.02](../taches/t-16-02-definir-et-raccorder-le-parcours-dacces-retenu.md) | Définir et raccorder le parcours d’accès retenu | Réalisation / intégration |
 | [T-16.03](../taches/t-16-03-couvrir-deconnexion-expiration-et-reprise-dacces.md) | Couvrir déconnexion, expiration et reprise d’accès | Recette / consolidation |
+| [T-16.04](../taches/t-16-04-lancer-la-demo-locale-nodeworld-et-nodefriends.md) | Lancer et recetter la démo locale des deux fronts | Outil de recette locale |
 
 ## Dépendances et arbitrages
 

@@ -8,10 +8,10 @@ Lecteur connecté disposant de l’accès au post ; destinataire du lien, évent
 
 ## Exigences fonctionnelles
 - **EF-25.1 — Confirmé.** Le détail de publication présente **Partager** et une action de marque-page ; **Enregistrés** existe dans la navigation PC.
-- **EF-25.2 — Proposition MVP.** Enregistrer et retirer un post de sa liste personnelle ; montrer le changement sur la commande. Cette action ne republie pas le contenu.
-- **EF-25.3 — Proposition MVP.** L’action **Partager** permet de copier le lien vers le détail, sans modifier l’audience. L’ouverture du lien est soumise aux droits actuels du destinataire.
-- **EF-25.4 — Proposition MVP.** Si un post n’est plus accessible, ne pas afficher son contenu dans **Enregistrés**, ni en aperçu d’un lien. Préserver les autres enregistrements.
-- **EF-25.5 — Après MVP.** Collections d’enregistrés ou repartage sous forme de nouveau post à étudier séparément ; aucune extension de visibilité implicite.
+- **EF-25.2 — Confirmé pour les posts personnels.** Enregistrer et retirer un post de sa liste personnelle ; montrer le changement sur la commande. Cette action ne republie pas le contenu.
+- **EF-25.3 — Confirmé pour les posts personnels.** L’action **Partager** permet de copier le lien vers le détail, sans modifier l’audience. L’ouverture du lien est soumise aux droits actuels du destinataire.
+- **EF-25.4 — Confirmé pour les posts personnels.** Si un post n’est plus accessible, ne pas afficher son contenu dans **Enregistrés**, ni en aperçu d’un lien. Préserver les autres enregistrements.
+- **EF-25.5 — Confirmé pour les posts personnels.** Liste privée unique au MVP, collections non incluses. Repartage dans Classique tel quel ou avec texte, sans extension des droits du post d’origine. Pour les posts de groupe, partage par lien et enregistrement privé permis aux lecteurs autorisés ; pas de repartage dans le fil personnel.
 
 ## Parcours principaux
 1. Ouvrir un post autorisé et sélectionner le marque-page.
@@ -36,7 +36,7 @@ Lecteur connecté disposant de l’accès au post ; destinataire du lien, évent
 
 ## Points à valider
 
-- Entrée mobile d’**Enregistrés**, design de la liste, aperçu externe et destinations possibles du partage. La lecture anonyme d’un post explicitement Public est confirmée, distinctement de ses aperçus et interactions.
+- Aperçus externes. Le lien et Enregistrés ne donnent aucun accès en plus. La lecture anonyme d’un post explicitement Public est confirmée, distinctement de ses aperçus et interactions.
 
 
 ## Références
