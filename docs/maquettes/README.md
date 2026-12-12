@@ -1,4 +1,16 @@
-# Maquettes validées
+# Maquettes NodeFriends
+
+## Parcours corrigés · 11 décembre 2026
+
+Ouvrir [parcours.html](parcours.html#index) dans un navigateur. Les liens permettent de parcourir les états et les volets se déplient. Les données, dates et opérations sont fictives. Les écrans illustrent les changements ciblés et ne reproduisent pas tous les champs du produit.
+
+- [Bêta et accès](parcours.html#accueil) · [Fil vide](parcours.html#fil) · [Publication](parcours.html#creer) · [Shorts](parcours.html#shorts)
+- [Contacts](parcours.html#amis) · [Groupes](parcours.html#groupes) · [Messagerie](parcours.html#messages) · [Modération](parcours.html#signaler)
+- [Fermeture](parcours.html#compte) · [Confidentialité](parcours.html#confidentialite) · [Affichage](parcours.html#apparence) · [IA après le MVP](parcours.html#ia)
+
+Pour intégrer les écrans, appliquer les [spécifications corrigées](../specs/README.md) et les [ADR](../adrs/README.md) en priorité sur les anciens libellés, commandes et états des WebP. En particulier, les visuels 13 à 16 montrent une rubrique IA qui doit rester absente au lancement. Les visuels 13 et 14 ne font plus référence pour la fermeture et les règles de contact.
+
+## Maquettes validées d’origine
 
 [Sommaire de la documentation](../README.md)
 
@@ -24,6 +36,7 @@ Les 26 visuels approuvés ci-dessous servent de référence graphique. Certains 
 18. [Intelligence artificielle : indisponible](NodeFriends-parametres-non-compatible-final.webp)
 
 Ces deux maquettes IA s’appliquent après le lancement, une fois l’affinage local prêt dans les trois modes du Fil d’actualité. Elles ne décrivent pas le menu du MVP chronologique.
+
 19. [Créer une publication PC](NodeFriends-creer-une-publication-pc.webp)
 20. [Détail d’une publication PC](NodeFriends-detail-publication-pc.webp)
 21. [Créer une publication mobile](NodeFriends-creer-une-publication-mobile.webp)

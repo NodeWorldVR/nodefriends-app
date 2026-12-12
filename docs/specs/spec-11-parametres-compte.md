@@ -19,6 +19,14 @@ Rassembler les informations et actions relatives au compte.
 
 - **EF-11.4** — **Confirmé.** Dans Paramètres → Compte, le titulaire peut voir ses sessions NodeFriends actives, reconnaître la session en cours et fermer une autre session. L’action ne touche ni sa session en cours, ni ses sessions NodeWorld VR. Le mot de passe et la double authentification restent gérés par NodeWorld VR.
 
+## Interface et vérification
+
+Séparer « Télécharger mes données » et « Fermer mon compte NodeFriends ». Avant confirmation, annoncer le retrait immédiat du profil, des publications, des commentaires et de l’accès NodeFriends. Indiquer les 30 jours pour annuler et le maintien du compte NodeWorld VR et de l’historique Messenger. Après confirmation, afficher l’échéance réelle sans promettre une date d’effacement physique.
+
+**Contrôle complémentaire · EF-11.2 · CA-11.2** — Ouvrir puis quitter la confirmation sans effet. Sur deux comptes de test, vérifier l’annulation à J+29 et la fermeture définitive après expiration sans annulation.
+
+[Maquette de travail](../maquettes/parcours.html#compte) · [T-11.03](../taches/t-11-03-relier-export-et-suppression-a-leurs-parcours-distincts.md) · [CT-11.2](../qualite/cas-de-test/ct-11-parametres-compte.md#ct-11-2) · [E2E-15](../qualite/e2e/e2e-15.md)
+
 ## Parcours principaux
 
 1. Le membre ouvre Paramètres puis Compte et repère l’action voulue, sans modifier les données en parcourant la page.

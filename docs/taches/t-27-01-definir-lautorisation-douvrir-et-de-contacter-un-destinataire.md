@@ -13,7 +13,7 @@ Définir l’autorisation d’ouvrir et de contacter un destinataire.
 ## Périmètre et travail
 
 - **EF-27.1** — Confirmé.** La messagerie PC présente une liste, **Rechercher une conversation**, l’échange sélectionné et **Écrire un message…**. **Messages** est accessible sur mobile.
-- **EF-27.2** — Confirmé.** Depuis **Mes amis**, **Message** permet d’accéder à un échange. Le réglage **Qui peut t’envoyer un message ?** et la gestion de comptes bloqués figurent dans **Confidentialité**.
+- **EF-27.2** — **Confirmé.** Depuis **Mes amis**, **Message** permet d’accéder à un échange. **Confidentialité** explique les règles de Messenger et donne accès aux comptes bloqués.
 - **EF-27.6** — Après MVP.** Pièces jointes, messages de groupe, accusés de lecture et appels à cadrer séparément.
 
 - Décision appliquée : Traiter la politique comme celle du Messenger partagé : ami direct ; non-ami, demande ; échange accepté encore inscriptible après fin d’amitié sauf blocage.

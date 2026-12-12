@@ -12,6 +12,8 @@ Intégrer le sélecteur avec aperçu et confirmation séparés.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-06.1 · CA-06.1](../specs/spec-06-interactions.md#interface-et-vérification)
+
 - **EF-06.1** — Le fil Classique présente un sélecteur de réactions sur le premier post dans la maquette dédiée. « J’adore » est survolé, pas encore appliqué.
 
 - **EF-34.3** — **Confirmé.** Six réactions sont disponibles : J’adore, J’aime, Haha, Waouh, Triste, En colère. Chaque membre autorisé à voir la publication peut y appliquer une seule réaction, la remplacer ou la retirer. Prévisualiser le choix au survol ou au focus n’applique rien.

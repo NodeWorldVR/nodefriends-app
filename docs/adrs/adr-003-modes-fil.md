@@ -15,6 +15,12 @@ Arbitrage du 9 décembre : la Galerie affiche une tuile par publication, avec le
 
 Le lecteur Shorts occupe la fenêtre. Fermer ramène à l’onglet et à la position d’origine, ou à Classique depuis un lien direct. Par défaut, NodeFriends tente de lire vidéo et son. Un réglage de compte désactive leur démarrage automatique. Si le navigateur bloque le démarrage avec le son, la vidéo démarre en muet et une notification explique le refus.
 
+## Application à l’interface
+
+Rendre la création accessible au même endroit dans les deux vues ordinaires. Restaurer la position et le focus au retour de Galerie. Permettre de piloter Shorts sans geste et de quitter le lecteur.
+
+[Maquette de travail](../maquettes/parcours.html#fil)
+
 ## Diagramme
 
 ```mermaid
@@ -28,6 +34,10 @@ flowchart TD
   F -->|Oui| H["Tenter le démarrage avec son"]
   H -->|Refus du navigateur| I["Démarrer en muet et expliquer le refus"]
   D --> J["Quitter : restaurer le fil d’origine ou ouvrir Classique"]
+  B --> P["Créer une publication"]
+  C --> P
+  E -->|Retour si origine Galerie| C
+  D --> S["Pause, précédent, suivant et sortie"]
 ```
 
 ## Alternatives étudiées

@@ -19,6 +19,14 @@ Gérer qui peut voir le profil et interagir avec le membre.
 
 Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de NodeWorld. Le membre peut bloquer depuis Amis, une conversation ou une publication connectée. Avant confirmation, NodeFriends annonce les effets sur les trois services. Les demandes d’amis déjà enregistrées chez NodeWorld sont retirées avec l’amitié. Le déblocage s’effectue dans **Paramètres → Confidentialité → Comptes bloqués**, sans restaurer l’amitié. Aucune seconde liste locale n’est créée. Le réglage d’audience est indépendant du blocage et ne modifie aucun droit de contact.
 
+## Interface et vérification
+
+Remplacer le sélecteur de messages par une explication des droits Messenger et un accès aux comptes bloqués. Distinguer le mini-profil public du profil complet. Présenter Amis comme valeur initiale, puis reprendre la préférence enregistrée pour chaque nouveau post personnel et permettre de la modifier pour ce post.
+
+**Contrôle complémentaire · EF-12.3 · CA-12.2** — Comparer l’information affichée pour un ami, un inconnu, un ancien ami avec fil accepté et un compte bloqué. Aucun sélecteur local ne promet de filtrer les demandes.
+
+[Maquette de travail](../maquettes/parcours.html#confidentialite) · [T-12.01](../taches/t-12-01-presenter-les-options-de-visibilite-et-les-regles-de-contact.md) · [CT-12.2](../qualite/cas-de-test/ct-12-parametres-confidentialite.md#ct-12-2) · [E2E-11](../qualite/e2e/e2e-11.md)
+
 ## Parcours principaux
 
 1. Le membre ouvre la rubrique, consulte ses choix puis modifie le réglage voulu. Il peut aussi lire les règles de contact, rejoindre Amis ou Messagerie et gérer ses comptes bloqués.
@@ -30,7 +38,7 @@ Le blocage est partagé avec NodeWorld VR et Messenger via l’API officielle de
 ## Critères d’acceptation
 
 - [x] **CA-12.1** — L’audience choisie pour un post ne modifie pas automatiquement la préférence par défaut.
-- [ ] **CA-12.2** — Les contrôles de visibilité s’appliquent aussi lorsque quelqu’un tente d’accéder à un contenu par lien direct. Pour les détails du profil, le lien direct À propos et le fichier de couverture sont recettés dans [E2E-29](../qualite/e2e/e2e-29.md).
+- [ ] **CA-12.2** — Les contrôles de visibilité s’appliquent aussi lorsque quelqu’un tente d’accéder à un contenu par lien direct. Pour les détails du profil, le lien direct À propos et le fichier de couverture sont recettés dans [E2E-29](../qualite/e2e/e2e-29.md). Les explications sur les contacts correspondent aux droits Messenger, y compris après blocage.
 
 ## Points à valider
 

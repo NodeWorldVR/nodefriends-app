@@ -28,6 +28,12 @@ Le 9 décembre 2026, Nicolas a retenu **MP3 pour le conteneur MP3, AAC pour M4A,
 
 Une publication classique contient au plus **10 photos, une piste audio et une vidéo classique**, dans l’ordre choisi. Un Short est le seul média de sa publication. Pour l’audio et la vidéo, conserver l’original privé et servir une copie nettoyée des métadonnées descriptives du fichier par remuxage : pas de réencodage, conservation des pistes et de l’orientation nécessaire au lecteur. L’API NodeFriends contrôle l’audience et l’attachement avant toute réponse, y compris partielle.
 
+## Application à l’interface
+
+Afficher les limites avant sélection et les erreurs par fichier. Prévoir un tri par commandes accessibles en complément du glissement, avec annonce de la position. Une reprise ne doit pas dupliquer les médias.
+
+[Maquette de travail](../maquettes/parcours.html#creer)
+
 ## Diagramme
 
 ```mermaid
@@ -38,6 +44,7 @@ flowchart LR
   M --> MU["MP3, M4A · 10 min · 50 Mo"]
   M --> VI["MP4 · 5 min · 250 Mo"]
   M --> SH["MP4 vertical 9:16 · 90 s · 150 Mo"]
+  PH --> O["Ordre modifiable sans glissement"]
 ```
 
 ## Alternatives étudiées

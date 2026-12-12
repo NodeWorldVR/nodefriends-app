@@ -15,6 +15,12 @@ Quand les données seront suffisantes, mettre en avant des contenus selon les pu
 
 **Suite du 10 décembre 2026.** Le lot local est avancé et activé dans la démo via `NODEFRIENDS_FEED_PERSONALIZATION=1`. « Personnaliser le fil » est désactivé par défaut et distinct de « Affiner la mise en avant avec l’IA locale ». Une ouverture effective d’une publication compte ; pour un Short, il faut 3 secondes lues, ou atteindre la fin s’il est plus court. Les simples impressions ne sont pas enregistrées. L’historique est propre au compte sur cet appareil, avec une fenêtre de 30 jours et effacement manuel. En dessous de 10 consultations distinctes dans cette fenêtre, le fil reste chronologique. Les sujets proches des centres d’intérêt ou des vues remontent ; à égalité, l’ordre chronologique du serveur est conservé. Chaque page éligible reste complète, et son curseur serveur reste inchangé. Le modèle local ne peut que proposer un autre ordre pour la page en cours.
 
+## Application à l’interface
+
+Distinguer absence de contenus éligibles, absence de ce format et erreur réseau. Garder les quatre rubriques de réglages sans ligne IA au lancement, y compris si le navigateur est compatible.
+
+[Maquette de travail](../maquettes/parcours.html#fil)
+
 ## Diagramme
 
 ```mermaid
@@ -30,6 +36,7 @@ flowchart LR
   I -->|Non| N
   L --> V["Classique, Galerie, Shorts"]
   N --> V
+  C -->|Aucun contenu| Z["Créer, rechercher ou découvrir un groupe"]
 ```
 
 ## Alternatives étudiées

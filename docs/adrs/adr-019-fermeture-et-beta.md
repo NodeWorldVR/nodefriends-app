@@ -23,6 +23,12 @@ Une archive demandée avant fermeture continue à se préparer. Le titulaire peu
 
 L’état de fermeture et les offres de reprise restent dans la base NodeFriends. Les sessions sociales antérieures ne sont pas réactivées par l’annulation. Le travail de préparation d’un ZIP déjà demandé continue sans restaurer l’accès social.
 
+## Application à l’interface
+
+Afficher « Bêta sur invitation » avant la création de compte. Séparer export et « Fermer mon compte NodeFriends ». Avant confirmation, annoncer les retraits immédiats, le maintien des autres services et les 30 jours pour annuler. Afficher ensuite la date limite réelle.
+
+[Maquette de travail](../maquettes/parcours.html#compte)
+
 ## Diagramme
 
 ```mermaid
@@ -33,7 +39,7 @@ flowchart LR
   E --> M{"Volet Messenger complet ?"}
   M -->|Oui| Z["ZIP complet : 24 h"]
   M -->|Non| P["ZIP NodeFriends avec avertissement : 24 h"]
-  A --> F["Fermeture du profil NodeFriends"]
+  F["Fermeture du profil NodeFriends"]
   F --> O["Reconnexion NodeWorld VR : accès limité"]
   O --> X["Consulter le ZIP déjà demandé si disponible"]
   O --> R{"Confirmer l’annulation sous 30 jours ?"}
@@ -41,6 +47,10 @@ flowchart LR
   G --> H["Acceptation dans les 30 jours : nouveau responsable"]
   R -->|Oui| A
   R -->|Non| D["Fermeture définitive NodeFriends"]
+  I -->|Absente ou expirée| INV["Expliquer la condition et orienter vers l’aide"]
+  A --> CONF["Proposer l’export puis expliquer les effets"]
+  CONF -->|Renoncer| A
+  CONF -->|Confirmer| F
 ```
 
 ## Alternatives étudiées

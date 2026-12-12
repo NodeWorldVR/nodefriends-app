@@ -21,6 +21,14 @@ Voir ses groupes, en découvrir et identifier les invitations en attente.
 
 - **EF-08.6** — **Confirmé.** Le responsable d’un groupe privé peut inviter nominativement un membre NodeFriends en collant son lien de profil NodeWorld, même hors amis. Le destinataire accepte ou refuse depuis Groupes → Invitations. Le responsable peut aussi créer et révoquer un lien d’invitation à usage unique, valable sept jours ; il ne donne accès qu’après acceptation explicite par un membre NodeFriends connecté.
 
+## Interface et vérification
+
+Placer les invitations et leur nombre près des onglets avant la liste. Nommer les actions « Ouvrir [groupe] ». En découverte, associer Ouvert à Rejoindre, Privé à Demander puis Demande en attente.
+
+**Contrôle complémentaire · EF-08.1 · CA-08.2** — Avec trente groupes, trouver une invitation sans parcourir la liste. Une demande en attente ne donne aucun aperçu privé.
+
+[Maquette de travail](../maquettes/parcours.html#groupes) · [T-08.02](../taches/t-08-02-integrer-la-recherche-et-la-liste-des-invitations.md) · [CT-08.2](../qualite/cas-de-test/ct-08-groupes.md#ct-08-2) · [E2E-13](../qualite/e2e/e2e-13.md)
+
 ## Parcours principaux
 
 1. Le membre change de vue, recherche un groupe et identifie les invitations en attente.

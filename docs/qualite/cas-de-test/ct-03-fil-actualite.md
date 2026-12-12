@@ -6,6 +6,8 @@
 
 ## CT-03-1
 
+- **Variante d’interface** — Depuis chaque mode ordinaire, ouvrir le compositeur. Revenir d’un détail à la position et au focus de la tuile d’origine si elle existe encore, sinon à la liste sans aperçu périmé. [Détail](../../specs/spec-03-fil-actualite.md#interface-et-vérification)
+
 - **Références :** CA-03.1 · EF-03.1, EF-03.2, EF-03.3.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Un même compte sur PC et mobile ; posts texte et carrousel photo accessibles.

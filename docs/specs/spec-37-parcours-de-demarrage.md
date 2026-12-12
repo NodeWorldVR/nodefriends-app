@@ -18,6 +18,14 @@ Visiteur se rendant à l’inscription ; nouveau membre ; membre qui revient apr
 - **EF-37.4** — **Proposition après MVP.** Un accompagnement ou des suggestions personnalisées peuvent être étudiés ; pas d’import de carnet ni de recommandations imposées.
 - **EF-37.5** — **Confirmé.** Première ouverture en bêta sur invitation NodeFriends. Un compte commun en liste d’attente pour le jeu peut entrer s’il est invité à NodeFriends. L’invitation n’ouvre pas le jeu ; un compte non invité ne devient pas bêta-testeur à la seule création du compte commun.
 
+## Interface et vérification
+
+Pour un premier fil réellement vide, proposer « Rien dans ton fil pour le moment », puis Créer une publication, Trouver des personnes et Découvrir des groupes. Si seul un format manque, proposer le retour à Classique.
+
+**Contrôle complémentaire · EF-37.2 · CA-37.1** — Sans ami ni groupe, accéder à la création sans autorisation facultative. Une panne propose Réessayer et ne déclenche ni cet accueil ni un remplissage hors réseau.
+
+[Maquette de travail](../maquettes/parcours.html#fil) · [T-37.02](../taches/t-37-02-concevoir-un-demarrage-utile-sans-amis-ni-publications.md) · [CT-37.1](../qualite/cas-de-test/ct-37-parcours-de-demarrage.md#ct-37-1) · [E2E-23](../qualite/e2e/e2e-23.md)
+
 ## Parcours principaux
 
 1. Accéder depuis l’accueil à la création de compte, utiliser le compte commun puis faire contrôler l’invitation NodeFriends ; celle-ci est distincte de l’admission au jeu.

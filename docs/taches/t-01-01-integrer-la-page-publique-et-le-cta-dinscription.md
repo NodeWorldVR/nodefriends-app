@@ -12,6 +12,8 @@ Intégrer la page publique et le CTA d’inscription.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-01.1 · CA-01.1](../specs/spec-01-accueil-public.md#interface-et-vérification)
+
 - **EF-01.1** — L’accueil présente la promesse et le bouton principal « Créer un compte » ; l’accès « Connexion » reste distinct.
 - **EF-01.3** — Les écrans de création de compte et de connexion du site NodeWorld VR servent de référence visuelle. NodeWorld VR gère le compte commun.
 

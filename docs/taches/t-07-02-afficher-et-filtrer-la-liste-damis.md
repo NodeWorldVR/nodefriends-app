@@ -12,6 +12,8 @@ Afficher et filtrer la liste d’amis.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-07.2 · CA-07.2](../specs/spec-07-amis.md#interface-et-vérification)
+
 - **EF-07.1** — Séparer « Demandes d’amis » et « Mes amis ». Les demandes visibles proposent « Accepter » ou « Refuser ».
 - **EF-07.2** — Distinguer la recherche de personnes et la recherche dans la liste de ses amis. Un contact peut présenter un raccourci « Message ».
 

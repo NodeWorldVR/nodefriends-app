@@ -8,7 +8,7 @@ Expéditeur, destinataire et participant à une conversation ; personnes connect
 
 ## Exigences fonctionnelles
 - **EF-27.1 — Confirmé.** La messagerie PC présente une liste, **Rechercher une conversation**, l’échange sélectionné et **Écrire un message…**. **Messages** est accessible sur mobile.
-- **EF-27.2 — Confirmé (interface).** Depuis **Mes amis**, **Message** permet d’accéder à un échange. Le contrôle de message est illustré dans **Confidentialité** ; il ne valide pas une règle d’accès divergente de Messenger.
+- **EF-27.2 — Confirmé (interface).** Depuis **Mes amis**, **Message** permet d’accéder à un échange. **Confidentialité** explique les règles de Messenger sans sélecteur local de messages.
 - **EF-27.3** — **Confirmé.** NodeFriends réutilise les conversations et règles de NodeWorld VR Messenger via l’API REST et le WebSocket existants. Un participant autorisé retrouve l’historique partagé ; aucun nouveau stockage de messages.
 - **EF-27.4 — Proposition MVP.** Ne pas envoyer un texte vide. Distinguer « en cours », « envoyé » et « échec ». Un statut « envoyé » n’est pas une preuve de lecture par le destinataire.
 - **EF-27.5** — **Confirmé.** En cas de confirmation d’envoi perdue, garder le texte et afficher « Envoi non confirmé ». Actualiser relit seulement l’historique ; aucun nouvel envoi automatique ni réessai garanti sans doublon. Le service Messenger reste l’unique source d’historique.

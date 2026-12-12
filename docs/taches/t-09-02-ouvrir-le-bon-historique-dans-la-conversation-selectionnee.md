@@ -12,6 +12,8 @@ Ouvrir le bon historique dans la conversation sélectionnée.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-09.2 · CA-09.2](../specs/spec-09-messagerie.md#interface-et-vérification)
+
 - **EF-09.1** — Sur PC, liste des conversations avec recherche et aperçu, puis conversation sélectionnée avec historique et champ « Écrire un message… ».
 - **EF-09.2** — Séparer le texte en cours de rédaction des messages envoyés. Appliquer la politique du service partagé Messenger et les effets du blocage.
 

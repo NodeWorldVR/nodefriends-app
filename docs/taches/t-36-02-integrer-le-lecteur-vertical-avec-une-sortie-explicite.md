@@ -12,6 +12,8 @@ Intégrer le lecteur vertical avec une sortie explicite.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-36.1 · CA-36.1](../specs/spec-36-shorts-lecture-et-publication.md#interface-et-vérification)
+
 - **EF-36.1** — **Confirmé.** Shorts ouvre une vue plein écran, vidéo verticale, défilement vertical et un seul Short au premier plan. La navigation globale ne reste pas visible dans le lecteur.
 - **EF-36.3** — **Confirmé.** En fermant le lecteur, retrouver Classique ou Galerie à la position d’origine. Depuis un lien direct vers Shorts, revenir à Classique. Des commandes permettent d’avancer ou de reculer sans geste tactile ; seul le Short au premier plan peut jouer.
 

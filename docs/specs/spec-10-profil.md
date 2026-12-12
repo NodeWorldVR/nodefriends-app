@@ -27,6 +27,14 @@ Publications et Médias incluent les posts personnels et les posts de groupe don
 
 « Modifier le profil » est distinct de « Paramètres ». L’édition ne modifie que le nom d’affichage, la bio, la ville, les centres d’intérêt et la couverture propres à NodeFriends. Elle propose l’import d’une photo ou le choix d’une photo de la bibliothèque privée, ainsi que le retrait de la couverture sans supprimer l’original. L’import conserve l’original dans la bibliothèque ; seule une copie WebP sans métadonnées incorporées est utilisée en couverture. Réutiliser la validation photo JPEG, PNG ou WebP, 10 Mo maximum. Les champs locaux, hors clés de stockage, sont inclus dans le JSON d’export du titulaire.
 
+## Interface et vérification
+
+Distinguer la vue personnelle de « Voir mon mini-profil public ». Limiter cet aperçu à l’avatar, au nom affiché et au pseudo. Garder la biographie et la ville hors de cet aperçu.
+
+**Contrôle complémentaire · EF-10.1 · CA-10.2** — Depuis un post Public, vérifier hors connexion que seuls les trois champs autorisés accompagnent le post et que la publication reste lisible.
+
+[Maquette de travail](../maquettes/parcours.html#profil) · [T-10.01](../taches/t-10-01-afficher-la-couverture-lavatar-et-les-informations-du-profil.md) · [CT-10.2](../qualite/cas-de-test/ct-10-profil.md#ct-10-2) · [E2E-05](../qualite/e2e/e2e-05.md)
+
 ## Parcours principaux
 
 1. Le membre ouvre son profil, change de rubrique et repère la modification du profil.

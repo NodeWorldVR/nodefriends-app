@@ -31,6 +31,12 @@ Au MVP, tous les types de contenu peuvent être signalés. Sur Messenger, joindr
 
 Les extraits Messenger restent disponibles à l’équipe habilitée au plus 30 jours après clôture définitive, puis la maintenance les purge. Les dossiers sans recours sont clôturés à l’échéance de contestation, et les dossiers contestés au prononcé du réexamen.
 
+## Application à l’interface
+
+Présenter les invitations avant la liste et distinguer demande en attente et adhésion. Séparer accusé de signalement et décision. Proposer le recours sans révéler le signalant.
+
+[Maquette de travail](../maquettes/parcours.html#signaler)
+
 ## Diagramme
 
 ```mermaid
@@ -41,7 +47,7 @@ flowchart LR
   O --> M["Publication et fil réservés aux adhérents"]
   P --> N["Invitation nominative via profil ou lien révocable à usage unique"]
   N --> O2["Acceptation explicite du membre connecté"]
-  P --> M
+  P -->|Admission confirmée| M
   D["Messenger : message signalé et contexte choisi"] --> R{"Signalement"}
   R -->|Contenu ordinaire du groupe| H["Responsable du groupe"]
   H -->|Transfert manuel| T["Équipe NodeFriends"]

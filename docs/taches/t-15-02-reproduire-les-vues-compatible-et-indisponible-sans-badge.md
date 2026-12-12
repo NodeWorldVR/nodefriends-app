@@ -12,6 +12,8 @@ Reproduire les vues compatible et indisponible sans badge.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-15.3 · CA-15.1](../specs/spec-15-parametres-ia-locale.md#interface-et-vérification)
+
 - **EF-15.2** — Afficher « Télécharger le modèle » et, immédiatement dessous, l’accordéon « Conditions de compatibilité ». Fermé par défaut si compatible, ouvert par défaut sinon.
 - **EF-15.3** — Sur navigateur/appareil indisponible, montrer une explication et désactiver le téléchargement. Aucun badge « Compatible » ou « Non compatible ».
 

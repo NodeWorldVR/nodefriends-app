@@ -19,6 +19,14 @@ Maintenir des écrans lisibles et opérables selon le mode de navigation, la tai
 - **EF-32.5** — **Proposition MVP :** Quand une erreur récupérable survient pendant une rédaction, garder le texte et les choix en cours dans le parcours si cela est possible et autorisé. Si une action efface des données, rendre la conséquence explicite avant validation.
 - **EF-32.6** — **Proposition MVP :** Une augmentation de taille du texte ou une réduction des animations ne fait pas disparaître les commandes essentielles. Les médias et les contrôles ne doivent pas empêcher un retour ou la lecture du reste de l’écran.
 
+## Interface et vérification
+
+Cible de conception WCAG 2.2 AA. Viser un contraste de 4,5:1 pour le texte courant, 3:1 pour le grand texte et les composants essentiels. Vérifier les cibles de 24 × 24 px CSS ou les exceptions prévues, viser 44 × 44 sur mobile. Conserver un focus visible, non masqué et une alternative au glissement.
+
+**Contrôle complémentaire · EF-32.2 · CA-32.1** — Contrôler au clavier et au lecteur d’écran les noms, l’ordre, la restitution du focus et les annonces. Distinguer chargement, absence de résultat, panne et perte de droit. Tester sur fonds très clairs et sombres.
+
+[Maquette de travail](../maquettes/parcours.html#apparence) · [T-32.01](../taches/t-32-01-verifier-clavier-focus-libelles-taille-et-mouvement.md) · [CT-32.1](../qualite/cas-de-test/ct-32-accessibilite-et-etats-transversaux.md#ct-32-1) · [E2E-18](../qualite/e2e/e2e-18.md)
+
 ## Parcours principaux
 
 1. Sur PC, le membre navigue au clavier du fil vers une publication, parcourt le carrousel puis revient au point de départ de manière intelligible.

@@ -6,6 +6,8 @@
 
 ## CT-13-1
 
+- **Variante d’interface** — Si ce canal est livré après le MVP, refuser la permission navigateur puis changer une alerte interne au clavier. Simuler un échec et vérifier le retour à la valeur précédente. [Détail](../../specs/spec-13-parametres-notifications.md#interface-et-vérification)
+
 - **Références :** CA-13.1 · EF-13.2.
 - **Portée :** après MVP, seulement si le canal navigateur est approuvé.
 - **Préconditions :** navigateur de test sans permission initiale.

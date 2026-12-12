@@ -12,6 +12,8 @@ Intégrer la recherche et la liste des invitations.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-08.1 · CA-08.2](../specs/spec-08-groupes.md#interface-et-vérification)
+
 - **EF-08.1** — Afficher « Mes groupes » et « Découvrir », la recherche de groupe et une entrée pour les invitations.
 
 - Décision appliquée : Représenter invitation ou demande pour un groupe privé et adhésion directe pour un groupe ouvert.

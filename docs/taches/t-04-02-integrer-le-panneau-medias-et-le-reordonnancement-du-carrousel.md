@@ -12,6 +12,8 @@ Intégrer le panneau Médias et le réordonnancement du carrousel.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-04.2 · CA-04.2](../specs/spec-04-creation-publication.md#interface-et-vérification)
+
 - **EF-04.2** — Sous « Médias », proposer Photo, Musique, Vidéo et Short. La maquette validée montre un carrousel photo : ajouter, retirer et réorganiser les éléments. Photos, musique et vidéos classiques sont mélangeables ; les Shorts restent à part. Les médias importés figurent dans la bibliothèque du propriétaire, sans apparition dans les bibliothèques d’autres comptes.
 
 ## Dépendances et décisions

@@ -17,6 +17,14 @@ Choisir les alertes et leurs canaux.
 
 **MVP raccordé :** seules les alertes internes sont actives. Les catégories sont Amis, Abonnements, Commentaires et mentions, Groupes, Modération et Messenger. La désactivation s’applique aux nouvelles alertes sans effacer l’historique. Messenger reçoit ses alertes en direct, sans rattrapage ni changement de l’état de lecture dans Messenger. Le navigateur et l’e-mail ne sont pas proposés.
 
+## Interface et vérification
+
+Si le canal navigateur est retenu après le MVP, distinguer « Autoriser », « Autorisé » et « Bloqué par le navigateur ». Dans ce dernier cas, expliquer comment revoir la permission. Annoncer la sauvegarde des préférences ou restaurer leur valeur en cas d’erreur.
+
+**Contrôle complémentaire · EF-13.2 · CA-13.1** — Si ce canal est livré après le MVP, refuser la permission navigateur puis changer une alerte interne au clavier. Simuler un échec et vérifier le retour à la valeur précédente.
+
+[Maquette de travail](../maquettes/parcours.html#notifications) · [T-13.02](../taches/t-13-02-distinguer-permission-navigateur-et-preferences-dans-nodefriends.md) · [CT-13.1](../qualite/cas-de-test/ct-13-parametres-notifications.md#ct-13-1) · [E2E-17](../qualite/e2e/e2e-17.md)
+
 ## Parcours principaux
 
 1. Le membre ajuste une catégorie dans les paramètres. Les autres catégories et les autres comptes ne changent pas.

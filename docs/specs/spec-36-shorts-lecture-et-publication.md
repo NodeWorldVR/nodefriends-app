@@ -19,6 +19,14 @@ Membre connecté ; auteur d’un média ; lecteur autorisé.
 - **EF-36.5** — **Confirmé.** Admettre un Short MP4 vertical 9:16, de 90 s et 150 Mo maximum.
 - **EF-36.6** — **Confirmé.** La lecture automatique des Shorts démarre vidéo et son par défaut. Un seul réglage dans Paramètres → Compte la désactive pour les deux. Si le navigateur refuse le démarrage avec le son, démarrer en muet et afficher une notification expliquant le blocage.
 
+## Interface et vérification
+
+Proposer Précédent vers le haut et Suivant vers le bas, Pause ou Reprendre et Retour au fil sur fond contrasté. Ces commandes restent utilisables au toucher simple et au clavier, indépendamment du balayage. Rendre les sous-titres disponibles accessibles.
+
+**Contrôle complémentaire · EF-36.1 · CA-36.1** — Sans balayage, suspendre, avancer, revenir et quitter. Vérifier la restitution du focus au retour et le maintien des commandes sur vidéo claire.
+
+[Maquette de travail](../maquettes/parcours.html#shorts) · [T-36.02](../taches/t-36-02-integrer-le-lecteur-vertical-avec-une-sortie-explicite.md) · [CT-36.1](../qualite/cas-de-test/ct-36-shorts-lecture-et-publication.md#ct-36-1) · [E2E-18](../qualite/e2e/e2e-18.md)
+
 ## Parcours principaux
 
 1. Dans le compositeur, choisir Short, présenter un aperçu et corriger le média si l’écran indique qu’il ne convient pas (proposition).

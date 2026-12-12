@@ -12,6 +12,8 @@ Vérifier clavier, focus, libellés, taille et mouvement.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-32.2 · CA-32.1](../specs/spec-32-accessibilite-et-etats-transversaux.md#interface-et-vérification)
+
 - **EF-32.1** — **Confirmé :** Les paramètres Apparence contiennent thème, taille du texte, densité du fil et réduction des animations. Le mode Shorts est immersif avec défilement vertical et sans navigation mobile persistante.
 - **EF-32.2** — **Proposition MVP :** Rendre les actions principales atteignables avec le clavier et identifiables par un nom lisible par l’assistance ; l’onglet sélectionné, une erreur et un état non lu ne reposent pas exclusivement sur la couleur.
 - **EF-32.5** — **Proposition MVP :** Quand une erreur récupérable survient pendant une rédaction, garder le texte et les choix en cours dans le parcours si cela est possible et autorisé. Si une action efface des données, rendre la conséquence explicite avant validation.

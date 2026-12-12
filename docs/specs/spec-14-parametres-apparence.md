@@ -15,6 +15,14 @@ Adapter le confort visuel de l’interface.
 - **EF-14.1** — La maquette montre trois thèmes : Clair, Sombre et Système ; la taille du texte, la densité du fil et la réduction des animations sont distinctes.
 - **EF-14.2** — Une commande permet de rétablir les réglages par défaut.
 
+## Interface et vérification
+
+Prévisualiser la taille, le thème et la densité. Empiler libellés et champs sur petit écran et maintenir le focus après réinitialisation. Respecter la réduction du mouvement dans chaque vue.
+
+**Contrôle complémentaire · EF-14.1 · CA-14.2** — Vérifier en clair et sombre, texte à 200 % puis largeur de 320 px CSS. Les commandes et le retour restent accessibles.
+
+[Maquette de travail](../maquettes/parcours.html#apparence) · [T-14.02](../taches/t-14-02-integrer-taille-du-texte-densite-et-reduction-des-animations.md) · [CT-14.2](../qualite/cas-de-test/ct-14-parametres-apparence.md#ct-14-2) · [E2E-18](../qualite/e2e/e2e-18.md)
+
 ## Parcours principaux
 
 1. Le membre sélectionne un thème, ajuste sa lecture et peut revenir aux réglages par défaut.

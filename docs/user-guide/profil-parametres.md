@@ -16,7 +16,7 @@ Depuis le profil, sélectionne **Paramètres**. Sur ordinateur, le sous-menu se 
 
 ### Compte
 
-**Compte** affiche ton nom d’utilisateur et, si ton compte la renseigne, ton adresse e-mail NodeWorld VR. Ces informations ne sont pas ajoutées à ton profil public. L’écran donne aussi accès aux **Sessions NodeFriends**. Tu peux repérer **Cette session** et fermer une autre session avec **Fermer cette session**. Cela ne te déconnecte pas ici et ne touche ni à ton mot de passe, ni à ta double authentification, ni à tes sessions NodeWorld VR. Les choix **Télécharger mes données** et **Supprimer le compte** se trouvent sous **Données et compte**. Tu pourras exporter tes données avant de fermer ton profil NodeFriends et annuler la fermeture pendant 30 jours. Fermer NodeFriends ne supprime ni ton compte NodeWorld VR ni l’historique de Messenger.
+**Compte** affiche ton nom d’utilisateur et, si ton compte la renseigne, ton adresse e-mail NodeWorld VR. Ces informations ne sont pas ajoutées à ton profil public. L’écran donne aussi accès aux **Sessions NodeFriends**. Tu peux repérer **Cette session** et fermer une autre session avec **Fermer cette session**. Cela ne te déconnecte pas ici et ne touche ni à ton mot de passe, ni à ta double authentification, ni à tes sessions NodeWorld VR. Les choix **Télécharger mes données** et **Fermer mon compte NodeFriends** se trouvent sous **Données et compte**. Tu pourras exporter tes données avant de fermer ton profil NodeFriends et annuler la fermeture pendant 30 jours. Fermer NodeFriends ne supprime ni ton compte NodeWorld VR ni l’historique de Messenger.
 
 #### Télécharger mes données
 
@@ -24,7 +24,7 @@ Dans **Paramètres → Compte**, choisis **Préparer mon ZIP**. Tu peux fermer l
 
 #### Fermer ton profil NodeFriends
 
-Dans **Paramètres → Compte**, choisis **Supprimer le compte NodeFriends**. Lis les conséquences avant de confirmer. Ton profil, tes publications et tes commentaires ne sont plus affichés, mais ton compte NodeWorld VR et ton historique Messenger restent inchangés.
+Dans **Paramètres → Compte**, choisis **Fermer mon compte NodeFriends**. Lis les conséquences avant de confirmer. Ton profil, tes publications et tes commentaires ne sont plus affichés, mais ton compte NodeWorld VR et ton historique Messenger restent inchangés.
 
 Si tu es seul responsable d’un groupe, tu peux proposer à un autre membre de le reprendre. Sans reprise, le groupe passe en lecture seule dès la fermeture. Le membre invité a jusqu’à la fin des 30 jours pour accepter depuis **Groupes → Invitations**.
 

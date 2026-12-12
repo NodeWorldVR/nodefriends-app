@@ -28,7 +28,7 @@ Sous **Médias**, sélectionne le format qui convient à ce que tu partages :
 | Vidéo classique | MP4 | 5 min et 250 Mo par fichier |
 | Short | MP4 | 90 s et 150 Mo par fichier ; format vertical 9:16 |
 
-Ajoute tes médias et vérifie leur aperçu. Pour un carrousel, mets les images dans l’ordre où elles doivent apparaître : sur ordinateur, glisse les vignettes ; sur mobile, utilise **Réorganiser les médias**. La croix sur une vignette retire ce média du brouillon.
+Ajoute tes médias et vérifie leur aperçu. Pour un carrousel, mets les images dans l’ordre où elles doivent apparaître : sur ordinateur, glisse les vignettes ; sur mobile, utilise **Réorganiser les médias**. Les commandes **Avancer** et **Reculer** permettent aussi de déplacer une photo sans la faire glisser. Utilise **Décrire la photo** pour ajouter une description. Si tu retires une photo par erreur, annule le retrait.
 
 ## Publier ou reprendre plus tard
 

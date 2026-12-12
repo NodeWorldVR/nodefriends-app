@@ -12,6 +12,8 @@ Présenter les options de visibilité et les règles de contact.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-12.3 · CA-12.2](../specs/spec-12-parametres-confidentialite.md#interface-et-vérification)
+
 - **EF-12.1** — La page distingue visibilité du profil, audience par défaut des publications, demandes d’amis, nouveaux messages et comptes bloqués.
 
 - Décision appliquée : Mes amis par défaut, ou Moi uniquement pour les détails du profil. Le mini-profil, les droits de contact et les audiences des publications ne changent pas.

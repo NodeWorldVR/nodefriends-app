@@ -15,6 +15,8 @@
 
 ## CT-14-2
 
+- **Variante d’interface** — Vérifier en clair et sombre, texte à 200 % puis largeur de 320 px CSS. Les commandes et le retour restent accessibles. [Détail](../../specs/spec-14-parametres-apparence.md#interface-et-vérification)
+
 - **Références :** CA-14.2 · EF-14.1.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Préférence de réduction des animations disponible ; carrousel et fil accessibles.

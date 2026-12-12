@@ -12,6 +12,8 @@ Intégrer les entrées et leur sélection contextuelle.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-02.2 · CA-02.2](../specs/spec-02-navigation.md#interface-et-vérification)
+
 - **EF-02.2** — Sur mobile, une seule barre principale en bas : Fil, Amis, Groupes, Messages et Profil. Le lecteur Shorts plein écran fait exception.
 - **EF-02.3** — Dans les paramètres, les rubriques se déplient sous « Paramètres » ; aucun deuxième menu et aucun petit trait horizontal à gauche de chaque rubrique.
 

@@ -12,6 +12,8 @@ Construire le détail desktop et mobile autour du carrousel.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-05.3 · CA-05.1](../specs/spec-05-detail-publication.md#interface-et-vérification)
+
 - **EF-05.1** — Le détail affiche auteur, date relative, visibilité, légende et média ; un carrousel montre sa position et ses commandes.
 - **EF-05.2** — Sur PC, le média est à gauche, les interactions et commentaires à droite. Sur mobile, ils sont sous le média dans une seule colonne.
 

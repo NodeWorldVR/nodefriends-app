@@ -13,7 +13,7 @@ Permettre au membre de comprendre la portée et l’état de son export ainsi qu
 
 ## Exigences fonctionnelles
 
-- **EF-33.1** — **Confirmé.** Paramètres → Compte montre « Télécharger mes données » et « Supprimer le compte ». Le parcours à livrer doit distinguer fermeture confirmée, délai de 30 jours pour annuler et fermeture devenue définitive ; la maquette ne montre pas ces étapes.
+- **EF-33.1** — **Confirmé.** Paramètres → Compte montre « Télécharger mes données » et « Fermer mon compte NodeFriends ». Le parcours à livrer doit distinguer fermeture confirmée, délai de 30 jours pour annuler et fermeture devenue définitive ; la maquette ne montre pas ces étapes.
 - **EF-33.2** — **Confirmé.** Permettre au membre d’exporter ses données NodeFriends avant de fermer. Le format ZIP et le contenu sont arrêtés ci-dessous. La préparation se fait en arrière-plan ; le ZIP prêt est disponible 24 h.
 - **EF-33.3** — **Proposition MVP :** Limiter la remise de l’export au titulaire autorisé. Un lien partagé, un autre compte ou une demande devenue inaccessible ne doit pas donner accès à un export privé.
 - **EF-33.4** — **Confirmé.** Avant la confirmation, expliquer que la fermeture ne concerne que NodeFriends ; elle ne ferme pas le compte NodeWorld VR et ne supprime pas l’historique partagé Messenger.

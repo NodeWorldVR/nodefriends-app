@@ -19,6 +19,12 @@ Le retrait cache le post, ses chemins directs et ses aperçus ; une corbeille du
 
 Pour la relance de publication, le navigateur conserve l’identifiant de la tentative dans le même onglet. La publication mémorise cet identifiant par auteur ; pour un brouillon, l’identifiant du brouillon est utilisé. Le premier succès enregistre le post et consomme le brouillon et le quota dans la même transaction. Une relance du même auteur et du même espace retourne le post déjà créé ; ses droits actuels sont toujours vérifiés à l’ouverture. Aucun renvoi automatique, aucune déduplication sur le texte. Une rédaction distincte conserve sa propre tentative.
 
+## Application à l’interface
+
+Présenter Amis comme audience initiale. Expliciter la lecture sans compte au choix Public. Le partage transmet un lien et conserve les droits du post. Recontrôler ces droits avant tout aperçu.
+
+[Maquette de travail](../maquettes/parcours.html#confidentialite)
+
 ## Diagramme
 
 ```mermaid
@@ -34,6 +40,7 @@ flowchart LR
   C --> I["Intersection du plafond et des droits actuels"]
   P --> R["Retrait confirmé : corbeille privée"]
   R -->|Restaurer sous 30 jours| P
+  F -->|Accès perdu| X["Indisponible sans aperçu privé"]
 ```
 
 ## Alternatives étudiées

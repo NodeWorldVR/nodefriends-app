@@ -24,6 +24,8 @@
 
 ## CT-29-3
 
+- **Variante d’interface** — Vérifier les deux points de vue et l’orientation des cas graves vers l’équipe NodeFriends, même dans un groupe. [Détail](../../specs/spec-29-signalements.md#interface-et-vérification)
+
 - **Références :** CA-29.3 · EF-29.2.
 - **Portée :** Proposition MVP.
 - **Préconditions :** Préparer un cas où un motif a été renseigné.

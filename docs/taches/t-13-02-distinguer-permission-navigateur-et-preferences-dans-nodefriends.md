@@ -12,6 +12,8 @@ Distinguer permission navigateur et préférences dans NodeFriends.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-13.2 · CA-13.1](../specs/spec-13-parametres-notifications.md#interface-et-vérification)
+
 - **EF-13.2** — Hors MVP : les canaux navigateur et e-mail des maquettes ne sont pas proposés au lancement. Si le canal navigateur est retenu plus tard, il nécessitera sa propre permission.
 
 ## Dépendances et décisions

@@ -12,7 +12,7 @@ Définir le contenu des données restituées et leurs destinataires.
 
 ## Périmètre et travail
 
-- **EF-33.1** — **Confirmé :** Paramètres → Compte montre « Télécharger mes données » et « Supprimer le compte » ; la suppression est présentée comme définitive. Les étapes après ces points d’entrée n’ont pas été maquettées.
+- **EF-33.1** — **Confirmé :** Paramètres → Compte montre « Télécharger mes données » et « Fermer mon compte NodeFriends » ; afficher les effets immédiats et les 30 jours pour annuler avant confirmation.
 - **EF-33.2** — **Proposition MVP :** Avant une demande d’export, indiquer le périmètre prévu, le résultat attendu et l’état visible. Distinguer demande reçue, archive disponible et tentative échouée ; ne pas annoncer un téléchargement terminé avant sa disponibilité.
 - **EF-33.5** — Voir les conséquences confirmées de la fermeture NodeFriends dans l’ADR lié.
 

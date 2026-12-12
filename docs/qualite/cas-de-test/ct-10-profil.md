@@ -15,6 +15,8 @@
 
 ## CT-10-2
 
+- **Variante d’interface** — Depuis un post Public, vérifier hors connexion que seuls les trois champs autorisés accompagnent le post et que la publication reste lisible. [Détail](../../specs/spec-10-profil.md#interface-et-vérification)
+
 - **Références :** CA-10.2 · EF-10.1.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Profil avec champs publics et champs protégés, auteur et lecteur sans droit.

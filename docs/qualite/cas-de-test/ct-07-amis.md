@@ -15,6 +15,8 @@
 
 ## CT-07-2
 
+- **Variante d’interface** — Chercher un non-ami avec le filtre local puis depuis la recherche de personnes. Le premier résultat vide ne prétend pas que la personne est absente du réseau. [Détail](../../specs/spec-07-amis.md#interface-et-vérification)
+
 - **Références :** CA-07.2 · EF-07.2.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Deux identités aux noms proches, dont une seule est amie du membre.

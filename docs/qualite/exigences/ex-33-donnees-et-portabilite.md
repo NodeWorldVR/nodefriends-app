@@ -8,7 +8,7 @@ Le registre conserve les identifiants EF existants. La spécification et, le cas
 
 | ID | Statut repris de la source | Exigence | Cas reliés |
 | --- | --- | --- | --- |
-| EF-33.1 | Confirmé | Paramètres → Compte montre « Télécharger mes données » et « Supprimer le compte ». Le parcours à livrer doit distinguer fermeture confirmée, délai de 30 jours pour annuler et fermeture devenue définitive ; la maquette ne montre pas ces étapes. | [CT-33.1](../cas-de-test/ct-33-donnees-et-portabilite.md#ct-33-1) |
+| EF-33.1 | Confirmé | Paramètres → Compte montre « Télécharger mes données » et « Fermer mon compte NodeFriends ». Le parcours à livrer doit distinguer fermeture confirmée, délai de 30 jours pour annuler et fermeture devenue définitive ; la maquette ne montre pas ces étapes. | [CT-33.1](../cas-de-test/ct-33-donnees-et-portabilite.md#ct-33-1) |
 | EF-33.2 | Confirmé | Permettre au membre d’exporter ses données NodeFriends avant de fermer. États de préparation, format et contenu de l’export ne sont pas validés. | [CT-33.2](../cas-de-test/ct-33-donnees-et-portabilite.md#ct-33-2) |
 | EF-33.3 | Proposition MVP | Limiter la remise de l’export au titulaire autorisé. Un lien partagé, un autre compte ou une demande devenue inaccessible ne doit pas donner accès à un export privé. | [CT-33.3](../cas-de-test/ct-33-donnees-et-portabilite.md#ct-33-3) |
 | EF-33.4 | Confirmé | Avant la confirmation, expliquer que la fermeture ne concerne que NodeFriends ; elle ne ferme pas le compte NodeWorld VR et ne supprime pas l’historique partagé Messenger. | [CT-33.4](../cas-de-test/ct-33-donnees-et-portabilite.md#ct-33-4), [CT-33.6](../cas-de-test/ct-33-donnees-et-portabilite.md#ct-33-6) |

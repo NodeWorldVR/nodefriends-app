@@ -21,6 +21,12 @@ Quand l’API refuse explicitement le demandeur avec `403 Waitlist`, conserver l
 
 **Reprise d’un envoi incertain.** **Confirmé.** En cas de confirmation d’envoi perdue, garder le texte et afficher « Envoi non confirmé ». Actualiser relit seulement l’historique ; aucun nouvel envoi automatique ni réessai garanti sans doublon. Le service Messenger reste l’unique source d’historique. Dans NodeFriends, le serveur ouvre le WebSocket NodeWorld (authentification par en-tête) et transmet au navigateur uniquement un signal de rafraîchissement. Les opérations et le contenu du fil restent obtenus via l’API chat côté serveur, sans exposer de jeton au navigateur.
 
+## Application à l’interface
+
+Remplacer le filtre local de messages de la maquette initiale par les règles effectives dans Confidentialité. Après blocage, retirer le champ de saisie des deux côtés et indiquer la lecture seule.
+
+[Maquette de travail](../maquettes/parcours.html#messages)
+
 ## Diagramme
 
 ```mermaid
@@ -36,6 +42,11 @@ flowchart LR
   NF -->|"Lister, bloquer, débloquer"| B["Blocages NodeWorld partagés"]
   B --> R["Pas de nouveaux messages ni demandes"]
   B --> H["Historique en lecture seule"]
+  DM --> Q{"Blocage actif ?"}
+  Q -->|Oui| H
+  Q -->|Non| U{"Amis ou conversation acceptée ?"}
+  U -->|Oui| V["Échange direct"]
+  U -->|Non| W["Demande de message"]
 ```
 
 ## Alternatives étudiées

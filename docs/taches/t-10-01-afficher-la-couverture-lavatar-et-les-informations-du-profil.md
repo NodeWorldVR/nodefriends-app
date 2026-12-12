@@ -12,6 +12,8 @@ Afficher la couverture, l’avatar et les informations du profil.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-10.1 · CA-10.2](../specs/spec-10-profil.md#interface-et-vérification)
+
 - **EF-10.1** — Afficher couverture, avatar, nom, description et informations de profil visibles dans la maquette.
 
 ## Dépendances et décisions

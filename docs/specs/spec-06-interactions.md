@@ -28,6 +28,14 @@ Distinguer l’aperçu d’une interaction du moment où elle est confirmée.
 
 - **EF-06.9** — **Confirmé.** Enregistrés est une seule liste privée au MVP, sans collections. Seul le membre qui a enregistré une publication peut retrouver ou retirer sa référence. Une publication devenue inaccessible ne figure plus dans la liste tant que son droit de lecture n’est pas rétabli. Enregistrer ne crée pas de copie et n’élargit pas son audience.
 
+## Interface et vérification
+
+Utiliser le même cœur et le libellé « Réagir » dans le fil, le profil et le détail. Ouvrir la palette au clic, au toucher et par Entrée. Distinguer aperçu, focus et choix appliqué. Échap ferme sans modifier le choix. Garder la cible de réponse et le champ visibles au-dessus du clavier virtuel.
+
+**Contrôle complémentaire · EF-06.1 · CA-06.1** — Annuler au clavier puis sélectionner et retirer une réaction avec annonce du résultat. Après échec de « Envoyer le commentaire », garder la saisie et réessayer sans doublon.
+
+[Maquette de travail](../maquettes/parcours.html#detail) · [T-06.01](../taches/t-06-01-integrer-le-selecteur-avec-apercu-et-confirmation-separes.md) · [CT-06.1](../qualite/cas-de-test/ct-06-interactions.md#ct-06-1) · [E2E-16](../qualite/e2e/e2e-16.md)
+
 ## Parcours principaux
 
 1. Le membre ouvre le sélecteur de réactions, prévisualise un choix et le confirme ou ferme le sélecteur.

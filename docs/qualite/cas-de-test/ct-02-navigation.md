@@ -15,6 +15,8 @@
 
 ## CT-02-2
 
+- **Variante d’interface** — Enregistrer un post puis le retrouver via Profil sur mobile. Sur PC, ouvrir le profil puis les paramètres sans substitution de destination ni double menu. [Détail](../../specs/spec-02-navigation.md#interface-et-vérification)
+
 - **Références :** CA-02.2 · EF-02.2, EF-02.3.
 - **Portée :** Référence de maquette / parcours.
 - **Préconditions :** Session membre sur un écran mobile.

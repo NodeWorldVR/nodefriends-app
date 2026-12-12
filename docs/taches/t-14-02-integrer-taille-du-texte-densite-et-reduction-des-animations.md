@@ -12,6 +12,8 @@ Intégrer taille du texte, densité et réduction des animations.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-14.1 · CA-14.2](../specs/spec-14-parametres-apparence.md#interface-et-vérification)
+
 - **EF-14.1** — La maquette montre trois thèmes : Clair, Sombre et Système ; la taille du texte, la densité du fil et la réduction des animations sont distinctes.
 
 ## Dépendances et décisions

@@ -15,7 +15,7 @@ Expéditeur, destinataire et participant à une conversation ; personnes connect
 ## Périmètre fonctionnel et niveau de validation
 
 - **EF-27.1** — Confirmé.** La messagerie PC présente une liste, **Rechercher une conversation**, l’échange sélectionné et **Écrire un message…**. **Messages** est accessible sur mobile.
-- **EF-27.2** — Confirmé.** Depuis **Mes amis**, **Message** permet d’accéder à un échange. Le réglage **Qui peut t’envoyer un message ?** et la gestion de comptes bloqués figurent dans **Confidentialité**.
+- **EF-27.2** — **Confirmé.** Depuis **Mes amis**, **Message** permet d’accéder à un échange. **Confidentialité** explique les règles de Messenger et donne accès aux comptes bloqués.
 - **EF-27.3** — **Confirmé.** Seuls les participants autorisés peuvent consulter l’échange. Les droits d’envoi viennent de Messenger : direct entre amis ; demande entre non-amis ; envoi possible dans une conversation déjà acceptée après la fin de l’amitié tant qu’il n’y a pas de blocage. Le blocage laisse l’historique en lecture seule.
 - **EF-27.4** — Proposition MVP.** Ne pas envoyer un texte vide. Distinguer « en cours », « envoyé » et « échec ». Un statut « envoyé » n’est pas une preuve de lecture par le destinataire.
 - **EF-27.5 — Confirmé.** Si la confirmation d’envoi est perdue, garder le texte et afficher « Envoi non confirmé ». Actualiser relit l’historique, sans réémettre le message ni garantir qu’un nouvel envoi serait sans doublon. En cas de blocage, garder la saisie dans l’onglet sans la livrer.

@@ -25,6 +25,14 @@ Donner une voie de recours lorsqu’un contenu, une interaction ou un comporteme
 
 **Messenger :** avant de confirmer l’envoi à la modération, le signalant voit le message signalé et les éléments de contexte qu’il a choisis : jusqu’à cinq autres messages de la même conversation. Aucun message non sélectionné n’est joint. Les extraits sont réservés à l’équipe de modération NodeFriends et supprimés 30 jours après la clôture définitive du dossier, après recours s’il y en a un.
 
+## Interface et vérification
+
+Distinguer le dépôt d’un signalement, son accusé de réception et la notification d’une décision. Présenter le recours à la personne concernée sans divulguer le signalant ni promettre de délai.
+
+**Contrôle complémentaire · EF-29.2 · CA-29.3** — Vérifier les deux points de vue et l’orientation des cas graves vers l’équipe NodeFriends, même dans un groupe.
+
+[Maquette de travail](../maquettes/parcours.html#signaler) · [T-29.02](../taches/t-29-02-collecter-un-motif-et-confirmer-la-prise-en-compte-sans-fuite.md) · [CT-29.3](../qualite/cas-de-test/ct-29-signalements.md#ct-29-3) · [E2E-14](../qualite/e2e/e2e-14.md)
+
 ## Parcours principaux
 
 1. Sur une publication accessible, le membre ouvre « Signaler », vérifie qu’il s’agit de la publication et non de son auteur, choisit un motif et reçoit confirmation.

@@ -16,6 +16,14 @@ Présenter NodeFriends, réseau social libre et open source pour un public gén�
 - **EF-01.2** — La présentation cite les photos, la musique et les vidéos. GitHub reste un lien discret en pied de page, sans bouton « Voir le code source » mis en avant.
 - **EF-01.3** — Les écrans de création de compte et de connexion du site NodeWorld VR servent de référence visuelle. NodeWorld VR gère le compte commun.
 
+## Interface et vérification
+
+Placer « Bêta sur invitation » avant « Créer un compte » et « Déjà un compte NodeWorld VR ? Connexion » à proximité. Légender l’illustration « Aperçu du fil » et exclure ses commandes fictives de la tabulation.
+
+**Contrôle complémentaire · EF-01.1 · CA-01.1** — Sur mobile et PC, reconnaître la condition avant activation. Distinguer invitation absente ou expirée et attente du jeu VR. Le compte existant invité entre sans se réinscrire.
+
+[Maquette de travail](../maquettes/parcours.html#accueil) · [T-01.01](../taches/t-01-01-integrer-la-page-publique-et-le-cta-dinscription.md) · [CT-01.1](../qualite/cas-de-test/ct-01-accueil-public.md#ct-01-1) · [E2E-04](../qualite/e2e/e2e-04.md)
+
 ## Parcours principaux
 
 1. Le visiteur découvre le réseau, puis choisit de créer un compte ou d’accéder à la connexion.

@@ -6,6 +6,8 @@
 
 ## CT-36-1
 
+- **Variante d’interface** — Sans balayage, suspendre, avancer, revenir et quitter. Vérifier la restitution du focus au retour et le maintien des commandes sur vidéo claire. [Détail](../../specs/spec-36-shorts-lecture-et-publication.md#interface-et-vérification)
+
 - **Références :** CA-36.1 · EF-36.1.
 - **Portée :** Confirmé.
 - **Préconditions :** Voir le contexte du domaine dans la spécification.

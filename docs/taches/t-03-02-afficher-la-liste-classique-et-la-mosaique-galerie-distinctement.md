@@ -12,6 +12,8 @@ Afficher la liste Classique et la mosaïque Galerie distinctement.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-03.2 · CA-03.1](../specs/spec-03-fil-actualite.md#interface-et-vérification)
+
 - **EF-03.2** — Classique : flux vertical de publications, avec le texte, les médias et les interactions du post. Le compositeur utilise le libellé générique « Médias ».
 - **EF-03.3** — Galerie : mosaïque de médias, pas une deuxième liste de posts. Une seule tuile par publication contenant un média admissible ; elle représente son premier média et ouvre son détail. Les posts texte seuls et les Shorts ne figurent pas dans la mosaïque.
 

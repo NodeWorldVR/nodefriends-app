@@ -12,6 +12,8 @@ Concevoir un démarrage utile sans amis ni publications.
 
 ## Périmètre et travail
 
+- [Interface et vérification · EF-37.2 · CA-37.1](../specs/spec-37-parcours-de-demarrage.md#interface-et-vérification)
+
 - **Décision validée.** La première connexion membre ouvre un écran de bienvenue séparé avec **Aller au fil d’actualité**. Si un lien a été demandé et reste autorisé, proposer aussi **Reprendre le lien**. Les connexions suivantes ouvrent directement le lien autorisé, sinon le fil.
 
 - **EF-37.2** — **Confirmé.** La bienvenue fournit une entrée vers le fil même sans amis ni publications.

@@ -6,6 +6,8 @@
 
 ## CT-32-1
 
+- **Variante d’interface** — Contrôler au clavier et au lecteur d’écran les noms, l’ordre, la restitution du focus et les annonces. Distinguer chargement, absence de résultat, panne et perte de droit. Tester sur fonds très clairs et sombres. [Détail](../../specs/spec-32-accessibilite-et-etats-transversaux.md#interface-et-vérification)
+
 - **Références :** CA-32.1 · EF-32.2.
 - **Portée :** Proposition MVP.
 - **Préconditions :** Préparer : que le clavier est le seul moyen de navigation.

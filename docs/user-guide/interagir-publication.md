@@ -16,9 +16,9 @@ Si le fil affiche **Fil indisponible**, utilise **Réessayer**. Tu restes dans l
 
 ## Choisir une action
 
-- **Réagir** : utilise **J’aime** ou ouvre le sélecteur des réactions dans le fil **Classique** pour choisir, par exemple, **J’adore**. Survoler cette réaction dans la palette sur ordinateur permet de la repérer, mais ne la sélectionne pas.
+- **Réagir** : ouvre le cœur **Réagir** au toucher, au clic ou avec Entrée dans le fil **Classique** pour choisir, par exemple, **J’adore**. Survoler cette réaction dans la palette sur ordinateur permet de la repérer, mais ne la sélectionne pas. Échap ferme la palette sans changer ta réaction.
 - **Commenter** : sélectionne **Commenter** ou va à **Commentaires**. Saisis le texte dans **Écrire un commentaire…**, puis utilise l’icône d’envoi. **Répondre**, sous un commentaire, sert à poursuivre cet échange.
 - **Partager** : utilise **Partager** pour transmettre la publication. Le partage ne change pas son audience : les destinataires doivent avoir le droit de voir le post.
-- **Enregistrer** : l’icône de marque-page sert à retrouver la publication plus tard. Sur ordinateur, **Enregistrés** apparaît dans le menu de gauche.
+- **Enregistrer** : l’icône de marque-page sert à retrouver la publication plus tard. Sur ordinateur, **Enregistrés** apparaît dans le menu de gauche. Sur mobile, ouvre **Profil → Enregistrés**.
 
 Voir aussi : [Créer une publication](creer-publication.md) · [Sommaire du guide](README.md)
